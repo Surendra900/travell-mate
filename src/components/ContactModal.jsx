@@ -121,7 +121,7 @@ export default function ContactModal({ open, onClose, toast }) {
 
             <div>
               <label htmlFor="contact-name" className="block text-xs font-semibold text-gray-700 mb-1">
-                Your Name <span className="text-red-500">*</span>
+                Full Name <span className="text-red-500">*</span>
               </label>
               <input
                 id="contact-name"
@@ -146,7 +146,7 @@ export default function ContactModal({ open, onClose, toast }) {
                 maxLength={100}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="name@example.com"
+                placeholder="suresh@travelmate.in"
                 className="w-full rounded border border-gray-300 bg-white px-3 py-2 text-sm sm:text-xs text-gray-900 placeholder-gray-400 focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D] outline-none min-h-[44px]"
               />
             </div>
