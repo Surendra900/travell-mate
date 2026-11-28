@@ -485,14 +485,36 @@ export default function Planner({ status, toast, language = 'en' }) {
   }
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
-      <section className="flex flex-col items-stretch justify-between gap-5 lg:flex-row lg:items-end pb-6 border-b border-slate-200">
+    <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
+      {/* 4-Step Progress Indicator Header */}
+      <div className="mb-6 bg-white border border-gray-200 rounded-lg p-3.5 shadow-xs">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
+          <div className="flex items-center gap-2 font-bold text-[#168A47]">
+            <span className="w-5 h-5 rounded-full bg-[#168A47] text-white flex items-center justify-center text-[11px]">1</span>
+            <span>Search Route</span>
+          </div>
+          <div className="flex items-center gap-2 font-medium text-gray-500">
+            <span className="w-5 h-5 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-[11px]">2</span>
+            <span>Select Option</span>
+          </div>
+          <div className="flex items-center gap-2 font-medium text-gray-500">
+            <span className="w-5 h-5 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-[11px]">3</span>
+            <span>Passenger Details</span>
+          </div>
+          <div className="flex items-center gap-2 font-medium text-gray-500">
+            <span className="w-5 h-5 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-[11px]">4</span>
+            <span>Verified Pass</span>
+          </div>
+        </div>
+      </div>
+
+      <section className="flex flex-col items-stretch justify-between gap-5 lg:flex-row lg:items-end pb-5 border-b border-gray-200">
         <div>
           <span className="badge">Network: {(forcedOffline || forcedLowSignal) ? 'automatic low-network' : 'online'}</span>
-          <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl md:text-5xl">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
             {manualMode === 'tatkal' || manualMode === 'emergency' ? 'Tatkal Desk' : 'Journey Planner'}
           </h1>
-          <p className="mt-2 max-w-3xl text-sm sm:text-base text-slate-600">
+          <p className="mt-1 max-w-2xl text-xs sm:text-sm text-gray-600">
             {manualMode === 'tatkal' || manualMode === 'emergency'
               ? 'Dual-window countdown, verified Tatkal Quota availability, and local passenger preparation.'
               : 'Plan train, flight and bus journeys with verified provider schedules and smart split-routing alternatives.'}
@@ -503,9 +525,9 @@ export default function Planner({ status, toast, language = 'en' }) {
             type="button"
             data-testid="planner-pnr-status-btn"
             onClick={() => setShowPnrModal(true)}
-            className="flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 text-xs sm:text-sm font-semibold transition w-full sm:w-auto"
+            className="flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-md border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 text-xs sm:text-sm font-semibold transition w-full sm:w-auto cursor-pointer"
           >
-            <Ticket size={16} className="text-[#15803D]" />
+            <Ticket size={16} className="text-[#168A47]" />
             <span>Check PNR Status</span>
           </button>
 
@@ -521,11 +543,11 @@ export default function Planner({ status, toast, language = 'en' }) {
                   key={value}
                   type="button"
                   data-testid={`planner-tab-${value}`}
-                  className={`min-h-[38px] rounded px-3 py-1.5 text-xs font-semibold sm:px-4 sm:text-sm transition ${
+                  className={`min-h-[38px] rounded px-3 py-1.5 text-xs font-semibold sm:px-4 sm:text-sm transition cursor-pointer ${
                     active
                       ? isTatkalTab
                         ? 'bg-amber-600 text-white'
-                        : 'bg-[#15803D] text-white'
+                        : 'bg-[#168A47] text-white'
                       : isTatkalTab
                         ? 'border border-amber-200 bg-[#FEF7E6] text-[#A15C07] hover:bg-amber-100'
                         : 'text-gray-600 hover:bg-gray-100'
@@ -545,16 +567,16 @@ export default function Planner({ status, toast, language = 'en' }) {
       {plan.urgency === 'Tonight' && manualMode !== 'tatkal' && (
         <div
           data-testid="urgent-tonight-banner"
-          className="mt-6 rounded-2xl border-2 border-amber-300 bg-amber-50/90 p-4 text-amber-950 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in"
+          className="mt-5 rounded-lg border border-amber-300 bg-amber-50/90 p-4 text-amber-950 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-800 flex items-center justify-center shrink-0">
-              <Clock size={20} />
+            <div className="w-9 h-9 rounded-md bg-amber-500/20 text-amber-800 flex items-center justify-center shrink-0">
+              <Clock size={18} />
             </div>
             <div>
-              <div className="text-sm font-black text-amber-950 flex items-center gap-2">
+              <div className="text-xs sm:text-sm font-bold text-amber-950 flex items-center gap-2">
                 <span>Urgent Departure Preset Active (12h)</span>
-                <span className="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">
+                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">
                   DEPART TONIGHT
                 </span>
               </div>
@@ -566,7 +588,7 @@ export default function Planner({ status, toast, language = 'en' }) {
           <button
             type="button"
             onClick={() => setPlan((p) => ({ ...p, urgency: 'Normal' }))}
-            className="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 transition shrink-0"
+            className="text-xs font-semibold px-3 py-1.5 rounded-md bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 transition shrink-0 cursor-pointer"
           >
             Reset to All Departures
           </button>
@@ -576,16 +598,16 @@ export default function Planner({ status, toast, language = 'en' }) {
       {isDemoMode && (
         <div
           data-testid="demo-mode-banner"
-          className="mt-6 rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-amber-900 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in"
+          className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-4 text-amber-900 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in"
         >
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-800 flex items-center justify-center shrink-0">
-              <Sparkles size={20} />
+            <div className="w-9 h-9 rounded-md bg-amber-500/20 text-amber-800 flex items-center justify-center shrink-0">
+              <Sparkles size={18} />
             </div>
             <div>
-              <div className="text-sm font-black text-amber-950 flex items-center gap-2">
+              <div className="text-xs sm:text-sm font-bold text-amber-950 flex items-center gap-2">
                 <span>Demo scenario: illustrative availability</span>
-                <span className="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">
+                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">
                   DEMO MODE
                 </span>
               </div>
@@ -597,7 +619,7 @@ export default function Planner({ status, toast, language = 'en' }) {
           <button
             type="button"
             onClick={() => setIsDemoMode(false)}
-            className="text-xs font-bold px-3 py-1.5 rounded-lg bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 transition shrink-0"
+            className="text-xs font-semibold px-3 py-1.5 rounded-md bg-white border border-amber-300 hover:bg-amber-100 text-amber-900 transition shrink-0 cursor-pointer"
           >
             Exit Demo Mode
           </button>
@@ -605,15 +627,15 @@ export default function Planner({ status, toast, language = 'en' }) {
       )}
 
       {(forcedOffline || forcedLowSignal) && (
-        <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-amber-950 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in">
+        <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50/90 p-4 text-amber-950 shadow-xs flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-in fade-in">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-800 flex items-center justify-center shrink-0">
-              <WifiOff size={20} />
+            <div className="w-9 h-9 rounded-md bg-amber-500/20 text-amber-800 flex items-center justify-center shrink-0">
+              <WifiOff size={18} />
             </div>
             <div>
-              <div className="text-sm font-black text-amber-950 flex items-center gap-2">
+              <div className="text-xs sm:text-sm font-bold text-amber-950 flex items-center gap-2">
                 <span>Automatic Offline Shift Enabled</span>
-                <span className="text-[10px] uppercase font-extrabold px-2 py-0.5 rounded-full bg-amber-200 text-amber-900">
+                <span className="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">
                   LOW-NETWORK ACTIVE
                 </span>
               </div>
