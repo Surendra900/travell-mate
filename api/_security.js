@@ -238,6 +238,21 @@ async function verifyClerkToken(token) {
   return payload
 }
 
+export function hasRole(auth, requiredRole) {
+  if (!auth) return false
+  if (!requiredRole) return true
+  const assigned = [
+    ...(Array.isArray(auth.roles) ? auth.roles : [auth.role]),
+    ...(Array.isArray(auth.org_roles) ? auth.org_roles : [auth.org_role]),
+    auth.metadata?.role,
+    auth.public_metadata?.role,
+    auth['https://travelmate.ai/role']
+  ].filter(Boolean).map((r) => String(r).toLowerCase())
+
+  if (String(requiredRole).toLowerCase() === 'user' && auth.sub) return true
+  return assigned.includes(String(requiredRole).toLowerCase())
+}
+
 export async function prepareApiRequest(req, res, options = {}) {
   setApiHeaders(res)
   const methods = options.methods || ['GET']
@@ -258,7 +273,11 @@ export async function prepareApiRequest(req, res, options = {}) {
   const authorization = header(req, 'authorization')
   const token = authorization.match(/^Bearer\s+(.+)$/i)?.[1] || ''
   const globalAuthRequired = String(process.env.API_REQUIRE_AUTH || '').toLowerCase() === 'true'
-  const requireAuth = Boolean(options.requireAuth === true || (options.useGlobalAuth !== false && globalAuthRequired))
+  const requireAuth = Boolean(
+    options.requireAuth === true ||
+    options.requiredRole ||
+    (options.useGlobalAuth !== false && globalAuthRequired)
+  )
 
   if (!allowedRequestSource(req) && !token) {
     jsonError(res, 403, 'Cross-site or untrusted API request blocked.', 'UNTRUSTED_REQUEST')
@@ -276,6 +295,17 @@ export async function prepareApiRequest(req, res, options = {}) {
       auth = await verifyClerkToken(token)
     } catch (error) {
       jsonError(res, 401, error.message || 'Authentication failed.', 'INVALID_AUTH_TOKEN')
+      return null
+    }
+  }
+
+  if (options.requiredRole) {
+    if (!auth) {
+      jsonError(res, 401, 'Sign in before using this protected provider check.', 'AUTH_REQUIRED')
+      return null
+    }
+    if (!hasRole(auth, options.requiredRole)) {
+      jsonError(res, 403, 'Forbidden: Insufficient role permissions.', 'INSUFFICIENT_ROLE')
       return null
     }
   }

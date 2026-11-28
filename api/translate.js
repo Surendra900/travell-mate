@@ -32,7 +32,7 @@ const translationSchema = {
 }
 
 export default async function handler(req, res) {
-  if (!await prepareApiRequest(req, res, { methods: ['POST'], rateLimit: 30, useGlobalAuth: false })) return
+  if (!await prepareApiRequest(req, res, { methods: ['POST'], rateLimit: 30 })) return
 
   let languageCode = 'en'
   let unique = []

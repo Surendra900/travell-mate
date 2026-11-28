@@ -285,7 +285,7 @@ export default async function handler(req, res) {
     });
   }
 
-  if (!await prepareApiRequest(req, res, { methods: ['POST'], rateLimit: 18, useGlobalAuth: false })) return
+  if (!await prepareApiRequest(req, res, { methods: ['POST'], rateLimit: 18 })) return
 
   let message = ''
   let currentPlan = cleanPlan({})

@@ -61,4 +61,62 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       }
     })
   })
+
+  describe('02: Auth and role checks', () => {
+    it('hasRole validates standard roles and Clerk org metadata', async () => {
+      const { hasRole } = await import('../api/_security.js')
+      assert.strictEqual(hasRole(null, 'admin'), false)
+      assert.strictEqual(hasRole({ sub: 'user_123' }, 'user'), true)
+      assert.strictEqual(hasRole({ sub: 'user_123' }, 'admin'), false)
+      assert.strictEqual(hasRole({ sub: 'user_123', role: 'admin' }, 'admin'), true)
+      assert.strictEqual(hasRole({ sub: 'user_123', roles: ['support', 'admin'] }, 'admin'), true)
+      assert.strictEqual(hasRole({ sub: 'user_123', metadata: { role: 'admin' } }, 'admin'), true)
+    })
+
+    it('prepareApiRequest blocks unauthenticated requests to protected endpoints with 401', async () => {
+      const { prepareApiRequest } = await import('../api/_security.js')
+      let statusCode = null
+      let jsonPayload = null
+      const headers = {}
+
+      const req = {
+        method: 'GET',
+        headers: { host: 'localhost:3000' }
+      }
+      const res = {
+        setHeader: (k, v) => { headers[k] = v },
+        status: (code) => {
+          statusCode = code
+          return {
+            json: (data) => { jsonPayload = data }
+          }
+        }
+      }
+
+      const result = await prepareApiRequest(req, res, { requireAuth: true })
+      assert.strictEqual(result, null)
+      assert.strictEqual(statusCode, 401)
+      assert.strictEqual(jsonPayload?.error, 'AUTH_REQUIRED')
+    })
+
+    it('prepareApiRequest blocks requests missing requiredRole with 401 when unauthenticated', async () => {
+      const { prepareApiRequest } = await import('../api/_security.js')
+      let statusCode = null
+      let jsonPayload = null
+
+      const req = { method: 'POST', headers: { host: 'localhost:3000' } }
+      const res = {
+        setHeader: () => {},
+        status: (code) => {
+          statusCode = code
+          return { json: (data) => { jsonPayload = data } }
+        }
+      }
+
+      const result = await prepareApiRequest(req, res, { methods: ['POST'], requiredRole: 'admin' })
+      assert.strictEqual(result, null)
+      assert.strictEqual(statusCode, 401)
+      assert.strictEqual(jsonPayload?.error, 'AUTH_REQUIRED')
+    })
+  })
 })

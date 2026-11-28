@@ -108,7 +108,7 @@ async function transcribeWithSambaStack({ apiKey, body, languageCode }) {
 }
 
 export default async function handler(req, res) {
-  if (!await prepareApiRequest(req, res, { methods: ['POST'], rateLimit: 10, useGlobalAuth: false })) return
+  if (!await prepareApiRequest(req, res, { methods: ['POST'], rateLimit: 10 })) return
 
   try {
     const hasSambaNova = Boolean(configuredSambaNovaKey())
