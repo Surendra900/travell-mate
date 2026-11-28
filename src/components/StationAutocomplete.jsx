@@ -115,7 +115,7 @@ export default function StationAutocomplete({
           placeholder={placeholder}
           required={required}
           autoComplete="off"
-          className="w-full h-12 pl-11 pr-4 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium placeholder-slate-400 focus:outline-none focus:border-sky-600 focus:ring-2 focus:ring-sky-600/20 text-sm sm:text-base transition"
+          className="w-full h-11 pl-10 pr-3 rounded-lg border border-gray-300 bg-white text-gray-900 font-medium placeholder-gray-400 focus:outline-none focus:border-[#168A47] focus:ring-1 focus:ring-[#168A47] text-sm sm:text-base transition"
         />
       </div>
 
@@ -124,7 +124,7 @@ export default function StationAutocomplete({
           id={`${id}-listbox`}
           role="listbox"
           aria-label={label || (isFlight ? 'Airport suggestions' : 'Station suggestions')}
-          className="absolute z-50 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white rounded-xl border border-slate-200 shadow-xl py-1 text-sm animate-in fade-in slide-in-from-top-1"
+          className="absolute z-50 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white rounded-lg border border-gray-200 shadow-lg py-1 text-sm"
         >
           {suggestions.map((item, idx) => {
             const isHighlighted = idx === highlightedIndex
@@ -138,18 +138,18 @@ export default function StationAutocomplete({
                 onMouseEnter={() => setHighlightedIndex(idx)}
                 onClick={() => handleSelect(item)}
                 className={`px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition ${
-                  isHighlighted ? 'bg-sky-50 text-sky-900' : 'text-slate-700 hover:bg-slate-50'
+                  isHighlighted ? 'bg-[#EDF7F0] text-[#137333]' : 'text-gray-700 hover:bg-gray-50'
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500 font-bold text-xs shrink-0">
+                  <div className="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-gray-700 font-bold text-xs shrink-0 tabular">
                     {code}
                   </div>
                   <div className="truncate">
-                    <div className="font-bold text-slate-900 truncate">
+                    <div className="font-semibold text-gray-900 truncate text-[13px]">
                       {item.name}
                     </div>
-                    <div className="text-xs text-slate-500 truncate">
+                    <div className="text-[11px] text-gray-500 truncate">
                       {item.city}{item.state ? `, ${item.state}` : ''}
                     </div>
                   </div>
@@ -157,19 +157,19 @@ export default function StationAutocomplete({
 
                 <div className="flex items-center gap-1.5 shrink-0 ml-2">
                   {item.isJunction && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
                       <Building2 size={10} />
                       Hub
                     </span>
                   )}
                   {isFlight && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 border border-sky-200">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
                       <Plane size={10} />
                       Airport
                     </span>
                   )}
                   {query.toUpperCase().includes(code) && (
-                    <Check size={14} className="text-sky-600" />
+                    <Check size={14} className="text-[#168A47]" />
                   )}
                 </div>
               </li>

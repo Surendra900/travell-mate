@@ -91,14 +91,14 @@ export default function Home({ toast }) {
   return (
     <div className="min-h-screen bg-[#F4F5F7] text-[#1F2937]">
 
-      {/* 1. SEARCH SECTION (Clean Connected Box - reference-ui style, no hero banner) */}
-      <section className="bg-white border-b border-gray-200 py-5 px-4 sm:px-6">
-        <div className="max-w-6xl mx-auto space-y-4">
+      {/* 1. SEARCH SECTION (Clean Connected Box - ConfirmTkt / redBus style) */}
+      <section className="bg-white border-b border-gray-200 py-6 px-4 sm:px-6">
+        <div className="max-w-5xl mx-auto space-y-4">
           
           {/* Tagline + Mode Selector Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2">
             <div>
-              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#15803D] uppercase tracking-wide">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#168A47] uppercase tracking-wide">
                 <span>Route Recovery Engine</span>
                 <span className="text-gray-300">•</span>
                 <span className="text-gray-500 font-normal">When direct tickets are sold out or waitlisted</span>
@@ -109,7 +109,7 @@ export default function Home({ toast }) {
             </div>
 
             {/* Mode Selector Tabs */}
-            <div className="inline-flex items-center rounded-md border border-gray-200 bg-gray-50 p-1 text-[13px] font-medium" role="tablist">
+            <div className="inline-flex items-center rounded-lg border border-gray-200 bg-gray-50 p-1 text-[13px] font-medium" role="tablist">
               {modes.map(({ id, label, icon: Icon }) => {
                 const active = transportMode === id
                 return (
@@ -122,11 +122,11 @@ export default function Home({ toast }) {
                     className={[
                       'flex items-center gap-1.5 px-3 py-1.5 rounded transition-all',
                       active
-                        ? 'bg-white text-[#15803D] font-semibold shadow-xs'
+                        ? 'bg-white text-[#168A47] font-semibold shadow-xs'
                         : 'text-gray-600 hover:text-gray-900'
                     ].join(' ')}
                   >
-                    <Icon size={14} className={active ? 'text-[#15803D]' : 'text-gray-400'} />
+                    <Icon size={14} className={active ? 'text-[#168A47]' : 'text-gray-400'} />
                     <span>{label}</span>
                   </button>
                 )
@@ -157,7 +157,7 @@ export default function Home({ toast }) {
               onClick={handleSwap}
               title="Swap Origin and Destination"
               aria-label="Swap departure and destination stations"
-              className="hidden md:flex items-center justify-center w-7 h-7 rounded-full bg-white border border-gray-300 text-gray-600 hover:text-[#15803D] hover:border-[#15803D] absolute top-1/2 -translate-y-1/2 z-10 transition"
+              className="hidden md:flex items-center justify-center w-7 h-7 rounded-full bg-white border border-gray-300 text-gray-600 hover:text-[#168A47] hover:border-[#168A47] absolute top-1/2 -translate-y-1/2 z-10 transition"
               style={{ left: 'calc(35% - 14px)' }}
             >
               <ArrowLeftRight size={13} />
@@ -196,14 +196,14 @@ export default function Home({ toast }) {
                 <button
                   type="button"
                   onClick={() => setDateOffset(0)}
-                  className="px-2 py-1 text-[11px] font-medium border border-gray-200 rounded bg-gray-50 hover:bg-gray-100 text-gray-700 min-h-[36px] min-w-[44px]"
+                  className="px-2 py-1 text-[11px] font-semibold border border-gray-200 rounded bg-gray-50 hover:bg-gray-100 text-gray-700 min-h-[36px] min-w-[44px]"
                 >
                   Today
                 </button>
                 <button
                   type="button"
                   onClick={() => setDateOffset(1)}
-                  className="px-2 py-1 text-[11px] font-medium border border-gray-200 rounded bg-gray-50 hover:bg-gray-100 text-gray-700 min-h-[36px] min-w-[44px]"
+                  className="px-2 py-1 text-[11px] font-semibold border border-gray-200 rounded bg-gray-50 hover:bg-gray-100 text-gray-700 min-h-[36px] min-w-[44px]"
                 >
                   Tmrw
                 </button>
@@ -214,7 +214,7 @@ export default function Home({ toast }) {
             <button
               type="submit"
               data-testid="home-search-btn"
-              className="md:w-36 bg-[#15803D] hover:bg-[#12733B] text-white font-semibold text-[14px] tracking-wide py-3 md:py-0 rounded-b-lg md:rounded-b-none md:rounded-r-lg flex items-center justify-center gap-1.5 transition select-none"
+              className="md:w-36 bg-[#168A47] hover:bg-[#12733B] text-white font-bold text-[14px] tracking-wide py-3 md:py-0 rounded-b-lg md:rounded-b-none md:rounded-r-lg flex items-center justify-center gap-1.5 transition select-none cursor-pointer"
             >
               <Search size={15} />
               <span>SEARCH</span>
@@ -229,7 +229,7 @@ export default function Home({ toast }) {
                   type="checkbox"
                   checked={travelTonight}
                   onChange={(e) => setTravelTonight(e.target.checked)}
-                  className="accent-[#15803D] w-3.5 h-3.5 rounded"
+                  className="accent-[#168A47] w-3.5 h-3.5 rounded"
                 />
                 <span className="font-medium text-gray-800">Need to travel tonight? (12h)</span>
               </label>
@@ -239,7 +239,7 @@ export default function Home({ toast }) {
               <button
                 type="button"
                 onClick={() => setShowPnrModal(true)}
-                className="text-gray-600 hover:text-[#15803D] font-medium flex items-center gap-1"
+                className="text-gray-600 hover:text-[#168A47] font-medium flex items-center gap-1"
               >
                 <span>Check PNR Confirmation</span>
               </button>
@@ -247,7 +247,7 @@ export default function Home({ toast }) {
 
             <Link
               to="/planner?mode=tatkal"
-              className="text-[#15803D] hover:underline font-medium flex items-center gap-1"
+              className="text-[#168A47] hover:underline font-medium flex items-center gap-1"
             >
               <Clock size={13} />
               <span>Open Tatkal Live Countdown Desk</span>
@@ -272,15 +272,15 @@ export default function Home({ toast }) {
 
           {/* High-Traffic Corridors Quick Buttons */}
           <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-gray-100 text-xs">
-            <span className="text-gray-500 font-medium">Frequent Routes:</span>
+            <span className="text-gray-500 font-semibold text-[11px] uppercase tracking-wide">Popular Routes:</span>
             {popularCorridors.map((c) => (
               <button
                 key={c.label}
                 type="button"
                 onClick={() => handleQuickRoute(c)}
-                className="px-2.5 py-1 rounded border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-medium transition"
+                className="px-2.5 py-1 rounded-md border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 font-medium transition text-xs flex items-center gap-1 cursor-pointer"
               >
-                {c.label}
+                <span>{c.label}</span>
               </button>
             ))}
           </div>
@@ -288,11 +288,11 @@ export default function Home({ toast }) {
         </div>
       </section>
 
-      {/* 2. WORKSPACE CONTENT (Clean flat cards matching reference-ui) */}
-      <main className="max-w-6xl mx-auto px-4 py-8 space-y-6">
+      {/* 2. WORKSPACE CONTENT (Clean flat cards matching ConfirmTkt / redBus) */}
+      <main className="max-w-5xl mx-auto px-4 py-8 space-y-6">
 
         {/* How Route Recovery Works in 3 Steps */}
-        <div className="bg-white border border-gray-200 rounded-lg p-5">
+        <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-xs">
           <div className="pb-3 border-b border-gray-100 mb-4">
             <h2 className="text-[14px] font-bold text-gray-900 uppercase tracking-wide">
               How Route Recovery Works in 3 Steps
@@ -303,24 +303,24 @@ export default function Home({ toast }) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-3.5 rounded border border-gray-100 bg-gray-50/60">
-              <span className="w-6 h-6 rounded bg-[#15803D] text-white flex items-center justify-center font-bold text-xs mb-2">1</span>
+            <div className="p-3.5 rounded-lg border border-gray-100 bg-gray-50/70">
+              <span className="w-6 h-6 rounded bg-[#168A47] text-white flex items-center justify-center font-bold text-xs mb-2">1</span>
               <h3 className="text-[13px] font-bold text-gray-900 mb-1">Check Live Seat & Waitlist</h3>
               <p className="text-[12px] text-gray-600 leading-relaxed">
                 Enter your travel stations. The system queries direct trains, buses, and flights across all operators.
               </p>
             </div>
 
-            <div className="p-3.5 rounded border border-gray-100 bg-gray-50/60">
-              <span className="w-6 h-6 rounded bg-[#15803D] text-white flex items-center justify-center font-bold text-xs mb-2">2</span>
+            <div className="p-3.5 rounded-lg border border-gray-100 bg-gray-50/70">
+              <span className="w-6 h-6 rounded bg-[#168A47] text-white flex items-center justify-center font-bold text-xs mb-2">2</span>
               <h3 className="text-[13px] font-bold text-gray-900 mb-1">Bypass Waitlists via Hubs</h3>
               <p className="text-[12px] text-gray-600 leading-relaxed">
                 If direct tickets are waitlisted, our engine finds 1-transfer split routes via Top 25 junction hubs with verified layovers.
               </p>
             </div>
 
-            <div className="p-3.5 rounded border border-gray-100 bg-gray-50/60">
-              <span className="w-6 h-6 rounded bg-[#15803D] text-white flex items-center justify-center font-bold text-xs mb-2">3</span>
+            <div className="p-3.5 rounded-lg border border-gray-100 bg-gray-50/70">
+              <span className="w-6 h-6 rounded bg-[#168A47] text-white flex items-center justify-center font-bold text-xs mb-2">3</span>
               <h3 className="text-[13px] font-bold text-gray-900 mb-1">Book with Clear Proof</h3>
               <p className="text-[12px] text-gray-600 leading-relaxed">
                 Compare Budget, Balanced, and Fastest tiers. Tap direct pre-filled deep links to book officially on verified portals.
@@ -330,7 +330,7 @@ export default function Home({ toast }) {
         </div>
 
         {/* Direct Route Unavailable Explainer */}
-        <div className="bg-white border border-gray-200 rounded-lg p-5">
+        <div className="bg-white border border-gray-200 rounded-lg p-5 shadow-xs">
           <div className="pb-3 border-b border-gray-100 mb-4">
             <h2 className="text-[14px] font-bold text-gray-900 uppercase tracking-wide">
               Direct route unavailable? Here is what TravelMate builds for you
@@ -341,8 +341,8 @@ export default function Home({ toast }) {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="border border-gray-200 rounded-md p-4 bg-white hover:border-gray-300 transition">
-              <div className="flex items-center gap-1.5 text-[#15803D] font-bold text-[13px] mb-1.5">
+            <div className="border border-gray-200 rounded-lg p-4 bg-white hover:border-gray-300 transition">
+              <div className="flex items-center gap-1.5 text-[#168A47] font-bold text-[13px] mb-1.5">
                 <TrainFront size={16} />
                 <span>Train + Train</span>
               </div>
@@ -352,7 +352,7 @@ export default function Home({ toast }) {
               </p>
             </div>
 
-            <div className="border border-gray-200 rounded-md p-4 bg-white hover:border-gray-300 transition">
+            <div className="border border-gray-200 rounded-lg p-4 bg-white hover:border-gray-300 transition">
               <div className="flex items-center gap-1.5 text-amber-700 font-bold text-[13px] mb-1.5">
                 <BusFront size={16} />
                 <span>Train + AC Bus</span>
@@ -363,7 +363,7 @@ export default function Home({ toast }) {
               </p>
             </div>
 
-            <div className="border border-gray-200 rounded-md p-4 bg-white hover:border-gray-300 transition">
+            <div className="border border-gray-200 rounded-lg p-4 bg-white hover:border-gray-300 transition">
               <div className="flex items-center gap-1.5 text-blue-700 font-bold text-[13px] mb-1.5">
                 <Plane size={16} />
                 <span>Train + Flight</span>
@@ -377,9 +377,9 @@ export default function Home({ toast }) {
         </div>
 
         {/* Data Honesty Disclosure */}
-        <div className="bg-white border border-gray-200 rounded-md p-3.5 flex flex-wrap items-center justify-between gap-3 text-[12px] text-gray-500">
+        <div className="bg-white border border-gray-200 rounded-lg p-3.5 flex flex-wrap items-center justify-between gap-3 text-[12px] text-gray-500 shadow-xs">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={15} className="text-[#15803D] shrink-0" />
+            <CheckCircle2 size={15} className="text-[#168A47] shrink-0" />
             <span>Official IR timetable data as of October 2026 and live feeds • No scraping • Zero credentials collected</span>
           </div>
           <div className="flex items-center gap-3 font-medium text-gray-600">

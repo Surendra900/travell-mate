@@ -102,11 +102,11 @@ export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
   }
 
   return (
-    <div className="w-full mb-6">
+    <div className="w-full">
       <form onSubmit={handleParse} className="relative">
-        <div className="flex items-center gap-2 p-1.5 rounded-2xl border border-sky-200 bg-sky-50/60 shadow-sm focus-within:border-sky-500 focus-within:ring-2 focus-within:ring-sky-500/20 transition">
-          <div className="pl-3 text-sky-700 shrink-0">
-            <Sparkles size={18} />
+        <div className="flex items-center gap-2 p-1.5 rounded-lg border border-gray-200 bg-gray-50/80 focus-within:bg-white focus-within:border-[#168A47] focus-within:ring-1 focus-within:ring-[#168A47] transition">
+          <div className="pl-2.5 text-[#168A47] shrink-0">
+            <Sparkles size={16} />
           </div>
           <input
             type="text"
@@ -114,21 +114,21 @@ export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
             onChange={(e) => setQuery(e.target.value)}
             data-testid="ai-query-input"
             placeholder="Type in plain words: e.g. 'Tomorrow morning train from Delhi to Patna for 2 passengers'"
-            className="w-full bg-transparent text-sm text-slate-900 placeholder:text-slate-500 font-medium focus:outline-none py-2 px-1"
+            className="w-full bg-transparent text-[13px] text-gray-900 placeholder:text-gray-400 font-medium focus:outline-none py-1.5 px-1"
           />
           <button
             type="button"
             onClick={handleVoiceInput}
             aria-label="Voice input query"
-            className={`p-2 rounded-lg transition ${isListening ? 'bg-red-500 text-white animate-pulse' : 'text-slate-500 hover:text-sky-700 hover:bg-sky-100'}`}
+            className={`p-1.5 rounded transition cursor-pointer ${isListening ? 'bg-red-500 text-white animate-pulse' : 'text-gray-500 hover:text-[#168A47] hover:bg-gray-100'}`}
           >
-            <Mic size={16} />
+            <Mic size={15} />
           </button>
           <button
             type="submit"
             disabled={loading || !query.trim()}
             data-testid="ai-parse-btn"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 disabled:opacity-50 text-white text-xs font-bold transition shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-[#168A47] hover:bg-[#12733B] disabled:opacity-50 text-white text-xs font-semibold transition shrink-0 cursor-pointer"
           >
             {loading ? <LoaderCircle size={14} className="animate-spin" /> : <span>Parse</span>}
           </button>
@@ -137,60 +137,60 @@ export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
 
       {/* "I understood: ..." with editable chips per Section 7.a */}
       {parsedData && (
-        <div data-testid="ai-understood-banner" className="mt-3 p-4 rounded-2xl border border-sky-300 bg-white shadow-sm animate-in fade-in">
-          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+        <div data-testid="ai-understood-banner" className="mt-3 p-3.5 rounded-lg border border-gray-200 bg-white shadow-xs animate-in fade-in">
+          <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-gray-100">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center">
-                <Check size={14} />
+              <span className="w-5 h-5 rounded bg-[#EDF7F0] text-[#168A47] flex items-center justify-center font-bold">
+                <Check size={13} />
               </span>
-              <span className="text-xs font-black uppercase tracking-wider text-slate-800">
+              <span className="text-xs font-bold uppercase tracking-wide text-gray-800">
                 I understood:
               </span>
             </div>
             <button
               type="button"
               onClick={() => setParsedData(null)}
-              className="text-slate-400 hover:text-slate-600 p-1 rounded-lg"
+              className="text-gray-400 hover:text-gray-600 p-1 rounded"
               aria-label="Dismiss parsed chips"
             >
               <X size={14} />
             </button>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <div data-testid="chip-origin" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-sky-200 bg-sky-50 text-xs font-bold text-sky-950">
-              <span className="text-slate-500 font-normal">From:</span>
-              <span>{parsedData.origin}</span>
+          <div className="mt-2.5 flex flex-wrap items-center gap-2">
+            <div data-testid="chip-origin" className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-gray-200 bg-gray-50 text-xs font-medium text-gray-800">
+              <span className="text-gray-500 font-normal">From:</span>
+              <span className="font-semibold">{parsedData.origin}</span>
             </div>
 
-            <div data-testid="chip-destination" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-sky-200 bg-sky-50 text-xs font-bold text-sky-950">
-              <span className="text-slate-500 font-normal">To:</span>
-              <span>{parsedData.destination}</span>
+            <div data-testid="chip-destination" className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-gray-200 bg-gray-50 text-xs font-medium text-gray-800">
+              <span className="text-gray-500 font-normal">To:</span>
+              <span className="font-semibold">{parsedData.destination}</span>
             </div>
 
             {parsedData.date && (
-              <div data-testid="chip-date" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-900">
-                <span className="text-slate-500 font-normal">Date:</span>
-                <span>{parsedData.date}</span>
+              <div data-testid="chip-date" className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-gray-200 bg-gray-50 text-xs font-medium text-gray-800">
+                <span className="text-gray-500 font-normal">Date:</span>
+                <span className="font-semibold">{parsedData.date}</span>
               </div>
             )}
 
-            <div data-testid="chip-mode" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-900">
-              <span className="text-slate-500 font-normal">Mode:</span>
-              <span>{parsedData.modePreferences || 'Any'}</span>
+            <div data-testid="chip-mode" className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-gray-200 bg-gray-50 text-xs font-medium text-gray-800">
+              <span className="text-gray-500 font-normal">Mode:</span>
+              <span className="font-semibold">{parsedData.modePreferences || 'Any'}</span>
             </div>
 
-            <div data-testid="chip-passengers" className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs font-bold text-slate-900">
-              <span className="text-slate-500 font-normal">Passengers:</span>
-              <span>{parsedData.passengers || 1}</span>
+            <div data-testid="chip-passengers" className="inline-flex items-center gap-1 px-2.5 py-1 rounded border border-gray-200 bg-gray-50 text-xs font-medium text-gray-800">
+              <span className="text-gray-500 font-normal">Passengers:</span>
+              <span className="font-semibold">{parsedData.passengers || 1}</span>
             </div>
           </div>
 
-          <div className="mt-3.5 pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+          <div className="mt-3 pt-2.5 border-t border-gray-100 flex items-center justify-end gap-2">
             <button
               type="button"
               onClick={() => setParsedData(null)}
-              className="px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:bg-slate-100 transition"
+              className="px-3 py-1 rounded text-xs font-medium text-gray-600 hover:bg-gray-50 transition"
             >
               Cancel
             </button>
@@ -198,10 +198,10 @@ export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
               type="button"
               onClick={handleApply}
               data-testid="apply-ai-chips-btn"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-sky-700 hover:bg-sky-800 text-white text-xs font-extrabold shadow-sm transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#168A47] hover:bg-[#12733B] text-white text-xs font-semibold shadow-xs transition"
             >
               <span>Apply to Form</span>
-              <ArrowRight size={14} />
+              <ArrowRight size={13} />
             </button>
           </div>
         </div>
