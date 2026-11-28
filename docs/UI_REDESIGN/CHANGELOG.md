@@ -36,7 +36,28 @@ For every individual screen redesigned:
   - \`node --test tests/transport-upgrade/*.test.mjs\` -> 136 passing tests.
   - \`npm.cmd run audit\` -> 901 project files checked; 0 violations.
   - \`npm.cmd run build\` -> Vite v8.4.0 built in 6.80s; 0 errors.
-- **Status:** **PENDING USER APPROVAL (Awaiting explicit \`Proceed\`)**
+- **Status:** **APPROVED & EXECUTED**
+
+---
+
+### Entry 1: Step 1 Global Tokens, Foundation & Navigation (Commit: 28ca163)
+- **Files Modified:**
+  - `tailwind.config.js`
+  - `src/index.css`
+  - `src/components/Navbar.jsx`
+  - `src/components/Footer.jsx`
+  - `src/components/AccountMenu.jsx`
+- **Visual Changes Applied:**
+  - Standardized primary color to `#168A47` (ConfirmTkt / redBus utility green) across Tailwind tokens, CSS variables, inputs, buttons, and badges.
+  - Redesigned `Navbar.jsx`: Clean sticky header, high-contrast brand badge, crisp active tab underline, offline readiness indicator, accessible touch targets (48px) in mobile drawer.
+  - Redesigned `Footer.jsx`: Clean 4-column structured typography, accessible contrast, preserved all test IDs and compliance links.
+  - Redesigned `AccountMenu.jsx`: Standardized `#168A47` icons and solid white button states.
+- **Behavior Preserved:**
+  - 100% preservation of all navigation links, auth states, event handlers, test IDs (`data-testid="navbar-demo-tour-btn"`, `data-testid="navbar-voice-gate-btn"`, `data-testid="navbar-signin-btn"`, `data-testid="app-footer"`, etc.).
+- **Verification Proof:**
+  - `npm run build`: Production bundle built cleanly in 2.79s.
+  - `node --test tests/transport-upgrade/*.test.mjs`: 136 tests passing (100%).
+  - Zero console errors or layout regressions.
 
 ---
 
