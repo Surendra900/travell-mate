@@ -107,10 +107,10 @@ export default function AnalyzeJourney({ toast }) {
             })}
           </div>
 
-          <div className="mt-6 flex items-center gap-2 rounded-md border border-gray-300 bg-white p-1.5 focus-within:border-[#15803D] focus-within:ring-1 focus-within:ring-[#15803D] shadow-xs">
+          <div className="mt-6 flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-md border border-gray-300 bg-white p-1.5 focus-within:border-[#15803D] focus-within:ring-1 focus-within:ring-[#15803D] shadow-xs">
             <MessageCircle size={18} className="text-gray-400 shrink-0 ml-2" />
             <input
-              className="flex-1 bg-transparent text-gray-900 text-sm placeholder-gray-400 focus:outline-none min-h-[40px] px-2"
+              className="flex-1 bg-transparent text-gray-900 text-base placeholder-gray-400 focus:outline-none min-h-[44px] px-2"
               aria-label="Ask TravelMate"
               placeholder="Ask about destinations, trains, buses, flights or language..."
               value={queryInput}
@@ -123,7 +123,7 @@ export default function AnalyzeJourney({ toast }) {
             />
             <button
               type="button"
-              className="flex items-center justify-center min-w-[40px] h-10 rounded-md bg-[#15803D] hover:bg-[#12733B] text-white shrink-0 transition-colors shadow-xs"
+              className="flex items-center justify-center min-w-[44px] min-h-[44px] rounded-md bg-[#15803D] hover:bg-[#12733B] text-white shrink-0 transition-colors shadow-xs"
               onClick={() => {
                 if (queryInput.trim()) {
                   navigate(`/planner?query=${encodeURIComponent(queryInput.trim())}`)

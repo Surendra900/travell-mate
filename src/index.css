@@ -207,13 +207,23 @@ body {
   border: 1px solid #D1D5DB;
   background-color: #FFFFFF;
   color: #1F2937;
-  font-size: 14px;
+  font-size: 16px;
   outline: none;
   transition: border-color 0.15s ease-in-out;
 }
 
+/* Base Select & Form Controls Accessibility */
+select,
+.language-control,
+.language-control select {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: 16px;
+}
+
 /* Mobile Touch Targets & iOS Safari Auto-Zoom Prevention */
 @media screen and (max-width: 768px) {
+  input,
   input[type="text"],
   input[type="email"],
   input[type="password"],
@@ -221,7 +231,8 @@ body {
   input[type="number"],
   input[type="date"],
   select,
-  textarea {
+  textarea,
+  .input {
     font-size: 16px !important;
   }
 }

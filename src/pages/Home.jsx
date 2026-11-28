@@ -189,21 +189,21 @@ export default function Home({ toast }) {
                   value={date}
                   min={localDateIso()}
                   onChange={(e) => setDate(e.target.value)}
-                  className="w-full text-[14px] font-semibold text-gray-900 outline-none mt-0.5 bg-transparent tabular"
+                  className="w-full text-[16px] sm:text-[14px] font-semibold text-gray-900 outline-none mt-0.5 bg-transparent tabular min-h-[44px]"
                 />
               </div>
-              <div className="flex gap-1 shrink-0 pt-3">
+              <div className="flex flex-wrap sm:flex-nowrap gap-1 shrink-0 pt-1 sm:pt-3">
                 <button
                   type="button"
                   onClick={() => setDateOffset(0)}
-                  className="px-2 py-1 text-[11px] font-medium border border-gray-200 rounded bg-gray-50 hover:bg-gray-100 text-gray-700"
+                  className="px-2 py-1 text-[11px] font-medium border border-gray-200 rounded bg-gray-50 hover:bg-gray-100 text-gray-700 min-h-[36px] min-w-[44px]"
                 >
                   Today
                 </button>
                 <button
                   type="button"
                   onClick={() => setDateOffset(1)}
-                  className="px-2 py-1 text-[11px] font-medium border border-gray-200 rounded bg-gray-50 hover:bg-gray-100 text-gray-700"
+                  className="px-2 py-1 text-[11px] font-medium border border-gray-200 rounded bg-gray-50 hover:bg-gray-100 text-gray-700 min-h-[36px] min-w-[44px]"
                 >
                   Tmrw
                 </button>

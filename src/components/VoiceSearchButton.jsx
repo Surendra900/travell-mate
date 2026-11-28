@@ -372,7 +372,8 @@ export default function VoiceSearchButton({ onSearch, language = 'en' }) {
               <label className="text-xs font-bold text-gray-700" htmlFor="voice-search-fallback">Type route search</label>
               <input
                 id="voice-search-fallback"
-                className="input"
+                type="text"
+                className="input text-base min-h-[44px]"
                 value={typedSearch}
                 onChange={(event) => setTypedSearch(event.target.value)}
                 onKeyDown={(event) => event.key === 'Enter' && submit(typedSearch)}
