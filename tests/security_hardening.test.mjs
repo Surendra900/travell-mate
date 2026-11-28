@@ -344,4 +344,34 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       assert.strictEqual(res2.data.routes[0].id, 'train-12345')
     })
   })
+
+  describe('14: Zero error handling (Global serverless error boundary)', () => {
+    it('withApiErrorBoundary intercepts uncaught exceptions and returns safe 500 JSON without stack traces', async () => {
+      const { withApiErrorBoundary } = await import('../api/_security.js')
+      let statusCode = null
+      let jsonPayload = null
+
+      const res = {
+        setHeader: () => {},
+        status: (code) => {
+          statusCode = code
+          return { json: (data) => { jsonPayload = data } }
+        }
+      }
+
+      const buggyHandler = async () => {
+        throw new Error('Fatal database connection error at /internal/secrets/db.sock')
+      }
+
+      const wrapped = withApiErrorBoundary(buggyHandler)
+      await wrapped({}, res)
+
+      assert.strictEqual(statusCode, 500)
+      assert.strictEqual(jsonPayload?.ok, false)
+      assert.strictEqual(jsonPayload?.error, 'INTERNAL_SERVER_ERROR')
+      assert.strictEqual(jsonPayload?.message, 'An unexpected internal error occurred. Please try again later.')
+      assert.strictEqual(jsonPayload?.stack, undefined, 'Must never leak stack trace in response')
+      assert.ok(!JSON.stringify(jsonPayload).includes('/internal/secrets/db.sock'), 'Must not leak file paths')
+    })
+  })
 })

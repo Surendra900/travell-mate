@@ -433,3 +433,26 @@ export function providerStatus(error) {
   if (error?.code === 'PROVIDER_TIMEOUT') return 504
   return 502
 }
+
+export function withApiErrorBoundary(handler) {
+  return async function wrappedHandler(req, res) {
+    try {
+      return await handler(req, res)
+    } catch (error) {
+      const isClientError = error?.status >= 400 && error?.status < 500
+      const status = error?.status || 500
+      const code = error?.code || (isClientError ? 'CLIENT_ERROR' : 'INTERNAL_SERVER_ERROR')
+      const message = isClientError
+        ? (error?.message || 'Invalid request.')
+        : 'An unexpected internal error occurred. Please try again later.'
+
+      setApiHeaders(res)
+      return res.status(status).json({
+        ok: false,
+        mode: 'error',
+        error: code,
+        message
+      })
+    }
+  }
+}
