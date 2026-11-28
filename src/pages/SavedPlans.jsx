@@ -359,7 +359,7 @@ export default function SavedPlans({ toast }) {
         {/* Detailed Plans & Automatic PNR status */}
         {plans.length > 0 && (
           <section className="space-y-4">
-            <h2 className="text-xl font-black text-slate-950">Trip Roster & PNR Status</h2>
+            <h2 className="text-xl font-bold text-gray-900">Trip Roster & PNR Status</h2>
             <div className="grid gap-3">
               {plans.map((plan) => {
                 const score = plan.planQualityScore || calculatePlanQualityScore(plan)
@@ -371,23 +371,23 @@ export default function SavedPlans({ toast }) {
                 return (
                   <article
                     key={plan.id}
-                    className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
+                    className="bg-white rounded-lg border border-gray-200 p-4 sm:p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-gray-300 transition"
                   >
                     <div className="flex items-start gap-4">
-                      <div className="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <div className="w-10 h-10 rounded-lg bg-[#F4F5F7] text-gray-700 border border-gray-200 flex items-center justify-center flex-shrink-0 mt-0.5">
                         <ModeIcon size={18} />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold text-sky-700">{plan.transportMode}</span>
-                          <span className="text-xs text-slate-400">·</span>
-                          <span className="text-xs font-medium text-slate-500">{plan.date}</span>
+                          <span className="text-xs text-gray-400">·</span>
+                          <span className="text-xs font-medium text-gray-500">{plan.date}</span>
                         </div>
-                        <h4 className="text-base font-bold text-slate-900 mt-0.5">
+                        <h4 className="text-base font-bold text-gray-900 mt-0.5">
                           {serviceValue(service, 'serviceName', 'service', 'trainName', 'name', 'operator') ||
                             'Custom Route Plan'}
                         </h4>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-gray-500">
                           {plan.from} to {plan.to} · {planVerdict(score)} (Score: {score}/100)
                         </p>
                       </div>
@@ -395,10 +395,10 @@ export default function SavedPlans({ toast }) {
 
                     <div className="flex flex-wrap items-center gap-2 self-end md:self-center">
                       <div className="text-right mr-3">
-                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider block">
+                        <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
                           Automatic PNR status
                         </span>
-                        <strong className="text-xs font-bold text-slate-800">
+                        <strong className="text-xs font-bold text-gray-800">
                           {pnr ? `PNR ${pnr}` : 'Direct Provider'}
                         </strong>
                       </div>
@@ -407,16 +407,16 @@ export default function SavedPlans({ toast }) {
                         type="button"
                         data-testid={`detail-pass-${plan.id}`}
                         onClick={() => setPassPlan(plan)}
-                        className="btn-soft h-9 px-3 text-xs font-bold flex items-center gap-1.5"
+                        className="h-9 px-3 text-xs font-semibold rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 flex items-center gap-1.5 shadow-xs transition"
                       >
-                        <ShieldCheck size={14} className="text-emerald-600" />
+                        <ShieldCheck size={14} className="text-[#12733B]" />
                         <span>Pass</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => remove(plan.id)}
-                        className="btn-soft h-9 px-2.5 text-xs text-red-600 hover:bg-red-50 hover:border-red-200"
+                        className="h-9 px-2.5 text-xs rounded-lg border border-gray-300 bg-white hover:bg-red-50 text-red-600 hover:border-red-200 shadow-xs transition"
                         title="Delete saved plan"
                       >
                         <Trash2 size={14} />

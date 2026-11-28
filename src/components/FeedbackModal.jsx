@@ -56,7 +56,7 @@ export default function FeedbackModal({ open, onClose, toast }) {
         </button>
 
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded bg-[#15803D] text-white">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#168A47] text-white">
             <MessageSquare size={17} />
           </div>
           <div>
@@ -71,7 +71,7 @@ export default function FeedbackModal({ open, onClose, toast }) {
 
         {submitted ? (
           <div className="mt-6 py-6 text-center" role="status" aria-live="polite" data-testid="feedback-success-state">
-            <CheckCircle2 size={40} className="mx-auto text-[#137333]" />
+            <CheckCircle2 size={40} className="mx-auto text-[#12733B]" />
             <h3 className="mt-2.5 text-base font-bold text-gray-900">Feedback Received</h3>
             <p className="mt-1 text-xs text-gray-600">Your insights help keep junction transfer slack realistic.</p>
           </div>
@@ -110,7 +110,7 @@ export default function FeedbackModal({ open, onClose, toast }) {
                 id="feedback-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full rounded border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 font-medium focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D] outline-none"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs text-gray-900 font-medium focus:border-[#168A47] focus:ring-1 focus:ring-[#168A47] outline-none"
               >
                 <option value="route_accuracy">Route & Junction Accuracy</option>
                 <option value="timing">Transfer Buffer Slack</option>
@@ -131,11 +131,11 @@ export default function FeedbackModal({ open, onClose, toast }) {
                 value={comments}
                 onChange={(e) => setComments(e.target.value)}
                 placeholder="Share how your route worked, or if any transfer buffer was too tight..."
-                className="w-full rounded border border-gray-300 bg-white p-2.5 text-xs text-gray-900 placeholder-gray-400 focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D] outline-none"
+                className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-xs text-gray-900 placeholder-gray-400 focus:border-[#168A47] focus:ring-1 focus:ring-[#168A47] outline-none"
               />
             </div>
 
-            <div className="flex items-center gap-2 rounded border border-[#C6E8D1] bg-[#EDF7F0] p-2.5 text-xs text-[#137333]">
+            <div className="flex items-center gap-2 rounded-lg border border-[#C6E8D1] bg-[#EDF7F0] p-2.5 text-xs text-[#12733B]">
               <ShieldCheck size={14} className="shrink-0" />
               <span>DPDP 2023 Compliant: Strictly zero identity or phone numbers collected.</span>
             </div>
@@ -144,14 +144,14 @@ export default function FeedbackModal({ open, onClose, toast }) {
               <button
                 type="button"
                 onClick={onClose}
-                className="rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition"
+                className="rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-xs"
               >
                 Cancel
               </button>
               <button
                 type="submit"
                 data-testid="submit-feedback-btn"
-                className="rounded bg-[#15803D] hover:bg-[#12733B] px-4 py-1.5 text-xs font-semibold text-white transition"
+                className="rounded-lg bg-[#168A47] hover:bg-[#12733B] px-4 py-1.5 text-xs font-bold text-white transition shadow-xs"
               >
                 Submit Feedback
               </button>

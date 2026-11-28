@@ -64,11 +64,11 @@ export default function DpdpPrivacyModal({ open, onClose, toast }) {
 
         {/* Header */}
         <div className="flex items-center gap-2.5">
-          <div className="flex h-8 w-8 items-center justify-center rounded bg-[#15803D] text-white">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#168A47] text-white">
             <ShieldCheck size={18} />
           </div>
           <div>
-            <span className="inline-flex items-center gap-1 rounded bg-[#EDF7F0] border border-[#C6E8D1] px-2 py-0.5 text-[10px] font-bold text-[#137333]">
+            <span className="inline-flex items-center gap-1 rounded bg-[#EDF7F0] border border-[#C6E8D1] px-2 py-0.5 text-[10px] font-bold text-[#12733B]">
               India DPDP Act 2023 Compliant
             </span>
             <h2 id="dpdp-modal-title" className="text-base font-bold text-gray-900 mt-0.5">
@@ -78,7 +78,7 @@ export default function DpdpPrivacyModal({ open, onClose, toast }) {
         </div>
 
         {/* Fiduciary Notice */}
-        <div className="mt-3.5 rounded border border-gray-200 bg-gray-50 p-3 text-xs text-gray-600 leading-relaxed">
+        <div className="mt-3.5 rounded-lg border border-gray-200 bg-[#F4F5F7] p-3 text-xs text-gray-600 leading-relaxed">
           <p className="font-bold text-gray-900">Data Fiduciary Transparency:</p>
           <p className="mt-1">
             TravelMate AI operates on a <strong className="text-gray-900">Zero-Knowledge Architecture</strong>. Your itineraries, passes, and encryption keys are stored exclusively on your device in IndexedDB. No personal documents or location histories are uploaded or sold.
@@ -92,9 +92,9 @@ export default function DpdpPrivacyModal({ open, onClose, toast }) {
           </h3>
 
           {/* Essential Storage */}
-          <div className="flex items-start justify-between rounded border border-gray-200 bg-white p-3">
+          <div className="flex items-start justify-between rounded-lg border border-gray-200 bg-white p-3 shadow-xs">
             <div className="flex items-start gap-2.5">
-              <Database size={16} className="mt-0.5 text-[#15803D] shrink-0" />
+              <Database size={16} className="mt-0.5 text-[#168A47] shrink-0" />
               <div>
                 <p className="text-xs font-bold text-gray-900">Essential Local Storage (Mandatory)</p>
                 <p className="text-[11px] text-gray-500">
@@ -108,7 +108,7 @@ export default function DpdpPrivacyModal({ open, onClose, toast }) {
           </div>
 
           {/* Emergency GPS Telemetry */}
-          <div className="flex items-start justify-between rounded border border-gray-200 bg-white p-3">
+          <div className="flex items-start justify-between rounded-lg border border-gray-200 bg-white p-3 shadow-xs">
             <div className="flex items-start gap-2.5">
               <ShieldAlert size={16} className="mt-0.5 text-amber-600 shrink-0" />
               <div>
@@ -123,16 +123,16 @@ export default function DpdpPrivacyModal({ open, onClose, toast }) {
               role="switch"
               aria-checked={consent.emergency_telemetry}
               onClick={() => handleToggle('emergency_telemetry')}
-              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${consent.emergency_telemetry ? 'bg-[#15803D]' : 'bg-gray-300'}`}
+              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${consent.emergency_telemetry ? 'bg-[#168A47]' : 'bg-gray-300'}`}
             >
               <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${consent.emergency_telemetry ? 'translate-x-4' : 'translate-x-0'}`} />
             </button>
           </div>
 
           {/* Multilingual AI */}
-          <div className="flex items-start justify-between rounded border border-gray-200 bg-white p-3">
+          <div className="flex items-start justify-between rounded-lg border border-gray-200 bg-white p-3 shadow-xs">
             <div className="flex items-start gap-2.5">
-              <Globe size={16} className="mt-0.5 text-[#15803D] shrink-0" />
+              <Globe size={16} className="mt-0.5 text-[#168A47] shrink-0" />
               <div>
                 <p className="text-xs font-bold text-gray-900">SambaNova AI Translation</p>
                 <p className="text-[11px] text-gray-500">
@@ -145,16 +145,16 @@ export default function DpdpPrivacyModal({ open, onClose, toast }) {
               role="switch"
               aria-checked={consent.ai_translation}
               onClick={() => handleToggle('ai_translation')}
-              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${consent.ai_translation ? 'bg-[#15803D]' : 'bg-gray-300'}`}
+              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${consent.ai_translation ? 'bg-[#168A47]' : 'bg-gray-300'}`}
             >
               <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${consent.ai_translation ? 'translate-x-4' : 'translate-x-0'}`} />
             </button>
           </div>
 
           {/* Voice Processing */}
-          <div className="flex items-start justify-between rounded border border-gray-200 bg-white p-3">
+          <div className="flex items-start justify-between rounded-lg border border-gray-200 bg-white p-3 shadow-xs">
             <div className="flex items-start gap-2.5">
-              <Mic size={16} className="mt-0.5 text-[#15803D] shrink-0" />
+              <Mic size={16} className="mt-0.5 text-[#168A47] shrink-0" />
               <div>
                 <p className="text-xs font-bold text-gray-900">In-Browser Speech Processing</p>
                 <p className="text-[11px] text-gray-500">
@@ -167,7 +167,7 @@ export default function DpdpPrivacyModal({ open, onClose, toast }) {
               role="switch"
               aria-checked={consent.voice_processing}
               onClick={() => handleToggle('voice_processing')}
-              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${consent.voice_processing ? 'bg-[#15803D]' : 'bg-gray-300'}`}
+              className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${consent.voice_processing ? 'bg-[#168A47]' : 'bg-gray-300'}`}
             >
               <span className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${consent.voice_processing ? 'translate-x-4' : 'translate-x-0'}`} />
             </button>
@@ -175,7 +175,7 @@ export default function DpdpPrivacyModal({ open, onClose, toast }) {
         </div>
 
         {/* Right to Erasure */}
-        <div className="mt-4 rounded border border-red-200 bg-red-50 p-3">
+        <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-3.5">
           <div className="flex items-center gap-2 text-xs font-bold text-red-800">
             <Trash2 size={14} /> Right to Erasure (DPDP Act Sec. 12)
           </div>
@@ -187,7 +187,7 @@ export default function DpdpPrivacyModal({ open, onClose, toast }) {
             data-testid="dpdp-erase-all-button"
             disabled={purging}
             onClick={handleEraseAllData}
-            className="mt-2.5 inline-flex items-center gap-1.5 rounded border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 transition"
+            className="mt-2.5 inline-flex items-center gap-1.5 rounded-lg border border-red-300 bg-white px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-50 transition shadow-xs"
           >
             <Trash2 size={13} /> {purging ? 'Erasing...' : 'Erase All My Data & Reset App'}
           </button>
@@ -199,7 +199,7 @@ export default function DpdpPrivacyModal({ open, onClose, toast }) {
             type="button"
             data-testid="dpdp-done-button"
             onClick={onClose}
-            className="rounded bg-[#15803D] hover:bg-[#12733B] px-4 py-1.5 text-xs font-semibold text-white transition"
+            className="rounded-lg bg-[#168A47] hover:bg-[#12733B] px-4 py-1.5 text-xs font-bold text-white transition shadow-xs"
           >
             Done
           </button>

@@ -608,7 +608,7 @@ export default function LiveResultsPanel({
                 ) : null}
 
                 <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-xs text-gray-600">
-                  <b className="text-gray-900">Official Portal Booking:</b> Choose one provider row and use "Book on Portal" to finalize your confirmed seat directly on the official operator portal.
+                  <b className="text-gray-900">Demo-booking notice:</b> Choose one provider row and use "Book on Portal" or start demo booking to attach that exact provider result to the saved plan and offline view, then start the guided demo checkout when ready.
                 </div>
               </div>
             )}

@@ -25,7 +25,7 @@ function FormInput({ id, ...props }) {
   return (
     <input
       id={id}
-      className="w-full min-h-[40px] px-3 rounded-md border border-gray-300 bg-white text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D] transition"
+      className="w-full min-h-[40px] px-3 rounded-lg border border-gray-300 bg-white text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-[#168A47] focus:ring-1 focus:ring-[#168A47] transition shadow-xs"
       {...props}
     />
   )
@@ -84,7 +84,7 @@ export default function OnboardingModal({ toast, forceOpen = false, onClose }) {
         {/* Header */}
         <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-gray-200 bg-gray-50 shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded bg-[#15803D] text-white flex items-center justify-center shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-[#168A47] text-white flex items-center justify-center shrink-0">
               <UserRound size={16} />
             </div>
             <div>
@@ -174,7 +174,7 @@ export default function OnboardingModal({ toast, forceOpen = false, onClose }) {
             </div>
 
             <button
-              className="sm:col-span-2 inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-md bg-[#15803D] hover:bg-[#12733B] text-white font-semibold text-sm transition focus:outline-none focus:ring-2 focus:ring-[#15803D]/40 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="sm:col-span-2 inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-lg bg-[#168A47] hover:bg-[#12733B] text-white font-bold text-sm transition focus:outline-none focus:ring-2 focus:ring-[#168A47]/40 disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
               type="button"
               onClick={handleSave}
               disabled={!validProfile}
@@ -186,13 +186,13 @@ export default function OnboardingModal({ toast, forceOpen = false, onClose }) {
 
           {saved && (
             <div
-              className="mt-3.5 flex gap-2.5 p-3 rounded-md border border-[#C6E8D1] bg-[#EDF7F0]"
+              className="mt-3.5 flex gap-2.5 p-3 rounded-lg border border-[#C6E8D1] bg-[#EDF7F0]"
               role="status"
             >
-              <CheckCircle2 size={16} className="text-[#137333] shrink-0 mt-0.5" />
+              <CheckCircle2 size={16} className="text-[#12733B] shrink-0 mt-0.5" />
               <div>
-                <p className="font-semibold text-[#137333] text-xs">Local profile saved</p>
-                <p className="text-[11px] text-[#137333]/90 mt-0.5">No OTP or identity verification was performed.</p>
+                <p className="font-bold text-[#12733B] text-xs">Local profile saved</p>
+                <p className="text-[11px] text-[#12733B]/90 mt-0.5">No OTP or identity verification was performed.</p>
               </div>
             </div>
           )}

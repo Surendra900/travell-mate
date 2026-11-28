@@ -165,7 +165,7 @@ Verified on TravelMate: ${origin}/`
         {/* Header */}
         <div className="flex items-start justify-between border-b border-gray-200 pb-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-8 w-8 items-center justify-center rounded bg-[#15803D] text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#168A47] text-white">
               <Train size={18} />
             </span>
             <div>
@@ -180,7 +180,7 @@ Verified on TravelMate: ${origin}/`
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"
+            className="rounded-lg p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition"
             aria-label="Close modal"
           >
             <X size={18} />
@@ -202,7 +202,7 @@ Verified on TravelMate: ${origin}/`
                 value={pnrInput}
                 onChange={(e) => setPnrInput(e.target.value.replace(/\D/g, ''))}
                 placeholder="e.g. 4523819204"
-                className="w-full rounded border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm font-semibold text-gray-900 placeholder-gray-400 focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D] outline-none"
+                className="w-full rounded-lg border border-gray-300 bg-white py-2 pl-9 pr-3 text-sm font-semibold text-gray-900 placeholder-gray-400 focus:border-[#168A47] focus:ring-1 focus:ring-[#168A47] outline-none shadow-xs"
               />
             </div>
             <button
@@ -210,7 +210,7 @@ Verified on TravelMate: ${origin}/`
               data-testid="pnr-predict-btn"
               onClick={() => handleLookup()}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 rounded bg-[#15803D] hover:bg-[#12733B] px-4 py-2 text-xs font-semibold text-white transition disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#168A47] hover:bg-[#12733B] px-4 py-2 text-xs font-bold text-white transition disabled:opacity-50 shadow-xs"
             >
               <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
               {loading ? 'Checking…' : 'Estimate'}
@@ -229,9 +229,9 @@ Verified on TravelMate: ${origin}/`
                   setActiveData(preset)
                   setApiNotice('')
                 }}
-                className={`rounded px-2.5 py-1 text-[11px] font-medium transition border ${
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition border ${
                   activeData?.pnrNumber === preset.pnrNumber
-                    ? 'border-[#15803D] bg-[#EDF7F0] text-[#137333] font-semibold'
+                    ? 'border-[#168A47] bg-[#EDF7F0] text-[#12733B] font-bold'
                     : 'border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100'
                 }`}
               >
@@ -253,7 +253,7 @@ Verified on TravelMate: ${origin}/`
         {activeData && prediction && (
           <div className="mt-4 space-y-3.5">
             {/* Train & Journey Meta */}
-            <div className="rounded border border-gray-200 bg-gray-50/60 p-3.5">
+            <div className="rounded-lg border border-gray-200 bg-[#F4F5F7] p-3.5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <span className="text-[11px] font-medium text-gray-500 block">
@@ -278,7 +278,7 @@ Verified on TravelMate: ${origin}/`
             </div>
 
             {/* Estimated Confirmation Probability Gauge */}
-            <div className="rounded border border-gray-200 bg-white p-3.5">
+            <div className="rounded-lg border border-gray-200 bg-white p-3.5 shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="text-[11px] font-bold uppercase tracking-wide text-gray-500 block">
@@ -288,22 +288,22 @@ Verified on TravelMate: ${origin}/`
                     type="button"
                     data-testid="how-we-estimate-btn"
                     onClick={() => setShowHowWeEstimate(v => !v)}
-                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#15803D] hover:underline mt-0.5"
+                    className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#168A47] hover:underline mt-0.5"
                   >
                     <HelpCircle size={12} />
                     <span>{showHowWeEstimate ? 'Hide calculation details' : 'How we estimate'}</span>
                   </button>
                 </div>
-                <span data-testid="pnr-probability-display" className={`rounded px-2.5 py-0.5 text-xs font-bold ${prediction.badgeClass}`}>
+                <span data-testid="pnr-probability-display" className={`rounded-lg px-2.5 py-0.5 text-xs font-bold ${prediction.badgeClass}`}>
                   {prediction.label}
                 </span>
               </div>
 
               {/* Expandable "How We Estimate" Section */}
               {showHowWeEstimate && (
-                <div data-testid="pnr-estimation-disclaimer" className="mt-2.5 p-3 rounded border border-gray-200 bg-gray-50 text-xs text-gray-700 space-y-1.5">
+                <div data-testid="pnr-estimation-disclaimer" className="mt-2.5 p-3 rounded-lg border border-gray-200 bg-[#F4F5F7] text-xs text-gray-700 space-y-1.5">
                   <div className="font-bold flex items-center gap-1.5 text-gray-900">
-                    <Info size={13} className="text-[#15803D]" />
+                    <Info size={13} className="text-[#168A47]" />
                     <span>Documented Parametric Confirmation Model</span>
                   </div>
                   <p className="text-[11px] text-gray-600 leading-relaxed">
@@ -319,7 +319,7 @@ Verified on TravelMate: ${origin}/`
               <div className="mt-3">
                 <div className="flex items-center justify-between text-xs font-semibold text-gray-800 mb-1">
                   <span>Chance of Confirmed Berth:</span>
-                  <span className="tabular font-bold" style={{ color: prediction.color }}>{prediction.probability}%</span>
+                  <span className="tabular-nums font-bold" style={{ color: prediction.color }}>{prediction.probability}%</span>
                 </div>
                 <div className="h-2.5 w-full overflow-hidden rounded bg-gray-100">
                   <div
@@ -336,10 +336,10 @@ Verified on TravelMate: ${origin}/`
                 <b className="text-gray-900">Diagnostic Verdict:</b> {prediction.summary}
               </p>
 
-              <div className="mt-2 rounded bg-gray-50 p-2.5 space-y-1 text-xs">
+              <div className="mt-2 rounded-lg bg-[#F4F5F7] p-2.5 space-y-1 text-xs">
                 {prediction.insights.map((insight, idx) => (
                   <div key={idx} className="flex items-start gap-1.5 text-gray-600 text-[11px]">
-                    <span className="text-[#15803D]">•</span>
+                    <span className="text-[#168A47]">•</span>
                     <span>{insight}</span>
                   </div>
                 ))}
@@ -351,9 +351,9 @@ Verified on TravelMate: ${origin}/`
             </div>
 
             {/* Passenger Status Table */}
-            <div className="rounded border border-gray-200 bg-white p-3.5">
+            <div className="rounded-lg border border-gray-200 bg-white p-3.5 shadow-xs">
               <h4 className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-2 flex items-center gap-1.5">
-                <Users size={13} className="text-[#15803D]" />
+                <Users size={13} className="text-[#168A47]" />
                 Passenger Berth Allocation
               </h4>
               <div className="overflow-x-auto">
@@ -373,7 +373,7 @@ Verified on TravelMate: ${origin}/`
                         <td className="py-2">{psg.bookingStatus}</td>
                         <td className="py-2">
                           <span className={`font-semibold ${
-                            psg.currentStatus?.includes('CNF') ? 'text-[#137333]' :
+                            psg.currentStatus?.includes('CNF') ? 'text-[#12733B]' :
                             psg.currentStatus?.includes('RAC') ? 'text-blue-700' :
                             'text-amber-700'
                           }`}>
@@ -403,7 +403,7 @@ Verified on TravelMate: ${origin}/`
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="pnr-official-link"
-                  className="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition"
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-xs"
                 >
                   <ExternalLink size={12} />
                   Official IR Enquiry ↗
@@ -414,7 +414,7 @@ Verified on TravelMate: ${origin}/`
                   target="_blank"
                   rel="noopener noreferrer"
                   data-testid="pnr-confirmtkt-link"
-                  className="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition"
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-xs"
                 >
                   <ExternalLink size={12} />
                   ConfirmTkt ↗
@@ -423,7 +423,7 @@ Verified on TravelMate: ${origin}/`
                 <button
                   type="button"
                   onClick={handleShareWhatsApp}
-                  className="inline-flex items-center gap-1 rounded bg-[#EDF7F0] border border-[#C6E8D1] text-[#137333] px-2.5 py-1 text-xs font-semibold hover:bg-green-100 transition"
+                  className="inline-flex items-center gap-1 rounded-lg bg-[#EDF7F0] border border-[#C6E8D1] text-[#12733B] px-2.5 py-1 text-xs font-bold hover:bg-[#DDF0E4] transition shadow-xs"
                 >
                   <Share2 size={12} />
                   WhatsApp
@@ -432,9 +432,9 @@ Verified on TravelMate: ${origin}/`
                 <button
                   type="button"
                   onClick={handleCopy}
-                  className="inline-flex items-center gap-1 rounded border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition"
+                  className="inline-flex items-center gap-1 rounded-lg border border-gray-300 bg-white px-2.5 py-1 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition shadow-xs"
                 >
-                  {copied ? <CheckCircle2 size={12} className="text-[#137333]" /> : <Copy size={12} />}
+                  {copied ? <CheckCircle2 size={12} className="text-[#12733B]" /> : <Copy size={12} />}
                   {copied ? 'Copied' : 'Copy'}
                 </button>
               </div>
