@@ -61,6 +61,24 @@ For every individual screen redesigned:
 
 ---
 
+### Entry 2: Step 2 Home / Starting Search Screen (Commit: 59a7c48)
+- **Files Modified:**
+  - `src/pages/Home.jsx`
+  - `src/components/StationAutocomplete.jsx`
+  - `src/components/NaturalLanguageQueryInput.jsx`
+- **Visual Changes Applied:**
+  - Standardized Connected Single-Row Search Box with clean input fields, swap button, Today/Tmrw quick offset buttons, and bold `#168A47` SEARCH trigger.
+  - Redesigned `StationAutocomplete`: Clean `rounded-lg` borders, `#168A47` focus rings, high-visibility `#EDF7F0` highlight states, tabular station codes, and hub badges.
+  - Redesigned `NaturalLanguageQueryInput`: Clean neutral panel with `#168A47` parse trigger and structured "I understood" summary chips.
+  - Aligned page layout to `max-w-5xl mx-auto px-4` with structured 3-step route recovery explainer, multimodal combination cards, and data honesty disclosure.
+- **Behavior Preserved:**
+  - 100% preserved query parameters, station autocomplete events, keyboard navigation (Arrow keys, Enter, Escape), mode switching, PNR modal opening, voice inputs, and test IDs (`data-testid="home-search-btn"`, `data-testid="ai-parse-btn"`, `data-testid="ai-understood-banner"`, etc.).
+- **Verification Proof:**
+  - `npm run build`: Built in 3.74s.
+  - `node --test tests/transport-upgrade/*.test.mjs`: 136 tests passing (100%).
+
+---
+
 ### Upcoming Entries (To be executed post-approval):
 - **Screen 1:** Global CSS, Tailwind Design Tokens & Navbar / Mobile Drawer
 - **Screen 2:** Home / Starting Search Screen & Corridors
