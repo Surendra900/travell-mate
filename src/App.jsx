@@ -53,6 +53,14 @@ export default function App({ authEnabled = false }) {
   const labels = useMemo(() => languages[language].labels, [language])
 
   useEffect(() => {
+    // Neutralize backslash path bypass / open redirect vulnerabilities (GHSA-wrjc-x8rr-h8h6 / CVE-2025-68470)
+    if (location.pathname && location.pathname.includes('\\')) {
+      const sanitized = location.pathname.replace(/\\+/g, '/')
+      navigate(sanitized, { replace: true })
+    }
+  }, [location.pathname, navigate])
+
+  useEffect(() => {
     const handleOpenPrivacy = () => setPrivacyModalOpen(true)
     const handleOpenDemoTour = () => setDemoTourOpen(true)
     window.addEventListener('travelmate:open-privacy', handleOpenPrivacy)

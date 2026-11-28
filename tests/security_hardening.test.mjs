@@ -431,4 +431,13 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       assert.ok(durationMs < 100, `Inverted index lookup took ${durationMs.toFixed(2)}ms, expected < 100ms`)
     })
   })
+
+  describe('21: Route Navigation Guard (React Router CVE-2025-68470 bypass prevention)', () => {
+    it('App.jsx router shell includes active backslash navigation sanitization hook', async () => {
+      const fs = await import('fs')
+      const appCode = fs.readFileSync('src/App.jsx', 'utf8')
+      assert.ok(appCode.includes("location.pathname.includes('\\\\')"), 'Must guard against backslash path navigation')
+      assert.ok(appCode.includes("replace(/\\\\+/g, '/')"), 'Must normalize backslashes to forward slashes')
+    })
+  })
 })
