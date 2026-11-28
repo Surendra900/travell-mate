@@ -225,14 +225,6 @@ body {
     font-size: 16px !important;
   }
 }
-  border-radius: 6px;
-  border: 1px solid #D1D5DB;
-  background-color: #FFFFFF;
-  color: #1F2937;
-  font-size: 14px;
-  outline: none;
-  transition: border-color 0.15s ease-in-out;
-}
 
 .input:focus {
   border-color: #15803D;
