@@ -98,12 +98,12 @@ export default function OfflineTravelerPassModal({ route, onClose }) {
         <div className="flex items-start justify-between border-b border-gray-200 pb-3.5 print:border-black">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#15803D]"></span>
+              <span className="w-2 h-2 rounded-full bg-[#168A47]"></span>
               <span className="text-[12px] font-bold uppercase tracking-wider text-gray-700">
                 Offline Traveler Pass
               </span>
               {offlineCached && (
-                <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-[#EDF7F0] text-[#137333] border border-[#C6E8D1] print:text-black">
+                <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-[#EDF7F0] text-[#12733B] border border-[#C6E8D1] print:text-black">
                   <ShieldCheck size={12} /> Cached Offline
                 </span>
               )}
@@ -112,14 +112,14 @@ export default function OfflineTravelerPassModal({ route, onClose }) {
               {route.leg1?.from} to {route.leg2?.to}
             </h2>
             <p className="text-xs text-gray-500 print:text-gray-600">
-              {route.tierLabel} · <span className="tabular font-semibold text-gray-900">{route.fareFormatted}</span> · {route.totalDuration} Total Travel Time
+              {route.tierLabel} · <span className="tabular-nums font-bold text-gray-900">{route.fareFormatted}</span> · {route.totalDuration} Total Travel Time
             </p>
           </div>
 
           <button
             type="button"
             onClick={onClose}
-            className="rounded p-1 text-gray-400 hover:text-gray-700 hover:bg-gray-100 print:hidden"
+            className="rounded-lg p-1.5 text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition print:hidden"
             aria-label="Close"
           >
             <X size={18} />
@@ -127,84 +127,84 @@ export default function OfflineTravelerPassModal({ route, onClose }) {
         </div>
 
         {/* Boarding Leg 1 */}
-        <div className="mt-4 rounded-md border border-gray-200 bg-gray-50/50 p-3.5 print:border-gray-300 print:bg-gray-50">
+        <div className="mt-4 rounded-lg border border-gray-200 bg-[#F4F5F7] p-3.5 print:border-gray-300 print:bg-gray-50">
           <div className="flex items-center justify-between border-b border-gray-200 pb-2 print:border-gray-300">
             <span className="flex items-center gap-2 text-xs font-bold text-gray-900 print:text-black">
-              <Leg1Icon size={14} className="text-[#15803D] print:text-black" />
+              <Leg1Icon size={14} className="text-[#168A47] print:text-black" />
               Leg 1: {route.leg1?.service}
             </span>
-            <span className="text-xs font-bold text-gray-900 tabular print:text-black">₹{route.leg1?.fare}</span>
+            <span className="text-xs font-bold text-gray-900 tabular-nums print:text-black">₹{route.leg1?.fare}</span>
           </div>
 
           <div className="mt-2.5 grid grid-cols-2 gap-3 text-xs">
             <div>
               <p className="text-[11px] text-gray-500">Boarding Station</p>
               <p className="font-semibold text-gray-900">{route.leg1?.from}</p>
-              <p className="text-[11px] text-gray-600 mt-0.5">Dep: <span className="tabular font-semibold text-gray-900">{route.leg1?.depart}</span></p>
+              <p className="text-[11px] text-gray-600 mt-0.5">Dep: <span className="tabular-nums font-semibold text-gray-900">{route.leg1?.depart}</span></p>
             </div>
             <div>
               <p className="text-[11px] text-gray-500">Arrival Hub</p>
               <p className="font-semibold text-gray-900">{route.hubCity}</p>
-              <p className="text-[11px] text-gray-600 mt-0.5">Arr: <span className="tabular font-semibold text-gray-900">{route.leg1?.arrive}</span></p>
+              <p className="text-[11px] text-gray-600 mt-0.5">Arr: <span className="tabular-nums font-semibold text-gray-900">{route.leg1?.arrive}</span></p>
             </div>
           </div>
         </div>
 
         {/* Hub Transfer Badge */}
-        <div className="my-2.5 flex items-center justify-between rounded-md border border-amber-200 bg-[#FEF7E6] px-3 py-2 text-xs text-amber-900 print:border-black print:bg-gray-100 print:text-black">
+        <div className="my-2.5 flex items-center justify-between rounded-lg border border-amber-200 bg-[#FEF7E6] px-3 py-2 text-xs text-amber-900 print:border-black print:bg-gray-100 print:text-black">
           <div className="flex items-center gap-2">
             <MapPin size={14} className="text-[#A15C07] print:text-black" />
             <span>
               Transfer Hub: <b>{route.hubCity} Junction</b> ({route.transferBuffer})
             </span>
           </div>
-          <span className="text-[11px] font-bold text-[#137333]">Safe Buffer Verified</span>
+          <span className="text-[11px] font-bold text-[#12733B]">Safe Buffer Verified</span>
         </div>
 
         {/* Boarding Leg 2 */}
-        <div className="rounded-md border border-gray-200 bg-gray-50/50 p-3.5 print:border-gray-300 print:bg-gray-50">
+        <div className="rounded-lg border border-gray-200 bg-[#F4F5F7] p-3.5 print:border-gray-300 print:bg-gray-50">
           <div className="flex items-center justify-between border-b border-gray-200 pb-2 print:border-gray-300">
             <span className="flex items-center gap-2 text-xs font-bold text-gray-900 print:text-black">
-              <Leg2Icon size={14} className="text-[#15803D] print:text-black" />
+              <Leg2Icon size={14} className="text-[#168A47] print:text-black" />
               Leg 2: {route.leg2?.service}
             </span>
-            <span className="text-xs font-bold text-gray-900 tabular print:text-black">₹{route.leg2?.fare}</span>
+            <span className="text-xs font-bold text-gray-900 tabular-nums print:text-black">₹{route.leg2?.fare}</span>
           </div>
 
           <div className="mt-2.5 grid grid-cols-2 gap-3 text-xs">
             <div>
               <p className="text-[11px] text-gray-500">Departure Hub</p>
               <p className="font-semibold text-gray-900">{route.hubCity}</p>
-              <p className="text-[11px] text-gray-600 mt-0.5">Dep: <span className="tabular font-semibold text-gray-900">{route.leg2?.depart}</span></p>
+              <p className="text-[11px] text-gray-600 mt-0.5">Dep: <span className="tabular-nums font-semibold text-gray-900">{route.leg2?.depart}</span></p>
             </div>
             <div>
               <p className="text-[11px] text-gray-500">Final Destination</p>
               <p className="font-semibold text-gray-900">{route.leg2?.to}</p>
-              <p className="text-[11px] text-gray-600 mt-0.5">Arr: <span className="tabular font-semibold text-gray-900">{route.leg2?.arrive}</span></p>
+              <p className="text-[11px] text-gray-600 mt-0.5">Arr: <span className="tabular-nums font-semibold text-gray-900">{route.leg2?.arrive}</span></p>
             </div>
           </div>
         </div>
 
         {/* Emergency Helplines Box */}
-        <div className="mt-4 rounded-md border border-gray-200 bg-gray-50 p-3 text-xs">
+        <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs">
           <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-gray-700">
-            <PhoneCall size={13} className="text-[#15803D]" />
+            <PhoneCall size={13} className="text-[#168A47]" />
             Indian Travel Emergency Helplines (Dial Free)
           </div>
           <div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
-            <div className="rounded border border-gray-200 bg-white p-2 text-center">
+            <div className="rounded-lg border border-gray-200 bg-white p-2 text-center">
               <span className="text-[10px] text-gray-500 block">Railway Security</span>
               <p className="font-bold text-gray-900 font-mono">139</p>
             </div>
-            <div className="rounded border border-gray-200 bg-white p-2 text-center">
+            <div className="rounded-lg border border-gray-200 bg-white p-2 text-center">
               <span className="text-[10px] text-gray-500 block">Police / SOS</span>
               <p className="font-bold text-gray-900 font-mono">112</p>
             </div>
-            <div className="rounded border border-gray-200 bg-white p-2 text-center">
+            <div className="rounded-lg border border-gray-200 bg-white p-2 text-center">
               <span className="text-[10px] text-gray-500 block">Medical Ambulance</span>
               <p className="font-bold text-gray-900 font-mono">108</p>
             </div>
-            <div className="rounded border border-gray-200 bg-white p-2 text-center">
+            <div className="rounded-lg border border-gray-200 bg-white p-2 text-center">
               <span className="text-[10px] text-gray-500 block">Women Helpline</span>
               <p className="font-bold text-gray-900 font-mono">1090</p>
             </div>
@@ -217,7 +217,7 @@ export default function OfflineTravelerPassModal({ route, onClose }) {
             <button
               type="button"
               onClick={handlePrint}
-              className="inline-flex items-center gap-1.5 rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 shadow-xs transition"
             >
               <Printer size={13} />
               Print / PDF
@@ -225,9 +225,9 @@ export default function OfflineTravelerPassModal({ route, onClose }) {
             <button
               type="button"
               onClick={handleCopySummary}
-              className="inline-flex items-center gap-1.5 rounded border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 shadow-xs transition"
             >
-              {copied ? <Check size={13} className="text-[#137333]" /> : <Copy size={13} />}
+              {copied ? <Check size={13} className="text-[#12733B]" /> : <Copy size={13} />}
               {copied ? 'Copied' : 'Copy Summary'}
             </button>
           </div>
@@ -235,7 +235,7 @@ export default function OfflineTravelerPassModal({ route, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded bg-[#15803D] hover:bg-[#12733B] px-4 py-1.5 text-xs font-semibold text-white transition"
+            className="rounded-lg bg-[#168A47] hover:bg-[#12733B] px-4 py-1.5 text-xs font-bold text-white shadow-xs transition"
           >
             Done
           </button>

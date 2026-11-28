@@ -203,7 +203,7 @@ export default function SafetyMode({ toast }) {
             <button
               type="button"
               onClick={() => setActiveTab('passes')}
-              className="btn-primary min-h-11 px-6 rounded-md text-sm font-bold flex items-center justify-center gap-2 shadow-xs w-full sm:w-auto"
+              className="min-h-12 px-6 rounded-lg text-sm font-bold flex items-center justify-center gap-2 bg-[#168A47] hover:bg-[#12733B] text-white shadow-xs transition w-full sm:w-auto"
             >
               <Ticket size={18} />
               <span>Offline Boarding Passes</span>
@@ -212,7 +212,7 @@ export default function SafetyMode({ toast }) {
             <button
               type="button"
               onClick={openEmergencyActions}
-              className="btn-danger min-h-11 px-6 rounded-md text-sm font-bold flex items-center justify-center gap-2 shadow-xs w-full sm:w-auto"
+              className="min-h-12 px-6 rounded-lg text-sm font-bold flex items-center justify-center gap-2 bg-[#DC2626] hover:bg-[#B91C1C] text-white shadow-xs transition w-full sm:w-auto"
             >
               <Siren size={18} />
               <span>Transit Helplines (112 / 139)</span>
@@ -224,7 +224,7 @@ export default function SafetyMode({ toast }) {
       {/* Main Content Area */}
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap items-center gap-2 pb-6 border-b border-slate-200" role="tablist" aria-label="Passes and Safety Sections">
+        <div className="flex flex-wrap items-center gap-2 pb-6 border-b border-gray-200" role="tablist" aria-label="Passes and Safety Sections">
           {[
             { id: 'passes', label: 'Offline Boarding Passes & Trip Pack', icon: Ticket, testId: 'tab-offline-passes' },
             { id: 'sos', label: '1-Tap Transit Helplines & GPS Share', icon: PhoneCall, testId: 'tab-safety-helplines' },
@@ -239,9 +239,9 @@ export default function SafetyMode({ toast }) {
                 data-testid={testId}
                 aria-selected={active}
                 onClick={() => setActiveTab(id)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-md font-bold text-sm transition ${
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-bold text-sm transition min-h-[44px] ${
                   active
-                    ? 'bg-[#15803D] text-white shadow-xs'
+                    ? 'bg-[#168A47] text-white shadow-xs'
                     : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
                 }`}
               >
@@ -258,13 +258,13 @@ export default function SafetyMode({ toast }) {
             {/* PWA & Offline Status Banner */}
             <div data-testid="pwa-offline-status" className="bg-white border border-gray-200 rounded-lg p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-md bg-[#EDF7F0] border border-[#C6E8D1] text-[#15803D] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-[#EDF7F0] border border-[#C6E8D1] text-[#168A47] flex items-center justify-center shrink-0">
                   <Smartphone size={20} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="font-extrabold text-gray-900 text-sm sm:text-base">Local-First PWA Offline Trip Pack</h3>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDF7F0] text-[#137333] border border-[#C6E8D1]">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDF7F0] text-[#12733B] border border-[#C6E8D1]">
                       <ShieldCheck size={12} /> Ready
                     </span>
                   </div>
@@ -279,9 +279,9 @@ export default function SafetyMode({ toast }) {
                 data-testid="sync-offline-pack-btn"
                 onClick={handleSyncOfflinePack}
                 disabled={syncingOffline}
-                className="btn-soft inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs font-bold text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 shadow-xs"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 shadow-xs transition"
               >
-                <RefreshCw size={14} className={syncingOffline ? 'animate-spin text-[#15803D]' : 'text-gray-600'} />
+                <RefreshCw size={14} className={syncingOffline ? 'animate-spin text-[#168A47]' : 'text-gray-600'} />
                 <span>{syncingOffline ? 'Caching Assets...' : 'Sync / Refresh Offline Cache'}</span>
               </button>
             </div>
@@ -306,23 +306,23 @@ export default function SafetyMode({ toast }) {
                 {displayRoutes.map((route) => (
                   <div
                     key={route.id}
-                    className="bg-white rounded-xl border border-slate-200 p-6 shadow-sm hover:border-slate-300 transition"
+                    className="bg-white rounded-lg border border-gray-200 p-5 sm:p-6 shadow-xs hover:border-gray-300 transition"
                   >
-                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-100 pb-4">
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-gray-100 pb-4">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200">
+                          <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200">
                             {route.tierLabel}
                           </span>
-                          <span className="text-xs font-bold text-slate-500">
+                          <span className="text-xs font-bold text-gray-500">
                             Hub: {route.hubCity} ({route.transferBuffer} buffer)
                           </span>
                         </div>
-                        <h3 className="text-xl font-black text-slate-950 mt-2">
+                        <h3 className="text-xl font-bold text-gray-900 mt-2">
                           {route.leg1.from} to {route.leg2.to}
                         </h3>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                          Total duration: <strong className="text-slate-800">{route.totalDuration}</strong> · Estimated fare: <strong className="text-slate-800">{route.fareFormatted}</strong>
+                        <p className="text-xs text-gray-500 mt-0.5">
+                          Total duration: <strong className="text-gray-900 tabular-nums">{route.totalDuration}</strong> · Estimated fare: <strong className="text-gray-900 tabular-nums">{route.fareFormatted}</strong>
                         </p>
                       </div>
 
@@ -331,7 +331,7 @@ export default function SafetyMode({ toast }) {
                           type="button"
                           data-testid="view-offline-pass-btn"
                           onClick={() => setSelectedPassRoute(route)}
-                          className="btn-primary inline-flex items-center gap-1.5 px-4 py-2 rounded-md text-xs font-bold shadow-sm"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-[#168A47] hover:bg-[#12733B] text-white shadow-xs transition"
                         >
                           <QrCode size={14} />
                           <span>View Digital Pass</span>
@@ -341,7 +341,7 @@ export default function SafetyMode({ toast }) {
                           type="button"
                           data-testid="print-pass-btn"
                           onClick={() => handlePrintPass(route)}
-                          className="btn-soft inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-bold"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 shadow-xs transition"
                           title="Print or Save PDF"
                         >
                           <Printer size={14} />
@@ -352,10 +352,10 @@ export default function SafetyMode({ toast }) {
                           type="button"
                           data-testid="copy-pass-summary-btn"
                           onClick={() => handleCopyPass(route)}
-                          className="btn-soft inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-bold"
+                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 shadow-xs transition"
                           title="Copy Pass text summary"
                         >
-                          {copiedSummary ? <CheckCircle2 size={14} className="text-emerald-600" /> : <Copy size={14} />}
+                          {copiedSummary ? <CheckCircle2 size={14} className="text-[#168A47]" /> : <Copy size={14} />}
                           <span>{copiedSummary ? 'Copied' : 'Copy'}</span>
                         </button>
                       </div>
@@ -363,25 +363,25 @@ export default function SafetyMode({ toast }) {
 
                     {/* Legs preview strip */}
                     <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
+                      <div className="p-3.5 rounded-lg bg-[#F4F5F7] border border-gray-200 flex items-center gap-3">
                         <div className="w-9 h-9 rounded-md bg-sky-100 text-sky-800 flex items-center justify-center shrink-0">
                           <TrainFront size={18} />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Leg 1: Trunk</div>
-                          <div className="text-xs font-black text-slate-900 truncate">{route.leg1.service}</div>
-                          <div className="text-[11px] text-slate-600 font-semibold">{route.leg1.depart} {route.leg1.from} to {route.leg1.arrive} {route.hubCity}</div>
+                          <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Leg 1: Trunk</div>
+                          <div className="text-xs font-bold text-gray-900 truncate">{route.leg1.service}</div>
+                          <div className="text-[11px] text-gray-600 font-medium tabular-nums">{route.leg1.depart} {route.leg1.from} to {route.leg1.arrive} {route.hubCity}</div>
                         </div>
                       </div>
 
-                      <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-md bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+                      <div className="p-3.5 rounded-lg bg-[#F4F5F7] border border-gray-200 flex items-center gap-3">
+                        <div className="w-9 h-9 rounded-md bg-emerald-100 text-[#12733B] flex items-center justify-center shrink-0">
                           <TrainFront size={18} />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Leg 2: Connecting</div>
-                          <div className="text-xs font-black text-slate-900 truncate">{route.leg2.service}</div>
-                          <div className="text-[11px] text-slate-600 font-semibold">{route.leg2.depart} {route.hubCity} to {route.leg2.arrive} {route.leg2.to}</div>
+                          <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Leg 2: Connecting</div>
+                          <div className="text-xs font-bold text-gray-900 truncate">{route.leg2.service}</div>
+                          <div className="text-[11px] text-gray-600 font-medium tabular-nums">{route.leg2.depart} {route.hubCity} to {route.leg2.arrive} {route.leg2.to}</div>
                         </div>
                       </div>
                     </div>

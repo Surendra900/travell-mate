@@ -344,10 +344,10 @@ export default function EmergencyToolkit({ toast, compact = false }) {
       {/* 4-Hotline Indian Transit Emergency Grid */}
       <div className="mt-6" aria-label="Indian Transit Emergency Hotlines">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-black uppercase tracking-wider text-slate-200">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-gray-700">
             Dedicated National Transit Helplines (1-Tap Dial & Location Copy)
           </h3>
-          <span className="text-xs text-slate-300 font-bold">Direct carrier dialers</span>
+          <span className="text-xs text-gray-500 font-medium">Direct carrier dialers</span>
         </div>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {TRANSIT_HOTLINES.map((hotline) => {
@@ -359,7 +359,7 @@ export default function EmergencyToolkit({ toast, compact = false }) {
             return (
               <div
                 key={hotline.id}
-                className="relative flex flex-col justify-between rounded border border-gray-200 bg-white p-3.5 transition-all hover:border-gray-300 shadow-xs text-gray-900"
+                className="relative flex flex-col justify-between rounded-lg border border-gray-200 bg-white p-4 transition-all hover:border-gray-300 shadow-xs text-gray-900"
               >
                 <div>
                   <div className="flex items-center justify-between">
@@ -378,7 +378,7 @@ export default function EmergencyToolkit({ toast, compact = false }) {
                   type="button"
                   data-testid={hotline.number === '139' ? 'helpline-139' : `hotline-call-${hotline.id}`}
                   onClick={() => handleHotlineCall(hotline)}
-                  className={`mt-2.5 inline-flex w-full items-center justify-center gap-1.5 rounded py-1.5 px-3 text-xs font-semibold shadow-xs transition ${hotline.btnColor}`}
+                  className={`mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-lg py-2 px-3 text-xs font-bold shadow-xs transition ${hotline.btnColor}`}
                   aria-label={`Call ${hotline.title} on ${hotline.number}`}
                 >
                   <Phone size={13} /> Call {hotline.number}
@@ -393,57 +393,57 @@ export default function EmergencyToolkit({ toast, compact = false }) {
       <div className="mt-6 grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
         <div className="grid gap-5">
           {/* Live GPS Telemetry Card */}
-          <div className="rounded border border-gray-200 bg-gray-50/70 p-3.5 text-gray-900">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-200 pb-2.5">
+          <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-xs text-gray-900">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
               <div className="flex items-center gap-2">
-                <Navigation size={16} className="text-[#15803D]" />
+                <Navigation size={16} className="text-[#168A47]" />
                 <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700">
                   Live GPS Broadcast Engine
                 </h4>
               </div>
               <div className="flex items-center gap-2">
-                <span className={`inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-bold ${
-                  isHighAccuracy ? 'bg-[#EDF7F0] text-[#137333] border border-[#C6E8D1]' :
+                <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                  isHighAccuracy ? 'bg-[#EDF7F0] text-[#12733B] border border-[#C6E8D1]' :
                   location ? 'bg-[#FEF7E6] text-[#A15C07] border border-[#F6DFB1]' :
                   'bg-red-50 text-red-800 border border-red-200'
                 }`}>
                   <Radio size={11} className={locationBusy ? 'animate-spin' : ''} />
                   {isHighAccuracy ? 'Satellite Fix Locked' : location ? 'Approximate Fix' : 'GPS Offline'}
                 </span>
-                <span className="rounded bg-white border border-gray-200 px-2 py-0.5 text-[10px] font-mono text-gray-600">
+                <span className="rounded bg-gray-50 border border-gray-200 px-2 py-0.5 text-[10px] font-mono text-gray-600">
                   Acc: {gpsAccuracyText}
                 </span>
               </div>
             </div>
 
-            <div className="mt-3 space-y-1 text-xs">
+            <div className="mt-3 space-y-1.5 text-xs">
               <div className="flex items-start justify-between gap-2">
-                <span className="font-bold text-slate-300">Coordinates:</span>
-                <span className="font-mono text-cyan-200 text-right">
+                <span className="font-medium text-gray-500">Coordinates:</span>
+                <span className="font-mono text-[#168A47] font-bold text-right">
                   {location?.latitude != null ? `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}` : 'Unavailable'}
                 </span>
               </div>
               <div className="flex items-start justify-between gap-2">
-                <span className="font-bold text-slate-300">Status:</span>
-                <span className="text-slate-200 text-right capitalize">{locationPermission}</span>
+                <span className="font-medium text-gray-500">Status:</span>
+                <span className="text-gray-900 font-medium text-right capitalize">{locationPermission}</span>
               </div>
               {location?.capturedAt && (
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-bold text-slate-300">Timestamp:</span>
-                  <span className="text-slate-200 text-right">{new Date(location.capturedAt).toLocaleTimeString()}</span>
+                  <span className="font-medium text-gray-500">Timestamp:</span>
+                  <span className="text-gray-900 font-mono text-right">{new Date(location.capturedAt).toLocaleTimeString()}</span>
                 </div>
               )}
               {tripContext && (
-                <div className="mt-2 rounded-lg bg-cyan-950 p-2 text-cyan-100 border border-cyan-800">
-                  <span className="font-bold text-cyan-300">Active Transit Context:</span> {tripContext}
+                <div className="mt-2.5 rounded-lg bg-emerald-50 p-2.5 text-[#12733B] border border-[#C6E8D1] text-xs">
+                  <span className="font-bold">Active Transit Context:</span> {tripContext}
                 </div>
               )}
             </div>
 
-            <div className="mt-3 flex flex-wrap gap-2 pt-2 border-t border-slate-800">
+            <div className="mt-4 flex flex-wrap gap-2 pt-3 border-t border-gray-100">
               <button
                 type="button"
-                className="btn-primary inline-flex items-center gap-1.5 py-1.5 px-3 text-xs font-bold"
+                className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold bg-[#168A47] hover:bg-[#12733B] text-white shadow-xs transition"
                 onClick={getLocation}
                 disabled={locationBusy}
                 aria-label="Refresh GPS Location"
@@ -456,7 +456,7 @@ export default function EmergencyToolkit({ toast, compact = false }) {
                   href={googleMapsUrl}
                   target="_blank"
                   rel="noreferrer noopener"
-                  className="btn-soft inline-flex items-center gap-1.5 py-1.5 px-3 text-xs font-bold"
+                  className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 shadow-xs transition"
                   aria-label="Open location in Google Maps"
                 >
                   <ExternalLink size={14} /> Open Maps
@@ -465,7 +465,7 @@ export default function EmergencyToolkit({ toast, compact = false }) {
               <button
                 type="button"
                 data-testid="share-gps-pin-btn"
-                className="btn-soft inline-flex items-center gap-1.5 py-1.5 px-3 text-xs font-bold"
+                className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 shadow-xs transition"
                 onClick={() => copy(googleMapsUrl || locationLabel, 'Maps pin link copied.')}
                 aria-label="Copy Google Maps link"
               >
@@ -473,19 +473,19 @@ export default function EmergencyToolkit({ toast, compact = false }) {
               </button>
             </div>
             {/* Explicit Location Privacy Disclosure (Master Spec Section 15) */}
-            <p data-testid="location-privacy-notice" className="mt-2 text-[11px] text-slate-400">
+            <p data-testid="location-privacy-notice" className="mt-2 text-[11px] text-gray-500">
               Location requested only on your explicit action. No background tracking or logging.
             </p>
           </div>
 
           {/* Emergency Alert Dispatch Form */}
-          <div className="rounded-2xl border border-red-500/40 bg-red-950 p-4 text-white">
-            <label htmlFor="emergency-type-select" className="text-sm font-black text-red-200">
+          <div className="rounded-lg border border-red-200 bg-white p-5 text-gray-900 shadow-xs">
+            <label htmlFor="emergency-type-select" className="text-sm font-bold text-gray-900">
               Emergency Dispatch Type
             </label>
             <select
               id="emergency-type-select"
-              className="input mt-2 font-bold"
+              className="mt-2 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 font-medium focus:border-[#168A47] focus:outline-none focus:ring-1 focus:ring-[#168A47]"
               value={emergencyType}
               onChange={(e) => setEmergencyType(e.target.value)}
             >
@@ -499,42 +499,62 @@ export default function EmergencyToolkit({ toast, compact = false }) {
               ].map((item) => <option key={item}>{item}</option>)}
             </select>
 
-            <div className="mt-3 rounded-xl border border-red-500/30 bg-black/40 p-3 text-xs text-red-200">
-              <p className="font-mono text-[11px] leading-relaxed break-all text-red-200">{locationLabel}</p>
+            <div className="mt-3 rounded-lg border border-gray-200 bg-[#F4F5F7] p-3 text-xs text-gray-700">
+              <p className="font-mono text-[11px] leading-relaxed break-all text-gray-800">{locationLabel}</p>
             </div>
 
             <div className="mt-3 grid gap-2 sm:grid-cols-3">
-              <button className="btn-soft inline-flex items-center justify-center gap-2" onClick={() => copy(alertMessage, 'Emergency message copied.')}>
-                <Copy size={16} /> Copy alert
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50 shadow-xs transition"
+                onClick={() => copy(alertMessage, 'Emergency message copied.')}
+              >
+                <Copy size={14} /> Copy alert
               </button>
-              <button className="btn-soft inline-flex items-center justify-center gap-2" onClick={() => openWhatsApp()}>
-                <MessageCircle size={16} /> WhatsApp
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#C6E8D1] bg-[#EDF7F0] px-3 py-2 text-xs font-bold text-[#12733B] hover:bg-[#DDF0E4] shadow-xs transition"
+                onClick={() => openWhatsApp()}
+              >
+                <MessageCircle size={14} /> WhatsApp
               </button>
-              <button className="btn-soft inline-flex items-center justify-center gap-2" onClick={shareWhatsAppContacts}>
-                <Send size={16} /> WhatsApp saved
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#C6E8D1] bg-[#EDF7F0] px-3 py-2 text-xs font-bold text-[#12733B] hover:bg-[#DDF0E4] shadow-xs transition"
+                onClick={shareWhatsAppContacts}
+              >
+                <Send size={14} /> WhatsApp saved
               </button>
-              <button className="btn-soft inline-flex items-center justify-center gap-2 sm:col-span-3" onClick={shareSmsContact}>
-                <Send size={16} /> SMS saved
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-2 text-xs font-bold text-gray-700 hover:bg-gray-50 shadow-xs transition sm:col-span-3"
+                onClick={shareSmsContact}
+              >
+                <Send size={14} /> SMS saved
               </button>
             </div>
 
-            <p className="mt-3 rounded-xl border border-yellow-500/40 bg-yellow-950 p-3 text-xs font-bold text-yellow-200">
+            <p className="mt-3 rounded-lg border border-amber-200 bg-[#FEF7E6] p-3 text-xs font-medium text-amber-900">
               If location was allowed during startup, WhatsApp and SMS normally open without another permission prompt. TravelMate still refreshes GPS first so an old position is not sent.
             </p>
           </div>
 
           {/* Offline Emergency Pack Status */}
-          <div className="rounded-2xl border border-lime-500/40 bg-slate-950 p-4 text-white">
-            <p className="text-xs font-black uppercase tracking-[0.2em] text-lime-300">Offline Emergency Pack</p>
-            <h3 className="mt-1 text-2xl font-black text-white">{offlinePack ? 'Prepared on this device' : 'Not prepared yet'}</h3>
-            <p className="mt-2 text-sm text-slate-200">
+          <div className="rounded-lg border border-gray-200 bg-white p-5 text-gray-900 shadow-xs">
+            <p className="text-xs font-bold uppercase tracking-wider text-[#168A47]">Offline Emergency Pack</p>
+            <h3 className="mt-1 text-xl font-bold text-gray-900">{offlinePack ? 'Prepared on this device' : 'Not prepared yet'}</h3>
+            <p className="mt-2 text-xs sm:text-sm text-gray-600 leading-relaxed">
               Stores emergency transit guidance, cached offline routes, and station safety contacts directly on your browser storage.
             </p>
-            <button className="btn-low mt-4 inline-flex items-center gap-2" onClick={prepareOffline}>
-              <WifiOff size={18} /> Prepare offline
+            <button
+              type="button"
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-[#168A47] hover:bg-[#12733B] text-white shadow-xs transition"
+              onClick={prepareOffline}
+            >
+              <WifiOff size={16} /> Prepare offline
             </button>
             {offlinePack?.generatedAt && (
-              <p className="mt-3 text-xs font-bold text-lime-200">
+              <p className="mt-3 text-xs font-bold text-[#12733B]">
                 Last prepared: {new Date(offlinePack.generatedAt).toLocaleString()}
               </p>
             )}
@@ -542,13 +562,13 @@ export default function EmergencyToolkit({ toast, compact = false }) {
         </div>
 
         {/* Right Column: Local Emergency Contact Vault */}
-        <div className="flex flex-col rounded-2xl border border-cyan-500/30 bg-slate-950 p-4 text-white">
-          <div className="flex items-center justify-between border-b border-cyan-500/20 pb-3">
+        <div className="flex flex-col rounded-lg border border-gray-200 bg-white p-5 text-gray-900 shadow-xs">
+          <div className="flex items-center justify-between border-b border-gray-100 pb-3">
             <div>
-              <h3 className="text-xl font-black text-white">Emergency Contact Vault</h3>
-              <p className="mt-0.5 text-xs text-cyan-100">Local-only encrypted storage. One-tap instant SMS & WhatsApp dispatch.</p>
+              <h3 className="text-xl font-bold text-gray-900">Emergency Contact Vault</h3>
+              <p className="mt-0.5 text-xs text-gray-500">Local-only encrypted storage. One-tap instant SMS & WhatsApp dispatch.</p>
             </div>
-            <span className="badge border-cyan-400/30 bg-cyan-500/10 text-cyan-200 text-xs font-bold">
+            <span className="inline-flex items-center rounded-full border border-gray-200 bg-gray-50 px-2.5 py-0.5 text-xs font-bold text-gray-700">
               {contacts.length} / 8 Saved
             </span>
           </div>
@@ -562,14 +582,14 @@ export default function EmergencyToolkit({ toast, compact = false }) {
             aria-label="Add Emergency Contact"
           >
             <input
-              className="input"
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#168A47] focus:outline-none focus:ring-1 focus:ring-[#168A47]"
               value={contact.name}
               onChange={(e) => setContact({ ...contact, name: e.target.value })}
               placeholder="Contact name (e.g. Rahul Sharma)"
               aria-label="Contact name"
             />
             <input
-              className="input"
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#168A47] focus:outline-none focus:ring-1 focus:ring-[#168A47]"
               value={contact.phone}
               onChange={(e) => setContact({ ...contact, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
               placeholder="10-digit Indian phone (e.g. 9876543210)"
@@ -577,33 +597,36 @@ export default function EmergencyToolkit({ toast, compact = false }) {
               aria-label="Phone number"
             />
             <select
-              className="input"
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#168A47] focus:outline-none focus:ring-1 focus:ring-[#168A47]"
               value={contact.relation}
               onChange={(e) => setContact({ ...contact, relation: e.target.value })}
               aria-label="Relationship"
             >
               {['Family', 'Friend', 'Doctor', 'Insurance', 'University/Company', 'Travel coordinator'].map((item) => <option key={item}>{item}</option>)}
             </select>
-            <button type="submit" className="btn-primary inline-flex items-center justify-center gap-2">
-              <UserPlus size={18} /> Save contact
+            <button
+              type="submit"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#168A47] hover:bg-[#12733B] px-4 py-2 text-sm font-bold text-white shadow-xs transition"
+            >
+              <UserPlus size={16} /> Save contact
             </button>
           </form>
 
           <div className="mt-4 space-y-3 flex-1 overflow-y-auto max-h-[460px] pr-1">
             {contacts.length === 0 && (
-              <p className="rounded-xl border border-slate-800 bg-slate-900/60 p-4 text-center text-sm text-slate-400">
+              <p className="rounded-lg border border-gray-200 bg-[#F4F5F7] p-4 text-center text-xs text-gray-500">
                 No emergency contacts saved yet. Add trusted family or transit coordinators above for instant 1-tap SOS.
               </p>
             )}
             {contacts.map((item) => (
-              <div key={item.id} className="rounded-xl border border-slate-700/70 bg-slate-900/80 p-3 shadow-sm transition hover:border-slate-600">
+              <div key={item.id} className="rounded-lg border border-gray-200 bg-[#F4F5F7] p-3.5 shadow-xs transition hover:border-gray-300">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="font-black text-white text-sm">{item.name}</p>
-                    <p className="text-xs text-slate-400">{item.relation} · +91 {item.phone}</p>
+                    <p className="font-bold text-gray-900 text-sm">{item.name}</p>
+                    <p className="text-xs text-gray-500">{item.relation} · +91 {item.phone}</p>
                   </div>
                   <button
-                    className="text-xs font-bold text-red-300 hover:text-red-100 transition"
+                    className="text-xs font-bold text-red-600 hover:text-red-700 transition"
                     onClick={() => removeContact(item.id)}
                     aria-label={`Remove ${item.name}`}
                   >
@@ -612,26 +635,26 @@ export default function EmergencyToolkit({ toast, compact = false }) {
                 </div>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   <a
-                    className="rounded-lg bg-red-600 hover:bg-red-500 px-3 py-1.5 text-xs font-black text-white inline-flex items-center gap-1 shadow"
+                    className="rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] px-3 py-1.5 text-xs font-bold text-white inline-flex items-center gap-1 shadow-xs transition"
                     href={`tel:${item.phone}`}
                     aria-label={`Call ${item.name}`}
                   >
                     <Phone size={12} /> Call
                   </a>
                   <button
-                    className="rounded-lg border border-cyan-400/30 hover:bg-cyan-950/40 px-3 py-1.5 text-xs font-bold text-cyan-100 inline-flex items-center gap-1"
+                    className="rounded-lg border border-gray-300 bg-white hover:bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-700 inline-flex items-center gap-1 shadow-xs transition"
                     onClick={() => copy(`${item.name}: ${item.phone}`, 'Contact copied')}
                   >
                     <Copy size={12} /> Copy
                   </button>
                   <button
-                    className="rounded-lg border border-emerald-400/30 hover:bg-emerald-950/40 px-3 py-1.5 text-xs font-bold text-emerald-100 inline-flex items-center gap-1"
+                    className="rounded-lg border border-gray-300 bg-white hover:bg-gray-50 px-3 py-1.5 text-xs font-semibold text-gray-700 inline-flex items-center gap-1 shadow-xs transition"
                     onClick={() => openSms(item.phone)}
                   >
                     <Send size={12} /> SMS + location
                   </button>
                   <button
-                    className="rounded-lg border border-emerald-400/30 hover:bg-emerald-950/40 px-3 py-1.5 text-xs font-bold text-emerald-100 inline-flex items-center gap-1"
+                    className="rounded-lg border border-[#C6E8D1] bg-[#EDF7F0] hover:bg-[#DDF0E4] px-3 py-1.5 text-xs font-bold text-[#12733B] inline-flex items-center gap-1 shadow-xs transition"
                     onClick={() => openWhatsApp(item.phone)}
                   >
                     <MessageCircle size={12} /> WhatsApp + location
@@ -644,16 +667,16 @@ export default function EmergencyToolkit({ toast, compact = false }) {
       </div>
 
       {/* Offline Transit Incident Protocols Section */}
-      <div className="mt-8 border-t border-slate-800 pt-6" aria-label="Offline Transit Incident Protocols">
+      <div className="mt-8 border-t border-gray-200 pt-6" aria-label="Offline Transit Incident Protocols">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="inline-flex items-center rounded-full border border-cyan-500/50 bg-cyan-950 px-2.5 py-1 text-xs font-black tracking-wide text-cyan-200">
+            <span className="inline-flex items-center rounded-full border border-[#C6E8D1] bg-[#EDF7F0] px-2.5 py-0.5 text-xs font-bold tracking-wide text-[#12733B]">
               ZERO-NETWORK READINESS
             </span>
-            <h3 className="mt-1 text-2xl font-black text-white">
+            <h3 className="mt-1 text-2xl font-bold text-gray-900">
               Offline Transit Incident Protocols
             </h3>
-            <p className="text-xs text-slate-300">
+            <p className="text-xs text-gray-500">
               Verified legal and operational procedures for Indian Railways, transit junctions, and solo traveler safety.
             </p>
           </div>
@@ -665,14 +688,14 @@ export default function EmergencyToolkit({ toast, compact = false }) {
             return (
               <div
                 key={protocol.id}
-                className="rounded-2xl border border-slate-700/70 bg-slate-900/80 p-4 transition-all hover:border-slate-500"
+                className="rounded-lg border border-gray-200 bg-white p-4 shadow-xs transition-all hover:border-gray-300"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className={`inline-block rounded-full border px-2 py-0.5 text-[10px] font-black uppercase tracking-wider ${protocol.tagColor}`}>
+                    <span className={`inline-block rounded border px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${protocol.tagColor}`}>
                       {protocol.tag}
                     </span>
-                    <h4 className="mt-1 text-base font-black text-white">{protocol.title}</h4>
+                    <h4 className="mt-1 text-base font-bold text-gray-900">{protocol.title}</h4>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <button
@@ -691,21 +714,21 @@ export default function EmergencyToolkit({ toast, compact = false }) {
                         }
                       }}
                       data-testid={`speak-protocol-header-${protocol.id}`}
-                      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold transition ${
+                      className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold transition ${
                         speakingProtocolId === protocol.id
-                          ? 'border border-amber-400 bg-amber-400/20 text-amber-300 animate-pulse'
-                          : 'border border-cyan-400/30 bg-cyan-500/10 text-cyan-300 hover:bg-cyan-500/20'
+                          ? 'border border-amber-400 bg-amber-50 text-amber-800 animate-pulse'
+                          : 'border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100'
                       }`}
                       aria-label={`Listen audio for ${protocol.id}`}
                       title="Listen to crisis protocol steps aloud"
                     >
-                      {speakingProtocolId === protocol.id ? <VolumeX size={11} className="text-amber-300" /> : <Volume2 size={11} />}
+                      {speakingProtocolId === protocol.id ? <VolumeX size={11} className="text-amber-700" /> : <Volume2 size={11} />}
                       <span>{speakingProtocolId === protocol.id ? 'Stop' : 'Listen'}</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setExpandedProtocol(isExpanded ? null : protocol.id)}
-                      className="rounded-lg p-1 text-slate-400 hover:text-white"
+                      className="rounded-lg p-1 text-gray-400 hover:text-gray-700"
                       aria-label={isExpanded ? `Collapse ${protocol.title}` : `Expand ${protocol.title}`}
                     >
                       {isExpanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
@@ -714,18 +737,18 @@ export default function EmergencyToolkit({ toast, compact = false }) {
                 </div>
 
                 {isExpanded && (
-                  <div className="mt-3 border-t border-slate-800/80 pt-3">
-                    <ol className="space-y-2 text-xs text-slate-200">
+                  <div className="mt-3 border-t border-gray-100 pt-3">
+                    <ol className="space-y-2 text-xs text-gray-700">
                       {protocol.steps.map((step, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <span className="flex-shrink-0 flex h-4 w-4 items-center justify-center rounded-full bg-cyan-500/20 text-[10px] font-black text-cyan-300">
+                          <span className="flex-shrink-0 flex h-4 w-4 items-center justify-center rounded-full bg-[#EDF7F0] text-[10px] font-bold text-[#12733B]">
                             {idx + 1}
                           </span>
                           <span className="leading-relaxed">{step}</span>
                         </li>
                       ))}
                     </ol>
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-slate-800/60 pt-2.5">
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-gray-100 pt-2.5">
                       <button
                         type="button"
                         onClick={() => {
@@ -743,17 +766,17 @@ export default function EmergencyToolkit({ toast, compact = false }) {
                         data-testid={`speak-protocol-${protocol.id}`}
                         className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-bold transition ${
                           speakingProtocolId === protocol.id
-                            ? 'border border-amber-400 bg-amber-400/20 text-amber-300 animate-pulse'
-                            : 'border border-cyan-400/30 bg-cyan-500/15 text-cyan-200 hover:bg-cyan-500/25'
+                            ? 'border border-amber-400 bg-amber-50 text-amber-800 animate-pulse'
+                            : 'border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 shadow-xs'
                         }`}
                         aria-label={`Listen to ${protocol.title} instructions aloud`}
                       >
-                        {speakingProtocolId === protocol.id ? <VolumeX size={12} className="text-amber-300" /> : <Volume2 size={12} />}
+                        {speakingProtocolId === protocol.id ? <VolumeX size={12} className="text-amber-700" /> : <Volume2 size={12} />}
                         <span>{speakingProtocolId === protocol.id ? 'Stop Audio' : 'Listen Steps Aloud'}</span>
                       </button>
                       <a
                         href={`tel:${protocol.hotline}`}
-                        className="inline-flex items-center gap-1.5 rounded-lg bg-red-600 hover:bg-red-500 px-3 py-1.5 text-xs font-black text-white shadow"
+                        className="inline-flex items-center gap-1.5 rounded-lg bg-[#DC2626] hover:bg-[#B91C1C] px-3 py-1.5 text-xs font-bold text-white shadow-xs transition"
                         aria-label={protocol.hotlineLabel}
                       >
                         <Phone size={12} /> {protocol.hotlineLabel}
@@ -768,10 +791,10 @@ export default function EmergencyToolkit({ toast, compact = false }) {
       </div>
 
       {/* Prominent Legal Safety Notice */}
-      <div className="mt-8 rounded-2xl border border-yellow-500/50 bg-yellow-950 p-4 text-yellow-100 flex items-start gap-3">
-        <AlertTriangle size={24} className="text-yellow-400 flex-shrink-0 mt-0.5" />
+      <div className="mt-8 rounded-lg border border-amber-200 bg-[#FEF7E6] p-4 text-amber-900 flex items-start gap-3 shadow-xs">
+        <AlertTriangle size={22} className="text-[#A15C07] flex-shrink-0 mt-0.5" />
         <div className="text-xs leading-relaxed">
-          <span className="font-black text-yellow-300 uppercase tracking-wider block mb-0.5">
+          <span className="font-bold text-amber-950 uppercase tracking-wider block mb-0.5">
             Legal Safety & Transit Notice
           </span>
           TravelMate AI is a personal transit aid, itinerary coordinator, and offline readiness assistant. It is NOT an official government dispatch system or a replacement for public emergency personnel. In any active crime, physical hazard, derailment, or life-threatening situation, dial <strong>112 (Unified SOS)</strong> or <strong>139 (Indian Railways RailMadad)</strong> immediately from your mobile carrier dialer.
