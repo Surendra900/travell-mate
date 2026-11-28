@@ -170,4 +170,38 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       setActiveSessionUserId(null)
     })
   })
+
+  describe('03: SQL injection open (N/A & Safe Query Handling)', () => {
+    it('stationCodes safely neutralizes SQL injection strings without unhandled crash', async () => {
+      const { stationCodes } = await import('../api/trains/_rapidapiRail.js')
+      const payloads = [
+        "' OR 1=1 --",
+        "'; DROP TABLE users; --",
+        "UNION SELECT * FROM information_schema.tables --",
+        "NDLS' OR '1'='1",
+        "1' AND SLEEP(5) --",
+        "../../../../etc/passwd"
+      ]
+
+      for (const payload of payloads) {
+        assert.doesNotThrow(() => {
+          const codes = stationCodes(payload)
+          assert.ok(Array.isArray(codes), 'Must return an array')
+          // Codes should never contain SQL meta characters
+          for (const code of codes) {
+            assert.match(code, /^[A-Z0-9]+$/, 'Station codes must only be alphanumeric')
+          }
+        }, `Payload threw an exception: ${payload}`)
+      }
+    })
+
+    it('routeEngine and timetable lookup safely handle SQL injection payloads', async () => {
+      const { findDirectTrainRoutes } = await import('../server/services/routeEngine.js')
+      assert.doesNotThrow(() => {
+        const results = findDirectTrainRoutes("' OR 1=1 --", "'; DROP TABLE trains; --", "2026-11-28")
+        assert.ok(Array.isArray(results), 'Must return an array')
+        assert.strictEqual(results.length, 0, 'Must safely return zero routes without SQL execution')
+      })
+    })
+  })
 })
