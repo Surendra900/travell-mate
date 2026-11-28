@@ -21,7 +21,7 @@ export default function AccountMenu({ authEnabled = false, onOpenProfile, mobile
                 className="w-full min-h-[38px] flex items-center justify-center gap-1.5 px-3 py-2 rounded border border-gray-300 bg-white text-gray-800 text-xs font-semibold"
                 aria-label="Sign in"
               >
-                <LogIn size={14} className="text-[#15803D]" />
+                <LogIn size={14} className="text-[#168A47]" />
                 <span>Sign In</span>
               </button>
               <button
@@ -38,7 +38,7 @@ export default function AccountMenu({ authEnabled = false, onOpenProfile, mobile
               onClick={onOpenProfile}
               className="w-full min-h-[38px] flex items-center justify-center gap-2 px-3 py-2 rounded border border-gray-200 bg-gray-50 text-gray-800 text-xs font-medium hover:bg-gray-100"
             >
-              <UserRound size={14} className="text-[#15803D]" />
+              <UserRound size={14} className="text-[#168A47]" />
               <span>Local Travel Profile</span>
             </button>
           </ClerkLoading>
@@ -65,7 +65,7 @@ export default function AccountMenu({ authEnabled = false, onOpenProfile, mobile
                   className="w-full min-h-[38px] flex items-center justify-center gap-2 px-3 py-2 rounded border border-gray-200 bg-white text-gray-800 text-xs font-medium hover:bg-gray-50"
                   aria-label="Open local travel profile"
                 >
-                  <UserRound size={14} className="text-[#15803D]" />
+                  <UserRound size={14} className="text-[#168A47]" />
                   <span>Profile & Emergency Contacts</span>
                 </button>
               </div>
@@ -80,7 +80,7 @@ export default function AccountMenu({ authEnabled = false, onOpenProfile, mobile
                       aria-label="Sign in"
                       data-testid="navbar-signin-btn"
                     >
-                      <LogIn size={14} className="text-[#15803D]" />
+                      <LogIn size={14} className="text-[#168A47]" />
                       <span>Sign In</span>
                     </button>
                   </SignInButton>
@@ -102,7 +102,7 @@ export default function AccountMenu({ authEnabled = false, onOpenProfile, mobile
                   className="w-full min-h-[38px] flex items-center justify-center gap-2 px-3 py-2 rounded border border-gray-200 bg-gray-50 text-gray-800 text-xs font-medium hover:bg-gray-100"
                   aria-label="Open local travel profile"
                 >
-                  <UserRound size={14} className="text-[#15803D]" />
+                  <UserRound size={14} className="text-[#168A47]" />
                   <span>Local Travel Profile</span>
                 </button>
               </div>
@@ -184,7 +184,7 @@ export default function AccountMenu({ authEnabled = false, onOpenProfile, mobile
             aria-label="Sign in"
             data-testid="navbar-signin-btn"
           >
-            <LogIn size={14} className="text-[#15803D]" />
+            <LogIn size={14} className="text-[#168A47]" />
             <span>Login</span>
           </button>
           <button
@@ -204,7 +204,7 @@ export default function AccountMenu({ authEnabled = false, onOpenProfile, mobile
           className="w-full min-h-[38px] flex items-center justify-center gap-2 px-3 py-2 rounded border border-gray-200 bg-gray-50 text-gray-800 text-xs font-medium hover:bg-gray-100"
           aria-label="Open local travel profile"
         >
-          <UserRound size={14} className="text-[#15803D]" />
+          <UserRound size={14} className="text-[#168A47]" />
           <span>Local Travel Profile</span>
         </button>
       </div>

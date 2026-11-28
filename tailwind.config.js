@@ -8,11 +8,11 @@ export default {
       },
       colors: {
         tm: {
-          primary: '#15803D',
+          primary: '#168A47',
           'primary-hover': '#12733B',
-          'primary-dark': '#0e5c2f',
+          'primary-dark': '#0E5C2F',
           'primary-soft': '#EDF7F0',
-          accent: '#15803D',
+          accent: '#168A47',
           surface: '#FFFFFF',
           bg: '#F4F5F7',
           border: '#E5E7EB',

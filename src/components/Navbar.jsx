@@ -67,7 +67,7 @@ export default function Navbar({ language, onLanguageChange, authEnabled, onOpen
     <>
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-1.5 focus:bg-white focus:text-[#15803D] focus:border focus:border-gray-300 focus:rounded focus:font-semibold focus:text-xs"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-3 focus:py-1.5 focus:bg-white focus:text-[#168A47] focus:border focus:border-gray-300 focus:rounded focus:font-semibold focus:text-xs"
       >
         Skip to main content
       </a>
@@ -81,7 +81,7 @@ export default function Navbar({ language, onLanguageChange, authEnabled, onOpen
               to="/"
               className="flex items-center gap-2 text-gray-900 font-bold text-[17px] tracking-tight shrink-0 focus:outline-none"
             >
-              <span className="w-7 h-7 rounded bg-[#15803D] text-white flex items-center justify-center font-bold text-sm shadow-xs">
+              <span className="w-7 h-7 rounded bg-[#168A47] text-white flex items-center justify-center font-bold text-sm shadow-xs">
                 TM
               </span>
               <span className="font-bold tracking-tight">TravelMate</span>
@@ -99,11 +99,11 @@ export default function Navbar({ language, onLanguageChange, authEnabled, onOpen
                     className={[
                       'h-full px-3.5 border-b-2 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap',
                       active
-                        ? 'border-[#15803D] text-[#15803D] font-semibold'
+                        ? 'border-[#168A47] text-[#168A47] font-semibold'
                         : 'border-transparent text-gray-600 hover:text-gray-900'
                     ].join(' ')}
                   >
-                    <Icon size={14} className={active ? 'text-[#15803D]' : 'text-gray-400'} />
+                    <Icon size={14} className={active ? 'text-[#168A47]' : 'text-gray-400'} />
                     <span>{label}</span>
                   </NavLink>
                 )
@@ -115,7 +115,7 @@ export default function Navbar({ language, onLanguageChange, authEnabled, onOpen
           <div className="flex items-center gap-3 text-[13px]">
             {/* Subtle Offline Ready Status */}
             <span className="hidden sm:inline-flex items-center gap-1 text-gray-500 font-medium text-xs">
-              <Check size={14} className="text-[#15803D] stroke-[2.5]" />
+              <Check size={14} className="text-[#168A47] stroke-[2.5]" />
               <span>Offline Ready</span>
             </span>
 
@@ -127,7 +127,7 @@ export default function Navbar({ language, onLanguageChange, authEnabled, onOpen
               aria-label="See a Demo"
               data-testid="navbar-demo-tour-btn"
             >
-              <Sparkles size={12} className="text-[#15803D]" />
+              <Sparkles size={12} className="text-[#168A47]" />
               <span>Demo</span>
             </button>
 
@@ -187,7 +187,7 @@ export default function Navbar({ language, onLanguageChange, authEnabled, onOpen
                       active ? 'bg-[#EDF7F0] text-[#137333] font-semibold' : 'text-gray-700 hover:bg-gray-50'
                     ].join(' ')}
                   >
-                    <Icon size={16} className={active ? 'text-[#15803D]' : 'text-gray-400'} />
+                    <Icon size={16} className={active ? 'text-[#168A47]' : 'text-gray-400'} />
                     <span>{label}</span>
                   </NavLink>
                 )
@@ -208,7 +208,7 @@ export default function Navbar({ language, onLanguageChange, authEnabled, onOpen
                 className="flex items-center justify-between w-full px-3 py-2 rounded border border-gray-200 bg-gray-50 text-gray-700 text-xs font-medium hover:bg-gray-100"
               >
                 <span className="flex items-center gap-2">
-                  <Volume2 size={15} className="text-[#15803D]" />
+                  <Volume2 size={15} className="text-[#168A47]" />
                   <span>Voice Assistant</span>
                 </span>
                 <span className="text-[11px] text-gray-400">Alt+B</span>
@@ -219,7 +219,7 @@ export default function Navbar({ language, onLanguageChange, authEnabled, onOpen
                 data-testid="mobile-navbar-demo-tour-btn"
                 className="flex items-center gap-2 w-full px-3 py-2 rounded bg-gray-50 border border-gray-200 text-gray-700 text-xs font-medium hover:bg-gray-100"
               >
-                <Sparkles size={14} className="text-[#15803D]" />
+                <Sparkles size={14} className="text-[#168A47]" />
                 <span>Explore Demo</span>
               </button>
             </div>
