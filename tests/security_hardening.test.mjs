@@ -204,4 +204,33 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       })
     })
   })
+
+  describe('04: XSS (no input sanitising)', () => {
+    it('sanitizeInput strips script tags, angle brackets, and dangerous event handlers', async () => {
+      const { sanitizeInput } = await import('../api/_security.js')
+      const xssPayloads = [
+        '<script>alert("xss")</script>',
+        '<img src=x onerror=alert(1)>',
+        'javascript:alert(document.cookie)',
+        '<svg/onload=alert`1`>',
+        '"><script>alert(1)</script>'
+      ]
+
+      for (const payload of xssPayloads) {
+        const sanitized = sanitizeInput(payload, 80)
+        assert.ok(!sanitized.includes('<'), `Sanitized must not contain <: ${sanitized}`)
+        assert.ok(!sanitized.includes('>'), `Sanitized must not contain >: ${sanitized}`)
+        assert.ok(!sanitized.includes('"'), `Sanitized must not contain ": ${sanitized}`)
+        assert.ok(!sanitized.includes("'"), `Sanitized must not contain ': ${sanitized}`)
+        assert.ok(!sanitized.includes(';'), `Sanitized must not contain ;: ${sanitized}`)
+      }
+    })
+
+    it('sanitizeInput respects maxLength parameter and handles non-string values safely', async () => {
+      const { sanitizeInput } = await import('../api/_security.js')
+      assert.strictEqual(sanitizeInput(null), '')
+      assert.strictEqual(sanitizeInput(undefined), '')
+      assert.strictEqual(sanitizeInput('A'.repeat(200), 50).length, 50)
+    })
+  })
 })

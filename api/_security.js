@@ -14,6 +14,14 @@ function jsonError(res, status, message, code, extra = {}) {
   return res.status(status).json({ ok: false, mode: 'error', message, error: code, ...extra })
 }
 
+export function sanitizeInput(value = '', maxLength = 100) {
+  if (value === null || value === undefined) return ''
+  return String(value)
+    .slice(0, maxLength)
+    .replace(/[<>'"`;()]/g, '')
+    .trim()
+}
+
 export function setApiHeaders(res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0, must-revalidate')
   res.setHeader('Pragma', 'no-cache')

@@ -1,4 +1,4 @@
-import { prepareApiRequest, providerStatus, publicProviderError } from '../_security.js'
+import { prepareApiRequest, providerStatus, publicProviderError, sanitizeInput } from '../_security.js'
 import { callRapidRail, dataRows, extractStationCode, getRapidConfig, stationCodes } from './_rapidapiRail.js'
 import { findDirectTrainRoutes } from '../../server/services/routeEngine.js'
 import { NEARBY_RADIUS_KM, MAX_NEARBY_NODES } from '../../src/config/routingConfig.js'
@@ -125,10 +125,14 @@ function candidatePairs(fromCodes, toCodes) {
 
 export default async function handler(req, res) {
   if (!await prepareApiRequest(req, res, { rateLimit: 18 })) return
-  const { from = '', to = '', date = '', query = '', trainNumber = '' } = req.query
-  const fromCodes = stationCodes(req.query.fromStationCode || from)
-  const toCodes = stationCodes(req.query.toStationCode || to)
-  const searchText = String(query || trainNumber || req.query.train || '').trim().slice(0, 80)
+  const fromRaw = sanitizeInput(req.query.fromStationCode || req.query.from, 80)
+  const toRaw = sanitizeInput(req.query.toStationCode || req.query.to, 80)
+  const fromCodes = stationCodes(fromRaw)
+  const toCodes = stationCodes(toRaw)
+  const searchText = sanitizeInput(req.query.query || req.query.trainNumber || req.query.train, 80)
+  const { date = '' } = req.query
+  const from = fromRaw
+  const to = toRaw
 
   if (date && !/^\d{4}-\d{2}-\d{2}$/.test(String(date))) {
     return res.status(400).json({ ok: false, mode: 'invalid', message: 'Date must use YYYY-MM-DD format.', results: [] })

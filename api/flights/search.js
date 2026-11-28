@@ -1,4 +1,4 @@
-import { fetchJsonWithTimeout, prepareApiRequest, providerStatus, publicProviderError } from '../_security.js'
+import { fetchJsonWithTimeout, prepareApiRequest, providerStatus, publicProviderError, sanitizeInput } from '../_security.js'
 import { CACHE_TTL } from '../_cache.js'
 import { withCache } from '../_resilience.js'
 
@@ -244,8 +244,8 @@ function normalizeAviationstackRows(payload, dep, arr) {
 
 export default async function handler(req, res) {
   if (!await prepareApiRequest(req, res, { rateLimit: 20 })) return
-  const from = req.query.from || req.query.origin || ''
-  const to = req.query.to || req.query.destination || ''
+  const from = sanitizeInput(req.query.from || req.query.origin || '', 80)
+  const to = sanitizeInput(req.query.to || req.query.destination || '', 80)
   const date = String(req.query.date || '')
   const requestedAirline = String(req.query.airline || 'All').trim() || 'All'
   const airlineIata = airlineIataCode(requestedAirline)

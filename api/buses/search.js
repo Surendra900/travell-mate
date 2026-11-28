@@ -1,4 +1,4 @@
-import { fetchJsonWithTimeout, prepareApiRequest, providerStatus, publicProviderError } from '../_security.js'
+import { fetchJsonWithTimeout, prepareApiRequest, providerStatus, publicProviderError, sanitizeInput } from '../_security.js'
 
 function rowsFrom(payload) {
   if (Array.isArray(payload?.results)) return payload.results
@@ -47,8 +47,8 @@ function normalizeBus(row, index, from, to) {
 
 export default async function handler(req, res) {
   if (!await prepareApiRequest(req, res, { rateLimit: 20 })) return
-  const from = String(req.query.from || '').trim().slice(0, 80)
-  const to = String(req.query.to || '').trim().slice(0, 80)
+  const from = sanitizeInput(req.query.from || '', 80)
+  const to = sanitizeInput(req.query.to || '', 80)
   const date = String(req.query.date || '')
   if (!from || !to) return res.status(400).json({ ok: false, mode: 'invalid', message: 'From and To are required.', results: [] })
   if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, mode: 'invalid', message: 'Date must use YYYY-MM-DD format.', results: [] })
