@@ -1,0 +1,50 @@
+# TRAVELMATE AI: UI/UX REDESIGN CHANGELOG & VERIFICATION LEDGER
+
+**Author:** Senior Frontend / UI Engineer & UX Designer  
+**Target:** Safe, Incremental UI/UX Redesign  
+**Branch:** \`safe-ui-redesign\`  
+**Status:** Step 0 Complete (Awaiting User Approval to Begin Step 1)
+
+---
+
+## EXECUTION & VERIFICATION PROTOCOL
+
+For every individual screen redesigned:
+1. Show a concise before/after plan.
+2. Apply changes strictly to presentation-layer files (JSX/CSS).
+3. Preserve 100% of existing props, state, event handlers, test IDs, and business logic.
+4. Run project verification commands (\`npm.cmd run build\`, \`npm.cmd test\`, \`npm.cmd run audit\`).
+5. Verify responsive layout at 360x800, 768x1024, and 1440x900.
+6. Commit with structured commit message (e.g. \`ui(home): redesign search screen layout\`).
+7. Wait for user approval before moving to the next screen.
+
+---
+
+## SCREEN-BY-SCREEN CHANGE LOG
+
+### Entry 0: Step 0 Planning & Design Foundation (November 28, 2026)
+- **Branch Created:** \`safe-ui-redesign\`
+- **Files Created:**
+  - \`docs/UI_REDESIGN/SCREEN_INVENTORY.md\`
+  - \`docs/UI_REDESIGN/DESIGN_SYSTEM.md\`
+  - \`docs/UI_REDESIGN/DECISIONS_NEEDED.md\`
+  - \`docs/UI_REDESIGN/CHANGELOG.md\`
+- **Behavior Preserved:** 100% zero changes to application code.
+- **Verification Commands Executed:**
+  - \`git status\` -> Clean working tree on branch \`safe-ui-redesign\`.
+  - \`npm.cmd test\` -> 365 passing tests.
+  - \`node --test tests/transport-upgrade/*.test.mjs\` -> 136 passing tests.
+  - \`npm.cmd run audit\` -> 901 project files checked; 0 violations.
+  - \`npm.cmd run build\` -> Vite v8.4.0 built in 6.80s; 0 errors.
+- **Status:** **PENDING USER APPROVAL (Awaiting explicit \`Proceed\`)**
+
+---
+
+### Upcoming Entries (To be executed post-approval):
+- **Screen 1:** Global CSS, Tailwind Design Tokens & Navbar / Mobile Drawer
+- **Screen 2:** Home / Starting Search Screen & Corridors
+- **Screen 3:** Journey Planner (Route Finder & Tatkal Desk Tabs)
+- **Screen 4:** Search Results, Multimodal Timeline Cards & Filter Drawers
+- **Screen 5:** Live Train Status, Station Dashboard, and Disruption Simulator
+- **Screen 6:** Passes & Safety Hub (Emergency SOS, Vault & Offline Passbook)
+- **Screen 7:** Modals & Dialogs (PNR Predictor, Contact, Feedback, DPDP Privacy, Onboarding)
