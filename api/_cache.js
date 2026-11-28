@@ -16,6 +16,8 @@
  */
 
 const REDIS_TIMEOUT_MS = 2_000
+const MEMORY_CACHE = globalThis.__travelmateMemoryCache || new Map()
+globalThis.__travelmateMemoryCache = MEMORY_CACHE
 
 function redisConfig() {
   const url   = String(process.env.UPSTASH_REDIS_REST_URL   || '').trim()
@@ -47,7 +49,15 @@ export function makeCacheKey(namespace, params = {}) {
  */
 export async function getCached(key) {
   const cfg = redisConfig()
-  if (!cfg) return null
+  if (!cfg) {
+    const record = MEMORY_CACHE.get(key)
+    if (!record) return null
+    if (Date.now() > record.expiresAt) {
+      MEMORY_CACHE.delete(key)
+      return null
+    }
+    return record.value
+  }
   try {
     const res = await fetch(`${cfg.url}/get/${encodeURIComponent(key)}`, {
       headers: { Authorization: `Bearer ${cfg.token}` },
@@ -72,7 +82,19 @@ export async function getCached(key) {
  */
 export async function setCached(key, value, ttlSec = 60) {
   const cfg = redisConfig()
-  if (!cfg) return
+  if (!cfg) {
+    MEMORY_CACHE.set(key, {
+      value,
+      expiresAt: Date.now() + (ttlSec * 1000)
+    })
+    if (MEMORY_CACHE.size > 2000) {
+      const now = Date.now()
+      for (const [k, v] of MEMORY_CACHE) {
+        if (v.expiresAt <= now) MEMORY_CACHE.delete(k)
+      }
+    }
+    return
+  }
   try {
     await fetch(`${cfg.url}/set/${encodeURIComponent(key)}`, {
       method: 'POST',
@@ -94,7 +116,10 @@ export async function setCached(key, value, ttlSec = 60) {
  */
 export async function deleteCached(key) {
   const cfg = redisConfig()
-  if (!cfg) return
+  if (!cfg) {
+    MEMORY_CACHE.delete(key)
+    return
+  }
   try {
     await fetch(`${cfg.url}/del/${encodeURIComponent(key)}`, {
       method: 'POST',

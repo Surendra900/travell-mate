@@ -319,4 +319,29 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       )
     })
   })
+
+  describe('13: Caching layer (deterministic keys & TTL)', () => {
+    it('withCache caches provider responses and returns fromCache=true on second call', async () => {
+      const { withCache } = await import('../api/_resilience.js')
+      let callCount = 0
+      const fetchFn = async () => {
+        callCount++
+        return { routes: [{ id: 'train-12345', name: 'Rajdhani Express' }] }
+      }
+
+      const params = { from: 'NDLS', to: 'BCT', date: '2026-11-28', testId: String(Date.now()) }
+
+      // 1st call: Cache miss
+      const res1 = await withCache('trains', params, fetchFn, 30)
+      assert.strictEqual(res1.fromCache, false)
+      assert.strictEqual(callCount, 1)
+      assert.strictEqual(res1.data.routes[0].id, 'train-12345')
+
+      // 2nd call: Cache hit
+      const res2 = await withCache('trains', params, fetchFn, 30)
+      assert.strictEqual(res2.fromCache, true)
+      assert.strictEqual(callCount, 1, 'Provider fetch must not be called again on cache hit')
+      assert.strictEqual(res2.data.routes[0].id, 'train-12345')
+    })
+  })
 })
