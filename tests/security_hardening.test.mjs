@@ -151,4 +151,23 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       }
     })
   })
+
+  describe('09: IDOR (/user/2 data leak)', () => {
+    it('validateSessionOwner denies access when target user does not match active session', async () => {
+      const { setActiveSessionUserId, validateSessionOwner, fetchRemoteSavedPlans } = await import('../src/utils/supabaseClient.js')
+      
+      setActiveSessionUserId('user_alice_123')
+      assert.strictEqual(validateSessionOwner('user_alice_123'), true)
+      assert.strictEqual(validateSessionOwner('user_bob_456'), false)
+      assert.strictEqual(validateSessionOwner(''), false)
+      assert.strictEqual(validateSessionOwner(null), false)
+
+      // fetchRemoteSavedPlans rejects mismatched user
+      const result = await fetchRemoteSavedPlans('user_bob_456')
+      assert.strictEqual(result, null)
+
+      // Reset session
+      setActiveSessionUserId(null)
+    })
+  })
 })

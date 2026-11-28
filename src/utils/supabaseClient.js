@@ -27,12 +27,34 @@ export const supabase = isSupabaseConfigured
     })
   : null
 
+let activeSessionUserId = null
+
+export function setActiveSessionUserId(userId) {
+  activeSessionUserId = userId ? String(userId).trim() : null
+}
+
+export function getActiveSessionUserId() {
+  return activeSessionUserId
+}
+
+export function validateSessionOwner(targetUserId) {
+  if (!targetUserId) return false
+  if (activeSessionUserId && activeSessionUserId !== String(targetUserId).trim()) {
+    return false
+  }
+  return true
+}
+
 /**
  * Fetch saved plans from Supabase for a given user.
- * Returns null if Supabase is unconfigured or if network fails.
+ * Returns null if Supabase is unconfigured, if session mismatch (IDOR blocked), or if network fails.
  */
 export async function fetchRemoteSavedPlans(userId) {
   if (!isSupabaseConfigured || !supabase || !userId) return null
+  if (!validateSessionOwner(userId)) {
+    console.warn(`[IDOR Prevention] Blocked remote plan fetch for unauthorized userId: ${userId}`)
+    return null
+  }
 
   try {
     const { data, error } = await supabase
@@ -67,6 +89,10 @@ export async function fetchRemoteSavedPlans(userId) {
  */
 export async function saveRemotePlan(userId, plan) {
   if (!isSupabaseConfigured || !supabase || !userId || !plan) return null
+  if (!validateSessionOwner(userId)) {
+    console.warn(`[IDOR Prevention] Blocked remote plan save for unauthorized userId: ${userId}`)
+    return null
+  }
 
   try {
     const payload = {
@@ -103,6 +129,10 @@ export async function saveRemotePlan(userId, plan) {
  */
 export async function deleteRemotePlan(userId, planId) {
   if (!isSupabaseConfigured || !supabase || !userId || !planId) return false
+  if (!validateSessionOwner(userId)) {
+    console.warn(`[IDOR Prevention] Blocked remote plan deletion for unauthorized userId: ${userId}`)
+    return false
+  }
 
   try {
     const { error } = await supabase
