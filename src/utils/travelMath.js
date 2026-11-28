@@ -8,10 +8,10 @@ function toRadians(value) {
 
 export function haversineDistanceKm(from, to) {
   if (!from || !to) return null
-  const lat1 = Number(from.lat)
-  const lng1 = Number(from.lng)
-  const lat2 = Number(to.lat)
-  const lng2 = Number(to.lng)
+  const lat1 = Number(from.lat ?? from.latitude)
+  const lng1 = Number(from.lng ?? from.longitude)
+  const lat2 = Number(to.lat ?? to.latitude)
+  const lng2 = Number(to.lng ?? to.longitude)
   if (![lat1, lng1, lat2, lng2].every(Number.isFinite)) return null
 
   const dLat = toRadians(lat2 - lat1)

@@ -12,6 +12,8 @@ import { fileURLToPath } from 'url';
 import { getMinimumConnectionTime, isOvernightTime } from '../config/connectionTimes.js';
 export { isOvernightTime };
 import { evaluateConnectionReliability, RISK_LEVELS } from '../config/reliabilityModel.js';
+import { haversineDistanceKm } from '../../src/utils/travelMath.js';
+export { haversineDistanceKm };
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -45,24 +47,6 @@ export function matchesStationCode(stn, target) {
   if (s === t) return true;
   const eq = CODE_EQUIVALENTS[t];
   return eq ? eq.includes(s) : false;
-}
-
-function haversineDistanceKm(c1, c2) {
-  if (!c1 || !c2) return null;
-  const lat1 = c1.lat ?? c1.latitude;
-  const lon1 = c1.lng ?? c1.longitude;
-  const lat2 = c2.lat ?? c2.latitude;
-  const lon2 = c2.lng ?? c2.longitude;
-  if (lat1 == null || lon1 == null || lat2 == null || lon2 == null) return null;
-
-  const R = 6371;
-  const dLat = (lat2 - lat1) * Math.PI / 180;
-  const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
-            Math.sin(dLon / 2) * Math.sin(dLon / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-  return Math.round(R * c);
 }
 
 function loadData() {
