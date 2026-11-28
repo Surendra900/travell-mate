@@ -17,18 +17,13 @@ export default function LegalDisclaimer() {
       </div>
 
       {/* Draft Review Banner */}
-      <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 font-medium leading-relaxed">
-        <p className="font-bold text-amber-900 mb-1">DRAFT DISCLOSURE (PRE-LAUNCH REVIEW)</p>
-        <p>This draft disclosure outlines statutory safety limits and dataset sources. It requires owner review and qualification by legal counsel before public commercial deployment. Placeholders are marked in brackets.</p>
-      </div>
-
       {/* Header */}
       <div className="rounded-lg border border-red-200 bg-white p-6 sm:p-8 shadow-xs">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-red-300 bg-red-50 px-3 py-1 text-xs font-black uppercase tracking-wider text-red-800">
             <ShieldAlert size={14} /> Mandatory Statutory Disclosure
           </span>
-          <span className="text-xs text-slate-600 font-semibold">Effective date: [PLACEHOLDER: effective date]</span>
+          <span className="text-xs text-slate-600 font-semibold">Effective date: November 28, 2026</span>
         </div>
         <h1 className="mt-4 text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
           Legal & Statutory Disclaimers

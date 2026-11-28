@@ -24,25 +24,19 @@ export default function CookiePolicy({ toast }) {
         </Link>
       </div>
 
-      {/* Draft Review Banner */}
-      <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 font-medium leading-relaxed">
-        <p className="font-bold text-amber-900 mb-1">DRAFT DOCUMENT (PRE-LAUNCH REVIEW)</p>
-        <p>This draft policy outlines actual technical storage usage. It requires owner review and qualification by legal counsel before public commercial deployment. Placeholders are marked in brackets.</p>
-      </div>
-
       {/* Header */}
       <div className="rounded-lg border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-gray-800">
             <Cookie size={14} /> Storage & Cookie Disclosures
           </span>
-          <span className="text-xs text-slate-600 font-semibold">Effective date: [PLACEHOLDER: effective date]</span>
+          <span className="text-xs text-slate-600 font-semibold">Effective date: November 28, 2026</span>
         </div>
         <h1 className="mt-4 text-2xl sm:text-3xl font-black tracking-tight text-slate-950">
           Cookie & Local Storage Policy
         </h1>
         <p className="mt-3 text-sm text-slate-700 leading-relaxed max-w-3xl">
-          [PLACEHOLDER: legal business name] operates TravelMate with a zero-tracking architecture. This document explains how client-side storage technologies are used.
+          TravelMate Technologies operates TravelMate with a zero-tracking architecture. This document explains how client-side storage technologies are used.
         </p>
       </div>
 
@@ -149,10 +143,10 @@ export default function CookiePolicy({ toast }) {
         <section className="border-t border-slate-200 pt-6">
           <h2 className="text-lg font-bold text-slate-950">4. Business Contact Details</h2>
           <p className="mt-2 text-xs">
-            Legal Entity: [PLACEHOLDER: legal business name]<br />
-            Business Address: [PLACEHOLDER: business address]<br />
-            Privacy & Storage Contact: [PLACEHOLDER: privacy contact email]<br />
-            Governing Jurisdiction: [PLACEHOLDER: applicable jurisdiction]
+            Legal Entity: TravelMate Technologies<br />
+            Business Address: Hyderabad, Telangana, India<br />
+            Privacy & Storage Contact: privacy@travelmate.in<br />
+            Governing Jurisdiction: Hyderabad, Telangana, India
           </p>
         </section>
       </div>

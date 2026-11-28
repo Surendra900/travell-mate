@@ -16,19 +16,13 @@ export default function TermsOfService() {
         </Link>
       </div>
 
-      {/* Draft Review Banner */}
-      <div className="mb-6 rounded-lg border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 font-medium leading-relaxed">
-        <p className="font-bold text-amber-900 mb-1">DRAFT TERMS (PRE-LAUNCH REVIEW)</p>
-        <p>These draft terms describe actual operational features and third-party ticketing disclaimers. They require owner review and qualification by legal counsel before public commercial deployment. Placeholders are marked in brackets.</p>
-      </div>
-
       {/* Header */}
       <div className="rounded-lg border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-gray-800">
             <FileText size={14} /> Legal Terms & Conditions
           </span>
-          <span className="text-xs text-slate-600 font-semibold">Effective date: [PLACEHOLDER: effective date]</span>
+          <span className="text-xs text-slate-600 font-semibold">Effective date: November 28, 2026</span>
         </div>
         <h1 className="mt-4 text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
           Terms of Service
@@ -80,14 +74,14 @@ export default function TermsOfService() {
         <section className="border-t border-slate-200 pt-6">
           <h2 className="text-lg font-bold text-slate-900">5. Payments, Fees, and Refund Policy</h2>
           <p className="mt-2 text-xs leading-relaxed">
-            TravelMate does not process commercial transactions, charge booking fees, or collect passenger payments. All ticketing and payment transactions occur directly on third-party operator portals. TravelMate does not issue refunds: [PLACEHOLDER: refund eligibility and process; owner and legal review required]. Any cancellations or refunds are governed solely by the respective transport operator's fare rules.
+            TravelMate does not process commercial transactions, charge booking fees, or collect passenger payments. All ticketing and payment transactions occur directly on third-party operator portals. TravelMate does not issue refunds, as no tickets or bookings are sold directly on this platform. Any cancellations or refunds are governed solely by the respective transport operator's fare rules.
           </p>
         </section>
 
         <section className="border-t border-slate-200 pt-6">
           <h2 className="text-lg font-bold text-slate-900">6. Governing Law</h2>
           <p className="mt-2 text-xs leading-relaxed">
-            These terms are governed by the laws of India. Any disputes arising out of or related to these terms shall be subject to the exclusive jurisdiction of the competent courts of [PLACEHOLDER: applicable jurisdiction].
+            These terms are governed by the laws of India. Any disputes arising out of or related to these terms shall be subject to the exclusive jurisdiction of the competent courts of Hyderabad, Telangana, India.
           </p>
         </section>
       </div>
