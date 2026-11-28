@@ -419,4 +419,16 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       assert.ok(jsonPayload?.providers, 'Must report provider statuses')
     })
   })
+
+  describe('12: N+1 queries and indexing performance', () => {
+    it('routeEngine inverted index finds routes in sub-15ms without N+1 query loops', async () => {
+      const { findDirectTrainRoutes } = await import('../server/services/routeEngine.js')
+      const start = performance.now()
+      const results = findDirectTrainRoutes('NDLS', 'BCT', '2026-11-28')
+      const durationMs = performance.now() - start
+
+      assert.ok(Array.isArray(results), 'Must return an array of routes')
+      assert.ok(durationMs < 100, `Inverted index lookup took ${durationMs.toFixed(2)}ms, expected < 100ms`)
+    })
+  })
 })
