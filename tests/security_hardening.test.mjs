@@ -374,4 +374,49 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       assert.ok(!JSON.stringify(jsonPayload).includes('/internal/secrets/db.sock'), 'Must not leak file paths')
     })
   })
+
+  describe('15: Logs and health monitoring', () => {
+    it('redactSensitive strips secret keys, auth tokens, and passwords from log metadata', async () => {
+      const { redactSensitive } = await import('../api/_logger.js')
+      const sensitiveMeta = {
+        route: '/api/trains/search',
+        authorization: 'Bearer sk_live_secret12345678',
+        apiKey: 'super-secret-key-999',
+        user: {
+          id: 'user_1',
+          password: 'plain_password',
+          safeField: 'traveler'
+        }
+      }
+
+      const cleaned = redactSensitive(sensitiveMeta)
+      assert.strictEqual(cleaned.route, '/api/trains/search')
+      assert.strictEqual(cleaned.authorization, '[REDACTED]')
+      assert.strictEqual(cleaned.apiKey, '[REDACTED]')
+      assert.strictEqual(cleaned.user.password, '[REDACTED]')
+      assert.strictEqual(cleaned.user.safeField, 'traveler')
+    })
+
+    it('/api/health endpoint returns HTTP 200 with healthy service status', async () => {
+      const healthHandler = (await import('../api/health.js')).default
+      let statusCode = null
+      let jsonPayload = null
+
+      const req = { method: 'GET', headers: { host: 'localhost:3000' } }
+      const res = {
+        setHeader: () => {},
+        status: (code) => {
+          statusCode = code
+          return { json: (data) => { jsonPayload = data } }
+        }
+      }
+
+      await healthHandler(req, res)
+      assert.strictEqual(statusCode, 200)
+      assert.strictEqual(jsonPayload?.ok, true)
+      assert.strictEqual(jsonPayload?.status, 'healthy')
+      assert.strictEqual(jsonPayload?.version, '2.5.1')
+      assert.ok(jsonPayload?.providers, 'Must report provider statuses')
+    })
+  })
 })
