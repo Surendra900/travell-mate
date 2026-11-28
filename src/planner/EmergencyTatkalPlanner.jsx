@@ -279,7 +279,7 @@ export default function EmergencyTatkalPlanner({
             <div data-testid="tatkal-assistive-notice" className="mt-4 rounded-md border border-[#C6E8D1] bg-[#EDF7F0] p-3 text-xs text-[#137333] flex items-start gap-2.5">
               <Shield className="text-[#137333] shrink-0 mt-0.5" size={16} />
               <div className="leading-relaxed">
-                <strong className="font-bold text-[#137333]">Assistive Preparation Tool:</strong> TravelMate does not automate booking, bypass captchas, or store user credentials. All reservations and payments are completed directly by you on official Indian Railways portals (<a href="https://www.irctc.co.in" target="_blank" rel="noreferrer" className="underline font-bold text-[#137333]">irctc.co.in</a>) per statutory regulations.
+                <strong className="font-bold text-[#137333]">Assistive Preparation Tool:</strong> TravelMate does not automate booking, bypass captchas, or store user credentials. All reservations and payments are completed directly by you on official Indian Railways portals (<a href="https://www.irctc.co.in" target="_blank" rel="noopener noreferrer" className="underline font-bold text-[#137333]">irctc.co.in</a>) per statutory regulations.
               </div>
             </div>
 

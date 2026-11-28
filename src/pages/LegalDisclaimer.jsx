@@ -73,8 +73,8 @@ export default function LegalDisclaimer() {
           </p>
           <ul className="mt-2 space-y-2 text-xs text-slate-700 list-disc list-inside">
             <li><strong>Indian Railways Timetables:</strong> Open data sources published under the Government Open Data License (GODL-India) and Open Database License (ODbL). Timetable schedules derived from the Datameet Indian Railways community snapshot (circa 2016, CC0) and live provider feeds where available.</li>
-            <li><strong>Geographic & Map Imagery:</strong> Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer" className="text-sky-700 hover:text-sky-800 underline font-semibold">OpenStreetMap</a> contributors, licensed under the Open Database License.</li>
-            <li><strong>Atmospheric & Weather Observations:</strong> Weather alerts powered by <a href="https://open-meteo.com/" target="_blank" rel="noreferrer" className="text-sky-700 hover:text-sky-800 underline font-semibold">Open-Meteo</a> under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.</li>
+            <li><strong>Geographic & Map Imagery:</strong> Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="text-sky-700 hover:text-sky-800 underline font-semibold">OpenStreetMap</a> contributors, licensed under the Open Database License.</li>
+            <li><strong>Atmospheric & Weather Observations:</strong> Weather alerts powered by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" className="text-sky-700 hover:text-sky-800 underline font-semibold">Open-Meteo</a> under the Creative Commons Attribution 4.0 International (CC BY 4.0) license.</li>
           </ul>
         </section>
 
