@@ -275,4 +275,48 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       assert.ok(headers['Access-Control-Allow-Methods'].includes('OPTIONS'))
     })
   })
+
+  describe('08: Rate limiting and payload size limits', () => {
+    it('enforceRateLimit enforces limit, sets X-RateLimit headers and Retry-After', async () => {
+      const { enforceRateLimit } = await import('../api/_security.js')
+      const headers = {}
+      const req = {
+        url: '/api/test-rate-limit-' + Date.now(),
+        headers: { 'x-forwarded-for': '192.168.1.100' }
+      }
+      const res = {
+        setHeader: (k, v) => { headers[k] = v }
+      }
+
+      // Calls 1, 2, 3 should succeed
+      assert.strictEqual(await enforceRateLimit(req, res, 3, 60_000), true)
+      assert.strictEqual(headers['X-RateLimit-Limit'], '3')
+      assert.strictEqual(headers['X-RateLimit-Remaining'], '2')
+
+      assert.strictEqual(await enforceRateLimit(req, res, 3, 60_000), true)
+      assert.strictEqual(headers['X-RateLimit-Remaining'], '1')
+
+      assert.strictEqual(await enforceRateLimit(req, res, 3, 60_000), true)
+      assert.strictEqual(headers['X-RateLimit-Remaining'], '0')
+
+      // Call 4 should fail with rate limit exceeded
+      assert.strictEqual(await enforceRateLimit(req, res, 3, 60_000), false)
+      assert.ok(Number(headers['Retry-After']) >= 1, 'Must include Retry-After header')
+    })
+
+    it('readJsonBody rejects payloads exceeding byte size limit with HTTP 413', async () => {
+      const { readJsonBody } = await import('../api/_security.js')
+      const largePayload = JSON.stringify({ data: 'X'.repeat(5_000) })
+      const req = { body: largePayload }
+
+      await assert.rejects(
+        async () => {
+          await readJsonBody(req, 1_000)
+        },
+        (err) => {
+          return err.status === 413 && err.code === 'BODY_TOO_LARGE'
+        }
+      )
+    })
+  })
 })
