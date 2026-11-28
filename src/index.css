@@ -139,7 +139,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 18px;
   border-radius: 6px;
   background-color: #15803D;
@@ -160,7 +160,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 6px;
   background-color: #FFFFFF;
@@ -182,7 +182,7 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 14px;
   border-radius: 6px;
   background-color: #DC2626;
@@ -201,8 +201,30 @@ body {
 /* Form Inputs */
 .input {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid #D1D5DB;
+  background-color: #FFFFFF;
+  color: #1F2937;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease-in-out;
+}
+
+/* Mobile Touch Targets & iOS Safari Auto-Zoom Prevention */
+@media screen and (max-width: 768px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"],
+  input[type="tel"],
+  input[type="number"],
+  input[type="date"],
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
   border-radius: 6px;
   border: 1px solid #D1D5DB;
   background-color: #FFFFFF;
