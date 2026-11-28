@@ -233,4 +233,46 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       assert.strictEqual(sanitizeInput('A'.repeat(200), 50).length, 50)
     })
   })
+
+  describe('06: CORS: All origins open', () => {
+    it('getCorsOrigin validates origin against allowlist without wildcard * reflection', async () => {
+      const { getCorsOrigin } = await import('../api/_security.js')
+      const allowedReq = {
+        headers: { origin: 'http://localhost:5173', host: 'localhost:5173' }
+      }
+      assert.strictEqual(getCorsOrigin(allowedReq), 'http://localhost:5173')
+
+      const untrustedReq = {
+        headers: { origin: 'https://evil-phishing-site.com', host: 'travelmate.ai' }
+      }
+      assert.strictEqual(getCorsOrigin(untrustedReq), null)
+    })
+
+    it('OPTIONS preflight request from allowed origin returns 204 with CORS headers', async () => {
+      const { prepareApiRequest } = await import('../api/_security.js')
+      let statusCode = null
+      let ended = false
+      const headers = {}
+
+      const req = {
+        method: 'OPTIONS',
+        headers: { origin: 'http://localhost:5173', host: 'localhost:5173' }
+      }
+      const res = {
+        setHeader: (k, v) => { headers[k] = v },
+        status: (code) => {
+          statusCode = code
+          return { end: () => { ended = true } }
+        }
+      }
+
+      const result = await prepareApiRequest(req, res, { methods: ['GET', 'POST'] })
+      assert.strictEqual(result, null)
+      assert.strictEqual(statusCode, 204)
+      assert.strictEqual(ended, true)
+      assert.strictEqual(headers['Access-Control-Allow-Origin'], 'http://localhost:5173')
+      assert.ok(headers['Access-Control-Allow-Methods'].includes('GET'))
+      assert.ok(headers['Access-Control-Allow-Methods'].includes('OPTIONS'))
+    })
+  })
 })

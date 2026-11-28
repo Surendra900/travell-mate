@@ -148,6 +148,30 @@ function normalizeHost(value = '') {
   return String(value).toLowerCase().replace(/^https?:\/\//, '').replace(/\/$/, '').split('/')[0]
 }
 
+export function getCorsOrigin(req) {
+  const origin = header(req, 'origin')
+  if (!origin) return null
+
+  try {
+    const originHost = normalizeHost(new URL(origin).host)
+    const allowedHosts = new Set([
+      normalizeHost(header(req, 'host')),
+      normalizeHost(process.env.VERCEL_URL),
+      normalizeHost(process.env.VERCEL_PROJECT_PRODUCTION_URL),
+      'localhost',
+      '127.0.0.1',
+      ...String(process.env.ALLOWED_ORIGINS || '').split(',').map(normalizeHost)
+    ].filter(Boolean))
+
+    if (allowedHosts.has(originHost) || allowedHosts.has(originHost.split(':')[0])) {
+      return origin
+    }
+  } catch {
+    return null
+  }
+  return null
+}
+
 function allowedRequestSource(req) {
   if (process.env.NODE_ENV !== 'production' && !process.env.VERCEL) return true
   const secFetchSite = header(req, 'sec-fetch-site').toLowerCase()
@@ -157,13 +181,16 @@ function allowedRequestSource(req) {
     normalizeHost(header(req, 'host')),
     normalizeHost(process.env.VERCEL_URL),
     normalizeHost(process.env.VERCEL_PROJECT_PRODUCTION_URL),
+    'localhost',
+    '127.0.0.1',
     ...String(process.env.ALLOWED_ORIGINS || '').split(',').map(normalizeHost)
   ].filter(Boolean))
 
   for (const source of [header(req, 'origin'), header(req, 'referer')]) {
     if (!source) continue
     try {
-      if (!allowedHosts.has(normalizeHost(new URL(source).host))) return false
+      const parsedHost = normalizeHost(new URL(source).host)
+      if (!allowedHosts.has(parsedHost) && !allowedHosts.has(parsedHost.split(':')[0])) return false
     } catch {
       return false
     }
@@ -263,8 +290,32 @@ export function hasRole(auth, requiredRole) {
 
 export async function prepareApiRequest(req, res, options = {}) {
   setApiHeaders(res)
-  const methods = options.methods || ['GET']
+  const origin = header(req, 'origin')
+  const verifiedOrigin = getCorsOrigin(req)
+
+  if (verifiedOrigin) {
+    res.setHeader('Access-Control-Allow-Origin', verifiedOrigin)
+    res.setHeader('Vary', 'Origin')
+  }
+
   const method = String(req?.method || 'GET').toUpperCase()
+
+  // Preflight OPTIONS handling
+  if (method === 'OPTIONS') {
+    if (origin && !verifiedOrigin) {
+      jsonError(res, 403, 'Cross-site or untrusted preflight request blocked.', 'UNTRUSTED_ORIGIN')
+      return null
+    }
+    const methods = options.methods || ['GET']
+    const allowedMethods = [...new Set([...methods, 'OPTIONS'])].join(', ')
+    res.setHeader('Access-Control-Allow-Methods', allowedMethods)
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With')
+    res.setHeader('Access-Control-Max-Age', '86400')
+    res.status(204).end()
+    return null
+  }
+
+  const methods = options.methods || ['GET']
   if (!methods.includes(method)) {
     res.setHeader('Allow', methods.join(', '))
     jsonError(res, 405, 'Method not allowed.', 'METHOD_NOT_ALLOWED')
