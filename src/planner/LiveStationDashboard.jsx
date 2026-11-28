@@ -59,8 +59,8 @@ export default function LiveStationDashboard({ icon }) {
     <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-xs md:col-span-2 text-gray-900">
       <div className="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
         <div>
-          <span className="text-[#15803D]">{icon || <RadioTower size={20} />}</span>
-          <h3 className="mt-2 text-xl font-black text-gray-900">Live Station + Train Board</h3>
+          <span className="text-[#168A47]">{icon || <RadioTower size={20} />}</span>
+          <h3 className="mt-2 text-xl font-bold text-gray-900">Live Station + Train Board</h3>
           <p className="mt-1 text-xs text-gray-500">Search any Indian railway station, then load live station departures or trains by station. This does not query every Indian station at once, because the API requires one station code per request.</p>
         </div>
         <SourceBadge label={mode === 'live' ? 'Live API result' : mode === 'idle' ? 'API-ready' : 'Local planning estimate'} />
@@ -98,7 +98,7 @@ export default function LiveStationDashboard({ icon }) {
           <h4 className="font-bold text-gray-900 text-xs">Station search results</h4>
           <div className="mt-3 grid gap-2 sm:grid-cols-2">
             {stations.map((station) => (
-              <button key={`${station.code}-${station.name}`} className="rounded-md border border-gray-200 bg-white p-2.5 text-left text-xs text-gray-800 hover:border-[#15803D]" onClick={() => setFromStationCode(station.code)}>
+              <button key={`${station.code}-${station.name}`} className="rounded-md border border-gray-200 bg-white p-2.5 text-left text-xs text-gray-800 hover:border-[#168A47] cursor-pointer" onClick={() => setFromStationCode(station.code)}>
                 <b className="text-gray-900">{station.name}</b><br />Code: {station.code}{station.state ? ` · ${station.state}` : ''}
               </button>
             ))}

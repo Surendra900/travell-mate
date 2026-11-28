@@ -313,7 +313,7 @@ export default function EmergencyTatkalPlanner({
               </div>
               <Field label="Travel Date (Tomorrow / Next Day)">
                 <input
-                  className="input date-input bg-white text-slate-900 border-slate-300 rounded-xl"
+                  className="input date-input bg-white text-gray-900 border-gray-300 rounded-lg"
                   type="date"
                   min={localDateIso()}
                   value={plan.date}
@@ -322,18 +322,18 @@ export default function EmergencyTatkalPlanner({
               </Field>
               <Field label="Quota Class">
                 <select
-                  className="input min-h-[44px] text-base bg-white text-slate-900 border-slate-300 rounded-xl"
+                  className="input min-h-[44px] text-base bg-white text-gray-900 border-gray-300 rounded-lg"
                   aria-label="Quota Class"
                   value={emergencyClass}
                   onChange={(e) => update({ classType: e.target.value })}
                 >
                   {trainClassOptions().map((item) => <option key={item}>{item}</option>)}
                 </select>
-                <span className="mt-1 block text-xs text-slate-500 font-medium">General is hidden; only Tatkal-eligible classes shown.</span>
+                <span className="mt-1 block text-xs text-gray-500 font-medium">General is hidden; only Tatkal-eligible classes shown.</span>
               </Field>
               <Field label="Passengers (Max 4 for Tatkal)">
                 <select
-                  className="input min-h-[44px] text-base bg-white text-slate-900 border-slate-300 rounded-xl"
+                  className="input min-h-[44px] text-base bg-white text-gray-900 border-gray-300 rounded-lg"
                   aria-label="Number of passengers"
                   value={Number(plan.passengers || 1)}
                   onChange={(e) => update({ passengers: Number(e.target.value) })}
@@ -345,7 +345,7 @@ export default function EmergencyTatkalPlanner({
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <button
-                className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 font-bold"
+                className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 font-bold cursor-pointer"
                 type="button"
                 onClick={checkLiveTatkalTrains}
                 disabled={Boolean(liveStatus.loading)}
@@ -354,7 +354,7 @@ export default function EmergencyTatkalPlanner({
                 {liveStatus.loading ? 'Checking live corridor trains...' : 'Check live Tatkal trains'}
               </button>
               <button
-                className="btn-soft inline-flex min-h-12 items-center justify-center gap-2 font-bold text-slate-700"
+                className="btn-soft inline-flex min-h-12 items-center justify-center gap-2 font-semibold text-gray-700 cursor-pointer"
                 type="button"
                 onClick={() => onOpenLiveResults?.()}
                 disabled={!liveTatkalTrains.length}
@@ -363,29 +363,29 @@ export default function EmergencyTatkalPlanner({
               </button>
             </div>
 
-            <div className={`mt-4 rounded-2xl border p-4 text-sm ${hasLiveRows ? 'border-emerald-200 bg-emerald-50 text-emerald-950' : liveStatus.mode === 'provider-error' || liveStatus.mode === 'provider-unconfigured' ? 'border-amber-200 bg-amber-50 text-amber-950' : 'border-slate-200 bg-slate-50 text-slate-700'}`}>
+            <div className={`mt-4 rounded-lg border p-4 text-sm ${hasLiveRows ? 'border-emerald-200 bg-emerald-50 text-emerald-950' : liveStatus.mode === 'provider-error' || liveStatus.mode === 'provider-unconfigured' ? 'border-amber-200 bg-amber-50 text-amber-950' : 'border-gray-200 bg-gray-50 text-gray-700'}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-extrabold">{hasLiveRows ? `${liveTatkalTrains.length} live route train(s) returned` : liveStatus.loading ? 'Live provider check in progress' : 'Live Tatkal route check'}</p>
+                <p className="font-bold">{hasLiveRows ? `${liveTatkalTrains.length} live route train(s) returned` : liveStatus.loading ? 'Live provider check in progress' : 'Live Tatkal route check'}</p>
                 <SourceBadge label={hasLiveRows ? 'Live API result' : liveStatus.sourceBadge || 'Provider check required'} />
               </div>
               <p className="mt-2 text-xs leading-relaxed">{liveStatus.message || 'Enter your route and press Check live Tatkal trains to verify trains operating on this corridor.'}</p>
-              <p className="mt-2 text-xs font-bold text-sky-900">Select any train below to check real-time Tatkal Quota (TQ) seat and <GlossaryTooltip term="WL">waitlist</GlossaryTooltip> availability.</p>
+              <p className="mt-2 text-xs font-semibold text-[#168A47]">Select any train below to check real-time Tatkal Quota (TQ) seat and <GlossaryTooltip term="WL">waitlist</GlossaryTooltip> availability.</p>
             </div>
 
-            <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50/50 p-4 text-sm text-amber-950">
-              <p className="flex items-center gap-2 font-black text-slate-900"><Clock size={18} className="text-amber-600" /> Tatkal release window</p>
-              <p className="mt-2 text-xs leading-relaxed text-slate-700">{tatkalWindow.open ? 'Tatkal window is currently open for this class.' : `Tatkal tickets are not released right now. Booking opens at ${tatkalWindow.startText}.`}</p>
+            <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50/50 p-4 text-sm text-amber-950">
+              <p className="flex items-center gap-2 font-bold text-gray-900"><Clock size={18} className="text-amber-600" /> Tatkal release window</p>
+              <p className="mt-2 text-xs leading-relaxed text-gray-700">{tatkalWindow.open ? 'Tatkal window is currently open for this class.' : `Tatkal tickets are not released right now. Booking opens at ${tatkalWindow.startText}.`}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button className="btn-soft text-xs bg-white text-slate-800 border-slate-300 font-bold hover:bg-slate-50" onClick={() => setAlarm(5)}><Bell size={14} className="mr-1 inline text-amber-600" /> Alarm 5m before ({tatkalWindow.alarm5})</button>
-                <button className="btn-soft text-xs bg-white text-slate-800 border-slate-300 font-bold hover:bg-slate-50" onClick={() => setAlarm(10)}><Bell size={14} className="mr-1 inline text-amber-600" /> Alarm 10m before ({tatkalWindow.alarm10})</button>
+                <button className="btn-soft text-xs bg-white text-gray-800 border-gray-300 font-semibold hover:bg-gray-50 cursor-pointer" onClick={() => setAlarm(5)}><Bell size={14} className="mr-1 inline text-amber-600" /> Alarm 5m before ({tatkalWindow.alarm5})</button>
+                <button className="btn-soft text-xs bg-white text-gray-800 border-gray-300 font-semibold hover:bg-gray-50 cursor-pointer" onClick={() => setAlarm(10)}><Bell size={14} className="mr-1 inline text-amber-600" /> Alarm 10m before ({tatkalWindow.alarm10})</button>
               </div>
             </div>
 
             <div className="mt-5 flex flex-wrap gap-3">
-              <button className="btn-primary inline-flex items-center gap-2 font-bold" onClick={() => bookSelectedTrain()}><Ticket size={18} />Prepare selected train</button>
+              <button className="btn-primary inline-flex items-center gap-2 font-bold cursor-pointer" onClick={() => bookSelectedTrain()}><Ticket size={18} />Prepare selected train</button>
               {bestTatkalTrain && (
-                <button className="btn-soft text-xs font-bold text-slate-700" onClick={() => { const index = displayTrains.indexOf(bestTatkalTrain); setTargetTrainKey(trainKey(bestTatkalTrain, index)); toast?.(`${bestTatkalTrain.service || bestTatkalTrain.serviceName} selected.`) }}>
-                  <TrainFront size={14} className="mr-1 inline text-sky-600" /> Select first/best result
+                <button className="btn-soft text-xs font-semibold text-gray-700 cursor-pointer" onClick={() => { const index = displayTrains.indexOf(bestTatkalTrain); setTargetTrainKey(trainKey(bestTatkalTrain, index)); toast?.(`${bestTatkalTrain.service || bestTatkalTrain.serviceName} selected.`) }}>
+                  <TrainFront size={14} className="mr-1 inline text-[#168A47]" /> Select first/best result
                 </button>
               )}
             </div>
@@ -412,7 +412,7 @@ export default function EmergencyTatkalPlanner({
                 const selected = targetTrainKey === key
                 const cabins = normalizedCabins(item)
                 return (
-                  <article key={key} className={`rounded border p-3.5 text-xs transition ${selected ? 'border-[#15803D] bg-[#EDF7F0]/40 ring-1 ring-[#15803D]/30' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
+                  <article key={key} className={`rounded-md border p-3.5 text-xs transition ${selected ? 'border-[#168A47] bg-[#EDF7F0]/40 ring-1 ring-[#168A47]/30' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <div className="mb-1.5 flex flex-wrap gap-1.5">
@@ -431,14 +431,14 @@ export default function EmergencyTatkalPlanner({
                       <p><b>Classes:</b> {cabins.length ? cabins.join(', ') : 'Check provider'}</p>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button className={`rounded px-3 py-1 text-xs font-semibold transition ${selected ? 'bg-[#15803D] text-white' : 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-50'}`} onClick={() => setTargetTrainKey(key)}>
+                      <button className={`rounded px-3 py-1 text-xs font-semibold transition cursor-pointer ${selected ? 'bg-[#168A47] text-white' : 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-50'}`} onClick={() => setTargetTrainKey(key)}>
                         {selected ? 'Selected Train' : 'Select Train'}
                       </button>
                       <a
                         href="https://www.irctc.co.in/nget/train-search"
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="rounded-xl border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100 inline-flex items-center gap-1"
+                        className="rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-950 hover:bg-amber-100 inline-flex items-center gap-1 cursor-pointer"
                       >
                         <Ticket className="text-amber-600" size={12} /> Book on IRCTC ↗
                       </a>
@@ -448,7 +448,7 @@ export default function EmergencyTatkalPlanner({
               })}
             </div>
             {routeReady && (
-              <button className="btn-soft mt-4 inline-flex items-center gap-2 text-xs font-bold text-slate-700" type="button" onClick={checkLiveTatkalTrains} disabled={Boolean(liveStatus.loading)}>
+              <button className="btn-soft mt-4 inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer" type="button" onClick={checkLiveTatkalTrains} disabled={Boolean(liveStatus.loading)}>
                 <RefreshCw className={liveStatus.loading ? 'animate-spin' : ''} size={14} /> Refresh live train list
               </button>
             )}
@@ -485,7 +485,7 @@ export default function EmergencyTatkalPlanner({
                   type="button"
                   data-testid="add-passenger-btn"
                   onClick={addPassenger}
-                  className="btn-soft inline-flex items-center gap-1 py-1 px-2.5 text-xs font-semibold text-[#15803D] hover:bg-green-50"
+                  className="btn-soft inline-flex items-center gap-1 py-1 px-2.5 text-xs font-semibold text-[#168A47] hover:bg-green-50"
                   disabled={passengers.length >= 4}
                   title="Add passenger (up to 4)"
                 >
@@ -495,7 +495,7 @@ export default function EmergencyTatkalPlanner({
             </div>
 
             {/* Strict Zero-ID Notice */}
-            <div data-testid="zero-id-notice" className="mt-3 flex items-start gap-2 p-2.5 rounded-xl border border-emerald-200 bg-emerald-50 text-[11px] font-medium text-emerald-950">
+            <div data-testid="zero-id-notice" className="mt-3 flex items-start gap-2 p-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-[11px] font-medium text-emerald-950">
               <ShieldCheck size={15} className="text-emerald-700 shrink-0 mt-0.5" />
               <span>
                 <strong>Zero-ID Policy (Zero ID Numbers Stored):</strong> TravelMate strictly NEVER stores or asks for Aadhaar, Passport, or Govt ID numbers. All data is kept locally on this device.
@@ -504,14 +504,14 @@ export default function EmergencyTatkalPlanner({
 
             <div className="mt-4 space-y-3">
               {passengers.map((p, idx) => (
-                <div key={p.id} className="rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs">
+                <div key={p.id} className="rounded-lg border border-gray-200 bg-gray-50/70 p-3 text-xs">
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="font-bold text-sky-900">Passenger #{idx + 1}</span>
+                    <span className="font-bold text-gray-900">Passenger #{idx + 1}</span>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => copySinglePassenger(p)}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-200 bg-white text-[10px] font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition"
+                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-gray-200 bg-white text-[10px] font-semibold text-gray-700 hover:bg-gray-50 transition"
                         title="Copy this passenger"
                       >
                         <Copy size={11} /> Copy
@@ -520,7 +520,7 @@ export default function EmergencyTatkalPlanner({
                         <button
                           type="button"
                           onClick={() => removePassenger(p.id)}
-                          className="text-slate-400 hover:text-rose-600 transition p-0.5"
+                          className="text-gray-400 hover:text-rose-600 transition p-0.5"
                           aria-label={`Remove Passenger ${idx + 1}`}
                         >
                           <Trash2 size={13} />
@@ -530,7 +530,7 @@ export default function EmergencyTatkalPlanner({
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     <input
-                      className="input min-h-[44px] text-base bg-white text-slate-900 border-slate-300"
+                      className="input min-h-[44px] text-base bg-white text-gray-900 border-gray-300 rounded-lg"
                       placeholder="Full Name (as per ticket)"
                       aria-label={`Passenger ${idx + 1} full name`}
                       value={p.name}
@@ -538,7 +538,7 @@ export default function EmergencyTatkalPlanner({
                     />
                     <div className="grid grid-cols-2 gap-1.5">
                       <input
-                        className="input min-h-[44px] text-base bg-white text-slate-900 border-slate-300"
+                        className="input min-h-[44px] text-base bg-white text-gray-900 border-gray-300 rounded-lg"
                         placeholder="Age"
                         type="number"
                         min="1"
@@ -548,7 +548,7 @@ export default function EmergencyTatkalPlanner({
                         onChange={(e) => updatePassenger(p.id, 'age', e.target.value)}
                       />
                       <select
-                        className="input min-h-[44px] text-base bg-white text-slate-900 border-slate-300"
+                        className="input min-h-[44px] text-base bg-white text-gray-900 border-gray-300 rounded-lg"
                         aria-label={`Passenger ${idx + 1} gender`}
                         value={p.gender}
                         onChange={(e) => updatePassenger(p.id, 'gender', e.target.value)}
@@ -561,7 +561,7 @@ export default function EmergencyTatkalPlanner({
                   </div>
                   <div className="mt-2">
                     <select
-                      className="input min-h-[44px] text-base bg-white text-slate-900 border-slate-300"
+                      className="input min-h-[44px] text-base bg-white text-gray-900 border-gray-300 rounded-lg"
                       aria-label={`Passenger ${idx + 1} berth preference`}
                       value={p.berth}
                       onChange={(e) => updatePassenger(p.id, 'berth', e.target.value)}
@@ -578,11 +578,11 @@ export default function EmergencyTatkalPlanner({
               ))}
             </div>
 
-            <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap gap-2">
+            <div className="mt-4 pt-3 border-t border-gray-100 flex flex-wrap gap-2">
               <button
                 type="button"
                 data-testid="copy-all-passengers-btn"
-                className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-black shadow-xs"
+                className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-bold shadow-xs cursor-pointer"
                 onClick={copyMasterData}
               >
                 <Copy size={14} /> 1-Click Copy All (IRCTC Fast-Fill Format)

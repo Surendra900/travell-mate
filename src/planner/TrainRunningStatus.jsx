@@ -93,24 +93,24 @@ export default function TrainRunningStatus({ plan, toast }) {
         <div>
           <div className="flex items-center gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C6E8D1] bg-[#EDF7F0] px-2.5 py-1 text-xs font-bold text-[#137333]">
-              <Radio size={14} className="text-[#15803D]" /> Live Transit Telemetry
+              <Radio size={14} className="text-[#168A47]" /> Live Transit Telemetry
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-xs font-mono text-gray-600">
               GPS Verified
             </span>
           </div>
-          <h3 className="mt-2 text-2xl font-black text-gray-900">Live Train Status & Station Boards</h3>
+          <h3 className="mt-2 text-2xl font-bold text-gray-900">Live Train Status & Station Boards</h3>
           <p className="mt-1 text-xs text-gray-500">
             Real-time Indian Railways GPS location, station progress, platform prediction, and delay heuristics.
           </p>
         </div>
 
         {/* Tab switcher: Train Status vs Station Board */}
-        <div className="flex rounded-md bg-gray-100 p-1 border border-gray-200 text-xs font-bold">
+        <div className="flex rounded-md bg-gray-100 p-1 border border-gray-200 text-xs font-semibold">
           <button
             type="button"
-            className={`rounded-md px-3.5 py-1.5 transition ${
-              activeTab === 'train' ? 'bg-[#15803D] text-white font-bold shadow-xs' : 'text-gray-600 hover:text-gray-900'
+            className={`rounded-md px-3.5 py-1.5 transition cursor-pointer ${
+              activeTab === 'train' ? 'bg-[#168A47] text-white font-bold shadow-xs' : 'text-gray-600 hover:text-gray-900'
             }`}
             onClick={() => setActiveTab('train')}
           >
@@ -118,8 +118,8 @@ export default function TrainRunningStatus({ plan, toast }) {
           </button>
           <button
             type="button"
-            className={`rounded-md px-3.5 py-1.5 transition ${
-              activeTab === 'station' ? 'bg-[#15803D] text-white font-bold shadow-xs' : 'text-gray-600 hover:text-gray-900'
+            className={`rounded-md px-3.5 py-1.5 transition cursor-pointer ${
+              activeTab === 'station' ? 'bg-[#168A47] text-white font-bold shadow-xs' : 'text-gray-600 hover:text-gray-900'
             }`}
             onClick={() => setActiveTab('station')}
           >
@@ -200,7 +200,7 @@ export default function TrainRunningStatus({ plan, toast }) {
               <div className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-100 pb-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-mono text-lg font-bold text-[#15803D]">{status.trainNumber}</span>
+                    <span className="font-mono text-lg font-bold text-[#168A47]">{status.trainNumber}</span>
                     <h4 className="text-base font-bold text-gray-900">{status.trainName}</h4>
                   </div>
                   <p className="mt-0.5 text-xs text-gray-500">{status.from} to {status.to}</p>
@@ -221,7 +221,7 @@ export default function TrainRunningStatus({ plan, toast }) {
               {/* Current Station & Live Alert */}
               <div className="grid gap-3 sm:grid-cols-2">
                 <div className="rounded-md border border-[#C6E8D1] bg-[#EDF7F0]/40 p-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#15803D]">Current Position</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#168A47]">Current Position</span>
                   <p className="mt-1 font-bold text-gray-900 text-sm">{status.currentStation}</p>
                   <p className="mt-0.5 text-xs text-gray-600">{status.status}</p>
                 </div>
@@ -260,7 +260,7 @@ export default function TrainRunningStatus({ plan, toast }) {
                         >
                           <div className="flex items-center gap-2.5">
                             <span className={`flex h-5 w-5 items-center justify-center rounded-full text-[10px] font-bold ${
-                              isCurrent ? 'bg-[#15803D] text-white' : isDeparted ? 'bg-gray-200 text-gray-500' : 'bg-gray-100 text-gray-600'
+                              isCurrent ? 'bg-[#168A47] text-white' : isDeparted ? 'bg-gray-200 text-gray-500' : 'bg-gray-100 text-gray-600'
                             }`}>
                               {idx + 1}
                             </span>
@@ -327,7 +327,7 @@ export default function TrainRunningStatus({ plan, toast }) {
                 >
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="font-mono font-bold text-[#15803D]">{item.trainNumber}</span>
+                      <span className="font-mono font-bold text-[#168A47]">{item.trainNumber}</span>
                       <strong className="text-gray-900">{item.trainName}</strong>
                       <span className="rounded bg-white border border-gray-200 px-1.5 py-0.5 text-[10px] text-gray-600 uppercase">
                         {item.type}
