@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   TrainFront,
@@ -17,7 +17,7 @@ import {
 import { localDateIso } from '../utils/date'
 import StationAutocomplete from '../components/StationAutocomplete'
 import PnrPredictorModal from '../components/PnrPredictorModal'
-import NaturalLanguageQueryInput from '../components/NaturalLanguageQueryInput'
+const NaturalLanguageQueryInput = lazy(() => import('../components/NaturalLanguageQueryInput'))
 import { usePageMetadata } from '../hooks/usePageMetadata'
 
 const modes = [
@@ -256,16 +256,18 @@ export default function Home({ toast }) {
 
           {/* Natural Language Query Assistant */}
           <div className="pt-1">
-            <NaturalLanguageQueryInput
-              toast={toast}
-              onApplyPlan={(parsed) => {
-                if (parsed.from) setFrom(parsed.from)
-                if (parsed.to) setTo(parsed.to)
-                if (parsed.date) setDate(parsed.date)
-                if (parsed.passengers) setTravellers(String(parsed.passengers))
-                if (parsed.transportMode) setTransportMode(parsed.transportMode)
-              }}
-            />
+            <Suspense fallback={<div className="h-12 animate-pulse rounded-md bg-gray-50 border border-gray-200" />}>
+              <NaturalLanguageQueryInput
+                toast={toast}
+                onApplyPlan={(parsed) => {
+                  if (parsed.from) setFrom(parsed.from)
+                  if (parsed.to) setTo(parsed.to)
+                  if (parsed.date) setDate(parsed.date)
+                  if (parsed.passengers) setTravellers(String(parsed.passengers))
+                  if (parsed.transportMode) setTransportMode(parsed.transportMode)
+                }}
+              />
+            </Suspense>
           </div>
 
           {/* High-Traffic Corridors Quick Buttons */}

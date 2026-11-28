@@ -25,7 +25,7 @@ const RouteMap = lazy(() => import('../components/RouteMap'))
 import StationAutocomplete from '../components/StationAutocomplete'
 import WaitlistBypassContrast from '../components/WaitlistBypassContrast'
 import DelayContingencySimulator from '../components/DelayContingencySimulator'
-import NaturalLanguageQueryInput from '../components/NaturalLanguageQueryInput'
+const NaturalLanguageQueryInput = lazy(() => import('../components/NaturalLanguageQueryInput'))
 import { localDateIso } from '../utils/date'
 import {
   airlineOptions,
@@ -141,19 +141,21 @@ export default function NormalPlanner({
 
           {/* Grounded Natural-Language Query Input */}
           <div className="mt-3">
-            <NaturalLanguageQueryInput
-              toast={toast}
-              onApplyPlan={(parsed) => {
-                update({
-                  ...(parsed.from ? { from: parsed.from } : {}),
-                  ...(parsed.to ? { to: parsed.to } : {}),
-                  ...(parsed.date ? { date: parsed.date } : {}),
-                  ...(parsed.passengers ? { passengers: parsed.passengers } : {}),
-                  ...(parsed.transportMode ? { transportMode: parsed.transportMode } : {}),
-                  ...(parsed.budget ? { budget: parsed.budget } : {})
-                })
-              }}
-            />
+            <Suspense fallback={<div className="h-12 animate-pulse rounded-md bg-gray-50 border border-gray-200" />}>
+              <NaturalLanguageQueryInput
+                toast={toast}
+                onApplyPlan={(parsed) => {
+                  update({
+                    ...(parsed.from ? { from: parsed.from } : {}),
+                    ...(parsed.to ? { to: parsed.to } : {}),
+                    ...(parsed.date ? { date: parsed.date } : {}),
+                    ...(parsed.passengers ? { passengers: parsed.passengers } : {}),
+                    ...(parsed.transportMode ? { transportMode: parsed.transportMode } : {}),
+                    ...(parsed.budget ? { budget: parsed.budget } : {})
+                  })
+                }}
+              />
+            </Suspense>
           </div>
 
           {/* Route Grid: From ⇄ To with StationAutocomplete */}
