@@ -66,14 +66,14 @@ export default function BackupPlan({ plan, compact = false, singleOnly = false, 
     <section className="rounded-lg border border-gray-200 bg-white p-5 text-gray-900 shadow-xs" aria-labelledby="backup-title">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
         <div>
-          <p className="text-xs font-bold text-[#15803D] uppercase tracking-wider">Availability fallback & contingency</p>
-          <h3 id="backup-title" className="text-xl font-black text-gray-900">Backup options if selected transport fails</h3>
+          <p className="text-xs font-bold text-[#168A47] uppercase tracking-wider">Availability fallback & contingency</p>
+          <h3 id="backup-title" className="text-xl font-bold text-gray-900">Backup options if selected transport fails</h3>
         </div>
         {!singleOnly && (
           <button
             type="button"
             data-testid="analyze-suggest-backup-btn"
-            className="btn-primary inline-flex items-center gap-1.5 text-xs py-2 px-3 shadow-xs"
+            className="btn-primary inline-flex items-center gap-1.5 text-xs py-2 px-3 shadow-xs cursor-pointer"
             onClick={suggestBest}
           >
             <Trophy size={14} /> Analyze & suggest best
@@ -83,8 +83,8 @@ export default function BackupPlan({ plan, compact = false, singleOnly = false, 
 
       {/* Contingency Delay Simulator Controls */}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-gray-200 bg-gray-50 p-3 text-xs">
-        <span className="font-bold text-gray-800 inline-flex items-center gap-1.5">
-          <Clock size={14} className="text-[#15803D]" /> Connecting Leg Delay Simulator:
+        <span className="font-semibold text-gray-800 inline-flex items-center gap-1.5">
+          <Clock size={14} className="text-[#168A47]" /> Connecting Leg Delay Simulator:
         </span>
         <div className="flex gap-1.5">
           {[
@@ -97,9 +97,9 @@ export default function BackupPlan({ plan, compact = false, singleOnly = false, 
               type="button"
               data-testid={item.tid}
               onClick={() => setSimulatedDelay(item.val)}
-              className={`rounded-md px-2.5 py-1 text-xs font-bold transition border ${
+              className={`rounded-md px-2.5 py-1 text-xs font-semibold transition border cursor-pointer ${
                 simulatedDelay === item.val
-                  ? 'border-[#15803D] bg-[#15803D] text-white shadow-xs'
+                  ? 'border-[#168A47] bg-[#168A47] text-white shadow-xs'
                   : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-100'
               }`}
             >

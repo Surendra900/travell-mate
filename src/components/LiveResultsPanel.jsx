@@ -83,7 +83,7 @@ function ResultCard({ item, transport, plan, onBook, onSave }) {
           <div className="flex items-center gap-2 flex-wrap">
             {code && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 tabular">{code}</span>}
             <h3 className="text-[15px] font-bold text-gray-900 truncate">{name}</h3>
-            <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#15803D] text-white">★ 4.6</span>
+            <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#168A47] text-white">★ 4.6</span>
             {item.provenance ? <ProvenanceBadge provenance={item.provenance} /> : <SourceBadge label={source} />}
           </div>
           <p className="text-[12px] text-gray-500 mt-0.5">{item.provider || 'Official Transit'} • {item.onTime || 'Schedule Verified'}</p>
@@ -99,7 +99,7 @@ function ResultCard({ item, transport, plan, onBook, onSave }) {
           <div className="text-center w-24">
             <p className="text-[11px] text-gray-500 font-medium">{duration}</p>
             <div className="h-px bg-gray-300 my-1 relative">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] absolute left-1/2 -translate-x-1/2 -top-[2.5px]"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#168A47] absolute left-1/2 -translate-x-1/2 -top-[2.5px]"></span>
             </div>
             <p className="text-[10px] text-gray-400">Direct</p>
           </div>
@@ -127,7 +127,7 @@ function ResultCard({ item, transport, plan, onBook, onSave }) {
             type="button"
             onClick={() => onBook(item)}
             data-testid="start-demo-booking-btn"
-            className="btn-primary mobile-full px-3.5 py-1.5 rounded bg-[#15803D] hover:bg-[#12733B] text-white text-[13px] font-semibold flex items-center gap-1.5"
+            className="btn-primary mobile-full px-3.5 py-1.5 rounded bg-[#168A47] hover:bg-[#12733B] text-white text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             <TicketCheck size={14} />
             <span>Book on Portal</span>
@@ -385,7 +385,7 @@ export default function LiveResultsPanel({
           <div className="flex-1 min-w-0">
             <span className="hidden">Dedicated provider-results workspace</span>
             <h2 id="live-results-title" className="text-base sm:text-lg font-bold text-gray-900 flex flex-wrap items-center gap-2">
-              <MetaIcon size={18} className="text-[#15803D] shrink-0" />
+              <MetaIcon size={18} className="text-[#168A47] shrink-0" />
               <span>{plan.from || 'Origin'}</span>
               <ArrowRight size={14} className="text-gray-400 shrink-0" />
               <span>{plan.to || 'Destination'}</span>
@@ -399,16 +399,16 @@ export default function LiveResultsPanel({
             <button
               type="button"
               onClick={() => setShowPnrModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-gray-50 text-gray-700 border border-gray-200 text-xs font-semibold hover:bg-gray-100 transition"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-gray-50 text-gray-700 border border-gray-200 text-xs font-semibold hover:bg-gray-100 transition cursor-pointer"
             >
-              <Sparkles size={13} className="text-[#15803D]" />
+              <Sparkles size={13} className="text-[#168A47]" />
               <span>Check PNR</span>
             </button>
             <button
               type="button"
               onClick={onRetry}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#15803D] hover:bg-[#12733B] text-white text-xs font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#168A47] hover:bg-[#12733B] text-white text-xs font-semibold transition cursor-pointer"
             >
               <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
               <span>{loading ? 'Refreshing…' : 'Refresh'}</span>
@@ -432,9 +432,9 @@ export default function LiveResultsPanel({
                       key={filter.id}
                       type="button"
                       onClick={() => setActiveFilter(filter.id)}
-                      className={`px-2.5 py-1 rounded text-xs font-medium transition ${
+                      className={`px-2.5 py-1 rounded text-xs font-medium transition cursor-pointer ${
                         isSelected
-                          ? 'bg-[#15803D] text-white font-semibold shadow-xs'
+                          ? 'bg-[#168A47] text-white font-semibold shadow-xs'
                           : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-100'
                       }`}
                     >
@@ -478,13 +478,13 @@ export default function LiveResultsPanel({
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
                   <div>
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EDF7F0] text-[#137333] border border-[#C6E8D1] text-xs font-bold mb-1">
-                      <Zap size={13} className="text-[#15803D]" />
+                      <Zap size={13} className="text-[#168A47]" />
                       <span>Split-Route Recovery Options</span>
                     </div>
-                    <h3 className="text-lg font-black text-slate-950">
+                    <h3 className="text-lg font-bold text-gray-900">
                       Multi-Modal Journeys via Regional Junctions
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-gray-500">
                       When direct seats are waitlisted, these multi-modal connections bypass the bottleneck via regional interchange hubs.
                     </p>
                   </div>
@@ -506,10 +506,10 @@ export default function LiveResultsPanel({
                             })
                           }
                         }}
-                        className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+                        className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer ${
                           isSpeakingTop
                             ? 'bg-amber-100 text-amber-900 border border-amber-300 animate-pulse'
-                            : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                            : 'bg-gray-100 hover:bg-gray-200 text-gray-800'
                         }`}
                       >
                         {isSpeakingTop ? <VolumeX size={14} className="text-amber-600" /> : <Volume2 size={14} />}
@@ -541,18 +541,18 @@ export default function LiveResultsPanel({
             {activeFilter !== 'map' && activeFilter !== 'simulator' && (
               <div className="space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="text-base font-extrabold text-slate-900">
+                  <h3 className="text-base font-bold text-gray-900">
                     <span>{transport === 'Flight' ? 'Direct Flight Services' : transport === 'Bus' ? 'Direct Bus Services' : 'Direct Train Services'}</span> ({results.length})
                   </h3>
                   <SourceBadge label={hasResults ? 'Live Provider Result' : status.sourceBadge || 'Provider Status'} />
                 </div>
 
                 {status.error && (
-                  <div data-testid="results-error-state" className="rounded-2xl border border-red-300 bg-red-50 p-6 text-center mb-6">
-                    <div className="w-12 h-12 rounded-2xl bg-red-100 text-red-700 mx-auto flex items-center justify-center mb-3">
-                      <AlertTriangle size={24} />
+                  <div data-testid="results-error-state" className="rounded-lg border border-red-200 bg-red-50/70 p-6 text-center mb-6">
+                    <div className="w-11 h-11 rounded-lg bg-red-100 text-red-700 mx-auto flex items-center justify-center mb-3">
+                      <AlertTriangle size={22} />
                     </div>
-                    <h4 className="text-base font-extrabold text-red-950">
+                    <h4 className="text-base font-bold text-red-950">
                       Unable to load direct provider results
                     </h4>
                     <p className="text-sm text-red-700 max-w-lg mx-auto mt-1 leading-relaxed">
@@ -562,7 +562,7 @@ export default function LiveResultsPanel({
                       type="button"
                       data-testid="error-retry-btn"
                       onClick={onRetry}
-                      className="btn-primary mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold"
+                      className="btn-primary mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs font-bold"
                     >
                       <RefreshCw size={14} />
                       <span>Retry provider search</span>
@@ -573,10 +573,10 @@ export default function LiveResultsPanel({
                 {loading ? (
                   <div data-testid="results-skeleton-loader" className="grid gap-4 md:grid-cols-2">
                     {[0, 1].map((idx) => (
-                      <div key={idx} className="h-48 rounded-2xl bg-white border border-slate-200 p-6 animate-pulse">
-                        <div className="h-4 bg-slate-200 rounded w-1/3 mb-4"></div>
-                        <div className="h-8 bg-slate-200 rounded w-2/3 mb-4"></div>
-                        <div className="h-4 bg-slate-200 rounded w-1/2"></div>
+                      <div key={idx} className="h-44 rounded-lg bg-white border border-gray-200 p-5 animate-pulse">
+                        <div className="h-4 bg-gray-200 rounded w-1/3 mb-4"></div>
+                        <div className="h-7 bg-gray-200 rounded w-2/3 mb-4"></div>
+                        <div className="h-4 bg-gray-200 rounded w-1/2"></div>
                       </div>
                     ))}
                   </div>
@@ -594,21 +594,21 @@ export default function LiveResultsPanel({
                     ))}
                   </div>
                 ) : !status.error ? (
-                  <div data-testid="empty-direct-results" className="rounded-2xl border border-sky-200 bg-sky-50/60 p-8 text-center">
-                    <div className="w-12 h-12 rounded-2xl bg-sky-100 text-sky-700 mx-auto flex items-center justify-center mb-3">
-                      <Sparkles size={24} />
+                  <div data-testid="empty-direct-results" className="rounded-lg border border-gray-200 bg-white p-8 text-center shadow-xs">
+                    <div className="w-11 h-11 rounded-lg bg-gray-100 text-gray-600 mx-auto flex items-center justify-center mb-3">
+                      <Sparkles size={22} />
                     </div>
-                    <h4 className="text-base font-extrabold text-slate-900">
+                    <h4 className="text-base font-bold text-gray-900">
                       No direct {transport.toLowerCase()} seats available
                     </h4>
-                    <p className="text-sm text-slate-600 max-w-lg mx-auto mt-1.5 leading-relaxed">
+                    <p className="text-sm text-gray-500 max-w-lg mx-auto mt-1.5 leading-relaxed">
                       No direct {transportPlural} found. {displayedMultimodalRoutes.length > 0 ? `TravelMate found ${displayedMultimodalRoutes.length} alternative routes via regional transfer junctions above.` : "Try checking alternative travel dates or exploring the Tatkal emergency desk."}
                     </p>
                   </div>
                 ) : null}
 
-                <div className="rounded-2xl border border-sky-100 bg-sky-50/70 p-4 text-xs text-slate-600">
-                  <b className="text-slate-900">Demo-booking notice:</b> Choose one provider row and use "Start demo booking" to attach that exact provider result to the saved plan and offline view, then start the guided demo checkout when ready.
+                <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-xs text-gray-600">
+                  <b className="text-gray-900">Official Portal Booking:</b> Choose one provider row and use "Book on Portal" to finalize your confirmed seat directly on the official operator portal.
                 </div>
               </div>
             )}
@@ -616,9 +616,9 @@ export default function LiveResultsPanel({
             {/* Statutory Split Booking Disclosure */}
             <div
               data-testid="statutory-split-disclosure"
-              className="rounded-2xl border border-slate-200 bg-slate-100/80 p-4 text-xs text-slate-600 leading-relaxed"
+              className="rounded-lg border border-gray-200 bg-gray-50 p-4 text-xs text-gray-600 leading-relaxed shadow-xs"
             >
-              <b className="text-slate-900">Independent Booking Notice:</b> Treat each selected leg as a separate booking. A delay on one leg may cause you to miss the next leg. Refund, rebooking, and compensation rights depend on the provider, ticket terms, and applicable law; TravelMate does not guarantee those remedies. Maintain a safe transfer buffer and confirm each provider&apos;s terms.
+              <b className="text-gray-900">Independent Booking Notice:</b> Treat each selected leg as a separate booking. A delay on one leg may cause you to miss the next leg. Refund, rebooking, and compensation rights depend on the provider, ticket terms, and applicable law; TravelMate does not guarantee those remedies. Maintain a safe transfer buffer and confirm each provider&apos;s terms.
             </div>
           </main>
 
