@@ -119,4 +119,36 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       assert.strictEqual(jsonPayload?.error, 'AUTH_REQUIRED')
     })
   })
+
+  describe('07: .env pushed to GitHub', () => {
+    it('.gitignore explicitly ignores .env and .env.* while whitelisting example templates', () => {
+      const gitignore = fs.readFileSync(path.resolve('.gitignore'), 'utf8')
+      assert.ok(gitignore.includes('.env'), '.gitignore must ignore .env')
+      assert.ok(gitignore.includes('.env.*'), '.gitignore must ignore .env.*')
+      assert.ok(gitignore.includes('!.env.example'), '.gitignore must whitelist .env.example')
+      assert.ok(gitignore.includes('!.env.local.example'), '.gitignore must whitelist .env.local.example')
+    })
+
+    it('.env.example and .env.local.example contain only placeholders and no live secrets', () => {
+      for (const exampleFile of ['.env.example', '.env.local.example']) {
+        const fullPath = path.resolve(exampleFile)
+        if (!fs.existsSync(fullPath)) continue
+        const lines = fs.readFileSync(fullPath, 'utf8').split('\n')
+        for (const line of lines) {
+          const trimmed = line.trim()
+          if (!trimmed || trimmed.startsWith('#')) continue
+          const [key, ...rest] = trimmed.split('=')
+          const value = rest.join('=').trim()
+          // Ensure value is blank or a public generic URL/model name, never a secret token
+          assert.ok(
+            !value.startsWith('sk_') &&
+            !value.startsWith('eyJ') &&
+            !value.startsWith('ghp_') &&
+            !value.startsWith('gho_'),
+            `Found possible live secret in ${exampleFile} line: ${key}`
+          )
+        }
+      }
+    })
+  })
 })
