@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
 
-export default function Footer({ onOpenPrivacy, onOpenFeedback }) {
+export default function Footer({ onOpenPrivacy, onOpenFeedback, onOpenContact }) {
   return (
     <footer className="bg-white border-t border-gray-200 mt-auto text-gray-600 text-xs" data-testid="app-footer">
       <div className="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-4 gap-6">
@@ -56,6 +56,14 @@ export default function Footer({ onOpenPrivacy, onOpenFeedback }) {
             onClick={onOpenFeedback}
           >
             Give Feedback
+          </button>
+          <button
+            type="button"
+            data-testid="footer-contact-btn"
+            className="text-left cursor-pointer hover:underline text-[#15803D] font-semibold py-1"
+            onClick={onOpenContact}
+          >
+            Contact Us
           </button>
         </div>
       </div>

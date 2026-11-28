@@ -13,6 +13,7 @@ import Footer from './components/Footer'
 import LocationPermissionGate from './components/LocationPermissionGate'
 import PageErrorBoundary from './components/PageErrorBoundary'
 import FeedbackModal from './components/FeedbackModal'
+import ContactModal from './components/ContactModal'
 import { languages } from './data/languageData'
 import { useDeviceStatus } from './utils/deviceStatus'
 import { warmOfflineCache } from './utils/offlineMode'
@@ -46,6 +47,7 @@ export default function App({ authEnabled = false }) {
   const [profileModalOpen, setProfileModalOpen] = useState(false)
   const [privacyModalOpen, setPrivacyModalOpen] = useState(false)
   const [feedbackModalOpen, setFeedbackModalOpen] = useState(false)
+  const [contactModalOpen, setContactModalOpen] = useState(false)
   const [demoTourOpen, setDemoTourOpen] = useState(false)
   const status = useDeviceStatus()
   const labels = useMemo(() => languages[language].labels, [language])
@@ -175,11 +177,13 @@ export default function App({ authEnabled = false }) {
         <Footer
           onOpenPrivacy={() => setPrivacyModalOpen(true)}
           onOpenFeedback={() => setFeedbackModalOpen(true)}
+          onOpenContact={() => setContactModalOpen(true)}
         />
       )}
       {status.online !== false && <OnboardingModal toast={toast} forceOpen={profileModalOpen} onClose={() => setProfileModalOpen(false)} />}
       <DpdpPrivacyModal open={privacyModalOpen} onClose={() => setPrivacyModalOpen(false)} toast={toast} />
       <FeedbackModal open={feedbackModalOpen} onClose={() => setFeedbackModalOpen(false)} toast={toast} />
+      <ContactModal open={contactModalOpen} onClose={() => setContactModalOpen(false)} toast={toast} />
       <DemoTourModal
         open={demoTourOpen}
         onClose={() => setDemoTourOpen(false)}
