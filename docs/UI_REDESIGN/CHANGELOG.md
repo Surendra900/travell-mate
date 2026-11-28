@@ -96,6 +96,23 @@ For every individual screen redesigned:
 
 ---
 
+### Entry 4: Step 4 Search Results & Multimodal Cards (Commit: 05f3775)
+- **Files Modified:**
+  - `src/components/LiveResultsPanel.jsx`
+  - `src/components/MultimodalTimelineCard.jsx`
+  - `src/components/BackupPlan.jsx`
+- **Visual Changes Applied:**
+  - Redesigned `LiveResultsPanel`: Clear sticky filter strip, tabular numerical departure and arrival times, `#168A47` booking buttons, clean error and empty states.
+  - Redesigned `MultimodalTimelineCard`: Standardized `rounded-lg` timeline steps, clear junction transfer buffer indicators, tabular duration and fare tags, and high-visibility 1-tap WhatsApp sharing in primary brand green.
+  - Redesigned `BackupPlan`: Clean delay contingency simulation buttons and structured fallback cards.
+- **Behavior Preserved:**
+  - 100% preservation of all sorting/filtering logic, voice tier reading, booking deep links, PNR modal links, offline pass triggers, and test IDs (`data-testid="start-demo-booking-btn"`, `data-testid="voice-read-top-tier"`, `data-testid="results-error-state"`, `data-testid="error-retry-btn"`, `data-testid="results-skeleton-loader"`, `data-testid="empty-direct-results"`, `data-testid="statutory-split-disclosure"`, etc.).
+- **Verification Proof:**
+  - `npm run build`: Built in 3.59s.
+  - `node --test tests/transport-upgrade/*.test.mjs`: 136 tests passing (100%).
+
+---
+
 ### Upcoming Entries (To be executed post-approval):
 - **Screen 1:** Global CSS, Tailwind Design Tokens & Navbar / Mobile Drawer
 - **Screen 2:** Home / Starting Search Screen & Corridors
