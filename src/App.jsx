@@ -14,6 +14,7 @@ import LocationPermissionGate from './components/LocationPermissionGate'
 import PageErrorBoundary from './components/PageErrorBoundary'
 import FeedbackModal from './components/FeedbackModal'
 import ContactModal from './components/ContactModal'
+import TravelMateAiChat from './components/TravelMateAiChat'
 import { languages } from './data/languageData'
 import { useDeviceStatus } from './utils/deviceStatus'
 import { warmOfflineCache } from './utils/offlineMode'
@@ -180,6 +181,21 @@ export default function App({ authEnabled = false }) {
         </>
       )}
       {location.pathname !== '/analyze' && <VoiceSearchButton onSearch={handleVoiceSearch} language={language} />}
+      {status.online !== false && (
+        <TravelMateAiChat
+          toast={toast}
+          onApplyPlan={(patch) => {
+            if (location.pathname === '/') {
+              window.dispatchEvent(new CustomEvent('travelmate:apply-plan', { detail: patch }))
+            } else if (location.pathname === '/planner') {
+              window.dispatchEvent(new CustomEvent('travelmate:voice-planner', { detail: { plan: patch, source: 'chat' } }))
+            } else {
+              try { localStorage.setItem('travelmate-pending-voice-command', JSON.stringify({ plan: patch, source: 'chat' })) } catch {}
+              navigate('/planner')
+            }
+          }}
+        />
+      )}
       <PwaInstallBanner />
       {status.online !== false && (
         <Footer

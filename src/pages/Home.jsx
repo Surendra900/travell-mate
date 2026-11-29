@@ -49,6 +49,19 @@ export default function Home({ toast }) {
   const [travelTonight, setTravelTonight] = useState(false)
   const [showPnrModal, setShowPnrModal] = useState(false)
 
+  useEffect(() => {
+    function handleApplyPlanEvent(e) {
+      const p = e.detail || {}
+      if (p.from) setFrom(p.from)
+      if (p.to) setTo(p.to)
+      if (p.date) setDate(p.date)
+      if (p.transportMode) setTransportMode(p.transportMode)
+      if (p.passengers) setTravellers(String(p.passengers))
+    }
+    window.addEventListener('travelmate:apply-plan', handleApplyPlanEvent)
+    return () => window.removeEventListener('travelmate:apply-plan', handleApplyPlanEvent)
+  }, [])
+
   function handleSwap() {
     const temp = from
     setFrom(to)

@@ -66,6 +66,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/chat",
+      "destination": "/api/assistant?action=chat"
+    },
+    {
       "source": "/api/health/llm",
       "destination": "/api/assistant?health=1"
     },

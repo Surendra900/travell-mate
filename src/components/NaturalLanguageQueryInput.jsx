@@ -25,7 +25,16 @@ export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
       const data = await res.json()
       if (data.ok && data.data) {
         setParsedData(data.data)
-        toast?.(`Parsed route: ${data.data.origin} to ${data.data.destination}`)
+        // Automatically fill search form boxes immediately
+        onApplyPlan?.({
+          from: data.data.origin,
+          to: data.data.destination,
+          ...(data.data.date ? { date: data.data.date } : {}),
+          ...(data.data.modePreferences && data.data.modePreferences !== 'Any' ? { transportMode: data.data.modePreferences } : {}),
+          ...(data.data.passengers ? { passengers: data.data.passengers } : {}),
+          ...(data.data.budget ? { budget: data.data.budget } : {})
+        })
+        toast?.(`Auto-filled: ${data.data.origin} to ${data.data.destination}`)
       } else {
         toast?.('Could not extract complete route. Please use the form fields below.')
       }

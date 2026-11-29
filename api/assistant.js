@@ -1,6 +1,6 @@
 import { createSambaNovaResponse } from './_sambanova.js'
 import { prepareApiRequest, readJsonBody, providerStatus, publicProviderError } from './_security.js'
-import { resolveCityAlias } from '../server/adapters/aiProvider.js'
+import { resolveCityAlias, heuristicParseQuery } from '../server/adapters/aiProvider.js'
 
 const languageNames = {
   en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil', kn: 'Kannada', ml: 'Malayalam',
@@ -122,29 +122,17 @@ function transportPatch(transportMode) {
 export function extractRouteIntent(message) {
   const text = normalizeTravelMessage(message)
   const lower = text.toLowerCase()
-  const transportMode = detectTransport(text)
+  const parsed = heuristicParseQuery(message)
+  const transportMode = detectTransport(text) || (parsed.modePreferences !== 'Any' ? parsed.modePreferences : '')
   const patch = transportPatch(transportMode)
   const bookingIntent = /\b(?:book|booking|ticket|tickets|reserve|reservation|purchase|fare|seat)\b/i.test(lower)
   const travelCue = Boolean(transportMode || bookingIntent || /\b(?:travel|trip|journey|route|go|going|reach|depart|arrive)\b/i.test(lower))
 
-  const patterns = [
-    /\bfrom\s+(.{2,100}?)\s+(?:to|towards|until|going\s+to|destination\s+(?:is|:)?)\s+(.{2,160})$/i,
-    /\borigin\s*(?:is|:)?\s*(.{2,100}?)\s+(?:destination|dest)\s*(?:is|:)?\s*(.{2,160})$/i,
-    /\bbetween\s+(.{2,100}?)\s+and\s+(.{2,160})$/i
-  ]
-
   let pair = null
-  for (const pattern of patterns) {
-    const match = text.match(pattern)
-    if (match) {
-      pair = routePair(match[1], match[2])
-      if (pair) break
-    }
-  }
-
-  if (!pair && travelCue) {
-    const broad = text.match(/^(.{2,120}?)\s+(?:to|towards)\s+(.{2,160})$/i)
-    if (broad) pair = routePair(broad[1], broad[2])
+  if (parsed.origin && parsed.destination) {
+    pair = { from: parsed.origin, to: parsed.destination }
+    if (parsed.date) patch.date = parsed.date
+    if (parsed.passengers && parsed.passengers >= 1) patch.passengers = parsed.passengers
   }
 
   if (pair) Object.assign(patch, pair)
@@ -232,17 +220,55 @@ function localFallbackReply(currentPlan, patch, intent, error) {
 
 function generalLocalFallbackReply(message, currentPlan, error) {
   const text = normalizeTravelMessage(message).toLowerCase()
-  if (/^(?:hi|hii+|hello|hey|namaste|good morning|good evening)[.! ]*$/.test(text)) {
-    return 'Hi! I’m TravelMate. I can help with routes, trains, flights, buses, packing, safety, and the TravelMate demo-booking flow. The live AI provider is responding slowly right now, but you can still tell me your From, To, and transport mode.'
+  if (/\b(?:hi|hii+|hello|hey|namaste|good morning|good evening|greetings)\b/i.test(text) || /what can you do/i.test(text)) {
+    return 'Hi! I’m TravelMate AI. I can guide you through booking tickets, finding routes, Tatkal timings, PNR prediction, or emergency travel on this site. How can I help you today?'
   }
-  if (/overnight train|what should i carry|packing|pack for/.test(text)) {
-    return 'For an overnight train, carry a valid ID, ticket or PNR details, phone charger and power bank, water, light food, basic medicines, a small lock, tissues, sanitizer, and a light blanket or shawl. Keep valuables close and verify coach and platform details through an official railway source.'
+  if (/(?:how\s+(?:do\s+i|to|can\s+i)\s+book|don'?t\s+know\s+how\s+to\s+book|booking\s+steps|how\s+it\s+works|how\s+to\s+use|steps\s+to\s+book)/i.test(text)) {
+    return `Here are the exact numbered steps to book on this website (TravelMate):
+
+1. **Enter Your Route**: On the Home page, type your origin and destination stations/cities in the search bar (e.g., “Delhi to Patna”). You can also use the AI query box or voice search.
+2. **Select Date & Mode**: Pick your travel date and choose your transport mode (Train, Flight, Bus, or All Combinations).
+3. **Click SEARCH**: Browse live direct trains, flights, buses, and connected multi-modal combinations.
+4. **Check Seat Availability & PNR**: View real-time availability and use the PNR Predictor to check confirmation chances for waitlisted tickets.
+5. **Prepare Official Booking**: Select your route and tap “Prepare official booking” to review your journey summary and receive the official direct booking link for IRCTC or the licensed carrier.
+6. **Save Offline**: Save your trip in “Saved Plans” to view your digital pass and QR code even without an internet connection.`
   }
-  if (/book|booking|ticket|tickets/.test(text)) {
+  if (/tatkal|tatkal\s+timing|tatkal\s+time|tatkal\s+desk|countdown/i.test(text)) {
+    return `Tatkal booking timings on Indian Railways:
+- **AC Classes (1A, 2A, 3A, CC, 3E)**: Opens at **10:00 AM IST** one day prior to departure.
+- **Non-AC Classes (Sleeper, 2S)**: Opens at **11:00 AM IST** one day prior to departure.
+
+On TravelMate, open the **Tatkal Desk** on the Home page to see live countdown timers and pre-fill your passenger details before the window opens.`
+  }
+  if (/\b(?:cnf|rac|wl|waitlist|waiting\s*list)\b/i.test(text)) {
+    return `In Indian Railways:
+- **CNF (Confirmed)**: You have an allotted coach and berth number.
+- **RAC (Reservation Against Cancellation)**: You are guaranteed boarding on the train and share a side-lower berth. If confirmed passengers cancel, you get a full berth.
+- **WL (Waitlist)**: You cannot board reserved coaches. You move up as passengers cancel.
+Use TravelMate's PNR Predictor to check your confirmation probability.`
+  }
+  if (/\b(?:offline|boarding\s*pass|qr(?:\s*code)?|saved\s*plans|no\s*internet|without\s*internet)\b/i.test(text)) {
+    return `TravelMate provides full offline resilience for travelers:
+- Any route or ticket summary saved to **Saved Plans** is stored locally in your browser/device.
+- You can access your digital boarding pass, offline QR code, and emergency helpline numbers even without an internet connection or in zero-signal railway tunnels.`
+  }
+  if (/(?:give|issue|generate|send).*confirmed\s+pnr|give\s+me\s+my\s+confirmed/i.test(text) || /direct(?:ly)?\s+inside\s+travelmate/i.test(text)) {
     return bookingDisclosure(currentPlan)
   }
-  if (/emergency|unsafe|danger|ambulance|police/.test(text)) {
-    return 'For immediate danger in India, call 112. For an ambulance, call 108. Use TravelMate Safety Mode to prepare an SMS or WhatsApp message with your current location.'
+  if (/pnr|pnr\s+status|check\s+pnr/i.test(text)) {
+    return `To check your PNR status on TravelMate:
+1. Tap the **PNR Status** button in the search header or navigation.
+2. Enter your 10-digit Indian Railways PNR number.
+3. TravelMate queries live railway APIs to display your current booking status (CNF, RAC, or WL), coach/berth numbers, and historical confirmation chances.`
+  }
+  if (/safety|emergency|unsafe|danger|ambulance|police|112|139/i.test(text)) {
+    return 'For immediate emergency in India, call National Emergency (112) or Railway Police (139). You can also switch to TravelMate Safety Mode to instantly prepare an SMS or WhatsApp with your live GPS location.'
+  }
+  if (/overnight train|what should i carry|packing|pack for/.test(text)) {
+    return 'For an overnight train, carry a valid government ID, ticket or PNR details, phone charger and power bank, water, light food, basic medicines, a small lock, tissues, sanitizer, and a light blanket or shawl. Keep valuables close and verify coach and platform details through an official railway source.'
+  }
+  if (/book|booking|ticket|tickets|fare|reserve/.test(text)) {
+    return bookingDisclosure(currentPlan)
   }
   const reason = error?.code === 'PROVIDER_TIMEOUT'
     ? 'The live AI provider took too long to respond.'
@@ -329,7 +355,8 @@ export default async function handler(req, res) {
     deterministicIntent = extractRouteIntent(message)
     const routeRule = `Understand natural travel requests without requiring one fixed sentence pattern. Tolerate minor spelling mistakes, missing punctuation, short commands, and informal phrases such as “tickets Kochi to Chennai”, “book me Delhi Mumbai flight”, “need train between Pune and Goa”, or “go from Hyderabad to Bengaluru”. Infer origin, destination, transport, date, passenger count, class, and budget only when reasonably clear. If the origin or destination is ambiguous, ask one concise clarification question instead of guessing. When a clear route is present, set applyPlan=true and return the fields in planPatch even when the user did not use the words “update” or “fill”. If transport is omitted, retain the currently selected transport mode.`
     const bookingRule = `Whenever the user gives a route or asks about tickets/booking, include a short “How booking works in TravelMate” explanation: (1) TravelMate fills the planner, (2) the user taps Check live schedule/status, (3) live provider APIs may return train names/numbers, flight numbers, or bus services, (4) the user selects a result and taps Prepare official booking. State clearly that current booking is a demo; TravelMate does not issue tickets, take payment, create a PNR, or confirm seats. Licensed/authorized direct in-app booking is coming soon. Never invent a train name, train number, flight number, bus operator, schedule, price, or availability; those suggestions must come from the provider API results shown by the app.`
-    const instructions = `You are TravelMate, a friendly, practical travel-planning assistant for India. Respond in ${language}. Be conversational like a helpful chat assistant, concise, and honest. You may answer any ordinary travel-planning question, not only commands that match a template. You can help with routes, transport choices, budgets, packing, preparation, accessibility, safety, and how to use this app. ${routeRule} ${bookingRule} Never claim that a ticket is booked, a fare is live, or a seat is confirmed unless the user independently verifies it with an official provider. Never invent live schedules, prices, availability, emergency events, or legal/medical facts. For urgent danger, tell the user to call the relevant emergency service immediately. Current planner state: ${JSON.stringify(currentPlan)}. Fill only fields supported by the user's words; leave unsupported fields null. Use ISO YYYY-MM-DD dates when inferable. Today in India is ${todayInIndia()}.`
+    const siteGuide = `You are TravelMate AI, the official travel assistant for THIS website (TravelMate). If the user asks how to book a ticket, how to use this website, or says they don't know how to book, reply with the exact numbered steps for THIS website: (1) Enter Origin and Destination on the Home search bar or AI query box, (2) Pick departure date and transport mode (Train, Flight, Bus, or All Combinations), (3) Tap SEARCH to see live routes, real-time availability, and smart connected combinations, (4) Use the PNR Predictor to check confirmation probabilities for waitlisted tickets, (5) Tap 'Prepare official booking' on your selected route for direct links to official booking partners (IRCTC, airlines, or bus operators), (6) Save your trip to 'Saved Plans' to access your digital pass and QR code offline.`
+    const instructions = `You are TravelMate AI, a friendly, practical travel assistant for India and this website. Respond in ${language}. Be conversational like a helpful chat assistant, concise, and honest. ${siteGuide} ${routeRule} ${bookingRule} Never claim that a ticket is booked, a fare is live, or a seat is confirmed unless the user independently verifies it with an official provider. Never invent live schedules, prices, availability, emergency events, or legal/medical facts. For urgent danger, tell the user to call the relevant emergency service immediately (112 or 139). Current planner state: ${JSON.stringify(currentPlan)}. Fill only fields supported by the user's words; leave unsupported fields null. Use ISO YYYY-MM-DD dates when inferable. Today in India is ${todayInIndia()}.`
 
     const primaryModel = process.env.SAMBANOVA_ASSISTANT_MODEL || process.env.SAMBANOVA_MODEL || 'Meta-Llama-3.3-70B-Instruct'
     const fallbackModel = process.env.SAMBANOVA_FALLBACK_MODEL || 'Meta-Llama-3.3-70B-Instruct'
@@ -475,7 +502,7 @@ No markdown blocks, no formatting, output raw JSON.`
       })
     }
 
-    const recoverable = ['PROVIDER_TIMEOUT', 'SAMBANOVA_REQUEST_FAILED', 'SAMBANOVA_EMPTY_RESPONSE', 'SAMBANOVA_INVALID_JSON'].includes(error?.code)
+    const recoverable = true
     if (recoverable) {
       return res.status(200).json({
         ok: true,
