@@ -220,10 +220,10 @@ function localFallbackReply(currentPlan, patch, intent, error) {
 
 function generalLocalFallbackReply(message, currentPlan, error) {
   const text = normalizeTravelMessage(message).toLowerCase()
-  if (/\b(?:hi|hii+|hello|hey|namaste|good morning|good evening|greetings)\b/i.test(text) || /what can you do/i.test(text)) {
-    return 'Hi! I’m TravelMate AI. I can guide you through booking tickets, finding routes, Tatkal timings, PNR prediction, or emergency travel on this site. How can I help you today?'
+  if (/\b(?:hi|hii+|hello|hey|namaste|good morning|good evening|good afternoon|greetings|hola)\b/i.test(text) || /what can you do|who are you|what is travelmate|about travelmate|about this (?:app|site|website)/i.test(text)) {
+    return '👋 Hi! I’m **TravelMate AI**, your travel and booking guide for this website. You can ask me:\n\n• **"How do I book a ticket?"** for exact website booking steps\n• **"What are Tatkal timings?"** for AC & Non-AC booking windows\n• **"How to check PNR status?"** for live confirmation tracking\n• **"Tell me about safety mode"** for emergency 112/139 GPS routing\n• Or enter a journey like **"2 tickets from Delhi to Bengaluru tomorrow by train"** to auto-fill the search planner.'
   }
-  if (/(?:how\s+(?:do\s+i|to|can\s+i)\s+book|don'?t\s+know\s+how\s+to\s+book|booking\s+steps|how\s+it\s+works|how\s+to\s+use|steps\s+to\s+book)/i.test(text)) {
+  if (/(?:how\s+(?:do\s+i|to|can\s+i)\s+book|don'?t\s+know\s+how\s+to\s+book|booking\s+steps|how\s+it\s+works|how\s+to\s+use|steps\s+to\s+book|booking\s+process|how\s+to\s+get\s+ticket)/i.test(text)) {
     return `Here are the exact numbered steps to book on this website (TravelMate):
 
 1. **Enter Your Route**: On the Home page, type your origin and destination stations/cities in the search bar (e.g., “Delhi to Patna”). You can also use the AI query box or voice search.
@@ -245,7 +245,7 @@ On TravelMate, open the **Tatkal Desk** on the Home page to see live countdown t
 - **CNF (Confirmed)**: You have an allotted coach and berth number.
 - **RAC (Reservation Against Cancellation)**: You are guaranteed boarding on the train and share a side-lower berth. If confirmed passengers cancel, you get a full berth.
 - **WL (Waitlist)**: You cannot board reserved coaches. You move up as passengers cancel.
-Use TravelMate's PNR Predictor to check your confirmation probability.`
+Use TravelMate's PNR Predictor on the search page to check historical confirmation probabilities.`
   }
   if (/\b(?:offline|boarding\s*pass|qr(?:\s*code)?|saved\s*plans|no\s*internet|without\s*internet)\b/i.test(text)) {
     return `TravelMate provides full offline resilience for travelers:
@@ -255,25 +255,45 @@ Use TravelMate's PNR Predictor to check your confirmation probability.`
   if (/(?:give|issue|generate|send).*confirmed\s+pnr|give\s+me\s+my\s+confirmed/i.test(text) || /direct(?:ly)?\s+inside\s+travelmate/i.test(text)) {
     return bookingDisclosure(currentPlan)
   }
-  if (/pnr|pnr\s+status|check\s+pnr/i.test(text)) {
+  if (/pnr|pnr\s+status|check\s+pnr|track\s+pnr/i.test(text)) {
     return `To check your PNR status on TravelMate:
 1. Tap the **PNR Status** button in the search header or navigation.
 2. Enter your 10-digit Indian Railways PNR number.
 3. TravelMate queries live railway APIs to display your current booking status (CNF, RAC, or WL), coach/berth numbers, and historical confirmation chances.`
   }
-  if (/safety|emergency|unsafe|danger|ambulance|police|112|139/i.test(text)) {
-    return 'For immediate emergency in India, call National Emergency (112) or Railway Police (139). You can also switch to TravelMate Safety Mode to instantly prepare an SMS or WhatsApp with your live GPS location.'
+  if (/safety|emergency|unsafe|danger|ambulance|police|112|139|sos/i.test(text)) {
+    return 'For immediate emergency in India, call National Emergency (112) or Railway Police (139). You can also switch to TravelMate Safety Mode (red shield button) to instantly prepare an SMS or WhatsApp with your live GPS location.'
   }
-  if (/overnight train|what should i carry|packing|pack for/.test(text)) {
+  if (/overnight train|what should i carry|packing|pack for/i.test(text)) {
     return 'For an overnight train, carry a valid government ID, ticket or PNR details, phone charger and power bank, water, light food, basic medicines, a small lock, tissues, sanitizer, and a light blanket or shawl. Keep valuables close and verify coach and platform details through an official railway source.'
   }
-  if (/book|booking|ticket|tickets|fare|reserve/.test(text)) {
+  if (/refund|cancel|cancellation/i.test(text)) {
+    return 'Ticket cancellations and refunds are processed through the official carrier where the ticket was purchased (e.g. IRCTC for Indian Railways, airline portals for flights, or redBus for buses). TravelMate provides direct links to official booking and management portals.'
+  }
+  if (/flight|plane|airline|airport/i.test(text)) {
+    return 'To search flights on TravelMate, switch the transport mode tab to "Flights" on the Home page, enter your departure and arrival airport/city (e.g., DEL to BOM), and select your travel date. TravelMate checks live airline schedules and fares.'
+  }
+  if (/bus|buses|roadways/i.test(text)) {
+    return 'To search intercity buses on TravelMate, switch the transport mode tab to "Buses" on the Home page, choose your origin and destination cities, and tap SEARCH to see available routes with direct links to booking partners like redBus.'
+  }
+  if (/book|booking|ticket|tickets|fare|reserve/i.test(text)) {
     return bookingDisclosure(currentPlan)
   }
-  const reason = error?.code === 'PROVIDER_TIMEOUT'
-    ? 'The live AI provider took too long to respond.'
-    : 'The live AI provider is temporarily unavailable.'
-  return `${reason} You can still enter a route such as “train from Kochi to Chennai”, and TravelMate will fill the planner and check configured provider APIs.`
+
+  // Check if query contains any route tokens
+  const detected = extractRouteIntent(message)
+  if (detected.routeDetected && detected.patch.from && detected.patch.to) {
+    return `I understood your route from **${detected.patch.from}** to **${detected.patch.to}**${detected.patch.date ? ` on ${detected.patch.date}` : ''}${detected.patch.passengers ? ` for ${detected.patch.passengers} passenger(s)` : ''}. Tap "Search" on the planner to see live train, bus, and flight options.`
+  }
+
+  return `I’m TravelMate AI, your travel concierge on this website. 
+
+I can assist you with:
+• **Booking Steps**: Ask "How do I book a ticket on this website?"
+• **Tatkal Assistance**: Ask "When does Tatkal open?"
+• **PNR Tracking**: Ask "How to check PNR status?"
+• **Journey Planning**: Enter any route, such as "train from Delhi to Bengaluru tomorrow for 2"
+• **Safety & Help**: Ask "Emergency numbers in India"`
 }
 
 export default async function handler(req, res) {
@@ -327,7 +347,13 @@ export default async function handler(req, res) {
         const parsed = await parseNaturalLanguageQuery(body.query || '')
         return res.status(200).json({ ok: true, mode: 'grounded-query', data: parsed })
       } catch (err) {
-        return res.status(400).json({ ok: false, error: err.message })
+        const reply = generalLocalFallbackReply(body.query || '', {}, { code: 'CONVERSATIONAL_QUERY' })
+        return res.status(200).json({
+          ok: true,
+          mode: 'conversational-answer',
+          reply,
+          data: null
+        })
       }
     }
 

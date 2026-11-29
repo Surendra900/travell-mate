@@ -5,6 +5,7 @@ export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
   const [query, setQuery] = useState('')
   const [loading, setLoading] = useState(false)
   const [parsedData, setParsedData] = useState(null)
+  const [assistantReply, setAssistantReply] = useState('')
   const [isListening, setIsListening] = useState(false)
 
   async function executeParse(queryText) {
@@ -25,6 +26,7 @@ export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
       const data = await res.json()
       if (data.ok && data.data) {
         setParsedData(data.data)
+        setAssistantReply('')
         // Automatically fill search form boxes immediately
         onApplyPlan?.({
           from: data.data.origin,
@@ -35,12 +37,16 @@ export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
           ...(data.data.budget ? { budget: data.data.budget } : {})
         })
         toast?.(`Auto-filled: ${data.data.origin} to ${data.data.destination}`)
+      } else if (data.ok && data.reply) {
+        setAssistantReply(data.reply)
+        setParsedData(null)
       } else {
-        toast?.('Could not extract complete route. Please use the form fields below.')
+        setAssistantReply("I couldn't quite extract a complete route. Try typing something like 'Train from Delhi to Bengaluru tomorrow' or ask 'How do I book a ticket?'")
+        setParsedData(null)
       }
     } catch (err) {
       console.warn('AI query parse error, falling back to form:', err)
-      toast?.('Network error parsing query. Please enter your journey in the form.')
+      setAssistantReply("I am ready to help you plan your journey. Try typing 'Train from Delhi to Patna tomorrow' or use the search boxes below.")
     } finally {
       setLoading(false)
     }
@@ -211,6 +217,47 @@ export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
             >
               <span>Apply to Form</span>
               <ArrowRight size={13} />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Conversational Assistant Answer Card */}
+      {assistantReply && (
+        <div data-testid="ai-assistant-reply" className="mt-3 p-4 rounded-lg border border-[#168A47]/30 bg-[#F0FDF4] shadow-xs animate-in fade-in">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-full bg-[#168A47] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                AI
+              </span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#168A47]">
+                TravelMate Assistant Answer
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAssistantReply('')}
+              className="text-gray-400 hover:text-gray-600 p-1 rounded"
+              aria-label="Dismiss answer"
+            >
+              <X size={15} />
+            </button>
+          </div>
+          <div className="mt-2.5 text-xs text-gray-800 whitespace-pre-line leading-relaxed font-normal">
+            {assistantReply}
+          </div>
+          <div className="mt-3 pt-2.5 border-t border-[#168A47]/20 flex items-center justify-between gap-2">
+            <span className="text-[11px] text-gray-500">Need more detailed travel help?</span>
+            <button
+              type="button"
+              onClick={() => {
+                const launcher = document.querySelector('.assistant-launcher')
+                launcher?.click()
+              }}
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#168A47] hover:bg-[#12733B] text-white text-[11px] font-semibold transition"
+            >
+              <Sparkles size={12} />
+              Open TravelMate AI Chat
             </button>
           </div>
         </div>
