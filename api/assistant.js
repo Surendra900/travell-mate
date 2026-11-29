@@ -220,9 +220,52 @@ function localFallbackReply(currentPlan, patch, intent, error) {
 
 function generalLocalFallbackReply(message, currentPlan, error) {
   const text = normalizeTravelMessage(message).toLowerCase()
-  if (/\b(?:hi|hii+|hello|hey|namaste|good morning|good evening|good afternoon|greetings|hola)\b/i.test(text) || /what can you do|who are you|what is travelmate|about travelmate|about this (?:app|site|website)/i.test(text)) {
-    return '👋 Hi! I’m **TravelMate AI**, your travel and booking guide for this website. You can ask me:\n\n• **"How do I book a ticket?"** for exact website booking steps\n• **"What are Tatkal timings?"** for AC & Non-AC booking windows\n• **"How to check PNR status?"** for live confirmation tracking\n• **"Tell me about safety mode"** for emergency 112/139 GPS routing\n• Or enter a journey like **"2 tickets from Delhi to Bengaluru tomorrow by train"** to auto-fill the search planner.'
+
+  // 1. Natural greetings like ChatGPT / Gemini
+  if (/^(?:hi|hii+|hello|hey|heyy+|namaste|greetings|hola|yo)[.! ]*$/i.test(text)) {
+    return "Hello! 👋 Great to meet you! How are you doing today? I'm your TravelMate AI assistant, ready to help you with booking tickets, Tatkal timings, live PNR tracking, or route planning. How can I help you today?"
   }
+
+  // 2. Well-being inquiries ("how are you", "howare you", "how r u")
+  if (/\b(?:how\s*are\s*you|howare\s*you|how\s*r\s*u|how\s*are\s*u|how\s*do\s*you\s*do|how\'?s\s*it\s*going|how\s*have\s*you\s*been|are\s*you\s*(?:fine|ok|good))\b/i.test(text)) {
+    return "I'm doing wonderful, thank you so much for asking! 😊 I'm right here and excited to help you plan your travel across India, find confirmed seat alternatives, or check live train and flight options. How are you doing today? Going somewhere special?"
+  }
+
+  // 3. Identity & AI origin
+  if (/\b(?:who\s*(?:are\s*you|made\s*you|created\s*you)|what\s*is\s*your\s*name|are\s*you\s*(?:ai|a\s*bot|gemini|chatgpt))\b/i.test(text)) {
+    return "I am TravelMate AI, an intelligent travel assistant inspired by Gemini and ChatGPT. I'm specially customized for Indian transit—helping you find trains, bypass waitlists, check Tatkal timings, look up PNR confirmation chances, and access offline passes. What can I do for you today?"
+  }
+
+  // 4. Politeness, thank you, appreciation
+  if (/^(?:thank\s*you|thanks|thx|thank\s*u|appreciate\s*it|great|awesome|cool|nice|good)[.! ]*$/i.test(text)) {
+    return "You're very welcome! 😊 Always happy to assist. If you have any more travel questions or need to look up tickets, feel free to ask anytime!"
+  }
+
+  // 5. Time-of-day greetings
+  if (/\b(?:good\s*morning)\b/i.test(text)) {
+    return "Good morning! ☀️ Wishing you a wonderful and safe day ahead. Are you traveling today or planning an upcoming journey? Let me know where you'd like to go!"
+  }
+  if (/\b(?:good\s*evening)\b/i.test(text)) {
+    return "Good evening! 🌆 Hope you had a great day. Planning an evening trip or getting ready for weekend travel? Tell me your destination and I'll find the best routes for you."
+  }
+  if (/\b(?:good\s*night)\b/i.test(text)) {
+    return "Good night! 🌙 Have a peaceful sleep, and safe travels if you're on an overnight train tonight! Reach out anytime you need travel assistance."
+  }
+
+  // 6. Fun & casual conversation
+  if (/\b(?:tell\s*me\s*a\s*joke|joke|make\s*me\s*laugh)\b/i.test(text)) {
+    return "Why did the train decide to take a short nap? Because it was tired of running on tracks all day! 🚂😄 Need help finding real train schedules or seat availability?"
+  }
+  if (/\b(?:i\s*am\s*bored|what\'?s\s*up|whats\s*up)\b/i.test(text)) {
+    return "Not much, just checking train routes and seat availability across India! 🚅 How about taking a spontaneous weekend trip? Tell me where you are, and I'll suggest great connected getaways!"
+  }
+
+  // 7. Site capabilities & overview
+  if (/\b(?:what\s*can\s*you\s*do|how\s*can\s*you\s*help|what\s*do\s*you\s*do|features)\b/i.test(text)) {
+    return "I'm **TravelMate AI**! Here is what I can do for you:\n\n• 🚆 **Smart Route Discovery**: Find connected trains and bypass options when direct trains are waitlisted\n• ⏰ **Tatkal Desk**: Live countdowns and timings for 10:00 AM (AC) & 11:00 AM (Non-AC)\n• 🔍 **PNR Prediction**: Check confirmation probabilities for waitlisted tickets\n• 🎫 **Booking Steps**: Step-by-step guidance for booking tickets on this website\n• 🛡️ **Safety Mode**: Quick GPS emergency sharing and direct 112/139 calling\n• 📶 **Offline Passes**: Digital boarding passes that work without internet connection\n\nAsk me anything or enter your travel route (e.g. \"Train from Delhi to Patna tomorrow\")!"
+  }
+
+  // 8. Website booking instructions
   if (/(?:how\s+(?:do\s+i|to|can\s+i)\s+book|don'?t\s+know\s+how\s+to\s+book|booking\s+steps|how\s+it\s+works|how\s+to\s+use|steps\s+to\s+book|booking\s+process|how\s+to\s+get\s+ticket)/i.test(text)) {
     return `Here are the exact numbered steps to book on this website (TravelMate):
 
@@ -233,6 +276,8 @@ function generalLocalFallbackReply(message, currentPlan, error) {
 5. **Prepare Official Booking**: Select your route and tap “Prepare official booking” to review your journey summary and receive the official direct booking link for IRCTC or the licensed carrier.
 6. **Save Offline**: Save your trip in “Saved Plans” to view your digital pass and QR code even without an internet connection.`
   }
+
+  // 9. Tatkal Desk & timings
   if (/tatkal|tatkal\s+timing|tatkal\s+time|tatkal\s+desk|countdown/i.test(text)) {
     return `Tatkal booking timings on Indian Railways:
 - **AC Classes (1A, 2A, 3A, CC, 3E)**: Opens at **10:00 AM IST** one day prior to departure.
@@ -240,6 +285,8 @@ function generalLocalFallbackReply(message, currentPlan, error) {
 
 On TravelMate, open the **Tatkal Desk** on the Home page to see live countdown timers and pre-fill your passenger details before the window opens.`
   }
+
+  // 10. Railway reservation codes (CNF, RAC, WL)
   if (/\b(?:cnf|rac|wl|waitlist|waiting\s*list)\b/i.test(text)) {
     return `In Indian Railways:
 - **CNF (Confirmed)**: You have an allotted coach and berth number.
@@ -247,35 +294,52 @@ On TravelMate, open the **Tatkal Desk** on the Home page to see live countdown t
 - **WL (Waitlist)**: You cannot board reserved coaches. You move up as passengers cancel.
 Use TravelMate's PNR Predictor on the search page to check historical confirmation probabilities.`
   }
+
+  // 11. Offline boarding pass & resilience
   if (/\b(?:offline|boarding\s*pass|qr(?:\s*code)?|saved\s*plans|no\s*internet|without\s*internet)\b/i.test(text)) {
     return `TravelMate provides full offline resilience for travelers:
 - Any route or ticket summary saved to **Saved Plans** is stored locally in your browser/device.
 - You can access your digital boarding pass, offline QR code, and emergency helpline numbers even without an internet connection or in zero-signal railway tunnels.`
   }
+
+  // 12. Direct booking disclosure & PNR issuance
   if (/(?:give|issue|generate|send).*confirmed\s+pnr|give\s+me\s+my\s+confirmed/i.test(text) || /direct(?:ly)?\s+inside\s+travelmate/i.test(text)) {
     return bookingDisclosure(currentPlan)
   }
+
+  // 13. PNR tracking instructions
   if (/pnr|pnr\s+status|check\s+pnr|track\s+pnr/i.test(text)) {
     return `To check your PNR status on TravelMate:
 1. Tap the **PNR Status** button in the search header or navigation.
 2. Enter your 10-digit Indian Railways PNR number.
 3. TravelMate queries live railway APIs to display your current booking status (CNF, RAC, or WL), coach/berth numbers, and historical confirmation chances.`
   }
+
+  // 14. Safety & Emergency
   if (/safety|emergency|unsafe|danger|ambulance|police|112|139|sos/i.test(text)) {
     return 'For immediate emergency in India, call National Emergency (112) or Railway Police (139). You can also switch to TravelMate Safety Mode (red shield button) to instantly prepare an SMS or WhatsApp with your live GPS location.'
   }
+
+  // 15. Packing & travel tips
   if (/overnight train|what should i carry|packing|pack for/i.test(text)) {
     return 'For an overnight train, carry a valid government ID, ticket or PNR details, phone charger and power bank, water, light food, basic medicines, a small lock, tissues, sanitizer, and a light blanket or shawl. Keep valuables close and verify coach and platform details through an official railway source.'
   }
+
+  // 16. Cancellation & Refunds
   if (/refund|cancel|cancellation/i.test(text)) {
     return 'Ticket cancellations and refunds are processed through the official carrier where the ticket was purchased (e.g. IRCTC for Indian Railways, airline portals for flights, or redBus for buses). TravelMate provides direct links to official booking and management portals.'
   }
+
+  // 17. Flights
   if (/flight|plane|airline|airport/i.test(text)) {
     return 'To search flights on TravelMate, switch the transport mode tab to "Flights" on the Home page, enter your departure and arrival airport/city (e.g., DEL to BOM), and select your travel date. TravelMate checks live airline schedules and fares.'
   }
+
+  // 18. Buses
   if (/bus|buses|roadways/i.test(text)) {
     return 'To search intercity buses on TravelMate, switch the transport mode tab to "Buses" on the Home page, choose your origin and destination cities, and tap SEARCH to see available routes with direct links to booking partners like redBus.'
   }
+
   if (/book|booking|ticket|tickets|fare|reserve/i.test(text)) {
     return bookingDisclosure(currentPlan)
   }
@@ -286,14 +350,7 @@ Use TravelMate's PNR Predictor on the search page to check historical confirmati
     return `I understood your route from **${detected.patch.from}** to **${detected.patch.to}**${detected.patch.date ? ` on ${detected.patch.date}` : ''}${detected.patch.passengers ? ` for ${detected.patch.passengers} passenger(s)` : ''}. Tap "Search" on the planner to see live train, bus, and flight options.`
   }
 
-  return `I’m TravelMate AI, your travel concierge on this website. 
-
-I can assist you with:
-• **Booking Steps**: Ask "How do I book a ticket on this website?"
-• **Tatkal Assistance**: Ask "When does Tatkal open?"
-• **PNR Tracking**: Ask "How to check PNR status?"
-• **Journey Planning**: Enter any route, such as "train from Delhi to Bengaluru tomorrow for 2"
-• **Safety & Help**: Ask "Emergency numbers in India"`
+  return "I'm right here to help you! 😊 Whether you need exact steps to book a ticket, want to know when Tatkal booking opens, need to check PNR status, or want to search a route (like \"train from Delhi to Bengaluru tomorrow\"), just ask me anything!"
 }
 
 export default async function handler(req, res) {

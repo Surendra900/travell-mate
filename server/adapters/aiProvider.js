@@ -357,8 +357,10 @@ export const CITY_ALIASES = {
   vtg: 'Visakhapatnam',
 
   // Vijayawada
+  vijayawqad: 'Vijayawada',
   vijaywada: 'Vijayawada',
   vijayawada: 'Vijayawada',
+  vijyawada: 'Vijayawada',
   bza: 'Vijayawada',
   vga: 'Vijayawada',
 
@@ -429,7 +431,7 @@ export function titleCase(value = '') {
 }
 
 export function resolveCityAlias(name = '') {
-  const clean = String(name || '').trim().toLowerCase().replace(/^(?:from|to|by|for|in)\s+/i, '');
+  let clean = String(name || '').trim().toLowerCase().replace(/^(?:from|form|fron|frm|froom|to|too|by|for|in|tickets?\s*(?:from|form|fron|frm)?)\s+/i, '').trim();
   if (!clean) return '';
   if (CITY_ALIASES[clean]) return CITY_ALIASES[clean];
 
@@ -437,9 +439,9 @@ export function resolveCityAlias(name = '') {
     let bestMatch = null;
     let minDistance = 999;
     for (const alias of Object.keys(CITY_ALIASES)) {
-      if (Math.abs(alias.length - clean.length) <= 2) {
+      if (Math.abs(alias.length - clean.length) <= 3) {
         const dist = levenshteinDistance(clean, alias);
-        const maxAllowed = clean.length >= 7 ? 2 : 1;
+        const maxAllowed = clean.length >= 8 ? 3 : (clean.length >= 5 ? 2 : 1);
         if (dist <= maxAllowed && dist < minDistance) {
           minDistance = dist;
           bestMatch = CITY_ALIASES[alias];
@@ -471,9 +473,9 @@ export function addDaysIST(baseIso, days) {
 
 function stripNoise(value) {
   return String(value || '')
-    .replace(/^(?:from|to|book|booking|need|want|find|give|show|search|travel|trip|flight|flights|train|trains|bus|buses|please|kindly|check|tickets?|tickts?|tikt)\s+/gi, '')
+    .replace(/^(?:from|form|fron|frm|froom|to|too|book|booking|need|want|find|give|show|search|travel|trip|flight|flights|train|trains|bus|buses|please|kindly|check|tickets?|tickts?|tikt)\s+/gi, '')
     .replace(/^(?:[0-9]+|one|two|three|four|five|six)?\s*(?:(?:tickets?|tickts?|tikt|seats?|log|yatri|passengers?|people|pax|persons?)\s*(?:flight|flights|train|trains|bus|buses)?|(?:flight|flights|train|trains|bus|buses)\s*(?:tickets?|tickts?|tikt|seats?|log|yatri|passengers?|people|pax|persons?)?)\s*/gi, '')
-    .replace(/^(?:from|to|book|booking|need|want|find|give|show|search|travel|trip|flight|flights|train|trains|bus|buses|please|kindly|check|tickets?|tickts?|tikt)\s+/gi, '')
+    .replace(/^(?:from|form|fron|frm|froom|to|too|book|booking|need|want|find|give|show|search|travel|trip|flight|flights|train|trains|bus|buses|please|kindly|check|tickets?|tickts?|tikt)\s+/gi, '')
     .replace(/\s+\b(?:day\s+after\s+tomorrow|day\s+after|train|trains|flight|flights|bus|buses|volvo|by|via|using|on|for|with|tomorrow|tommorow|tomorow|tmrw|today|tonight|next|this|under|below|max|within|budget|passengers?|pax|people|persons?|urgent|emergency|please|kindly|evening|morning|afternoon|night|kal|subah|shaam|sham|tatkal|2ac|3ac|1ac|cc|sl|sleeper|log|yatri|inr|rs|rupees|₹|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b.*$/gi, '')
     .replace(/[–—→➡➜➔,.:;|/\\-]+/g, ' ')
     .trim();
@@ -519,7 +521,7 @@ export function heuristicParseQuery(queryText = '') {
     .replace(/(?:->|-->|=>|[–—→➡➜➔])/g, ' to ')
     .replace(/\s+-\s+/g, ' to ')
     .replace(/,\s*/g, ' to ')
-    .replace(/\b(?:fron|frm|froom)\b/gi, 'from')
+    .replace(/\b(?:fron|frm|froom|form)\b/gi, 'from')
     .replace(/\b(?:too|2(?!\s*(?:passengers?|people|pax|persons?|tickets?|tickts?|seats?|log|train|trains|flight|flights|bus|buses)))\b/gi, 'to')
     .replace(/\b(?:tiketd|tikets?|tickts?|tikt|tikcet|tickit|ticktes)\b/gi, 'ticket')
     .replace(/\b(?:bok|boook|buk|boking|bookng)\b/gi, 'book')

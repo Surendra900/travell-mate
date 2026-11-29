@@ -140,7 +140,8 @@ test('AI Upgrade 2: 100-Sentence Comprehensive Indian Travel Matrix', () => {
     { q: "please check trains from varanasi to ayodhya tomorrow", orig: "Varanasi", dest: "Ayodhya", pax: 1, mode: "Train", date: tomorrow },
     { q: "i need to travel from chennai to madurai tomorrow by train for 2", orig: "Chennai", dest: "Madurai", pax: 2, mode: "Train", date: tomorrow },
     { q: "kindly suggest flight from calcutta to guwahati tomorrow", orig: "Kolkata", dest: "Guwahati", pax: 1, mode: "Flight", date: tomorrow },
-    { q: "find me 2 tickets from trivandrm to bangalor tommorow evening by train", orig: "Thiruvananthapuram", dest: "Bengaluru", pax: 2, mode: "Train", date: tomorrow }
+    { q: "find me 2 tickets from trivandrm to bangalor tommorow evening by train", orig: "Thiruvananthapuram", dest: "Bengaluru", pax: 2, mode: "Train", date: tomorrow },
+    { q: "ticket form vijayawqad to hyderabad", orig: "Vijayawada", dest: "Hyderabad", pax: 1, mode: "Any" }
   ]
 
   let passed = 0
