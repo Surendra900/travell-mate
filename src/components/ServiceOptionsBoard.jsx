@@ -219,7 +219,7 @@ export default function ServiceOptionsBoard({
           </div>
           {!liveState.loading && dedicatedResultsReady && (
             <div className="mt-3 flex flex-wrap items-center gap-3">
-              <button type="button" className="inline-flex items-center gap-2 rounded-md bg-[#15803D] hover:bg-[#12733B] text-white font-bold px-4 py-2 text-xs shadow-xs transition" onClick={onOpenLiveResults}>
+              <button type="button" className="inline-flex items-center gap-2 rounded-md bg-[#15803D] hover:bg-[#166534] text-white font-bold px-4 py-2 text-xs shadow-xs transition" onClick={onOpenLiveResults}>
                 Open {liveState.results.length} live result{liveState.results.length === 1 ? '' : 's'}
               </button>
               <button type="button" className="rounded-md border border-slate-300 bg-white hover:bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition" onClick={() => setShowFallback((value) => !value)}>

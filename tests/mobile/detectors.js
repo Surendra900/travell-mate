@@ -100,7 +100,8 @@ export async function detectObscuredControls(page) {
           if (topEl.closest('.app-toast')) continue
           const isDescendant = el.contains(topEl)
           if (!isDescendant) {
-            const topElTag = `${topEl.tagName.toLowerCase()}${topEl.className ? '.' + topEl.className.slice(0, 20) : ''}`
+            const clsStr = typeof topEl.className === 'string' ? topEl.className : (topEl.className?.baseVal || '')
+            const topElTag = `${topEl.tagName.toLowerCase()}${clsStr ? '.' + clsStr.slice(0, 20) : ''}`
             issues.push({
               element: `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}`,
               issue: 'obscured_by_overlay',

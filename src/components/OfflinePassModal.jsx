@@ -209,7 +209,7 @@ export default function OfflinePassModal({ open, onClose, plan, toast }) {
                       <button
                         type="submit"
                         data-testid="submit-quick-pin"
-                        className="inline-flex items-center gap-1 rounded bg-[#15803D] hover:bg-[#12733B] px-3 py-1.5 text-xs font-semibold text-white"
+                        className="inline-flex items-center gap-1 rounded bg-[#15803D] hover:bg-[#166534] px-3 py-1.5 text-xs font-semibold text-white"
                       >
                         <KeyRound size={13} /> Verify
                       </button>
@@ -250,7 +250,7 @@ export default function OfflinePassModal({ open, onClose, plan, toast }) {
                       <button
                         type="submit"
                         data-testid="setup-quick-pin"
-                        className="inline-flex items-center gap-1 rounded bg-[#15803D] hover:bg-[#12733B] px-3 py-1.5 text-xs font-semibold text-white"
+                        className="inline-flex items-center gap-1 rounded bg-[#15803D] hover:bg-[#166534] px-3 py-1.5 text-xs font-semibold text-white"
                       >
                         Set PIN and Open
                       </button>
@@ -296,7 +296,7 @@ export default function OfflinePassModal({ open, onClose, plan, toast }) {
             onClick={() => {
               window.print()
             }}
-            className="w-full py-2.5 rounded bg-[#15803D] hover:bg-[#12733B] text-white font-semibold text-[13px] flex items-center justify-center gap-2"
+            className="w-full py-2.5 rounded bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-[13px] flex items-center justify-center gap-2"
           >
             <Download size={15} />
             Download / Print Offline Pass

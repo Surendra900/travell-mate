@@ -109,7 +109,7 @@ export default function NormalPlanner({
                 Compare verified schedules and availability across India.
               </p>
             </div>
-            <div className="w-10 h-10 rounded-lg bg-gray-50 border border-gray-200 text-[#168A47] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-lg bg-gray-50 border border-gray-200 text-[#15803D] flex items-center justify-center shrink-0">
               <ModeIcon size={20} />
             </div>
           </div>
@@ -128,7 +128,7 @@ export default function NormalPlanner({
                   onClick={() => handleTransportChange(item)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
                     active
-                      ? 'bg-[#168A47] text-white shadow-xs'
+                      ? 'bg-[#15803D] text-white shadow-xs'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                   }`}
                 >
@@ -184,7 +184,7 @@ export default function NormalPlanner({
                 type="button"
                 onClick={() => update({ from: plan.to, to: plan.from })}
                 aria-label="Swap route"
-                className="w-9 h-9 rounded-full border border-gray-300 bg-white hover:border-[#168A47] text-gray-600 hover:text-[#168A47] flex items-center justify-center transition shadow-xs cursor-pointer"
+                className="w-9 h-9 rounded-full border border-gray-300 bg-white hover:border-[#15803D] text-gray-600 hover:text-[#15803D] flex items-center justify-center transition shadow-xs cursor-pointer"
               >
                 <ArrowLeftRight size={14} />
               </button>
@@ -300,7 +300,7 @@ export default function NormalPlanner({
                     ...(checked ? { date: localDateIso() } : {})
                   })
                 }}
-                className="w-3.5 h-3.5 accent-[#168A47] rounded"
+                className="w-3.5 h-3.5 accent-[#15803D] rounded"
               />
               <Clock size={14} className="text-amber-600" />
               <span>Need to travel tonight? (12h)</span>
@@ -313,7 +313,7 @@ export default function NormalPlanner({
               type="button"
               data-testid="planner-search-btn"
               onClick={() => (onFindTicket ? onFindTicket() : toast('Enter route details first.'))}
-              className="w-full h-11 rounded-md bg-[#168A47] hover:bg-[#12733B] text-white font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer"
+              className="w-full h-11 rounded-md bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer"
             >
               <Ticket size={16} />
               <span>{plan.transportMode === 'Flight' ? 'Search Available Flight Options' : plan.transportMode === 'Bus' ? 'Search Available Bus Options' : 'Search Available Train Options'}</span>
@@ -328,7 +328,7 @@ export default function NormalPlanner({
         {/* Side Summary & Backup Panel - Full route dashboard */}
         <aside className="space-y-4">
           <div className="bg-white rounded-lg border border-gray-200 p-4 shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#168A47] block mb-1">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-[#15803D] block mb-1">
               Active Selection
             </span>
             <h3 className="text-sm font-bold text-gray-900">
@@ -342,7 +342,7 @@ export default function NormalPlanner({
               <button
                 type="button"
                 onClick={onOpenLiveResults}
-                className="mt-3 w-full h-9 rounded bg-[#168A47] hover:bg-[#12733B] text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="mt-3 w-full h-9 rounded bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 <span>View Latest Search Results</span>
                 <ArrowRight size={13} />
@@ -385,7 +385,7 @@ export default function NormalPlanner({
                 onClick={() => setActiveInsightTab(id)}
                 className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded text-xs font-semibold shrink-0 transition cursor-pointer ${
                   activeInsightTab === id
-                    ? 'bg-[#168A47] text-white'
+                    ? 'bg-[#15803D] text-white'
                     : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                 }`}
               >

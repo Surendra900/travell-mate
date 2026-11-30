@@ -23,7 +23,7 @@ export function Button({
 
   const variantStyles = {
     primary:
-      'bg-[#15803D] hover:bg-[#12733B] text-white shadow-xs',
+      'bg-[#15803D] hover:bg-[#166534] text-white shadow-xs',
     secondary:
       'bg-gray-100 hover:bg-gray-200 text-gray-800',
     outline:
@@ -33,8 +33,8 @@ export function Button({
     danger:
       'bg-red-600 hover:bg-red-700 text-white shadow-xs',
     success:
-      'bg-[#15803D] hover:bg-[#12733B] text-white shadow-xs'
-  }[variant] || 'bg-[#15803D] hover:bg-[#12733B] text-white'
+      'bg-[#15803D] hover:bg-[#166534] text-white shadow-xs'
+  }[variant] || 'bg-[#15803D] hover:bg-[#166534] text-white'
 
   return (
     <button

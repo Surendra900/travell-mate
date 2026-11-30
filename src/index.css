@@ -25,10 +25,10 @@
   --tm-border-strong: #D1D5DB;
   
   /* Primary Action */
-  --tm-primary: #168A47;
-  --tm-primary-hover: #12733B;
+  --tm-primary: #15803D;
+  --tm-primary-hover: #166534;
   --tm-primary-soft: #EDF7F0;
-  --tm-accent: #168A47;
+  --tm-accent: #15803D;
   
   /* Statuses */
   --tm-success: #137333;
@@ -142,7 +142,7 @@ body {
   min-height: 44px;
   padding: 0 18px;
   border-radius: 6px;
-  background-color: #168A47;
+  background-color: #15803D;
   color: #FFFFFF;
   font-weight: 600;
   font-size: 14px;
@@ -152,7 +152,7 @@ body {
 }
 
 .btn-primary:hover {
-  background-color: #12733B;
+  background-color: #166534;
 }
 
 .btn-soft {
@@ -238,8 +238,8 @@ select,
 }
 
 .input:focus {
-  border-color: #168A47;
-  box-shadow: 0 0 0 1px #168A47;
+  border-color: #15803D;
+  box-shadow: 0 0 0 1px #15803D;
 }
 
 .input::placeholder {
@@ -322,8 +322,8 @@ select,
 }
 
 .tm-nav-link[aria-current="page"] {
-  color: #168A47 !important;
-  border-bottom-color: #168A47 !important;
+  color: #15803D !important;
+  border-bottom-color: #15803D !important;
   font-weight: 600;
 }
 

@@ -83,7 +83,7 @@ function ResultCard({ item, transport, plan, onBook, onSave }) {
           <div className="flex items-center gap-2 flex-wrap">
             {code && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-700 tabular">{code}</span>}
             <h3 className="text-[15px] font-bold text-gray-900 truncate">{name}</h3>
-            <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#168A47] text-white">★ 4.6</span>
+            <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-[#15803D] text-white">★ 4.6</span>
             {item.provenance ? <ProvenanceBadge provenance={item.provenance} /> : <SourceBadge label={source} />}
           </div>
           <p className="text-[12px] text-gray-500 mt-0.5">{item.provider || 'Official Transit'} • {item.onTime || 'Schedule Verified'}</p>
@@ -99,7 +99,7 @@ function ResultCard({ item, transport, plan, onBook, onSave }) {
           <div className="text-center w-24">
             <p className="text-[11px] text-gray-500 font-medium">{duration}</p>
             <div className="h-px bg-gray-300 my-1 relative">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#168A47] absolute left-1/2 -translate-x-1/2 -top-[2.5px]"></span>
+              <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] absolute left-1/2 -translate-x-1/2 -top-[2.5px]"></span>
             </div>
             <p className="text-[10px] text-gray-400">Direct</p>
           </div>
@@ -127,7 +127,7 @@ function ResultCard({ item, transport, plan, onBook, onSave }) {
             type="button"
             onClick={() => onBook(item)}
             data-testid="start-demo-booking-btn"
-            className="btn-primary mobile-full px-3.5 py-1.5 rounded bg-[#168A47] hover:bg-[#12733B] text-white text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer"
+            className="btn-primary mobile-full px-3.5 py-1.5 rounded bg-[#15803D] hover:bg-[#166534] text-white text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer"
           >
             <TicketCheck size={14} />
             <span>Book on Portal</span>
@@ -385,7 +385,7 @@ export default function LiveResultsPanel({
           <div className="flex-1 min-w-0">
             <span className="hidden">Dedicated provider-results workspace</span>
             <h2 id="live-results-title" className="text-base sm:text-lg font-bold text-gray-900 flex flex-wrap items-center gap-2">
-              <MetaIcon size={18} className="text-[#168A47] shrink-0" />
+              <MetaIcon size={18} className="text-[#15803D] shrink-0" />
               <span>{plan.from || 'Origin'}</span>
               <ArrowRight size={14} className="text-gray-400 shrink-0" />
               <span>{plan.to || 'Destination'}</span>
@@ -401,14 +401,14 @@ export default function LiveResultsPanel({
               onClick={() => setShowPnrModal(true)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-gray-50 text-gray-700 border border-gray-200 text-xs font-semibold hover:bg-gray-100 transition cursor-pointer"
             >
-              <Sparkles size={13} className="text-[#168A47]" />
+              <Sparkles size={13} className="text-[#15803D]" />
               <span>Check PNR</span>
             </button>
             <button
               type="button"
               onClick={onRetry}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#168A47] hover:bg-[#12733B] text-white text-xs font-semibold transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold transition cursor-pointer"
             >
               <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
               <span>{loading ? 'Refreshing…' : 'Refresh'}</span>
@@ -434,7 +434,7 @@ export default function LiveResultsPanel({
                       onClick={() => setActiveFilter(filter.id)}
                       className={`px-2.5 py-1 rounded text-xs font-medium transition cursor-pointer ${
                         isSelected
-                          ? 'bg-[#168A47] text-white font-semibold shadow-xs'
+                          ? 'bg-[#15803D] text-white font-semibold shadow-xs'
                           : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-100'
                       }`}
                     >
@@ -478,7 +478,7 @@ export default function LiveResultsPanel({
                 <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
                   <div>
                     <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EDF7F0] text-[#137333] border border-[#C6E8D1] text-xs font-bold mb-1">
-                      <Zap size={13} className="text-[#168A47]" />
+                      <Zap size={13} className="text-[#15803D]" />
                       <span>Split-Route Recovery Options</span>
                     </div>
                     <h3 className="text-lg font-bold text-gray-900">

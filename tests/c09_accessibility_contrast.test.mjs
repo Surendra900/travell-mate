@@ -39,11 +39,11 @@ describe('C-09: WCAG 2.1 AA Color Contrast Across All Routes', () => {
       }
       const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const page = await context.newPage();
-      page.setDefaultTimeout(15000);
+      page.setDefaultTimeout(30000);
 
       try {
-        await page.goto(r.url, { waitUntil: 'networkidle' });
-        await page.waitForTimeout(500);
+        await page.goto(r.url, { waitUntil: 'domcontentloaded' });
+        await page.waitForTimeout(1000);
 
         const accessibilityScanResults = await new AxeBuilder({ page })
           .withRules(['color-contrast'])

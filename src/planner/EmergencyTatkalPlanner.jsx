@@ -379,7 +379,7 @@ export default function EmergencyTatkalPlanner({
                 <SourceBadge label={hasLiveRows ? 'Live API result' : liveStatus.sourceBadge || 'Provider check required'} />
               </div>
               <p className="mt-2 text-xs leading-relaxed">{liveStatus.message || 'Enter your route and press Check live Tatkal trains to verify trains operating on this corridor.'}</p>
-              <p className="mt-2 text-xs font-semibold text-[#168A47]">Select any train below to check real-time Tatkal Quota (TQ) seat and <GlossaryTooltip term="WL">waitlist</GlossaryTooltip> availability.</p>
+              <p className="mt-2 text-xs font-semibold text-[#15803D]">Select any train below to check real-time Tatkal Quota (TQ) seat and <GlossaryTooltip term="WL">waitlist</GlossaryTooltip> availability.</p>
             </div>
 
             <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50/50 p-4 text-sm text-amber-950">
@@ -395,7 +395,7 @@ export default function EmergencyTatkalPlanner({
               <button className="btn-primary inline-flex items-center gap-2 font-bold cursor-pointer" onClick={() => bookSelectedTrain()}><Ticket size={18} />Prepare selected train</button>
               {bestTatkalTrain && (
                 <button className="btn-soft text-xs font-semibold text-gray-700 cursor-pointer" onClick={() => { const index = displayTrains.indexOf(bestTatkalTrain); setTargetTrainKey(trainKey(bestTatkalTrain, index)); toast?.(`${bestTatkalTrain.service || bestTatkalTrain.serviceName} selected.`) }}>
-                  <TrainFront size={14} className="mr-1 inline text-[#168A47]" /> Select first/best result
+                  <TrainFront size={14} className="mr-1 inline text-[#15803D]" /> Select first/best result
                 </button>
               )}
             </div>
@@ -422,7 +422,7 @@ export default function EmergencyTatkalPlanner({
                 const selected = targetTrainKey === key
                 const cabins = normalizedCabins(item)
                 return (
-                  <article key={key} className={`rounded-md border p-3.5 text-xs transition ${selected ? 'border-[#168A47] bg-[#EDF7F0]/40 ring-1 ring-[#168A47]/30' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
+                  <article key={key} className={`rounded-md border p-3.5 text-xs transition ${selected ? 'border-[#15803D] bg-[#EDF7F0]/40 ring-1 ring-[#15803D]/30' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <div className="mb-1.5 flex flex-wrap gap-1.5">
@@ -441,7 +441,7 @@ export default function EmergencyTatkalPlanner({
                       <p><b>Classes:</b> {cabins.length ? cabins.join(', ') : 'Check provider'}</p>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button className={`rounded px-3 py-1 text-xs font-semibold transition cursor-pointer ${selected ? 'bg-[#168A47] text-white' : 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-50'}`} onClick={() => setTargetTrainKey(key)}>
+                      <button className={`rounded px-3 py-1 text-xs font-semibold transition cursor-pointer ${selected ? 'bg-[#15803D] text-white' : 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-50'}`} onClick={() => setTargetTrainKey(key)}>
                         {selected ? 'Selected Train' : 'Select Train'}
                       </button>
                       <a
@@ -495,7 +495,7 @@ export default function EmergencyTatkalPlanner({
                   type="button"
                   data-testid="add-passenger-btn"
                   onClick={addPassenger}
-                  className="btn-soft inline-flex items-center gap-1 py-1 px-2.5 text-xs font-semibold text-[#168A47] hover:bg-green-50"
+                  className="btn-soft inline-flex items-center gap-1 py-1 px-2.5 text-xs font-semibold text-[#15803D] hover:bg-green-50"
                   disabled={passengers.length >= 4}
                   title="Add passenger (up to 4)"
                 >
