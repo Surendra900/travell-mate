@@ -1,6 +1,12 @@
 import { createSambaNovaResponse } from './_sambanova.js'
 import { prepareApiRequest, readJsonBody, providerStatus, publicProviderError } from './_security.js'
 import { resolveCityAlias, heuristicParseQuery } from '../server/adapters/aiProvider.js'
+import {
+  parsePassengerCommand,
+  parseQuickActions,
+  generateSmartAiReply,
+  normalizeTravelText
+} from '../src/utils/aiAssistantEngine.js'
 
 const languageNames = {
   en: 'English', hi: 'Hindi', te: 'Telugu', ta: 'Tamil', kn: 'Kannada', ml: 'Malayalam',
@@ -405,6 +411,9 @@ export default async function handler(req, res) {
   let message = ''
   let currentPlan = cleanPlan({})
   let deterministicIntent = extractRouteIntent('')
+  let existingPassengers = []
+  let passengerResult = { isPassengerAction: false }
+  let quickAction = {}
 
   try {
     const body = await readJsonBody(req, 64_000)
@@ -444,6 +453,10 @@ export default async function handler(req, res) {
     message = cleanText(body.message, 1200)
     if (!message) return res.status(400).json({ ok: false, mode: 'invalid', message: 'Enter a message for the assistant.' })
 
+    existingPassengers = Array.isArray(body.passengers) ? body.passengers : []
+    passengerResult = parsePassengerCommand(message, existingPassengers)
+    quickAction = parseQuickActions(message)
+
     const languageCode = Object.hasOwn(languageNames, body.language) ? body.language : 'en'
     const language = languageNames[languageCode]
     currentPlan = cleanPlan(body.plan)
@@ -452,6 +465,13 @@ export default async function handler(req, res) {
     conversation.push({ role: 'user', content: message })
 
     deterministicIntent = extractRouteIntent(message)
+    if (passengerResult.isPassengerAction) {
+      deterministicIntent.patch.passengers = passengerResult.count
+      deterministicIntent.patch.passengersList = passengerResult.passengers
+      deterministicIntent.patch.passengerAction = passengerResult.action
+    }
+    if (quickAction.searchNow) deterministicIntent.patch.searchNow = true
+    if (quickAction.action) deterministicIntent.patch.action = quickAction.action
     const routeRule = `Understand natural travel requests without requiring one fixed sentence pattern. Tolerate minor spelling mistakes, missing punctuation, short commands, and informal phrases such as “tickets Kochi to Chennai”, “book me Delhi Mumbai flight”, “need train between Pune and Goa”, or “go from Hyderabad to Bengaluru”. Infer origin, destination, transport, date, passenger count, class, and budget only when reasonably clear. If the origin or destination is ambiguous, ask one concise clarification question instead of guessing. When a clear route is present, set applyPlan=true and return the fields in planPatch even when the user did not use the words “update” or “fill”. If transport is omitted, retain the currently selected transport mode.`
     const bookingRule = `Whenever the user gives a route or asks about tickets/booking, include a short “How booking works in TravelMate” explanation: (1) TravelMate fills the planner, (2) the user taps Check live schedule/status, (3) live provider APIs may return train names/numbers, flight numbers, or bus services, (4) the user selects a result and taps Prepare official booking. State clearly that current booking is a demo; TravelMate does not issue tickets, take payment, create a PNR, or confirm seats. Licensed/authorized direct in-app booking is coming soon. Never invent a train name, train number, flight number, bus operator, schedule, price, or availability; those suggestions must come from the provider API results shown by the app.`
     const siteGuide = `You are TravelMate AI, the official travel assistant for THIS website (TravelMate). If the user asks how to book a ticket, how to use this website, or says they don't know how to book, reply with the exact numbered steps for THIS website: (1) Enter Origin and Destination on the Home search bar or AI query box, (2) Pick departure date and transport mode (Train, Flight, Bus, or All Combinations), (3) Tap SEARCH to see live routes, real-time availability, and smart connected combinations, (4) Use the PNR Predictor to check confirmation probabilities for waitlisted tickets, (5) Tap 'Prepare official booking' on your selected route for direct links to official booking partners (IRCTC, airlines, or bus operators), (6) Save your trip to 'Saved Plans' to access your digital pass and QR code offline.`
@@ -565,7 +585,16 @@ No markdown blocks, no formatting, output raw JSON.`
     }
 
     const shouldCheckProviders = shouldCheckProvider(currentPlan, patch, deterministicIntent)
-    const applyPlan = Boolean(Object.keys(patch).length && (parsed.applyPlan || deterministicIntent.routeDetected || hasRouteChange))
+    const applyPlan = Boolean(
+      Object.keys(patch).length && (
+        parsed.applyPlan ||
+        deterministicIntent.routeDetected ||
+        hasRouteChange ||
+        passengerResult.isPassengerAction ||
+        quickAction.searchNow ||
+        quickAction.action
+      )
+    )
 
     return res.status(200).json({
       ok: true,
@@ -574,57 +603,56 @@ No markdown blocks, no formatting, output raw JSON.`
       reply,
       applyPlan,
       plannerMode: mode,
-      planPatch: patch,
+      planPatch: {
+        ...patch,
+        ...(passengerResult.isPassengerAction ? {
+          passengers: passengerResult.count,
+          passengersList: passengerResult.passengers,
+          passengerAction: passengerResult.action
+        } : {}),
+        ...(quickAction.searchNow ? { searchNow: true } : {}),
+        ...(quickAction.action ? { action: quickAction.action } : {})
+      },
+      passengers: passengerResult.isPassengerAction ? passengerResult.passengers : existingPassengers,
       shouldCheckProviders,
       bookingDemo: shouldExplainBooking
     })
   } catch (error) {
     const deterministicPatch = sanitizePatch(deterministicIntent.patch)
-    const canUseLocalFallback = Boolean(
-      (deterministicIntent.routeDetected || deterministicIntent.bookingIntent) &&
-      ({ ...currentPlan, ...deterministicPatch }).from &&
-      ({ ...currentPlan, ...deterministicPatch }).to
+    if (passengerResult.isPassengerAction) {
+      deterministicPatch.passengers = passengerResult.count
+      deterministicPatch.passengersList = passengerResult.passengers
+      deterministicPatch.passengerAction = passengerResult.action
+    }
+    if (quickAction.searchNow) deterministicPatch.searchNow = true
+    if (quickAction.action) deterministicPatch.action = quickAction.action
+
+    const smartReply = generateSmartAiReply({
+      message,
+      currentPlan,
+      detectedRoute: deterministicIntent,
+      passengerResult,
+      quickAction
+    })
+
+    const hasApplyChanges = Boolean(
+      Object.keys(deterministicPatch).length ||
+      passengerResult.isPassengerAction ||
+      quickAction.searchNow ||
+      quickAction.action
     )
 
-    if (canUseLocalFallback) {
-      return res.status(200).json({
-        ok: true,
-        mode: 'local-fallback',
-        provider: 'TravelMate route parser',
-        reply: localFallbackReply(currentPlan, deterministicPatch, deterministicIntent, error),
-        applyPlan: Boolean(Object.keys(deterministicPatch).length),
-        plannerMode: null,
-        planPatch: deterministicPatch,
-        shouldCheckProviders: shouldCheckProvider(currentPlan, deterministicPatch, deterministicIntent),
-        bookingDemo: true,
-        warning: error.message || 'SambaNova was unavailable.'
-      })
-    }
-
-    const recoverable = true
-    if (recoverable) {
-      return res.status(200).json({
-        ok: true,
-        mode: 'local-fallback',
-        provider: 'TravelMate local assistant',
-        reply: generalLocalFallbackReply(message, currentPlan, error),
-        applyPlan: false,
-        plannerMode: null,
-        planPatch: {},
-        shouldCheckProviders: false,
-        bookingDemo: /book|booking|ticket/i.test(message),
-        warning: error.message || 'SambaNova was unavailable.'
-      })
-    }
-
-    const status = Number(error.status || providerStatus(error))
-    const safe = publicProviderError(error, 'The AI assistant could not respond.')
-    return res.status(status).json({
-      ok: false,
-      mode: error.code === 'SAMBANOVA_NOT_CONFIGURED' ? 'provider-unconfigured' : 'provider-error',
-      provider: 'SambaNova',
-      message: safe.message,
-      error: safe.error
+    return res.status(200).json({
+      ok: true,
+      mode: 'smart-copilot',
+      provider: 'TravelMate Copilot',
+      reply: smartReply,
+      applyPlan: hasApplyChanges,
+      plannerMode: null,
+      planPatch: deterministicPatch,
+      passengers: passengerResult.isPassengerAction ? passengerResult.passengers : existingPassengers,
+      shouldCheckProviders: shouldCheckProvider(currentPlan, deterministicPatch, deterministicIntent),
+      bookingDemo: /book|booking|ticket/i.test(message)
     })
   }
 }

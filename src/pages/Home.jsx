@@ -55,10 +55,40 @@ export default function Home({ toast }) {
       if (p.date) setDate(p.date)
       if (p.transportMode) setTransportMode(p.transportMode)
       if (p.passengers) setTravellers(String(p.passengers))
+      if (p.action === 'swap') handleSwap()
+      if (p.action === 'open_tatkal') navigate('/planner?mode=tatkal')
+      if (p.action === 'open_pnr') setShowPnrModal(true)
     }
+
+    function handleTriggerSearch(e) {
+      const p = e.detail || {}
+      const searchFrom = p.from || from
+      const searchTo = p.to || to
+      const searchDate = p.date || date
+      const searchMode = p.transportMode || transportMode
+      const searchTravellers = p.passengers ? String(p.passengers) : travellers
+
+      if (searchFrom && searchTo) {
+        navigate('/planner', {
+          state: {
+            from: searchFrom,
+            to: searchTo,
+            date: searchDate,
+            transportMode: searchMode,
+            passengers: Number(searchTravellers) || 1,
+            autoSearch: true
+          }
+        })
+      }
+    }
+
     window.addEventListener('travelmate:apply-plan', handleApplyPlanEvent)
-    return () => window.removeEventListener('travelmate:apply-plan', handleApplyPlanEvent)
-  }, [])
+    window.addEventListener('travelmate:trigger-search', handleTriggerSearch)
+    return () => {
+      window.removeEventListener('travelmate:apply-plan', handleApplyPlanEvent)
+      window.removeEventListener('travelmate:trigger-search', handleTriggerSearch)
+    }
+  }, [from, to, date, transportMode, travellers, navigate])
 
   function handleSwap() {
     const temp = from

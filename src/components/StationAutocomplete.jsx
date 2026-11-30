@@ -128,50 +128,54 @@ export default function StationAutocomplete({
       </div>
 
       {isOpen && suggestions.length > 0 && (
-        <ul
+        <div
           id={`${id}-listbox`}
           role="listbox"
           aria-label={label || (isFlight ? 'Airport suggestions' : 'Station suggestions')}
-          className="absolute z-50 left-0 right-0 mt-1 max-h-64 overflow-y-auto bg-white rounded-lg border border-gray-200 shadow-lg py-1 text-sm"
+          className="absolute z-50 left-0 mt-2 min-w-[340px] sm:min-w-[420px] max-w-[calc(100vw-2rem)] max-h-80 overflow-y-auto bg-white rounded-xl border border-gray-200 shadow-[0_12px_36px_rgba(0,0,0,0.16)] py-1 text-sm divide-y divide-gray-100 animate-in fade-in-50 zoom-in-95 duration-150"
         >
+          <div className="px-3.5 py-1.5 bg-gray-50/80 text-[10px] uppercase font-bold tracking-wider text-gray-500 flex items-center justify-between select-none">
+            <span>{isFlight ? 'Airports & Terminals' : 'Stations & Junction Hubs'}</span>
+            <span className="text-[9px] text-gray-400 font-normal">Tap or Press Enter</span>
+          </div>
           {suggestions.map((item, idx) => {
             const isHighlighted = idx === highlightedIndex
             const code = item.code || item.iataCode
             return (
-              <li
+              <div
                 key={code}
                 id={`${id}-item-${idx}`}
                 role="option"
                 aria-selected={isHighlighted}
                 onMouseEnter={() => setHighlightedIndex(idx)}
                 onClick={() => handleSelect(item)}
-                className={`px-3.5 py-2.5 flex items-center justify-between cursor-pointer transition ${
+                className={`px-3.5 py-2.5 flex items-center justify-between gap-3 cursor-pointer transition ${
                   isHighlighted ? 'bg-[#EDF7F0] text-[#137333]' : 'text-gray-700 hover:bg-gray-50'
                 }`}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded bg-gray-100 flex items-center justify-center text-gray-700 font-bold text-xs shrink-0 tabular">
+                <div className="flex items-center gap-3 min-w-0 flex-1">
+                  <div className="w-10 h-10 rounded-lg bg-gray-100 text-gray-800 border border-gray-200/70 flex items-center justify-center font-bold text-xs shrink-0 tabular tracking-wide shadow-2xs">
                     {code}
                   </div>
-                  <div className="truncate">
-                    <div className="font-semibold text-gray-900 truncate text-[13px]">
+                  <div className="min-w-0 flex-1 pr-1">
+                    <div className="font-bold text-gray-900 text-[13px] sm:text-sm leading-snug whitespace-normal break-words">
                       {item.name}
                     </div>
-                    <div className="text-[11px] text-gray-500 truncate">
+                    <div className="text-[11px] text-gray-500 whitespace-normal leading-tight mt-0.5">
                       {item.city}{item.state ? `, ${item.state}` : ''}
                     </div>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                <div className="flex items-center gap-1.5 shrink-0 ml-1">
                   {item.isJunction && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#168A47] border border-emerald-200">
                       <Building2 size={10} />
                       Hub
                     </span>
                   )}
                   {isFlight && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
                       <Plane size={10} />
                       Airport
                     </span>
@@ -180,10 +184,10 @@ export default function StationAutocomplete({
                     <Check size={14} className="text-[#168A47]" />
                   )}
                 </div>
-              </li>
+              </div>
             )
           })}
-        </ul>
+        </div>
       )}
     </div>
   )

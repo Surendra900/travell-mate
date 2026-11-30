@@ -41,3 +41,5 @@ data/raw/
 data/out/
 tools/railpull/data/
 outputs/
+.vercel
+.env*

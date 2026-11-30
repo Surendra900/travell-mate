@@ -157,6 +157,16 @@ export default function EmergencyTatkalPlanner({
     if (hasLiveRows && liveTatkalTrains.length === 1) setTargetTrainKey(trainKey(liveTatkalTrains[0], 0))
   }, [hasLiveRows, liveTatkalTrains])
 
+  useEffect(() => {
+    function handlePassengersUpdated(e) {
+      if (Array.isArray(e.detail?.passengers) && e.detail.passengers.length) {
+        setPassengers(e.detail.passengers)
+      }
+    }
+    window.addEventListener('travelmate:passengers-updated', handlePassengersUpdated)
+    return () => window.removeEventListener('travelmate:passengers-updated', handlePassengersUpdated)
+  }, [])
+
   function savePassengers(list) {
     setPassengers(list)
     try {

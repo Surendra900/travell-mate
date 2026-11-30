@@ -1,11 +1,16 @@
 import { useState, useRef, useEffect } from 'react'
-import { Sparkles, X, Send, Bot, User, RotateCcw, ChevronDown, Check, ArrowRight, ShieldCheck } from 'lucide-react'
+import { Sparkles, X, Send, Bot, User, RotateCcw, ChevronDown, Check, ArrowRight, ShieldCheck, Users } from 'lucide-react'
+import {
+  parsePassengerCommand,
+  parseQuickActions,
+  generateSmartAiReply
+} from '../utils/aiAssistantEngine'
 
 const SUGGESTED_QUESTIONS = [
   'How do I book a ticket on this website?',
+  'Add passenger Surendra 28 M Lower',
   'What are Tatkal booking timings?',
-  'How to check PNR status?',
-  'Tell me about offline boarding passes'
+  'Check PNR status'
 ]
 
 const INITIAL_MESSAGE = {
@@ -72,6 +77,13 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
     setInput('')
     setLoading(true)
 
+    // Retrieve saved passengers from device storage
+    let savedPassengers = []
+    try {
+      const parsed = JSON.parse(localStorage.getItem('travelmate-tatkal-master-list'))
+      if (Array.isArray(parsed) && parsed.length) savedPassengers = parsed
+    } catch {}
+
     // Build history for backend (last 6 messages)
     const history = messages.slice(-6).map((m) => ({
       role: m.role,
@@ -84,7 +96,8 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           message: query,
-          history
+          history,
+          passengers: savedPassengers
         })
       })
 
@@ -100,28 +113,79 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
 
         setMessages((prev) => [...prev, assistantMessage])
 
-        // If a clear route was detected in conversation and applyPlan is true
-        if (data.applyPlan && data.planPatch && (data.planPatch.from || data.planPatch.to)) {
+        // 1. Sync passenger master list to device localStorage
+        if (Array.isArray(data.passengers) && data.passengers.length) {
+          try {
+            localStorage.setItem('travelmate-tatkal-master-list', JSON.stringify(data.passengers))
+            window.dispatchEvent(new CustomEvent('travelmate:passengers-updated', { detail: { passengers: data.passengers } }))
+          } catch {}
+        }
+
+        // 2. Apply plan changes (From, To, Date, Mode, Passengers)
+        if (data.applyPlan && data.planPatch) {
           onApplyPlan?.(data.planPatch)
-          toast?.(`Route detected: ${data.planPatch.from || ''} to ${data.planPatch.to || ''}`)
+          if (data.planPatch.from && data.planPatch.to) {
+            toast?.(`Route updated: ${data.planPatch.from} to ${data.planPatch.to}`)
+          } else if (data.planPatch.passengers) {
+            toast?.(`Updated travellers: ${data.planPatch.passengers}`)
+          }
+        }
+
+        // 3. Quick Action handlers
+        if (data.planPatch?.searchNow) {
+          window.dispatchEvent(new CustomEvent('travelmate:trigger-search', { detail: data.planPatch }))
+        }
+        if (data.planPatch?.action === 'open_tatkal') {
+          const tatkalBtn = document.querySelector('[data-testid="open-tatkal-desk-btn"]')
+          tatkalBtn?.click?.()
+        }
+        if (data.planPatch?.action === 'open_pnr') {
+          const pnrBtn = document.querySelector('[data-testid="check-pnr-button"]')
+          pnrBtn?.click?.()
+        }
+        if (data.planPatch?.action === 'open_passes') {
+          const passBtn = document.querySelector('[data-testid="nav-passes-btn"]')
+          passBtn?.click?.()
         }
       } else {
-        setMessages((prev) => [
-          ...prev,
-          {
-            id: `err-${Date.now()}`,
-            role: 'assistant',
-            content: data.message || 'I am having trouble connecting to the live assistant service. You can still use the search form above to search direct routes.'
-          }
-        ])
+        throw new Error(data.message || 'API responded with error')
       }
     } catch {
+      // Instant Client-Side Intelligent Engine Fallback
+      const localPassenger = parsePassengerCommand(query, savedPassengers)
+      const localAction = parseQuickActions(query)
+      const localReply = generateSmartAiReply({
+        message: query,
+        currentPlan: {},
+        passengerResult: localPassenger,
+        quickAction: localAction
+      })
+
+      if (localPassenger.isPassengerAction && Array.isArray(localPassenger.passengers)) {
+        try {
+          localStorage.setItem('travelmate-tatkal-master-list', JSON.stringify(localPassenger.passengers))
+          window.dispatchEvent(new CustomEvent('travelmate:passengers-updated', { detail: { passengers: localPassenger.passengers } }))
+        } catch {}
+      }
+
+      const patch = {
+        ...(localPassenger.isPassengerAction ? { passengers: localPassenger.count } : {}),
+        ...(localAction.searchNow ? { searchNow: true } : {}),
+        ...(localAction.action ? { action: localAction.action } : {})
+      }
+
+      if (Object.keys(patch).length) {
+        onApplyPlan?.(patch)
+      }
+
       setMessages((prev) => [
         ...prev,
         {
-          id: `err-${Date.now()}`,
+          id: `local-${Date.now()}`,
           role: 'assistant',
-          content: 'Network connection interrupted. Please try asking again in a moment.'
+          content: localReply,
+          planPatch: patch,
+          applyPlan: Object.keys(patch).length > 0
         }
       ])
     } finally {
