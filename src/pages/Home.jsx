@@ -108,7 +108,7 @@ export default function Home({ toast }) {
           
           {/* Centered Heading & Subtitle */}
           <div className="text-center space-y-2 mb-6">
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-[#22A447] tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-extrabold text-black tracking-tight">
               Find a way forward when direct trains are waitlisted
             </h1>
             <p className="text-gray-600 text-sm sm:text-base font-normal max-w-2xl mx-auto">
