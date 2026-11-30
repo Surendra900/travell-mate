@@ -110,8 +110,8 @@ export default defineConfig(({ mode }) => {
   return {
     envPrefix: ['VITE_', 'VITESUPABASE_'],
     plugins: [react(), localServerlessApiPlugin()],
-    server: { host: '127.0.0.1' },
-    preview: { host: '127.0.0.1' },
+    server: { host: '0.0.0.0' },
+    preview: { host: '0.0.0.0' },
     build: {
       sourcemap: false,
       chunkSizeWarningLimit: 650,
