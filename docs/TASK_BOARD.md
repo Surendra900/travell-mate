@@ -1,6 +1,6 @@
 # TravelMate AI — Task Board
 
-**Last Updated:** 2026-11-25  
+**Last Updated:** 2026-11-30  
 **Maintained by:** Orchestrator (Agent 00)
 
 ---
@@ -18,7 +18,26 @@
 
 ---
 
-## Current Sprint: Transport Upgrade
+## Active Sprint: Mobile UI Redesign (ConfirmTkt / RedBus / IRCTC Benchmark)
+
+> **Current Status: PHASE 2 COMPLETE. AWAITING USER APPROVAL.**
+
+| Task ID | Agent | Description | Status | Output / Artifact |
+| :--- | :--- | :--- | :--- | :--- |
+| **M-01** | 40 | Benchmark ConfirmTkt, RedBus, IRCTC mobile UX patterns | ✅ DONE | `/docs/mobile/BENCHMARK.md` |
+| **M-02** | 40, 41 | Full mobile audit at 360, 390, 430 px with 36 screenshots | ✅ DONE | `/docs/mobile/MOBILE_AUDIT.md` |
+| **M-03** | 00 | User Approval Gate on Audit & Proposed Mobile IA | 🔒 BLOCKED | Awaiting user "approved" |
+| **M-04** | 41 | Mobile Design Specification (Tokens, layout, touch targets) | 📋 TODO | `/docs/mobile/MOBILE_SPEC.md` |
+| **M-05** | 41, 42 | Build shared mobile components (Bottom nav, search card, mode tabs) | 📋 TODO | `src/components/mobile/` |
+| **M-06** | 42 | Mobile bottom sheets (Passengers, filters, leg timeline) | 📋 TODO | `src/components/mobile/` |
+| **M-07** | 43 | Mobile Performance Optimization (Lighthouse $\ge$ 85, zero CLS) | 📋 TODO | `/docs/mobile/PERFORMANCE.md` |
+| **M-08** | 44 | Mobile QA across 5 viewports & 8 Beginner Tasks | 📋 TODO | `/docs/mobile/QA_REPORT.md` |
+| **M-09** | 44 | 10-Point Scorecard against ConfirmTkt, RedBus, IRCTC | 📋 TODO | `/docs/mobile/COMPARISON.md` |
+| **M-10** | 22 | Quality Gate sign-off & multi-option preview link | 📋 TODO | Final Gatekeeper Report |
+
+---
+
+## Previous Sprint: Transport Upgrade
 
 > **Phase 2 ACTIVE.** Audit complete; building in waves.
 
