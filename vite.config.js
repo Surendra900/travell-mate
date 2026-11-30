@@ -61,7 +61,11 @@ function localServerlessApiPlugin() {
           const cleanPath = apiPath.replace(/^\/+/, '')
           if (!cleanPath) return next()
 
-          const apiFile = path.resolve(apiRoot, `${cleanPath}.js`)
+          let apiFile = path.resolve(apiRoot, `${cleanPath}.js`)
+          if (!existsSync(apiFile)) {
+            const altFile = path.resolve(apiRoot, `_${cleanPath}.js`)
+            if (existsSync(altFile)) apiFile = altFile
+          }
           if (!apiFile.startsWith(`${apiRoot}${path.sep}`) || !existsSync(apiFile)) return next()
 
           const query = Object.fromEntries(requestUrl.searchParams.entries())

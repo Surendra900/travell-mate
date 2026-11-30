@@ -354,6 +354,18 @@ Use TravelMate's PNR Predictor on the search page to check historical confirmati
 }
 
 export default async function handler(req, res) {
+  // Delegate /api/contact to _contact.js without exceeding Vercel 12-function cap
+  if (req.query?.action === 'contact' || req.url?.includes('action=contact') || req.url?.includes('/api/contact')) {
+    const { default: contactHandler } = await import('./_contact.js')
+    return contactHandler(req, res)
+  }
+
+  // Delegate /api/health to _health.js without exceeding Vercel 12-function cap
+  if (req.method === 'GET' && (req.query?.action === 'health' || req.url?.endsWith('/health') || req.url?.includes('action=health'))) {
+    const { default: healthHandler } = await import('./_health.js')
+    return healthHandler(req, res)
+  }
+
   // Support /api/health/llm endpoint without exceeding Vercel 12-function cap
   if (req.method === 'GET' && (req.query?.health || req.url?.includes('/health') || req.url?.includes('health='))) {
     if (!await prepareApiRequest(req, res, { methods: ['GET'], rateLimit: 60, useGlobalAuth: false })) return;

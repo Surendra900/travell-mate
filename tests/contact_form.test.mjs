@@ -1,7 +1,7 @@
 import { describe, it } from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
-import contactHandler from '../api/contact.js'
+import contactHandler from '../api/_contact.js'
 
 function mockRes() {
   let statusCode = 200
