@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { TravelQuerySchema, RouteFactsSchema } from '../schemas/querySchema.js';
 
 /**
@@ -231,25 +233,92 @@ export async function testGeminiConnectivity(customKey = null) {
 }
 
 export const CITY_ALIASES = {
-  // Trivandrum / Thiruvananthapuram
-  trivandrm: 'Thiruvananthapuram',
-  trivandrum: 'Thiruvananthapuram',
-  thiruvananthapuram: 'Thiruvananthapuram',
-  tvm: 'Thiruvananthapuram',
-  tvc: 'Thiruvananthapuram',
-  
-  // Bangalore / Bengaluru
-  bangalor: 'Bengaluru',
-  bangalore: 'Bengaluru',
+  // Warangal / Kazipet
+  warangal: 'Warangal',
+  warangall: 'Warangal',
+  warngal: 'Warangal',
+  kazipet: 'Kazipet',
+  kazipett: 'Kazipet',
+  wl: 'Warangal',
+  kzj: 'Kazipet',
+
+  // Rajahmundry / Rajamahendravaram
+  rajahmundry: 'Rajahmundry',
+  rajamundry: 'Rajahmundry',
+  rajjumdry: 'Rajahmundry',
+  rajmahendravaram: 'Rajahmundry',
+  rajamahendravaram: 'Rajahmundry',
+  rjy: 'Rajahmundry',
+
+  // Vijayawada
+  vijayawada: 'Vijayawada',
+  vijaywada: 'Vijayawada',
+  vijayawqad: 'Vijayawada',
+  vijyawada: 'Vijayawada',
+  bezawada: 'Vijayawada',
+  bza: 'Vijayawada',
+  vga: 'Vijayawada',
+
+  // Hyderabad / Secunderabad
+  hyderabad: 'Hyderabad',
+  hydrabad: 'Hyderabad',
+  hyderabd: 'Hyderabad',
+  hyderbad: 'Hyderabad',
+  secunderabad: 'Hyderabad',
+  secundrabad: 'Hyderabad',
+  hyd: 'Hyderabad',
+  sc: 'Hyderabad',
+
+  // Bengaluru / Bangalore
   bengaluru: 'Bengaluru',
-  bengalur: 'Bengaluru',
+  bangalore: 'Bengaluru',
+  bangalor: 'Bengaluru',
+  banglore: 'Bengaluru',
   blr: 'Bengaluru',
   sbc: 'Bengaluru',
   ypr: 'Bengaluru',
   'ksr bengaluru': 'Bengaluru',
   'ksr bangalore': 'Bengaluru',
 
+  // Thiruvananthapuram / Trivandrum
+  thiruvananthapuram: 'Thiruvananthapuram',
+  trivandrum: 'Thiruvananthapuram',
+  trivandrm: 'Thiruvananthapuram',
+  trivendrum: 'Thiruvananthapuram',
+  tvm: 'Thiruvananthapuram',
+  tvc: 'Thiruvananthapuram',
+
+  // Chennai / Madras
+  chennai: 'Chennai',
+  chenai: 'Chennai',
+  cennai: 'Chennai',
+  madras: 'Chennai',
+  mas: 'Chennai',
+  ms: 'Chennai',
+  maa: 'Chennai',
+
+  // Kolkata / Calcutta
+  kolkata: 'Kolkata',
+  kolktta: 'Kolkata',
+  kolkatta: 'Kolkata',
+  calcutta: 'Kolkata',
+  hwh: 'Kolkata',
+  sda: 'Kolkata',
+  ccu: 'Kolkata',
+
+  // Mumbai / Bombay
+  mumbai: 'Mumbai',
+  mumbay: 'Mumbai',
+  bombay: 'Mumbai',
+  cstm: 'Mumbai',
+  csmt: 'Mumbai',
+  mmct: 'Mumbai',
+  bct: 'Mumbai',
+  bom: 'Mumbai',
+  dadar: 'Mumbai',
+
   // Delhi
+  delhi: 'Delhi',
   dilli: 'Delhi',
   delh: 'Delhi',
   deli: 'Delhi',
@@ -259,90 +328,166 @@ export const CITY_ALIASES = {
   del: 'Delhi',
   'new delhi': 'Delhi',
 
-  // Mumbai
-  bombay: 'Mumbai',
-  mumbai: 'Mumbai',
-  bom: 'Mumbai',
-  cstm: 'Mumbai',
-  csmt: 'Mumbai',
-  bct: 'Mumbai',
-  mmct: 'Mumbai',
-  dadar: 'Mumbai',
-
-  // Kolkata
-  calcutta: 'Kolkata',
-  kolktta: 'Kolkata',
-  kolkata: 'Kolkata',
-  kolkatta: 'Kolkata',
-  ccu: 'Kolkata',
-  hwh: 'Kolkata',
-  sda: 'Kolkata',
-
-  // Chennai
-  madras: 'Chennai',
-  chenai: 'Chennai',
-  cennai: 'Chennai',
-  chennai: 'Chennai',
-  maa: 'Chennai',
-  mas: 'Chennai',
-  ms: 'Chennai',
-
-  // Hyderabad
-  hydrabad: 'Hyderabad',
-  hyderabad: 'Hyderabad',
-  hyd: 'Hyderabad',
-  secunderabad: 'Hyderabad',
-  sc: 'Hyderabad',
-
-  // Kochi / Ernakulam
-  cochin: 'Kochi',
-  ernakulam: 'Kochi',
-  kochi: 'Kochi',
-  cok: 'Kochi',
-  ers: 'Kochi',
-  ern: 'Kochi',
+  // Pune
+  pune: 'Pune',
+  poona: 'Pune',
+  pnq: 'Pune',
 
   // Ahmedabad
-  amdavad: 'Ahmedabad',
   ahmedabad: 'Ahmedabad',
+  amdavad: 'Ahmedabad',
   adi: 'Ahmedabad',
   amd: 'Ahmedabad',
 
-  // Pune
-  poona: 'Pune',
-  pune: 'Pune',
-  pnq: 'Pune',
+  // Jaipur
+  jaipur: 'Jaipur',
+  jp: 'Jaipur',
+  jai: 'Jaipur',
+
+  // Lucknow
+  lucknow: 'Lucknow',
+  luknow: 'Lucknow',
+  lko: 'Lucknow',
+
+  // Kanpur
+  kanpur: 'Kanpur',
+  kanpore: 'Kanpur',
+  cnb: 'Kanpur',
 
   // Varanasi
+  varanasi: 'Varanasi',
   banaras: 'Varanasi',
   kashi: 'Varanasi',
-  varanasi: 'Varanasi',
   bsb: 'Varanasi',
   vns: 'Varanasi',
 
   // Ayodhya
   ayodhya: 'Ayodhya',
+  ayodya: 'Ayodhya',
   ayc: 'Ayodhya',
   ay: 'Ayodhya',
   faizabad: 'Ayodhya',
+
+  // Gorakhpur
+  gorakhpur: 'Gorakhpur',
+  gorkhpur: 'Gorakhpur',
+  gkp: 'Gorakhpur',
 
   // Patna
   patna: 'Patna',
   pnbe: 'Patna',
   pat: 'Patna',
 
-  // Kanpur
-  kanpur: 'Kanpur',
-  cnb: 'Kanpur',
+  // Ranchi
+  ranchi: 'Ranchi',
+  ranchy: 'Ranchi',
+  rnc: 'Ranchi',
+  ixr: 'Ranchi',
 
-  // Lucknow
-  lucknow: 'Lucknow',
-  lko: 'Lucknow',
+  // Bhubaneswar
+  bhubaneswar: 'Bhubaneswar',
+  bhubneshwar: 'Bhubaneswar',
+  bbsr: 'Bhubaneswar',
+  bbs: 'Bhubaneswar',
+  bbi: 'Bhubaneswar',
 
-  // Jaipur
-  jaipur: 'Jaipur',
-  jp: 'Jaipur',
-  jai: 'Jaipur',
+  // Guwahati
+  guwahati: 'Guwahati',
+  guwahaty: 'Guwahati',
+  gauhati: 'Guwahati',
+  ghy: 'Guwahati',
+  gau: 'Guwahati',
+
+  // Visakhapatnam
+  visakhapatnam: 'Visakhapatnam',
+  visakapatnam: 'Visakhapatnam',
+  vizag: 'Visakhapatnam',
+  vskp: 'Visakhapatnam',
+  vtg: 'Visakhapatnam',
+
+  // Tirupati
+  tirupati: 'Tirupati',
+  tirupaty: 'Tirupati',
+  tpty: 'Tirupati',
+  tir: 'Tirupati',
+
+  // Coimbatore
+  coimbatore: 'Coimbatore',
+  coimbator: 'Coimbatore',
+  cbe: 'Coimbatore',
+
+  // Madurai
+  madurai: 'Madurai',
+  maduray: 'Madurai',
+  mdu: 'Madurai',
+
+  // Kochi / Ernakulam
+  kochi: 'Kochi',
+  cochin: 'Kochi',
+  ernakulam: 'Kochi',
+  cok: 'Kochi',
+  ers: 'Kochi',
+  ern: 'Kochi',
+
+  // Kozhikode / Calicut
+  kozhikode: 'Kozhikode',
+  kozhikod: 'Kozhikode',
+  calicut: 'Kozhikode',
+  clt: 'Kozhikode',
+
+  // Nagpur
+  nagpur: 'Nagpur',
+  nagpore: 'Nagpur',
+  ngp: 'Nagpur',
+
+  // Surat
+  surat: 'Surat',
+  suratt: 'Surat',
+  st: 'Surat',
+
+  // Vadodara
+  vadodara: 'Vadodara',
+  vadodra: 'Vadodara',
+  baroda: 'Vadodara',
+  brc: 'Vadodara',
+
+  // Amritsar
+  amritsar: 'Amritsar',
+  amritser: 'Amritsar',
+  asr: 'Amritsar',
+
+  // Ludhiana
+  ludhiana: 'Ludhiana',
+  ldh: 'Ludhiana',
+
+  // Jabalpur
+  jabalpur: 'Jabalpur',
+  jabalpore: 'Jabalpur',
+  jbp: 'Jabalpur',
+
+  // Gwalior
+  gwalior: 'Gwalior',
+  gwaliar: 'Gwalior',
+  gwl: 'Gwalior',
+
+  // Bhopal
+  bhopal: 'Bhopal',
+  bpl: 'Bhopal',
+
+  // Indore
+  indore: 'Indore',
+  indor: 'Indore',
+  indb: 'Indore',
+
+  // Raipur
+  raipur: 'Raipur',
+  raipure: 'Raipur',
+  r: 'Raipur',
+
+  // Bilaspur
+  bilaspur: 'Bilaspur',
+  bilaspure: 'Bilaspur',
+  bsp: 'Bilaspur',
 
   // Goa
   goa: 'Goa',
@@ -350,56 +495,402 @@ export const CITY_ALIASES = {
   mao: 'Goa',
   goi: 'Goa',
 
-  // Visakhapatnam
-  vizag: 'Visakhapatnam',
-  visakhapatnam: 'Visakhapatnam',
-  vskp: 'Visakhapatnam',
-  vtg: 'Visakhapatnam',
-
-  // Vijayawada
-  vijayawqad: 'Vijayawada',
-  vijaywada: 'Vijayawada',
-  vijayawada: 'Vijayawada',
-  vijyawada: 'Vijayawada',
-  bza: 'Vijayawada',
-  vga: 'Vijayawada',
-
-  // Bhubaneswar
-  bhubaneswar: 'Bhubaneswar',
-  bbsr: 'Bhubaneswar',
-  bbs: 'Bhubaneswar',
-  bbi: 'Bhubaneswar',
-
-  // Ranchi
-  ranchi: 'Ranchi',
-  rnc: 'Ranchi',
-  ixr: 'Ranchi',
-
   // Udaipur
   udaipur: 'Udaipur',
   udz: 'Udaipur',
   udr: 'Udaipur',
 
-  // Tirupati
-  tirupati: 'Tirupati',
-  tpty: 'Tirupati',
-  tir: 'Tirupati',
+  // Guntur
+  guntur: 'Guntur',
+  gnt: 'Guntur',
 
-  // Guwahati
-  guwahati: 'Guwahati',
-  ghy: 'Guwahati',
-  gau: 'Guwahati',
+  // Nellore
+  nellore: 'Nellore',
+  nlr: 'Nellore',
+
+  // Kurnool
+  kurnool: 'Kurnool',
+  krnt: 'Kurnool',
+
+  // Tiruchirappalli / Trichy
+  tiruchirappalli: 'Tiruchirappalli',
+  trichy: 'Tiruchirappalli',
+  tpj: 'Tiruchirappalli',
+
+  // Salem
+  salem: 'Salem',
+  sa: 'Salem',
+
+  // Jodhpur
+  jodhpur: 'Jodhpur',
+  ju: 'Jodhpur',
+
+  // Kota
+  kota: 'Kota',
+
+  // Haridwar
+  haridwar: 'Haridwar',
+  hw: 'Haridwar',
+
+  // Dehradun
+  dehradun: 'Dehradun',
+  ddn: 'Dehradun',
+
+  // Agra
+  agra: 'Agra',
+  agc: 'Agra',
+
+  // Mathura
+  mathura: 'Mathura',
+  mtj: 'Mathura',
+
+  // Jhansi
+  jhansi: 'Jhansi',
+  jhansy: 'Jhansi',
+  vglj: 'Jhansi',
+
+  // Ujjain
+  ujjain: 'Ujjain',
+  ujn: 'Ujjain',
+
+  // Dhanbad
+  dhanbad: 'Dhanbad',
+  dhn: 'Dhanbad',
+
+  // Asansol
+  asansol: 'Asansol',
+  asn: 'Asansol',
+
+  // Siliguri
+  siliguri: 'Siliguri',
+  sgu: 'Siliguri',
+
+  // Cuttack
+  cuttack: 'Cuttack',
+  ctc: 'Cuttack',
 
   // Puri
   puri: 'Puri',
 
-  // Madurai
-  madurai: 'Madurai',
-  mdu: 'Madurai',
-
   // Manali
-  manali: 'Manali'
+  manali: 'Manali',
+
+  // Mangaluru / Mangalore
+  mangaluru: 'Mangaluru',
+  mangalore: 'Mangaluru',
+  manglore: 'Mangaluru',
+  maq: 'Mangaluru',
+  majn: 'Mangaluru',
+
+  // Mysuru / Mysore
+  mysuru: 'Mysuru',
+  mysore: 'Mysuru',
+  mysor: 'Mysuru',
+  mys: 'Mysuru',
+
+  // Hubballi / Hubli
+  hubballi: 'Hubballi',
+  hubli: 'Hubballi',
+  ubl: 'Hubballi',
+
+  // Belagavi / Belgaum
+  belagavi: 'Belagavi',
+  belgaum: 'Belagavi',
+  belgam: 'Belagavi',
+  bgm: 'Belagavi',
+
+  // Kalaburagi / Gulbarga
+  kalaburagi: 'Kalaburagi',
+  gulbarga: 'Kalaburagi',
+  klbg: 'Kalaburagi',
+
+  // Ballari / Bellary
+  ballari: 'Ballari',
+  bellary: 'Ballari',
+  bay: 'Ballari',
+
+  // Shivamogga / Shimoga
+  shivamogga: 'Shivamogga',
+  shimoga: 'Shivamogga',
+  sme: 'Shivamogga',
+
+  // Udupi
+  udupi: 'Udupi',
+  ud: 'Udupi',
+
+  // Kakinada
+  kakinada: 'Kakinada',
+  cct: 'Kakinada',
+  coa: 'Kakinada',
+
+  // Eluru
+  eluru: 'Eluru',
+  ee: 'Eluru',
+
+  // Ongole
+  ongole: 'Ongole',
+  ogl: 'Ongole',
+
+  // Anantapur
+  anantapur: 'Anantapur',
+  atp: 'Anantapur',
+
+  // Kadapa / Cuddapah
+  kadapa: 'Kadapa',
+  cuddapah: 'Kadapa',
+  hx: 'Kadapa',
+
+  // Nizamabad
+  nizamabad: 'Nizamabad',
+  nzb: 'Nizamabad',
+
+  // Khammam
+  khammam: 'Khammam',
+  kmt: 'Khammam',
+
+  // Karimnagar
+  karimnagar: 'Karimnagar',
+  krmr: 'Karimnagar',
+
+  // Tirunelveli / Nellai
+  tirunelveli: 'Tirunelveli',
+  nellai: 'Tirunelveli',
+  ten: 'Tirunelveli',
+
+  // Erode
+  erode: 'Erode',
+  ed: 'Erode',
+
+  // Katpadi / Vellore
+  katpadi: 'Katpadi',
+  vellore: 'Katpadi',
+  kpd: 'Katpadi',
+
+  // Thanjavur / Tanjore
+  thanjavur: 'Thanjavur',
+  tanjore: 'Thanjavur',
+  tj: 'Thanjavur',
+
+  // Thoothukudi / Tuticorin
+  thoothukudi: 'Thoothukudi',
+  tuticorin: 'Thoothukudi',
+  tn: 'Thoothukudi',
+
+  // Kanyakumari
+  kanyakumari: 'Kanyakumari',
+  cape: 'Kanyakumari',
+
+  // Rameswaram
+  rameswaram: 'Rameswaram',
+  rmm: 'Rameswaram',
+
+  // Nagercoil
+  nagercoil: 'Nagercoil',
+  ncj: 'Nagercoil',
+
+  // Thrissur / Trichur
+  thrissur: 'Thrissur',
+  trichur: 'Thrissur',
+  tcr: 'Thrissur',
+
+  // Kollam / Quilon
+  kollam: 'Kollam',
+  quilon: 'Kollam',
+  qln: 'Kollam',
+
+  // Palakkad / Palghat
+  palakkad: 'Palakkad',
+  palghat: 'Palakkad',
+  pgt: 'Palakkad',
+
+  // Alappuzha / Alleppey
+  alappuzha: 'Alappuzha',
+  alleppey: 'Alappuzha',
+  allp: 'Alappuzha',
+
+  // Kannur / Cannanore
+  kannur: 'Kannur',
+  cannanore: 'Kannur',
+  can: 'Kannur',
+
+  // Kottayam
+  kottayam: 'Kottayam',
+  ktym: 'Kottayam',
+
+  // Nashik / Nasik
+  nashik: 'Nashik',
+  nasik: 'Nashik',
+  nk: 'Nashik',
+
+  // Aurangabad / Chhatrapati Sambhajinagar
+  aurangabad: 'Aurangabad',
+  awb: 'Aurangabad',
+
+  // Solapur / Sholapur
+  solapur: 'Solapur',
+  sholapur: 'Solapur',
+  sur: 'Solapur',
+
+  // Kolhapur
+  kolhapur: 'Kolhapur',
+  kop: 'Kolhapur',
+
+  // Shirdi
+  shirdi: 'Shirdi',
+  snsi: 'Shirdi',
+
+  // Rajkot
+  rajkot: 'Rajkot',
+  rjt: 'Rajkot',
+
+  // Gandhinagar
+  gandhinagar: 'Gandhinagar',
+  gnc: 'Gandhinagar',
+
+  // Bhavnagar
+  bhavnagar: 'Bhavnagar',
+  bvc: 'Bhavnagar',
+
+  // Jamnagar
+  jamnagar: 'Jamnagar',
+  jam: 'Jamnagar',
+
+  // Bhuj
+  bhuj: 'Bhuj',
+
+  // Vapi
+  vapi: 'Vapi',
+
+  // Alwar
+  alwar: 'Alwar',
+  awr: 'Alwar',
+
+  // Ajmer
+  ajmer: 'Ajmer',
+  aii: 'Ajmer',
+
+  // Bikaner
+  bikaner: 'Bikaner',
+  bkn: 'Bikaner',
+
+  // Bareilly
+  bareilly: 'Bareilly',
+  be: 'Bareilly',
+
+  // Aligarh
+  aligarh: 'Aligarh',
+  aljn: 'Aligarh',
+
+  // Moradabad
+  moradabad: 'Moradabad',
+  mb: 'Moradabad',
+
+  // Meerut
+  meerut: 'Meerut',
+  mtc: 'Meerut',
+
+  // Jalandhar
+  jalandhar: 'Jalandhar',
+  juc: 'Jalandhar',
+
+  // Ambala
+  ambala: 'Ambala',
+  umb: 'Ambala',
+
+  // Rishikesh
+  rishikesh: 'Rishikesh',
+  rishkesh: 'Rishikesh',
+  ynrk: 'Rishikesh',
+
+  // Katra / Vaishno Devi
+  katra: 'Shri Mata Vaishno Devi Katra',
+  vaishnodevi: 'Shri Mata Vaishno Devi Katra',
+  svdk: 'Shri Mata Vaishno Devi Katra',
+
+  // Shimla
+  shimla: 'Shimla',
+  sml: 'Shimla',
+
+  // Gaya
+  gaya: 'Gaya',
+
+  // Muzaffarpur
+  muzaffarpur: 'Muzaffarpur',
+  mfp: 'Muzaffarpur',
+
+  // Bhagalpur
+  bhagalpur: 'Bhagalpur',
+  bgp: 'Bhagalpur',
+
+  // Darbhanga
+  darbhanga: 'Darbhanga',
+  dbg: 'Darbhanga',
+
+  // Rourkela
+  rourkela: 'Rourkela',
+  rou: 'Rourkela',
+
+  // Berhampur / Brahmapur
+  berhampur: 'Brahmapur',
+  brahmapur: 'Brahmapur',
+  bam: 'Brahmapur',
+
+  // Bokaro
+  bokaro: 'Bokaro Steel City',
+  bksc: 'Bokaro Steel City',
+
+  // New Jalpaiguri
+  njp: 'Siliguri',
+
+  // Dibrugarh
+  dibrugarh: 'Dibrugarh',
+  dbrg: 'Dibrugarh',
+
+  // Rewa
+  rewa: 'Rewa',
+
+  // Satna
+  satna: 'Satna',
+  sta: 'Satna',
+
+  // Katni
+  katni: 'Katni',
+  kte: 'Katni'
 };
+
+let stationsIndexCache = null;
+let junctionIndexCache = null;
+
+function loadStationsIndices() {
+  if (stationsIndexCache) return { all: stationsIndexCache, junctions: junctionIndexCache };
+  const possiblePaths = [
+    path.resolve(process.cwd(), 'shared/data/stations.json'),
+    path.resolve(process.cwd(), 'data/processed/stations.json')
+  ];
+  let rawList = [];
+  for (const p of possiblePaths) {
+    try {
+      if (fs.existsSync(p)) {
+        rawList = JSON.parse(fs.readFileSync(p, 'utf8'));
+        if (Array.isArray(rawList) && rawList.length > 0) break;
+      }
+    } catch {}
+  }
+
+  junctionIndexCache = rawList.filter(s => s.isJunction).map(s => ({
+    name: String(s.name || '').toUpperCase().replace(/[^A-Z]/g, ''),
+    rawName: s.name,
+    code: String(s.code || '').toUpperCase()
+  })).filter(s => s.name.length >= 3);
+
+  stationsIndexCache = rawList.map(s => ({
+    name: String(s.name || '').toUpperCase().replace(/[^A-Z]/g, ''),
+    rawName: s.name,
+    code: String(s.code || '').toUpperCase()
+  })).filter(s => s.name.length >= 3);
+
+  return { all: stationsIndexCache, junctions: junctionIndexCache };
+}
 
 export function levenshteinDistance(a, b) {
   if (a === b) return 0;
@@ -433,23 +924,61 @@ export function titleCase(value = '') {
 export function resolveCityAlias(name = '') {
   let clean = String(name || '').trim().toLowerCase().replace(/^(?:from|form|fron|frm|froom|to|too|by|for|in|tickets?\s*(?:from|form|fron|frm)?)\s+/i, '').trim();
   if (!clean) return '';
+
+  // 1. Exact match in CITY_ALIASES
   if (CITY_ALIASES[clean]) return CITY_ALIASES[clean];
 
-  if (clean.length >= 4) {
-    let bestMatch = null;
-    let minDistance = 999;
-    for (const alias of Object.keys(CITY_ALIASES)) {
-      if (Math.abs(alias.length - clean.length) <= 3) {
-        const dist = levenshteinDistance(clean, alias);
-        const maxAllowed = clean.length >= 8 ? 3 : (clean.length >= 5 ? 2 : 1);
-        if (dist <= maxAllowed && dist < minDistance) {
-          minDistance = dist;
-          bestMatch = CITY_ALIASES[alias];
-        }
+  // 2. Fuzzy match in CITY_ALIASES (priority over rural halts)
+  let bestAlias = null;
+  let minAliasDist = 999;
+  for (const [alias, canonical] of Object.entries(CITY_ALIASES)) {
+    if (Math.abs(alias.length - clean.length) <= 3) {
+      const dist = levenshteinDistance(clean, alias);
+      const maxAllowed = clean.length >= 8 ? 3 : (clean.length >= 5 ? 2 : 1);
+      if (dist <= maxAllowed && dist < minAliasDist) {
+        minAliasDist = dist;
+        bestAlias = canonical;
       }
     }
-    if (bestMatch) return bestMatch;
   }
+  if (bestAlias) return bestAlias;
+
+  // 3. Exact Station Code or Junction match in 8,995 dataset
+  const { all, junctions } = loadStationsIndices();
+  const qUpper = clean.toUpperCase().replace(/[^A-Z]/g, '');
+
+  const codeMatch = all.find(c => c.code === qUpper);
+  if (codeMatch) return titleCase(codeMatch.rawName);
+
+  // 4. Fuzzy match against Junction stations in 8,995 dataset
+  let bestJunction = null;
+  let minJuncDist = 999;
+  for (const j of junctions) {
+    if (Math.abs(j.name.length - qUpper.length) <= 3) {
+      const dist = levenshteinDistance(qUpper, j.name);
+      const maxAllowed = qUpper.length >= 8 ? 3 : (qUpper.length >= 5 ? 2 : 1);
+      if (dist <= maxAllowed && dist < minJuncDist) {
+        minJuncDist = dist;
+        bestJunction = j.rawName;
+      }
+    }
+  }
+  if (bestJunction) return titleCase(bestJunction);
+
+  // 5. Fuzzy match against all remaining stations
+  let bestGeneral = null;
+  let minGenDist = 999;
+  for (const c of all) {
+    if (Math.abs(c.name.length - qUpper.length) <= 2) {
+      const dist = levenshteinDistance(qUpper, c.name);
+      const maxAllowed = qUpper.length >= 7 ? 2 : 1;
+      if (dist <= maxAllowed && dist < minGenDist) {
+        minGenDist = dist;
+        bestGeneral = c.rawName;
+      }
+    }
+  }
+  if (bestGeneral) return titleCase(bestGeneral);
 
   return titleCase(clean);
 }
@@ -684,6 +1213,8 @@ Return ONLY valid JSON with no markdown formatting, no codeblocks, no explanatio
     // Clean JSON wrappers
     const cleaned = rawJson.replace(/^```json\s*/i, '').replace(/\s*```$/i, '').trim();
     const parsed = JSON.parse(cleaned);
+    if (parsed.origin) parsed.origin = resolveCityAlias(parsed.origin);
+    if (parsed.destination) parsed.destination = resolveCityAlias(parsed.destination);
     return TravelQuerySchema.parse(parsed);
   } catch (err) {
     console.warn('AI query parser failed or invalid schema, using deterministic heuristic fallback:', err.message);

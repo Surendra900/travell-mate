@@ -47,7 +47,7 @@ function cleanHistory(value) {
 export function normalizeTravelMessage(message) {
   return cleanText(message, 1200)
     .replace(/[–—→➡➜➔]/g, ' to ')
-    .replace(/\b(?:fron|frm|froom)\b/gi, 'from')
+    .replace(/\b(?:fron|frm|froom|form)\b/gi, 'from')
     .replace(/\b(?:too|2)\b/gi, 'to')
     .replace(/\b(?:tiketd|tikets?|tickts?|tikt|tikcet|tickit|ticktes)\b/gi, 'ticket')
     .replace(/\b(?:bok|boook|buk|boking|bookng)\b/gi, 'book')
@@ -175,8 +175,8 @@ const responseSchema = {
 
 function sanitizePatch(raw = {}) {
   const patch = {}
-  if (raw.from) patch.from = cleanText(raw.from, 80)
-  if (raw.to) patch.to = cleanText(raw.to, 80)
+  if (raw.from) patch.from = resolveCityAlias(cleanText(raw.from, 80))
+  if (raw.to) patch.to = resolveCityAlias(cleanText(raw.to, 80))
   if (raw.date && /^\d{4}-\d{2}-\d{2}$/.test(raw.date)) patch.date = raw.date
   if (allowedTransports.has(raw.transportMode)) patch.transportMode = raw.transportMode
   if (Number.isInteger(raw.passengers)) patch.passengers = Math.min(6, Math.max(1, raw.passengers))
@@ -388,7 +388,7 @@ export default async function handler(req, res) {
     });
   }
 
-  if (!await prepareApiRequest(req, res, { methods: ['POST'], rateLimit: 18 })) return
+  if (!await prepareApiRequest(req, res, { methods: ['POST'], rateLimit: 60 })) return
 
   let message = ''
   let currentPlan = cleanPlan({})
@@ -399,9 +399,13 @@ export default async function handler(req, res) {
 
     // Feature 7.a: Grounded Natural-Language Query to Structured JSON
     if (body?.action === 'parse_query') {
-      const { parseNaturalLanguageQuery } = await import('../server/adapters/aiProvider.js')
+      const { parseNaturalLanguageQuery, resolveCityAlias } = await import('../server/adapters/aiProvider.js')
       try {
         const parsed = await parseNaturalLanguageQuery(body.query || '')
+        if (parsed) {
+          if (parsed.origin) parsed.origin = resolveCityAlias(parsed.origin)
+          if (parsed.destination) parsed.destination = resolveCityAlias(parsed.destination)
+        }
         return res.status(200).json({ ok: true, mode: 'grounded-query', data: parsed })
       } catch (err) {
         const reply = generalLocalFallbackReply(body.query || '', {}, { code: 'CONVERSATIONAL_QUERY' })
