@@ -161,7 +161,7 @@ export default function MultimodalTimelineCard({ route, onSave }) {
 
             {/* Grounded Route Rationale & Contextual Weather */}
             <div data-testid="route-grounded-rationale" className="multimodal-ai-reason mt-3.5 flex items-start gap-2.5 rounded-lg bg-gray-50 border border-gray-200 p-3.5 shadow-xs">
-              <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EDF7F0] text-[#168A47]">
+              <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EDF7F0] text-[#15803D]">
                 <Sparkles size={12} />
               </div>
               <div className="min-w-0">
@@ -193,7 +193,7 @@ export default function MultimodalTimelineCard({ route, onSave }) {
         {/* Visual Progress Track */}
         <div className="mt-4 flex items-center justify-between rounded-lg bg-gray-50 px-4 py-2.5 text-xs border border-gray-200">
           <div className="flex items-center gap-1.5 font-bold text-gray-900">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#168A47]"></span>
+            <span className="h-2.5 w-2.5 rounded-full bg-[#15803D]"></span>
             <span>{route.leg1?.from}</span>
           </div>
 
@@ -206,7 +206,7 @@ export default function MultimodalTimelineCard({ route, onSave }) {
           </div>
 
           <div className="flex items-center gap-1.5 font-bold text-gray-900">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#168A47]"></span>
+            <span className="h-2.5 w-2.5 rounded-full bg-[#15803D]"></span>
             <span>{route.leg2?.to}</span>
           </div>
         </div>
@@ -398,7 +398,7 @@ export default function MultimodalTimelineCard({ route, onSave }) {
         {/* Grounded Route Recovery Rationale (Master Spec Section 7.b) */}
         <div data-testid="route-grounded-rationale" className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3.5 text-xs text-gray-900 shadow-xs">
           <div className="flex items-center gap-1.5 font-bold text-gray-900 mb-1">
-            <Sparkles size={14} className="text-[#168A47] shrink-0" />
+            <Sparkles size={14} className="text-[#15803D] shrink-0" />
             <span>Why TravelMate Picked This Route (Grounded Facts):</span>
           </div>
           <p className="leading-relaxed text-gray-700 font-normal">
@@ -429,7 +429,7 @@ export default function MultimodalTimelineCard({ route, onSave }) {
         {/* Footer Actions */}
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-gray-100 pt-4">
           <span className="text-xs text-gray-500 font-medium">
-            <ShieldCheck size={14} className="mr-1 inline text-[#168A47]" />
+            <ShieldCheck size={14} className="mr-1 inline text-[#15803D]" />
             Direct pre-filled links on official portals
           </span>
 
@@ -463,7 +463,7 @@ export default function MultimodalTimelineCard({ route, onSave }) {
               href={getWhatsAppShareUrl(route)}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-md bg-[#168A47] hover:bg-[#12733B] px-3.5 py-2 text-xs font-semibold text-white transition shadow-xs"
+              className="inline-flex items-center gap-1.5 rounded-md bg-[#15803D] hover:bg-[#166534] px-3.5 py-2 text-xs font-semibold text-white transition shadow-xs"
               title="Share recovered itinerary on WhatsApp"
             >
               <Share2 size={13} />
@@ -477,7 +477,7 @@ export default function MultimodalTimelineCard({ route, onSave }) {
               className="btn-soft h-9 px-3 text-xs font-semibold flex items-center gap-1.5"
               title="Copy itinerary summary"
             >
-              {copied ? <Check size={13} className="text-[#168A47]" /> : <Copy size={13} />}
+              {copied ? <Check size={13} className="text-[#15803D]" /> : <Copy size={13} />}
               {copied ? 'Copied' : 'Copy'}
             </button>
 
@@ -487,7 +487,7 @@ export default function MultimodalTimelineCard({ route, onSave }) {
               onClick={handleSave}
               className="btn-soft h-9 px-3 text-xs font-semibold flex items-center gap-1.5"
             >
-              {saved ? <CheckCircle2 size={13} className="text-[#168A47]" /> : <Save size={13} />}
+              {saved ? <CheckCircle2 size={13} className="text-[#15803D]" /> : <Save size={13} />}
               {saved ? 'Saved' : 'Save Plan'}
             </button>
           </div>

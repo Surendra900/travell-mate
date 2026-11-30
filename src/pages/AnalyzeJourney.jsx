@@ -57,7 +57,7 @@ export default function AnalyzeJourney({ toast }) {
                 onClick={() => setQueryInput(item)}
                 className={`w-full text-left p-2.5 rounded-lg text-xs font-medium border transition flex items-start gap-2 ${
                   i === 0
-                    ? 'bg-[#EDF7F0] border-[#C6E8D1] text-[#12733B]'
+                    ? 'bg-[#EDF7F0] border-[#C6E8D1] text-[#166534]'
                     : 'bg-white border-gray-200 text-gray-700 hover:bg-gray-50'
                 }`}
               >
@@ -82,7 +82,7 @@ export default function AnalyzeJourney({ toast }) {
         </aside>
 
         <section className="flex-1 bg-white border border-gray-200 rounded-lg p-6 sm:p-8 shadow-xs">
-          <div className="inline-flex items-center justify-center rounded-lg bg-[#EDF7F0] p-2 text-[#168A47] border border-[#C6E8D1] mb-3">
+          <div className="inline-flex items-center justify-center rounded-lg bg-[#EDF7F0] p-2 text-[#15803D] border border-[#C6E8D1] mb-3">
             <MessageCircle size={20} />
           </div>
           <h1 className="text-2xl font-bold text-gray-900">Analyze your travel route</h1>
@@ -97,7 +97,7 @@ export default function AnalyzeJourney({ toast }) {
                   className="bg-gray-50 hover:bg-white border border-gray-200 hover:border-gray-300 rounded-lg p-3 text-left transition flex items-start gap-3 shadow-xs"
                   onClick={() => toast?.(`${title} is ready in the TravelMate assistant.`)}
                 >
-                  <Icon size={18} className="text-[#168A47] shrink-0 mt-0.5" />
+                  <Icon size={18} className="text-[#15803D] shrink-0 mt-0.5" />
                   <div>
                     <strong className="block text-xs font-bold text-gray-900">{title}</strong>
                     <small className="text-[11px] text-gray-500 leading-tight block mt-0.5">{sub}</small>
@@ -107,7 +107,7 @@ export default function AnalyzeJourney({ toast }) {
             })}
           </div>
 
-          <div className="mt-6 flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-lg border border-gray-300 bg-white p-1.5 focus-within:border-[#168A47] focus-within:ring-1 focus-within:ring-[#168A47] shadow-xs">
+          <div className="mt-6 flex flex-wrap sm:flex-nowrap items-center gap-2 rounded-lg border border-gray-300 bg-white p-1.5 focus-within:border-[#15803D] focus-within:ring-1 focus-within:ring-[#15803D] shadow-xs">
             <MessageCircle size={18} className="text-gray-400 shrink-0 ml-2" />
             <input
               className="flex-1 bg-transparent text-gray-900 text-base placeholder-gray-400 focus:outline-none min-h-[44px] px-2"
@@ -123,7 +123,7 @@ export default function AnalyzeJourney({ toast }) {
             />
             <button
               type="button"
-              className="flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg bg-[#168A47] hover:bg-[#12733B] text-white shrink-0 transition-colors shadow-xs"
+              className="flex items-center justify-center min-w-[44px] min-h-[44px] rounded-lg bg-[#15803D] hover:bg-[#166534] text-white shrink-0 transition-colors shadow-xs"
               onClick={() => {
                 if (queryInput.trim()) {
                   navigate(`/planner?query=${encodeURIComponent(queryInput.trim())}`)
@@ -139,7 +139,7 @@ export default function AnalyzeJourney({ toast }) {
           <p className="mt-2 text-[11px] text-gray-500">TravelMate AI provides structured recovery queries and route rationale. Verify tickets on official portals.</p>
 
           <button
-            className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-[#168A47] hover:text-[#12733B]"
+            className="mt-6 inline-flex items-center gap-1.5 text-xs font-bold text-[#15803D] hover:text-[#166534]"
             onClick={() => setShowAnalysis((v) => !v)}
           >
             <ShieldCheck size={16} /> {showAnalysis ? 'Hide journey analysis' : 'Open journey analysis'}
@@ -156,7 +156,7 @@ export default function AnalyzeJourney({ toast }) {
               <div className="mt-4 pt-3 border-t border-gray-200 flex flex-wrap items-center justify-between gap-3">
                 <div>
                   <span className="text-xs text-gray-500 font-medium">Travel score: </span>
-                  <span className="font-mono font-bold text-sm text-[#168A47]">{score}/100</span>
+                  <span className="font-mono font-bold text-sm text-[#15803D]">{score}/100</span>
                 </div>
                 <button
                   className="btn-primary py-2 px-4 rounded-md text-xs font-bold shadow-xs"

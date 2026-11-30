@@ -15,6 +15,8 @@ import {
 import { localDateIso } from '../utils/date'
 import StationAutocomplete from '../components/StationAutocomplete'
 import PnrPredictorModal from '../components/PnrPredictorModal'
+import MobileSearchCard from '../components/mobile/MobileSearchCard'
+import MobileBottomNav from '../components/mobile/MobileBottomNav'
 const NaturalLanguageQueryInput = lazy(() => import('../components/NaturalLanguageQueryInput'))
 import { usePageMetadata } from '../hooks/usePageMetadata'
 
@@ -44,6 +46,8 @@ export default function Home({ toast }) {
   const [date, setDate] = useState(localDateIso())
   const [transportMode, setTransportMode] = useState('Multimodal')
   const [travellers, setTravellers] = useState('1')
+  const [travelClass, setTravelClass] = useState('ALL')
+  const [quota, setQuota] = useState('GN')
   const [travelTonight, setTravelTonight] = useState(false)
   const [showPnrModal, setShowPnrModal] = useState(false)
 
@@ -121,6 +125,8 @@ export default function Home({ toast }) {
       transportMode: targetMode,
       passengers: travellers
     })
+    if (travelClass && travelClass !== 'ALL') params.set('classType', travelClass)
+    if (quota && quota !== 'GN') params.set('quota', quota)
     if (travelTonight) {
       params.set('urgency', 'Tonight')
       params.set('urgent', '12h')
@@ -133,191 +139,207 @@ export default function Home({ toast }) {
     <div className="min-h-screen bg-[#F4F5F7] text-[#1F2937]">
 
       {/* 1. HERO & SEARCH SECTION (Pure White, Centered ConfirmTkt-Style Layout) */}
-      <section className="bg-white border-b border-gray-200 pt-10 pb-8 sm:pt-14 sm:pb-10 px-4 sm:px-6">
+      <section className="bg-white border-b border-gray-200 pt-8 pb-7 sm:pt-14 sm:pb-10 px-4 sm:px-6">
         <div className="max-w-4xl mx-auto">
           
           {/* Centered Heading & Subtitle */}
           <div className="text-center space-y-2 mb-6">
-            <h1 className="text-3xl sm:text-4xl font-extrabold text-black tracking-tight">
+            <h1 className="text-2xl sm:text-4xl font-extrabold text-black tracking-tight leading-tight">
               Find a way forward when direct trains are waitlisted
             </h1>
-            <p className="text-gray-600 text-sm sm:text-base font-normal max-w-2xl mx-auto">
+            <p className="text-gray-600 text-xs sm:text-base font-normal max-w-2xl mx-auto">
               Route Recovery Engine • When direct tickets are sold out or waitlisted
             </p>
           </div>
 
-          {/* Centered Mode Selector Tabs */}
-          <div className="flex justify-center mb-6">
-            <div
-              className="inline-flex items-center rounded-xl border border-gray-200 bg-gray-100/90 p-1 text-[13px] font-medium shadow-2xs"
-              role="tablist"
-            >
-              {modes.map(({ id, label, icon: Icon }) => {
-                const active = transportMode === id
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setTransportMode(id)}
-                    className={[
-                      'flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition-all select-none cursor-pointer',
-                      active
-                        ? 'bg-white text-[#22A447] font-bold shadow-xs'
-                        : 'text-gray-600 hover:text-gray-900 font-medium'
-                    ].join(' ')}
-                  >
-                    <Icon size={14} className={active ? 'text-[#22A447]' : 'text-gray-500'} />
-                    <span>{label}</span>
-                  </button>
-                )
-              })}
-            </div>
+          {/* Mobile Search Card (< 768px: Above-the-fold stacked layout with circular swap & steppers) */}
+          <div className="block md:hidden mb-4">
+            <MobileSearchCard
+              from={from}
+              setFrom={setFrom}
+              to={to}
+              setTo={setTo}
+              date={date}
+              setDate={setDate}
+              transportMode={transportMode}
+              setTransportMode={setTransportMode}
+              travellers={travellers}
+              setTravellers={setTravellers}
+              travelClass={travelClass}
+              setTravelClass={setTravelClass}
+              quota={quota}
+              setQuota={setQuota}
+              travelTonight={travelTonight}
+              setTravelTonight={setTravelTonight}
+              onSearch={handleSearch}
+              onSwap={handleSwap}
+            />
           </div>
 
-          {/* Unified Flat Search Bar (ConfirmTkt Style) */}
-          <form
-            onSubmit={handleSearch}
-            className="bg-white border border-gray-300 rounded-xl shadow-[0_4px_16px_rgba(0,0,0,0.06)] min-h-[76px] flex flex-col md:flex-row relative items-stretch divide-y md:divide-y-0 md:divide-x divide-gray-200"
-          >
-            {/* Cell 1: From Station */}
-            <div className="relative flex-1 px-4 py-3 flex items-center gap-3 pr-8 min-w-0">
-              <MapPin size={20} className="text-gray-400 shrink-0 pointer-events-none" />
-              <div className="flex-1 min-w-0">
-                <label htmlFor="home-from-input" className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider leading-none mb-1">
-                  From
-                </label>
-                <StationAutocomplete
-                  id="home-from-input"
-                  label=""
-                  flat
-                  hideIcon
-                  value={from}
-                  onChange={setFrom}
-                  placeholder="Station code or city (e.g. SBC, NDLS)"
-                />
-              </div>
-
-              {/* Swap Button: Centered ON the divider between From and To */}
-              <button
-                type="button"
-                onClick={handleSwap}
-                title="Swap Origin and Destination"
-                aria-label="Swap departure and destination stations"
-                className="hidden md:flex items-center justify-center w-8 h-8 rounded-full bg-white border border-gray-300 shadow-sm text-gray-600 hover:text-[#22A447] hover:border-[#22A447] hover:scale-105 transition absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer"
+          {/* Desktop Search Card (>= 768px: Centered Mode Switcher + Unified Flat Search Bar) */}
+          <div className="hidden md:block">
+            {/* Centered Mode Selector Tabs */}
+            <div className="flex justify-center mb-6">
+              <div
+                className="inline-flex items-center rounded-xl border border-gray-200 bg-gray-100/90 p-1 text-[13px] font-medium shadow-2xs"
+                role="tablist"
               >
-                <ArrowLeftRight size={14} className="stroke-[2.2]" />
-              </button>
-            </div>
-
-            {/* Mobile-Only Swap Button */}
-            <div className="md:hidden flex justify-center py-1 bg-gray-50/50">
-              <button
-                type="button"
-                onClick={handleSwap}
-                className="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold text-[#22A447] bg-white border border-gray-200 rounded-full shadow-2xs"
-              >
-                <ArrowLeftRight size={12} />
-                <span>Swap Stations</span>
-              </button>
-            </div>
-
-            {/* Cell 2: To Station */}
-            <div className="relative flex-1 px-4 py-3 flex items-center gap-3 md:pl-8 pr-4 min-w-0">
-              <MapPin size={20} className="text-gray-400 shrink-0 pointer-events-none" />
-              <div className="flex-1 min-w-0">
-                <label htmlFor="home-to-input" className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider leading-none mb-1">
-                  To
-                </label>
-                <StationAutocomplete
-                  id="home-to-input"
-                  label=""
-                  flat
-                  hideIcon
-                  value={to}
-                  onChange={setTo}
-                  placeholder="Station code or city (e.g. SC, PNBE)"
-                />
+                {modes.map(({ id, label, icon: Icon }) => {
+                  const active = transportMode === id
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setTransportMode(id)}
+                      className={[
+                        'flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg transition-all select-none cursor-pointer',
+                        active
+                          ? 'bg-white text-[#15803D] font-bold shadow-xs'
+                          : 'text-gray-600 hover:text-gray-900 font-medium'
+                      ].join(' ')}
+                    >
+                      <Icon size={14} className={active ? 'text-[#15803D]' : 'text-gray-500'} />
+                      <span>{label}</span>
+                    </button>
+                  )
+                })}
               </div>
             </div>
 
-            {/* Cell 3: Departure Date + Quick Day Buttons */}
-            <div className="md:w-72 px-4 py-3 flex items-center justify-between gap-3 min-w-0">
-              <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                <Calendar size={20} className="text-gray-400 shrink-0 pointer-events-none" />
-                <div className="min-w-0 flex-1">
-                  <label htmlFor="home-travel-date" className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider leading-none mb-1">
-                    Departure Date
+            {/* Unified Flat Search Bar (ConfirmTkt Style) */}
+            <form
+              onSubmit={handleSearch}
+              className="bg-white border border-gray-300 rounded-xl shadow-[0_4px_16px_rgba(0,0,0,0.06)] min-h-[76px] flex relative items-stretch divide-x divide-gray-200"
+            >
+              {/* Cell 1: From Station */}
+              <div className="relative flex-1 px-4 py-3 flex items-center gap-3 pr-8 min-w-0">
+                <MapPin size={20} className="text-gray-400 shrink-0 pointer-events-none" />
+                <div className="flex-1 min-w-0">
+                  <label htmlFor="home-from-input" className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider leading-none mb-1">
+                    From
                   </label>
-                  <input
-                    id="home-travel-date"
-                    type="date"
-                    value={date}
-                    min={localDateIso()}
-                    onChange={(e) => setDate(e.target.value)}
-                    className="w-full text-[15px] sm:text-[16px] font-bold text-gray-900 outline-none bg-transparent tabular cursor-pointer"
+                  <StationAutocomplete
+                    id="home-from-input"
+                    label=""
+                    flat
+                    hideIcon
+                    value={from}
+                    onChange={setFrom}
+                    placeholder="Station code or city (e.g. SBC, NDLS)"
+                  />
+                </div>
+
+                {/* Swap Button: Centered ON the divider between From and To */}
+                <button
+                  type="button"
+                  onClick={handleSwap}
+                  title="Swap Origin and Destination"
+                  aria-label="Swap departure and destination stations"
+                  className="flex items-center justify-center w-8 h-8 rounded-full bg-white border border-gray-300 shadow-sm text-gray-600 hover:text-[#15803D] hover:border-[#15803D] hover:scale-105 transition absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer"
+                >
+                  <ArrowLeftRight size={14} className="stroke-[2.2]" />
+                </button>
+              </div>
+
+              {/* Cell 2: To Station */}
+              <div className="relative flex-1 px-4 py-3 flex items-center gap-3 pl-8 pr-4 min-w-0">
+                <MapPin size={20} className="text-gray-400 shrink-0 pointer-events-none" />
+                <div className="flex-1 min-w-0">
+                  <label htmlFor="home-to-input" className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider leading-none mb-1">
+                    To
+                  </label>
+                  <StationAutocomplete
+                    id="home-to-input"
+                    label=""
+                    flat
+                    hideIcon
+                    value={to}
+                    onChange={setTo}
+                    placeholder="Station code or city (e.g. SC, PNBE)"
                   />
                 </div>
               </div>
-              <div className="flex items-center gap-1 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setDateOffset(0)}
-                  className="px-2.5 py-1 text-[11px] font-bold border border-gray-200 rounded-md bg-gray-50 hover:bg-gray-100 text-gray-700 transition cursor-pointer select-none"
-                >
-                  Today
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setDateOffset(1)}
-                  className="px-2.5 py-1 text-[11px] font-bold border border-gray-200 rounded-md bg-gray-50 hover:bg-gray-100 text-gray-700 transition cursor-pointer select-none"
-                >
-                  Tmrw
-                </button>
-              </div>
-            </div>
 
-            {/* Cell 4: Solid ConfirmTkt Green SEARCH Button */}
-            <button
-              type="submit"
-              data-testid="home-search-btn"
-              className="md:w-36 bg-[#22A447] hover:bg-[#1C8C3C] text-white font-bold text-[15px] tracking-wider py-4 md:py-0 rounded-b-xl md:rounded-b-none md:rounded-r-xl flex items-center justify-center gap-2 transition cursor-pointer select-none shadow-xs shrink-0"
-            >
-              <Search size={17} className="stroke-[2.5]" />
-              <span>SEARCH</span>
-            </button>
-          </form>
+              {/* Cell 3: Departure Date + Quick Day Buttons */}
+              <div className="w-72 px-4 py-3 flex items-center justify-between gap-3 min-w-0">
+                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                  <Calendar size={20} className="text-gray-400 shrink-0 pointer-events-none" />
+                  <div className="min-w-0 flex-1">
+                    <label htmlFor="home-travel-date" className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider leading-none mb-1">
+                      Departure Date
+                    </label>
+                    <input
+                      id="home-travel-date"
+                      type="date"
+                      value={date}
+                      min={localDateIso()}
+                      onChange={(e) => setDate(e.target.value)}
+                      className="w-full text-[15px] sm:text-[16px] font-bold text-gray-900 outline-none bg-transparent tabular cursor-pointer"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => setDateOffset(0)}
+                    className="px-2.5 py-1 text-[11px] font-bold border border-gray-200 rounded-md bg-gray-50 hover:bg-gray-100 text-gray-700 transition cursor-pointer select-none"
+                  >
+                    Today
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setDateOffset(1)}
+                    className="px-2.5 py-1 text-[11px] font-bold border border-gray-200 rounded-md bg-gray-50 hover:bg-gray-100 text-gray-700 transition cursor-pointer select-none"
+                  >
+                    Tmrw
+                  </button>
+                </div>
+              </div>
+
+              {/* Cell 4: Solid ConfirmTkt Green SEARCH Button */}
+              <button
+                type="submit"
+                data-testid="home-search-btn"
+                className="w-36 bg-[#15803D] hover:bg-[#166534] text-white font-bold text-[15px] tracking-wider rounded-r-xl flex items-center justify-center gap-2 transition cursor-pointer select-none shadow-xs shrink-0"
+              >
+                <Search size={17} className="stroke-[2.5]" />
+                <span>SEARCH</span>
+              </button>
+            </form>
+          </div>
 
           {/* Quick Options Row */}
           <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-gray-600">
             <div className="flex items-center gap-3">
-              <label className="flex items-center gap-1.5 cursor-pointer select-none">
+              <label className="hidden md:flex items-center gap-1.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={travelTonight}
                   onChange={(e) => setTravelTonight(e.target.checked)}
-                  className="accent-[#22A447] w-3.5 h-3.5 rounded"
+                  className="accent-[#15803D] w-3.5 h-3.5 rounded"
                 />
                 <span className="font-medium text-gray-800">Need to travel tonight? (12h)</span>
               </label>
 
-              <span className="text-gray-300">|</span>
+              <span className="hidden md:inline text-gray-300">|</span>
 
               <button
                 type="button"
                 onClick={() => setShowPnrModal(true)}
-                className="text-gray-600 hover:text-[#22A447] font-medium transition cursor-pointer"
+                className="text-gray-700 hover:text-[#15803D] font-semibold transition cursor-pointer flex items-center gap-1.5"
               >
-                Check PNR Confirmation
+                <CheckCircle2 size={13} className="text-[#15803D]" />
+                <span>Check PNR Confirmation</span>
               </button>
             </div>
 
             <Link
               to="/planner?mode=tatkal"
-              className="text-[#22A447] hover:underline font-semibold flex items-center gap-1.5 transition"
+              className="text-[#15803D] hover:underline font-semibold flex items-center gap-1.5 transition"
             >
-              <Clock size={13} className="text-[#22A447]" />
+              <Clock size={13} className="text-[#15803D]" />
               <span>Open Tatkal Live Countdown Desk</span>
             </Link>
           </div>
@@ -339,25 +361,27 @@ export default function Home({ toast }) {
           </div>
 
           {/* High-Traffic Corridors Quick Buttons */}
-          <div className="mt-5 pt-3.5 border-t border-gray-100 flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-gray-500 font-semibold text-[11px] uppercase tracking-wider">Popular Routes:</span>
-            {popularCorridors.map((c) => (
-              <button
-                key={c.label}
-                type="button"
-                onClick={() => handleQuickRoute(c)}
-                className="px-3 py-1 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300 text-gray-700 font-medium transition text-xs flex items-center gap-1 cursor-pointer shadow-2xs"
-              >
-                <span>{c.label}</span>
-              </button>
-            ))}
+          <div className="mt-5 pt-3.5 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
+            <span className="text-gray-500 font-semibold text-[11px] uppercase tracking-wider shrink-0">Popular Routes:</span>
+            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+              {popularCorridors.map((c) => (
+                <button
+                  key={c.label}
+                  type="button"
+                  onClick={() => handleQuickRoute(c)}
+                  className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 hover:border-gray-300 text-gray-700 font-medium transition text-xs flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
+                >
+                  <span>{c.label}</span>
+                </button>
+              ))}
+            </div>
           </div>
 
         </div>
       </section>
 
       {/* 2. WORKSPACE CONTENT (Clean flat cards matching ConfirmTkt / redBus) */}
-      <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
+      <main className="max-w-4xl mx-auto px-4 py-8 pb-24 md:pb-8 space-y-6">
 
         {/* How Route Recovery Works in 3 Steps */}
         <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-xs">
@@ -372,7 +396,7 @@ export default function Home({ toast }) {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="p-4 rounded-xl border border-gray-100 bg-gray-50/70">
-              <span className="w-6 h-6 rounded-md bg-[#22A447] text-white flex items-center justify-center font-bold text-xs mb-2 shadow-2xs">1</span>
+              <span className="w-6 h-6 rounded-md bg-[#15803D] text-white flex items-center justify-center font-bold text-xs mb-2 shadow-2xs">1</span>
               <h3 className="text-[13px] font-bold text-gray-900 mb-1">Check Live Seat & Waitlist</h3>
               <p className="text-[12px] text-gray-600 leading-relaxed">
                 Enter your travel stations. The system queries direct trains, buses, and flights across all operators.
@@ -380,7 +404,7 @@ export default function Home({ toast }) {
             </div>
 
             <div className="p-4 rounded-xl border border-gray-100 bg-gray-50/70">
-              <span className="w-6 h-6 rounded-md bg-[#22A447] text-white flex items-center justify-center font-bold text-xs mb-2 shadow-2xs">2</span>
+              <span className="w-6 h-6 rounded-md bg-[#15803D] text-white flex items-center justify-center font-bold text-xs mb-2 shadow-2xs">2</span>
               <h3 className="text-[13px] font-bold text-gray-900 mb-1">Bypass Waitlists via Hubs</h3>
               <p className="text-[12px] text-gray-600 leading-relaxed">
                 If direct tickets are waitlisted, our engine finds 1-transfer split routes via Top 25 junction hubs with verified layovers.
@@ -388,7 +412,7 @@ export default function Home({ toast }) {
             </div>
 
             <div className="p-4 rounded-xl border border-gray-100 bg-gray-50/70">
-              <span className="w-6 h-6 rounded-md bg-[#22A447] text-white flex items-center justify-center font-bold text-xs mb-2 shadow-2xs">3</span>
+              <span className="w-6 h-6 rounded-md bg-[#15803D] text-white flex items-center justify-center font-bold text-xs mb-2 shadow-2xs">3</span>
               <h3 className="text-[13px] font-bold text-gray-900 mb-1">Book with Clear Proof</h3>
               <p className="text-[12px] text-gray-600 leading-relaxed">
                 Compare Budget, Balanced, and Fastest tiers. Tap direct pre-filled deep links to book officially on verified portals.
@@ -410,7 +434,7 @@ export default function Home({ toast }) {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="border border-gray-200 rounded-xl p-4 bg-white hover:border-gray-300 transition">
-              <div className="flex items-center gap-1.5 text-[#22A447] font-bold text-[13px] mb-1.5">
+              <div className="flex items-center gap-1.5 text-[#15803D] font-bold text-[13px] mb-1.5">
                 <TrainFront size={16} />
                 <span>Train + Train</span>
               </div>
@@ -447,7 +471,7 @@ export default function Home({ toast }) {
         {/* Data Honesty Disclosure */}
         <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-[12px] text-gray-500 shadow-xs">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={15} className="text-[#22A447] shrink-0" />
+            <CheckCircle2 size={15} className="text-[#15803D] shrink-0" />
             <span>Official IR timetable data as of October 2026 and live feeds • No scraping • Zero credentials collected</span>
           </div>
           <div className="flex items-center gap-3 font-medium text-gray-600">
@@ -461,6 +485,9 @@ export default function Home({ toast }) {
 
       {/* PNR Modal */}
       <PnrPredictorModal open={showPnrModal} onClose={() => setShowPnrModal(false)} />
+
+      {/* Persistent Mobile Bottom Navigation */}
+      <MobileBottomNav />
     </div>
   )
 }

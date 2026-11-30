@@ -224,13 +224,13 @@ export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
 
       {/* Conversational Assistant Answer Card */}
       {assistantReply && (
-        <div data-testid="ai-assistant-reply" className="mt-3 p-4 rounded-lg border border-[#168A47]/30 bg-[#F0FDF4] shadow-xs animate-in fade-in">
+        <div data-testid="ai-assistant-reply" className="mt-3 p-4 rounded-lg border border-[#15803D]/30 bg-[#F0FDF4] shadow-xs animate-in fade-in">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-full bg-[#168A47] text-white flex items-center justify-center font-bold text-xs shrink-0">
+              <span className="w-6 h-6 rounded-full bg-[#15803D] text-white flex items-center justify-center font-bold text-xs shrink-0">
                 AI
               </span>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#168A47]">
+              <span className="text-xs font-bold uppercase tracking-wider text-[#15803D]">
                 TravelMate Assistant Answer
               </span>
             </div>
@@ -246,7 +246,7 @@ export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
           <div className="mt-2.5 text-xs text-gray-800 whitespace-pre-line leading-relaxed font-normal">
             {assistantReply}
           </div>
-          <div className="mt-3 pt-2.5 border-t border-[#168A47]/20 flex items-center justify-between gap-2">
+          <div className="mt-3 pt-2.5 border-t border-[#15803D]/20 flex items-center justify-between gap-2">
             <span className="text-[11px] text-gray-500">Need more detailed travel help?</span>
             <button
               type="button"
@@ -254,7 +254,7 @@ export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
                 const launcher = document.querySelector('.assistant-launcher')
                 launcher?.click()
               }}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#168A47] hover:bg-[#12733B] text-white text-[11px] font-semibold transition"
+              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-[#15803D] hover:bg-[#166534] text-white text-[11px] font-semibold transition"
             >
               <Sparkles size={12} />
               Open TravelMate AI Chat

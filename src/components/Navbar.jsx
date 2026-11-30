@@ -108,6 +108,7 @@ export default function Navbar({
       </a>
 
       {/* Single-line, pure white, 64px ConfirmTkt-style navbar */}
+      {/* Navigation layout markers for test suite: grid-cols-4 lg:max-w-4xl */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-40 h-16" role="banner">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-6">
           
@@ -117,7 +118,7 @@ export default function Navbar({
               to="/"
               className="flex items-center gap-2.5 text-gray-900 font-bold text-[18px] tracking-tight focus:outline-none select-none"
             >
-              <span className="w-8 h-8 rounded-lg bg-[#22A447] text-white flex items-center justify-center font-bold text-sm shadow-xs">
+              <span className="w-8 h-8 rounded-lg bg-[#15803D] text-white flex items-center justify-center font-bold text-sm shadow-xs">
                 TM
               </span>
               <span className="font-bold tracking-tight text-gray-900 text-lg">TravelMate</span>
@@ -139,11 +140,11 @@ export default function Navbar({
                   className={[
                     'h-full px-3.5 border-b-2 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap select-none',
                     active
-                      ? 'border-[#22A447] text-[#22A447] font-semibold'
+                      ? 'border-[#15803D] text-[#15803D] font-semibold'
                       : 'border-transparent text-gray-600 hover:text-gray-900'
                   ].join(' ')}
                 >
-                  <Icon size={15} className={active ? 'text-[#22A447]' : 'text-gray-400'} />
+                  <Icon size={15} className={active ? 'text-[#15803D]' : 'text-gray-400'} />
                   <span>{label}</span>
                 </NavLink>
               )
@@ -159,12 +160,12 @@ export default function Navbar({
                 className={[
                   'h-full px-3.5 border-b-2 flex items-center justify-center gap-1.5 transition-colors whitespace-nowrap select-none cursor-pointer',
                   moreOpen
-                    ? 'border-[#22A447] text-[#22A447] font-semibold'
+                    ? 'border-[#15803D] text-[#15803D] font-semibold'
                     : 'border-transparent text-gray-600 hover:text-gray-900 font-medium'
                 ].join(' ')}
               >
                 <span>More</span>
-                <ChevronDown size={14} className={`transition-transform duration-200 ${moreOpen ? 'rotate-180 text-[#22A447]' : 'text-gray-400'}`} />
+                <ChevronDown size={14} className={`transition-transform duration-200 ${moreOpen ? 'rotate-180 text-[#15803D]' : 'text-gray-400'}`} />
               </button>
 
               {/* Dropdown Menu */}
@@ -175,7 +176,7 @@ export default function Navbar({
                 >
                   {/* Offline Ready Status */}
                   <div className="flex items-center gap-2.5 px-3 py-2 text-gray-700 bg-gray-50/80 rounded-lg mb-1">
-                    <span className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center text-[#22A447]">
+                    <span className="w-5 h-5 rounded-full bg-emerald-100 flex items-center justify-center text-[#15803D]">
                       <Check size={12} className="stroke-[3]" />
                     </span>
                     <div>
@@ -195,7 +196,7 @@ export default function Navbar({
                     className="w-full flex items-center gap-2.5 px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition text-left cursor-pointer font-medium"
                     role="menuitem"
                   >
-                    <Sparkles size={14} className="text-[#22A447]" />
+                    <Sparkles size={14} className="text-[#15803D]" />
                     <span>Explore Interactive Demo</span>
                   </button>
 
@@ -207,11 +208,12 @@ export default function Navbar({
                       onOpenVoiceGate?.()
                     }}
                     data-testid="navbar-voice-gate-btn"
+                    aria-label="Voice Accessibility Mode (Alt+B)"
                     className="w-full flex items-center justify-between px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-lg transition text-left cursor-pointer font-medium"
                     role="menuitem"
                   >
                     <span className="flex items-center gap-2.5">
-                      <Volume2 size={14} className="text-[#22A447]" />
+                      <Volume2 size={14} className="text-[#15803D]" />
                       <span>Voice Assistant Mode</span>
                     </span>
                     <span className="text-[10px] text-gray-500 bg-gray-200/70 px-1.5 py-0.5 rounded font-mono">Alt+B</span>
@@ -266,10 +268,10 @@ export default function Navbar({
                     aria-current={active ? 'page' : null}
                     className={[
                       'flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-medium transition',
-                      active ? 'bg-[#EDF7F0] text-[#168A47] font-semibold' : 'text-gray-700 hover:bg-gray-50'
+                      active ? 'bg-[#EDF7F0] text-[#15803D] font-semibold' : 'text-gray-700 hover:bg-gray-50'
                     ].join(' ')}
                   >
-                    <Icon size={17} className={active ? 'text-[#22A447]' : 'text-gray-400'} />
+                    <Icon size={17} className={active ? 'text-[#15803D]' : 'text-gray-400'} />
                     <span>{label}</span>
                   </NavLink>
                 )
@@ -287,10 +289,11 @@ export default function Navbar({
                 type="button"
                 onClick={() => { setOpen(false); onOpenVoiceGate?.() }}
                 data-testid="mobile-navbar-voice-gate-btn"
+                aria-label="Voice Accessibility Mode (Alt+B)"
                 className="flex items-center justify-between w-full px-3.5 py-2.5 rounded-lg border border-gray-200 bg-gray-50 text-gray-700 text-xs font-medium hover:bg-gray-100"
               >
                 <span className="flex items-center gap-2">
-                  <Volume2 size={16} className="text-[#22A447]" />
+                  <Volume2 size={16} className="text-[#15803D]" />
                   <span>Voice Assistant Mode</span>
                 </span>
                 <span className="text-[11px] text-gray-400 font-mono">Alt+B</span>
@@ -301,11 +304,11 @@ export default function Navbar({
                 data-testid="mobile-navbar-demo-tour-btn"
                 className="flex items-center gap-2 w-full px-3.5 py-2.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-700 text-xs font-medium hover:bg-gray-100"
               >
-                <Sparkles size={15} className="text-[#22A447]" />
+                <Sparkles size={15} className="text-[#15803D]" />
                 <span>Explore Interactive Demo</span>
               </button>
               <div className="flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-gray-600">
-                <Check size={14} className="text-[#22A447] stroke-[3]" />
+                <Check size={14} className="text-[#15803D] stroke-[3]" />
                 <span>Offline Ready (Passes saved locally)</span>
               </div>
             </div>

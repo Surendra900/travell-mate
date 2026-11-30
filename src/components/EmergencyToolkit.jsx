@@ -396,14 +396,14 @@ export default function EmergencyToolkit({ toast, compact = false }) {
           <div className="rounded-lg border border-gray-200 bg-white p-4 shadow-xs text-gray-900">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gray-100 pb-3">
               <div className="flex items-center gap-2">
-                <Navigation size={16} className="text-[#168A47]" />
+                <Navigation size={16} className="text-[#15803D]" />
                 <h4 className="text-xs font-bold uppercase tracking-wider text-gray-700">
                   Live GPS Broadcast Engine
                 </h4>
               </div>
               <div className="flex items-center gap-2">
                 <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                  isHighAccuracy ? 'bg-[#EDF7F0] text-[#12733B] border border-[#C6E8D1]' :
+                  isHighAccuracy ? 'bg-[#EDF7F0] text-[#166534] border border-[#C6E8D1]' :
                   location ? 'bg-[#FEF7E6] text-[#A15C07] border border-[#F6DFB1]' :
                   'bg-red-50 text-red-800 border border-red-200'
                 }`}>
@@ -419,7 +419,7 @@ export default function EmergencyToolkit({ toast, compact = false }) {
             <div className="mt-3 space-y-1.5 text-xs">
               <div className="flex items-start justify-between gap-2">
                 <span className="font-medium text-gray-500">Coordinates:</span>
-                <span className="font-mono text-[#168A47] font-bold text-right">
+                <span className="font-mono text-[#15803D] font-bold text-right">
                   {location?.latitude != null ? `${location.latitude.toFixed(6)}, ${location.longitude.toFixed(6)}` : 'Unavailable'}
                 </span>
               </div>
@@ -434,7 +434,7 @@ export default function EmergencyToolkit({ toast, compact = false }) {
                 </div>
               )}
               {tripContext && (
-                <div className="mt-2.5 rounded-lg bg-emerald-50 p-2.5 text-[#12733B] border border-[#C6E8D1] text-xs">
+                <div className="mt-2.5 rounded-lg bg-emerald-50 p-2.5 text-[#166534] border border-[#C6E8D1] text-xs">
                   <span className="font-bold">Active Transit Context:</span> {tripContext}
                 </div>
               )}
@@ -443,7 +443,7 @@ export default function EmergencyToolkit({ toast, compact = false }) {
             <div className="mt-4 flex flex-wrap gap-2 pt-3 border-t border-gray-100">
               <button
                 type="button"
-                className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold bg-[#168A47] hover:bg-[#12733B] text-white shadow-xs transition"
+                className="inline-flex items-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-bold bg-[#15803D] hover:bg-[#166534] text-white shadow-xs transition"
                 onClick={getLocation}
                 disabled={locationBusy}
                 aria-label="Refresh GPS Location"
@@ -485,7 +485,7 @@ export default function EmergencyToolkit({ toast, compact = false }) {
             </label>
             <select
               id="emergency-type-select"
-              className="mt-2 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 font-medium focus:border-[#168A47] focus:outline-none focus:ring-1 focus:ring-[#168A47]"
+              className="mt-2 block w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 font-medium focus:border-[#15803D] focus:outline-none focus:ring-1 focus:ring-[#15803D]"
               value={emergencyType}
               onChange={(e) => setEmergencyType(e.target.value)}
             >
@@ -513,14 +513,14 @@ export default function EmergencyToolkit({ toast, compact = false }) {
               </button>
               <button
                 type="button"
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#C6E8D1] bg-[#EDF7F0] px-3 py-2 text-xs font-bold text-[#12733B] hover:bg-[#DDF0E4] shadow-xs transition"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#C6E8D1] bg-[#EDF7F0] px-3 py-2 text-xs font-bold text-[#166534] hover:bg-[#DDF0E4] shadow-xs transition"
                 onClick={() => openWhatsApp()}
               >
                 <MessageCircle size={14} /> WhatsApp
               </button>
               <button
                 type="button"
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#C6E8D1] bg-[#EDF7F0] px-3 py-2 text-xs font-bold text-[#12733B] hover:bg-[#DDF0E4] shadow-xs transition"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-[#C6E8D1] bg-[#EDF7F0] px-3 py-2 text-xs font-bold text-[#166534] hover:bg-[#DDF0E4] shadow-xs transition"
                 onClick={shareWhatsAppContacts}
               >
                 <Send size={14} /> WhatsApp saved
@@ -541,20 +541,20 @@ export default function EmergencyToolkit({ toast, compact = false }) {
 
           {/* Offline Emergency Pack Status */}
           <div className="rounded-lg border border-gray-200 bg-white p-5 text-gray-900 shadow-xs">
-            <p className="text-xs font-bold uppercase tracking-wider text-[#168A47]">Offline Emergency Pack</p>
+            <p className="text-xs font-bold uppercase tracking-wider text-[#15803D]">Offline Emergency Pack</p>
             <h3 className="mt-1 text-xl font-bold text-gray-900">{offlinePack ? 'Prepared on this device' : 'Not prepared yet'}</h3>
             <p className="mt-2 text-xs sm:text-sm text-gray-600 leading-relaxed">
               Stores emergency transit guidance, cached offline routes, and station safety contacts directly on your browser storage.
             </p>
             <button
               type="button"
-              className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-[#168A47] hover:bg-[#12733B] text-white shadow-xs transition"
+              className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold bg-[#15803D] hover:bg-[#166534] text-white shadow-xs transition"
               onClick={prepareOffline}
             >
               <WifiOff size={16} /> Prepare offline
             </button>
             {offlinePack?.generatedAt && (
-              <p className="mt-3 text-xs font-bold text-[#12733B]">
+              <p className="mt-3 text-xs font-bold text-[#166534]">
                 Last prepared: {new Date(offlinePack.generatedAt).toLocaleString()}
               </p>
             )}
@@ -582,14 +582,14 @@ export default function EmergencyToolkit({ toast, compact = false }) {
             aria-label="Add Emergency Contact"
           >
             <input
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#168A47] focus:outline-none focus:ring-1 focus:ring-[#168A47]"
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#15803D] focus:outline-none focus:ring-1 focus:ring-[#15803D]"
               value={contact.name}
               onChange={(e) => setContact({ ...contact, name: e.target.value })}
               placeholder="Contact name (e.g. Rahul Sharma)"
               aria-label="Contact name"
             />
             <input
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#168A47] focus:outline-none focus:ring-1 focus:ring-[#168A47]"
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:border-[#15803D] focus:outline-none focus:ring-1 focus:ring-[#15803D]"
               value={contact.phone}
               onChange={(e) => setContact({ ...contact, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
               placeholder="10-digit Indian phone (e.g. 9876543210)"
@@ -597,7 +597,7 @@ export default function EmergencyToolkit({ toast, compact = false }) {
               aria-label="Phone number"
             />
             <select
-              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#168A47] focus:outline-none focus:ring-1 focus:ring-[#168A47]"
+              className="rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 focus:border-[#15803D] focus:outline-none focus:ring-1 focus:ring-[#15803D]"
               value={contact.relation}
               onChange={(e) => setContact({ ...contact, relation: e.target.value })}
               aria-label="Relationship"
@@ -606,7 +606,7 @@ export default function EmergencyToolkit({ toast, compact = false }) {
             </select>
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#168A47] hover:bg-[#12733B] px-4 py-2 text-sm font-bold text-white shadow-xs transition"
+              className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#15803D] hover:bg-[#166534] px-4 py-2 text-sm font-bold text-white shadow-xs transition"
             >
               <UserPlus size={16} /> Save contact
             </button>
@@ -654,7 +654,7 @@ export default function EmergencyToolkit({ toast, compact = false }) {
                     <Send size={12} /> SMS + location
                   </button>
                   <button
-                    className="rounded-lg border border-[#C6E8D1] bg-[#EDF7F0] hover:bg-[#DDF0E4] px-3 py-1.5 text-xs font-bold text-[#12733B] inline-flex items-center gap-1 shadow-xs transition"
+                    className="rounded-lg border border-[#C6E8D1] bg-[#EDF7F0] hover:bg-[#DDF0E4] px-3 py-1.5 text-xs font-bold text-[#166534] inline-flex items-center gap-1 shadow-xs transition"
                     onClick={() => openWhatsApp(item.phone)}
                   >
                     <MessageCircle size={12} /> WhatsApp + location
@@ -670,7 +670,7 @@ export default function EmergencyToolkit({ toast, compact = false }) {
       <div className="mt-8 border-t border-gray-200 pt-6" aria-label="Offline Transit Incident Protocols">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <span className="inline-flex items-center rounded-full border border-[#C6E8D1] bg-[#EDF7F0] px-2.5 py-0.5 text-xs font-bold tracking-wide text-[#12733B]">
+            <span className="inline-flex items-center rounded-full border border-[#C6E8D1] bg-[#EDF7F0] px-2.5 py-0.5 text-xs font-bold tracking-wide text-[#166534]">
               ZERO-NETWORK READINESS
             </span>
             <h3 className="mt-1 text-2xl font-bold text-gray-900">
@@ -741,7 +741,7 @@ export default function EmergencyToolkit({ toast, compact = false }) {
                     <ol className="space-y-2 text-xs text-gray-700">
                       {protocol.steps.map((step, idx) => (
                         <li key={idx} className="flex items-start gap-2">
-                          <span className="flex-shrink-0 flex h-4 w-4 items-center justify-center rounded-full bg-[#EDF7F0] text-[10px] font-bold text-[#12733B]">
+                          <span className="flex-shrink-0 flex h-4 w-4 items-center justify-center rounded-full bg-[#EDF7F0] text-[10px] font-bold text-[#166534]">
                             {idx + 1}
                           </span>
                           <span className="leading-relaxed">{step}</span>

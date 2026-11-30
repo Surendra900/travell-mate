@@ -179,7 +179,7 @@ export default function DemoTourModal({ open, onClose, onLaunchVoiceGate }) {
               type="button"
               data-testid="demo-tour-next-btn"
               onClick={handleNext}
-              className="flex items-center gap-1 rounded bg-[#15803D] hover:bg-[#12733B] px-3.5 py-1.5 text-xs font-semibold text-white"
+              className="flex items-center gap-1 rounded bg-[#15803D] hover:bg-[#166534] px-3.5 py-1.5 text-xs font-semibold text-white"
             >
               <span>{isLast ? 'Complete Tour' : 'Next Innovation'}</span>
               {!isLast && <ChevronRight size={15} />}

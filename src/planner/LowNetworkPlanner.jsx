@@ -277,7 +277,7 @@ export default function LowNetworkPlanner({ plan, update, onBook, onBookService,
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              className="inline-flex items-center gap-2 rounded bg-[#15803D] hover:bg-[#12733B] text-white font-semibold px-3.5 py-2 text-xs shadow-xs transition"
+              className="inline-flex items-center gap-2 rounded bg-[#15803D] hover:bg-[#166534] text-white font-semibold px-3.5 py-2 text-xs shadow-xs transition"
               onClick={onBook}
             >
               <ExternalLink size={14} /> Start demo booking

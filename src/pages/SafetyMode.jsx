@@ -26,6 +26,7 @@ import { emergencyCards } from '../data/emergencyData'
 import { getSavedPlans, getOfflinePack, saveOfflinePack } from '../utils/storage'
 import { warmOfflineCache } from '../utils/offlineMode'
 import { usePageMetadata } from '../hooks/usePageMetadata'
+import MobileBottomNav from '../components/mobile/MobileBottomNav'
 
 const SAMPLE_OFFLINE_ROUTE = {
   id: 'sample-pass-ndls-hwh',
@@ -203,7 +204,7 @@ export default function SafetyMode({ toast }) {
             <button
               type="button"
               onClick={() => setActiveTab('passes')}
-              className="min-h-12 px-6 rounded-lg text-sm font-bold flex items-center justify-center gap-2 bg-[#168A47] hover:bg-[#12733B] text-white shadow-xs transition w-full sm:w-auto"
+              className="min-h-12 px-6 rounded-lg text-sm font-bold flex items-center justify-center gap-2 bg-[#15803D] hover:bg-[#166534] text-white shadow-xs transition w-full sm:w-auto"
             >
               <Ticket size={18} />
               <span>Offline Boarding Passes</span>
@@ -222,7 +223,7 @@ export default function SafetyMode({ toast }) {
       </section>
 
       {/* Main Content Area */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pb-24 md:pb-8">
         {/* Navigation Tabs */}
         <div className="flex flex-wrap items-center gap-2 pb-6 border-b border-gray-200" role="tablist" aria-label="Passes and Safety Sections">
           {[
@@ -241,7 +242,7 @@ export default function SafetyMode({ toast }) {
                 onClick={() => setActiveTab(id)}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-bold text-sm transition min-h-[44px] ${
                   active
-                    ? 'bg-[#168A47] text-white shadow-xs'
+                    ? 'bg-[#15803D] text-white shadow-xs'
                     : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
                 }`}
               >
@@ -258,13 +259,13 @@ export default function SafetyMode({ toast }) {
             {/* PWA & Offline Status Banner */}
             <div data-testid="pwa-offline-status" className="bg-white border border-gray-200 rounded-lg p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-[#EDF7F0] border border-[#C6E8D1] text-[#168A47] flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-lg bg-[#EDF7F0] border border-[#C6E8D1] text-[#15803D] flex items-center justify-center shrink-0">
                   <Smartphone size={20} />
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
                     <h3 className="font-extrabold text-gray-900 text-sm sm:text-base">Local-First PWA Offline Trip Pack</h3>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDF7F0] text-[#12733B] border border-[#C6E8D1]">
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDF7F0] text-[#166534] border border-[#C6E8D1]">
                       <ShieldCheck size={12} /> Ready
                     </span>
                   </div>
@@ -281,7 +282,7 @@ export default function SafetyMode({ toast }) {
                 disabled={syncingOffline}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 shadow-xs transition"
               >
-                <RefreshCw size={14} className={syncingOffline ? 'animate-spin text-[#168A47]' : 'text-gray-600'} />
+                <RefreshCw size={14} className={syncingOffline ? 'animate-spin text-[#15803D]' : 'text-gray-600'} />
                 <span>{syncingOffline ? 'Caching Assets...' : 'Sync / Refresh Offline Cache'}</span>
               </button>
             </div>
@@ -331,7 +332,7 @@ export default function SafetyMode({ toast }) {
                           type="button"
                           data-testid="view-offline-pass-btn"
                           onClick={() => setSelectedPassRoute(route)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-[#168A47] hover:bg-[#12733B] text-white shadow-xs transition"
+                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-[#15803D] hover:bg-[#166534] text-white shadow-xs transition"
                         >
                           <QrCode size={14} />
                           <span>View Digital Pass</span>
@@ -355,7 +356,7 @@ export default function SafetyMode({ toast }) {
                           className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 shadow-xs transition"
                           title="Copy Pass text summary"
                         >
-                          {copiedSummary ? <CheckCircle2 size={14} className="text-[#168A47]" /> : <Copy size={14} />}
+                          {copiedSummary ? <CheckCircle2 size={14} className="text-[#15803D]" /> : <Copy size={14} />}
                           <span>{copiedSummary ? 'Copied' : 'Copy'}</span>
                         </button>
                       </div>
@@ -368,18 +369,18 @@ export default function SafetyMode({ toast }) {
                           <TrainFront size={18} />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Leg 1: Trunk</div>
+                          <div className="text-[10px] font-bold text-gray-700 uppercase tracking-wider">Leg 1: Trunk</div>
                           <div className="text-xs font-bold text-gray-900 truncate">{route.leg1.service}</div>
                           <div className="text-[11px] text-gray-600 font-medium tabular-nums">{route.leg1.depart} {route.leg1.from} to {route.leg1.arrive} {route.hubCity}</div>
                         </div>
                       </div>
 
                       <div className="p-3.5 rounded-lg bg-[#F4F5F7] border border-gray-200 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-md bg-emerald-100 text-[#12733B] flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-md bg-emerald-100 text-[#166534] flex items-center justify-center shrink-0">
                           <TrainFront size={18} />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">Leg 2: Connecting</div>
+                          <div className="text-[10px] font-bold text-gray-700 uppercase tracking-wider">Leg 2: Connecting</div>
                           <div className="text-xs font-bold text-gray-900 truncate">{route.leg2.service}</div>
                           <div className="text-[11px] text-gray-600 font-medium tabular-nums">{route.leg2.depart} {route.hubCity} to {route.leg2.arrive} {route.leg2.to}</div>
                         </div>
@@ -422,6 +423,9 @@ export default function SafetyMode({ toast }) {
           onClose={() => setSelectedPassRoute(null)}
         />
       )}
+
+      {/* Persistent Mobile Bottom Navigation */}
+      <MobileBottomNav />
     </div>
   )
 }

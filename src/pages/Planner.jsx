@@ -13,6 +13,7 @@ import { getPNRStatus, searchLiveTransport } from '../services/LiveTransportApi'
 import { localDateIso } from '../utils/date'
 import { getCabinOptions, getProviderDeepLink } from '../data/transportData'
 import { usePageMetadata } from '../hooks/usePageMetadata'
+import MobileBottomNav from '../components/mobile/MobileBottomNav'
 
 const basePlan = {
   from: '',
@@ -485,12 +486,12 @@ export default function Planner({ status, toast, language = 'en' }) {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
+    <main className="mx-auto max-w-5xl px-4 py-6 pb-24 md:pb-8 sm:py-8">
       {/* 4-Step Progress Indicator Header */}
       <div className="mb-6 bg-white border border-gray-200 rounded-lg p-3.5 shadow-xs">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-          <div className="flex items-center gap-2 font-bold text-[#168A47]">
-            <span className="w-5 h-5 rounded-full bg-[#168A47] text-white flex items-center justify-center text-[11px]">1</span>
+          <div className="flex items-center gap-2 font-bold text-[#15803D]">
+            <span className="w-5 h-5 rounded-full bg-[#15803D] text-white flex items-center justify-center text-[11px]">1</span>
             <span>Search Route</span>
           </div>
           <div className="flex items-center gap-2 font-medium text-gray-500">
@@ -527,7 +528,7 @@ export default function Planner({ status, toast, language = 'en' }) {
             onClick={() => setShowPnrModal(true)}
             className="flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-md border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 text-xs sm:text-sm font-semibold transition w-full sm:w-auto cursor-pointer"
           >
-            <Ticket size={16} className="text-[#168A47]" />
+            <Ticket size={16} className="text-[#15803D]" />
             <span>Check PNR Status</span>
           </button>
 
@@ -547,7 +548,7 @@ export default function Planner({ status, toast, language = 'en' }) {
                     active
                       ? isTatkalTab
                         ? 'bg-amber-600 text-white'
-                        : 'bg-[#168A47] text-white'
+                        : 'bg-[#15803D] text-white'
                       : isTatkalTab
                         ? 'border border-amber-200 bg-[#FEF7E6] text-[#A15C07] hover:bg-amber-100'
                         : 'text-gray-600 hover:bg-gray-100'
@@ -689,6 +690,9 @@ export default function Planner({ status, toast, language = 'en' }) {
         open={showPnrModal}
         onClose={() => setShowPnrModal(false)}
       />
+
+      {/* Persistent Mobile Bottom Navigation */}
+      <MobileBottomNav />
     </main>
   )
 }

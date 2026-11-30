@@ -107,7 +107,7 @@ export default function OfflineOnlyMode({ status, toast }) {
           <button className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-bold px-4 py-2 text-sm transition shadow-xs" onClick={refreshPack}>
             <RefreshCw size={16} /> Refresh local pack
           </button>
-          <button className="inline-flex items-center gap-2 rounded-md bg-[#15803D] hover:bg-[#12733B] text-white font-bold px-4 py-2 text-sm shadow-xs transition" onClick={shareLocationBySms} disabled={sharingLocation}>
+          <button className="inline-flex items-center gap-2 rounded-md bg-[#15803D] hover:bg-[#166534] text-white font-bold px-4 py-2 text-sm shadow-xs transition" onClick={shareLocationBySms} disabled={sharingLocation}>
             <MessageSquareText size={16} /> {sharingLocation ? 'Getting location…' : 'Share location by SMS'}
           </button>
           <a className="inline-flex items-center gap-2 rounded-md bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 text-sm shadow-xs transition" href="tel:112">

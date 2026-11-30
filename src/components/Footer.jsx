@@ -6,7 +6,7 @@ export default function Footer({ onOpenPrivacy, onOpenFeedback, onOpenContact })
       <div className="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="md:col-span-2 space-y-2">
           <div className="flex items-center gap-2">
-            <span className="w-6 h-6 rounded bg-[#168A47] text-white flex items-center justify-center font-bold text-xs">TM</span>
+            <span className="w-6 h-6 rounded bg-[#15803D] text-white flex items-center justify-center font-bold text-xs">TM</span>
             <span className="font-bold text-[15px] text-gray-900 tracking-tight">TravelMate</span>
           </div>
           <p className="text-[12px] text-gray-500 leading-relaxed max-w-sm">
@@ -52,7 +52,7 @@ export default function Footer({ onOpenPrivacy, onOpenFeedback, onOpenContact })
           <button
             type="button"
             data-testid="footer-feedback-btn"
-            className="text-left cursor-pointer hover:underline text-[#168A47] font-semibold py-1"
+            className="text-left cursor-pointer hover:underline text-[#15803D] font-semibold py-1"
             onClick={onOpenFeedback}
           >
             Give Feedback
@@ -60,7 +60,7 @@ export default function Footer({ onOpenPrivacy, onOpenFeedback, onOpenContact })
           <button
             type="button"
             data-testid="footer-contact-btn"
-            className="text-left cursor-pointer hover:underline text-[#168A47] font-semibold py-1"
+            className="text-left cursor-pointer hover:underline text-[#15803D] font-semibold py-1"
             onClick={onOpenContact}
           >
             Contact Us

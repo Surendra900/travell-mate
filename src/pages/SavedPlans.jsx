@@ -34,6 +34,7 @@ import { calculatePlanQualityScore, planVerdict, scoreBreakdown } from '../utils
 import { getPNRStatus } from '../services/LiveTransportApi'
 import { usePageMetadata } from '../hooks/usePageMetadata'
 import { isSupabaseConfigured, syncSavedPlans, getCurrentUserId } from '../utils/supabaseClient'
+import MobileBottomNav from '../components/mobile/MobileBottomNav'
 
 function serviceValue(service, ...keys) {
   for (const key of keys) {
@@ -168,14 +169,14 @@ export default function SavedPlans({ toast }) {
           <button
             type="button"
             onClick={() => navigate('/planner')}
-            className="h-9 px-4 rounded bg-[#15803D] hover:bg-[#12733B] text-white text-xs font-semibold flex items-center gap-1.5 transition"
+            className="h-9 px-4 rounded bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold flex items-center gap-1.5 transition"
           >
             <span>Plan a New Trip</span>
           </button>
         </div>
       </section>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-6">
+      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 pb-24 md:pb-8 space-y-6">
         {/* Upcoming Journeys Section */}
         <section>
           <div className="flex items-center justify-between mb-3">
@@ -204,7 +205,7 @@ export default function SavedPlans({ toast }) {
                 When you find an optimal route recovery option in the planner, save it here to access it instantly offline with 1-click boarding passes.
               </p>
               <div className="mt-4 flex justify-center">
-                <Link to="/planner" className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-[#15803D] hover:bg-[#12733B] text-white text-xs font-semibold transition">
+                <Link to="/planner" className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold transition">
                   <span>Explore Route Recovery</span>
                   <ArrowRight size={13} />
                 </Link>
@@ -324,7 +325,7 @@ export default function SavedPlans({ toast }) {
                 type="button"
                 disabled={!canGeneratePack}
                 onClick={makeOfflinePack}
-                className="h-9 px-3.5 rounded bg-[#15803D] hover:bg-[#12733B] text-white text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-50"
+                className="h-9 px-3.5 rounded bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-50"
               >
                 <DownloadCloud size={14} />
                 <span>{packCurrent ? 'Pack Up To Date' : 'Generate Offline Pack'}</span>
@@ -409,7 +410,7 @@ export default function SavedPlans({ toast }) {
                         onClick={() => setPassPlan(plan)}
                         className="h-9 px-3 text-xs font-semibold rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 flex items-center gap-1.5 shadow-xs transition"
                       >
-                        <ShieldCheck size={14} className="text-[#12733B]" />
+                        <ShieldCheck size={14} className="text-[#166534]" />
                         <span>Pass</span>
                       </button>
 
@@ -439,6 +440,9 @@ export default function SavedPlans({ toast }) {
         open={showPnrModal}
         onClose={() => setShowPnrModal(false)}
       />
+
+      {/* Persistent Mobile Bottom Navigation */}
+      <MobileBottomNav />
     </div>
   )
 }

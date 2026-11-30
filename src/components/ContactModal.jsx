@@ -77,7 +77,7 @@ export default function ContactModal({ open, onClose, toast }) {
         </button>
 
         <div className="flex items-center gap-2.5">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#168A47] text-white">
+          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#15803D] text-white">
             <Mail size={18} />
           </div>
           <div>
@@ -92,7 +92,7 @@ export default function ContactModal({ open, onClose, toast }) {
 
         {submitted ? (
           <div className="mt-6 py-6 text-center" role="status" aria-live="polite" data-testid="contact-success-state">
-            <CheckCircle2 size={42} className="mx-auto text-[#12733B]" />
+            <CheckCircle2 size={42} className="mx-auto text-[#166534]" />
             <h3 className="mt-2.5 text-base font-bold text-gray-900">Message Dispatched</h3>
             <p className="mt-1 text-xs text-gray-600">Thank you. Your message has reached our support operations.</p>
           </div>
@@ -131,7 +131,7 @@ export default function ContactModal({ open, onClose, toast }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Suresh Kumar"
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm sm:text-xs text-gray-900 placeholder-gray-400 focus:border-[#168A47] focus:ring-1 focus:ring-[#168A47] outline-none min-h-[44px]"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm sm:text-xs text-gray-900 placeholder-gray-400 focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D] outline-none min-h-[44px]"
               />
             </div>
 
@@ -147,7 +147,7 @@ export default function ContactModal({ open, onClose, toast }) {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="suresh@travelmate.in"
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm sm:text-xs text-gray-900 placeholder-gray-400 focus:border-[#168A47] focus:ring-1 focus:ring-[#168A47] outline-none min-h-[44px]"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm sm:text-xs text-gray-900 placeholder-gray-400 focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D] outline-none min-h-[44px]"
               />
             </div>
 
@@ -163,7 +163,7 @@ export default function ContactModal({ open, onClose, toast }) {
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="e.g. Inquiry regarding corridor transfer buffer"
-                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm sm:text-xs text-gray-900 placeholder-gray-400 focus:border-[#168A47] focus:ring-1 focus:ring-[#168A47] outline-none min-h-[44px]"
+                className="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-sm sm:text-xs text-gray-900 placeholder-gray-400 focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D] outline-none min-h-[44px]"
               />
             </div>
 
@@ -179,7 +179,7 @@ export default function ContactModal({ open, onClose, toast }) {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Please describe your question or issue in detail..."
-                className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-sm sm:text-xs text-gray-900 placeholder-gray-400 focus:border-[#168A47] focus:ring-1 focus:ring-[#168A47] outline-none"
+                className="w-full rounded-lg border border-gray-300 bg-white p-2.5 text-sm sm:text-xs text-gray-900 placeholder-gray-400 focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D] outline-none"
               />
             </div>
 
@@ -196,7 +196,7 @@ export default function ContactModal({ open, onClose, toast }) {
                 type="submit"
                 disabled={loading}
                 data-testid="submit-contact-btn"
-                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-[#168A47] hover:bg-[#12733B] px-5 py-2 text-xs font-bold text-white transition disabled:opacity-50 shadow-xs"
+                className="min-h-[44px] inline-flex items-center gap-1.5 rounded-lg bg-[#15803D] hover:bg-[#166534] px-5 py-2 text-xs font-bold text-white transition disabled:opacity-50 shadow-xs"
               >
                 {loading ? (
                   <>

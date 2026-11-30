@@ -122,7 +122,7 @@ export default function StationAutocomplete({
           className={
             flat
               ? "w-full bg-transparent text-[15px] sm:text-[16px] font-bold text-gray-900 placeholder:text-gray-400 placeholder:font-normal focus:outline-none truncate p-0 transition"
-              : "w-full h-11 pl-10 pr-3 rounded-lg border border-gray-300 bg-white text-gray-900 font-medium placeholder-gray-400 focus:outline-none focus:border-[#168A47] focus:ring-1 focus:ring-[#168A47] text-sm sm:text-base transition"
+              : "w-full h-11 pl-10 pr-3 rounded-lg border border-gray-300 bg-white text-gray-900 font-medium placeholder-gray-400 focus:outline-none focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D] text-sm sm:text-base transition"
           }
         />
       </div>
@@ -169,7 +169,7 @@ export default function StationAutocomplete({
 
                 <div className="flex items-center gap-1.5 shrink-0 ml-1">
                   {item.isJunction && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#168A47] border border-emerald-200">
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-[#15803D] border border-emerald-200">
                       <Building2 size={10} />
                       Hub
                     </span>
@@ -181,7 +181,7 @@ export default function StationAutocomplete({
                     </span>
                   )}
                   {query.toUpperCase().includes(code) && (
-                    <Check size={14} className="text-[#168A47]" />
+                    <Check size={14} className="text-[#15803D]" />
                   )}
                 </div>
               </div>

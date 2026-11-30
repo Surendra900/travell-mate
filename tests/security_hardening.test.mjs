@@ -398,7 +398,7 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
     })
 
     it('/api/health endpoint returns HTTP 200 with healthy service status', async () => {
-      const healthHandler = (await import('../api/health.js')).default
+      const healthHandler = (await import('../api/_health.js')).default
       let statusCode = null
       let jsonPayload = null
 

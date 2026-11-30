@@ -98,12 +98,12 @@ export default function OfflineTravelerPassModal({ route, onClose }) {
         <div className="flex items-start justify-between border-b border-gray-200 pb-3.5 print:border-black">
           <div>
             <div className="flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-[#168A47]"></span>
+              <span className="w-2 h-2 rounded-full bg-[#15803D]"></span>
               <span className="text-[12px] font-bold uppercase tracking-wider text-gray-700">
                 Offline Traveler Pass
               </span>
               {offlineCached && (
-                <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-[#EDF7F0] text-[#12733B] border border-[#C6E8D1] print:text-black">
+                <span className="flex items-center gap-1 text-[11px] font-bold px-2 py-0.5 rounded bg-[#EDF7F0] text-[#166534] border border-[#C6E8D1] print:text-black">
                   <ShieldCheck size={12} /> Cached Offline
                 </span>
               )}
@@ -130,7 +130,7 @@ export default function OfflineTravelerPassModal({ route, onClose }) {
         <div className="mt-4 rounded-lg border border-gray-200 bg-[#F4F5F7] p-3.5 print:border-gray-300 print:bg-gray-50">
           <div className="flex items-center justify-between border-b border-gray-200 pb-2 print:border-gray-300">
             <span className="flex items-center gap-2 text-xs font-bold text-gray-900 print:text-black">
-              <Leg1Icon size={14} className="text-[#168A47] print:text-black" />
+              <Leg1Icon size={14} className="text-[#15803D] print:text-black" />
               Leg 1: {route.leg1?.service}
             </span>
             <span className="text-xs font-bold text-gray-900 tabular-nums print:text-black">₹{route.leg1?.fare}</span>
@@ -158,14 +158,14 @@ export default function OfflineTravelerPassModal({ route, onClose }) {
               Transfer Hub: <b>{route.hubCity} Junction</b> ({route.transferBuffer})
             </span>
           </div>
-          <span className="text-[11px] font-bold text-[#12733B]">Safe Buffer Verified</span>
+          <span className="text-[11px] font-bold text-[#166534]">Safe Buffer Verified</span>
         </div>
 
         {/* Boarding Leg 2 */}
         <div className="rounded-lg border border-gray-200 bg-[#F4F5F7] p-3.5 print:border-gray-300 print:bg-gray-50">
           <div className="flex items-center justify-between border-b border-gray-200 pb-2 print:border-gray-300">
             <span className="flex items-center gap-2 text-xs font-bold text-gray-900 print:text-black">
-              <Leg2Icon size={14} className="text-[#168A47] print:text-black" />
+              <Leg2Icon size={14} className="text-[#15803D] print:text-black" />
               Leg 2: {route.leg2?.service}
             </span>
             <span className="text-xs font-bold text-gray-900 tabular-nums print:text-black">₹{route.leg2?.fare}</span>
@@ -188,7 +188,7 @@ export default function OfflineTravelerPassModal({ route, onClose }) {
         {/* Emergency Helplines Box */}
         <div className="mt-4 rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs">
           <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-gray-700">
-            <PhoneCall size={13} className="text-[#168A47]" />
+            <PhoneCall size={13} className="text-[#15803D]" />
             Indian Travel Emergency Helplines (Dial Free)
           </div>
           <div className="mt-2 grid grid-cols-2 gap-2 text-xs sm:grid-cols-4">
@@ -227,7 +227,7 @@ export default function OfflineTravelerPassModal({ route, onClose }) {
               onClick={handleCopySummary}
               className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 shadow-xs transition"
             >
-              {copied ? <Check size={13} className="text-[#12733B]" /> : <Copy size={13} />}
+              {copied ? <Check size={13} className="text-[#166534]" /> : <Copy size={13} />}
               {copied ? 'Copied' : 'Copy Summary'}
             </button>
           </div>
@@ -235,7 +235,7 @@ export default function OfflineTravelerPassModal({ route, onClose }) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-[#168A47] hover:bg-[#12733B] px-4 py-1.5 text-xs font-bold text-white shadow-xs transition"
+            className="rounded-lg bg-[#15803D] hover:bg-[#166534] px-4 py-1.5 text-xs font-bold text-white shadow-xs transition"
           >
             Done
           </button>

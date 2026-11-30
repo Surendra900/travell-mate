@@ -30,7 +30,7 @@ export default function NotFound() {
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#15803D] hover:bg-[#12733B] text-white px-5 py-2.5 text-sm font-bold shadow-xs transition"
+            className="inline-flex min-h-[44px] items-center gap-2 rounded-md bg-[#15803D] hover:bg-[#166534] text-white px-5 py-2.5 text-sm font-bold shadow-xs transition"
           >
             <ArrowLeft size={16} /> Back to TravelMate Home
           </Link>

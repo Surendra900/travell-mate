@@ -211,7 +211,7 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
       return (
         <p
           key={idx}
-          className={`leading-relaxed ${idx > 0 ? 'mt-1.5' : ''} ${isBullet ? 'pl-3 relative before:content-["•"] before:absolute before:left-0 before:text-[#168A47]' : ''} ${isNumber ? 'font-medium text-gray-900' : ''}`}
+          className={`leading-relaxed ${idx > 0 ? 'mt-1.5' : ''} ${isBullet ? 'pl-3 relative before:content-["•"] before:absolute before:left-0 before:text-[#15803D]' : ''} ${isNumber ? 'font-medium text-gray-900' : ''}`}
           dangerouslySetInnerHTML={{ __html: formatted }}
         />
       )
@@ -225,7 +225,7 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
         ref={launcherRef}
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="fixed assistant-launcher inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#168A47] hover:bg-[#12733B] text-white shadow-lg hover:shadow-xl transition-all cursor-pointer font-medium text-xs sm:text-[13px] z-[75] focus:outline-none focus:ring-2 focus:ring-[#168A47] focus:ring-offset-2 select-none"
+        className="fixed assistant-launcher inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#15803D] hover:bg-[#166534] text-white shadow-lg hover:shadow-xl transition-all cursor-pointer font-medium text-xs sm:text-[13px] z-[75] focus:outline-none focus:ring-2 focus:ring-[#15803D] focus:ring-offset-2 select-none"
         aria-label="Open TravelMate AI Assistant"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -248,7 +248,7 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
           className="fixed bottom-0 sm:bottom-28 right-0 sm:right-6 w-full sm:w-[400px] h-[85dvh] sm:h-[550px] max-h-[640px] bg-white rounded-t-2xl sm:rounded-xl shadow-2xl border border-gray-200 flex flex-col z-[85] animate-in slide-in-from-bottom-4 duration-200"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 bg-[#168A47] text-white rounded-t-2xl sm:rounded-t-xl shrink-0">
+          <div className="flex items-center justify-between px-4 py-3 bg-[#15803D] text-white rounded-t-2xl sm:rounded-t-xl shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center font-bold text-white shrink-0">
                 <Bot size={18} />
@@ -298,7 +298,7 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
                   className={`flex items-start gap-2 ${isUser ? 'flex-row-reverse' : 'flex-row'}`}
                 >
                   <div
-                    className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${isUser ? 'bg-gray-800 text-white' : 'bg-[#EDF7F0] text-[#168A47] border border-[#C6E8D1]'}`}
+                    className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${isUser ? 'bg-gray-800 text-white' : 'bg-[#EDF7F0] text-[#15803D] border border-[#C6E8D1]'}`}
                   >
                     {isUser ? <User size={13} /> : <Bot size={13} />}
                   </div>
@@ -306,7 +306,7 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
                   <div
                     className={`max-w-[85%] rounded-lg p-3 text-[13px] shadow-2xs ${
                       isUser
-                        ? 'bg-[#168A47] text-white rounded-tr-none'
+                        ? 'bg-[#15803D] text-white rounded-tr-none'
                         : 'bg-white text-gray-800 border border-gray-200 rounded-tl-none'
                     }`}
                   >
@@ -323,14 +323,14 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
             {/* Loading Indicator */}
             {loading && (
               <div className="flex items-start gap-2">
-                <div className="w-6 h-6 rounded-full bg-[#EDF7F0] text-[#168A47] border border-[#C6E8D1] flex items-center justify-center shrink-0 text-xs">
+                <div className="w-6 h-6 rounded-full bg-[#EDF7F0] text-[#15803D] border border-[#C6E8D1] flex items-center justify-center shrink-0 text-xs">
                   <Bot size={13} />
                 </div>
                 <div className="bg-white border border-gray-200 rounded-lg rounded-tl-none p-3 shadow-2xs">
                   <div className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-[#168A47] animate-bounce" style={{ animationDelay: '0ms' }} />
-                    <span className="w-2 h-2 rounded-full bg-[#168A47] animate-bounce" style={{ animationDelay: '150ms' }} />
-                    <span className="w-2 h-2 rounded-full bg-[#168A47] animate-bounce" style={{ animationDelay: '300ms' }} />
+                    <span className="w-2 h-2 rounded-full bg-[#15803D] animate-bounce" style={{ animationDelay: '0ms' }} />
+                    <span className="w-2 h-2 rounded-full bg-[#15803D] animate-bounce" style={{ animationDelay: '150ms' }} />
+                    <span className="w-2 h-2 rounded-full bg-[#15803D] animate-bounce" style={{ animationDelay: '300ms' }} />
                   </div>
                 </div>
               </div>
@@ -346,7 +346,7 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
                 key={idx}
                 type="button"
                 onClick={() => handleSendMessage(q)}
-                className="shrink-0 px-2.5 py-1 rounded-full border border-gray-200 bg-gray-50 hover:bg-[#EDF7F0] hover:border-[#168A47] text-[11px] font-medium text-gray-700 hover:text-[#168A47] transition cursor-pointer"
+                className="shrink-0 px-2.5 py-1 rounded-full border border-gray-200 bg-gray-50 hover:bg-[#EDF7F0] hover:border-[#15803D] text-[11px] font-medium text-gray-700 hover:text-[#15803D] transition cursor-pointer"
               >
                 {q}
               </button>
@@ -360,7 +360,7 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
                 e.preventDefault()
                 handleSendMessage()
               }}
-              className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-gray-50/70 p-1 focus-within:bg-white focus-within:border-[#168A47] focus-within:ring-1 focus-within:ring-[#168A47] transition"
+              className="flex items-center gap-1.5 rounded-lg border border-gray-300 bg-gray-50/70 p-1 focus-within:bg-white focus-within:border-[#15803D] focus-within:ring-1 focus-within:ring-[#15803D] transition"
             >
               <input
                 ref={inputRef}
@@ -377,7 +377,7 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
                 disabled={loading || !input.trim()}
                 data-testid="travelmate-ai-send"
                 aria-label="Send message to TravelMate AI"
-                className="p-2 rounded bg-[#168A47] hover:bg-[#12733B] disabled:opacity-40 text-white transition shrink-0 cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
+                className="p-2 rounded bg-[#15803D] hover:bg-[#166534] disabled:opacity-40 text-white transition shrink-0 cursor-pointer min-h-[36px] min-w-[36px] flex items-center justify-center"
               >
                 <Send size={15} />
               </button>
@@ -385,7 +385,7 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
 
             <div className="mt-1.5 flex items-center justify-between text-[10px] text-gray-400 px-1">
               <span className="flex items-center gap-1">
-                <ShieldCheck size={11} className="text-[#168A47]" />
+                <ShieldCheck size={11} className="text-[#15803D]" />
                 Official partner booking disclosure
               </span>
               <span>ESC to close</span>
