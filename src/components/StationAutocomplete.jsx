@@ -13,6 +13,8 @@ export default function StationAutocomplete({
   className = '',
   inputTestId = '',
   mode = 'Train',
+  flat = false,
+  hideIcon = false,
   ...rest
 }) {
   const [isOpen, setIsOpen] = useState(false)
@@ -96,7 +98,9 @@ export default function StationAutocomplete({
       )}
 
       <div className="relative">
-        <MapPin size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+        {!hideIcon && (
+          <MapPin size={18} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+        )}
         <input
           ref={inputRef}
           id={id}
@@ -115,7 +119,11 @@ export default function StationAutocomplete({
           placeholder={placeholder}
           required={required}
           autoComplete="off"
-          className="w-full h-11 pl-10 pr-3 rounded-lg border border-gray-300 bg-white text-gray-900 font-medium placeholder-gray-400 focus:outline-none focus:border-[#168A47] focus:ring-1 focus:ring-[#168A47] text-sm sm:text-base transition"
+          className={
+            flat
+              ? "w-full bg-transparent text-[15px] sm:text-[16px] font-bold text-gray-900 placeholder:text-gray-400 placeholder:font-normal focus:outline-none truncate p-0 transition"
+              : "w-full h-11 pl-10 pr-3 rounded-lg border border-gray-300 bg-white text-gray-900 font-medium placeholder-gray-400 focus:outline-none focus:border-[#168A47] focus:ring-1 focus:ring-[#168A47] text-sm sm:text-base transition"
+          }
         />
       </div>
 
