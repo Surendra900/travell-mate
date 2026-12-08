@@ -8,15 +8,15 @@ export const ticketTypes = {
 
 export const cabinOptions = {
   Train: [
-    'General / Unreserved',
-    'Second Sitting (2S)',
     'Sleeper (SL)',
-    'AC Chair Car (CC)',
-    'Executive Chair Car (EC)',
     'AC 3 Tier (3A)',
     'AC 3 Economy (3E)',
     'AC 2 Tier (2A)',
     'First Class AC (1A)',
+    'AC Chair Car (CC)',
+    'Executive Chair Car (EC)',
+    'Second Sitting (2S)',
+    'General / Unreserved',
     'Vistadome / Tourist Coach'
   ],
   Flight: [
@@ -26,18 +26,25 @@ export const cabinOptions = {
     'First Class where available'
   ],
   Bus: [
-    'Ordinary / Local',
+    'AC Sleeper',
+    'Volvo / Multi-axle',
+    'AC Seater',
+    'Non-AC Sleeper',
+    'Non-AC Seater',
     'Express',
     'Super Fast',
     'Deluxe',
+    'Ordinary / Local',
     'Semi Sleeper',
     'Seater',
-    'AC Seater',
-    'Non-AC Seater',
     'Sleeper',
-    'AC Sleeper',
-    'Volvo / Multi-axle',
     'Scania / Premium Coach'
+  ],
+  Multimodal: [
+    'AC 3 Tier (3A) + Economy',
+    'Sleeper (SL) + Economy',
+    'AC 2 Tier (2A) + Economy',
+    'Chair Car (CC) + Economy'
   ]
 }
 
@@ -60,6 +67,14 @@ export function getRouteInputLabels(mode = 'Train') {
       to: 'To',
       fromPlaceholder: 'Enter city or bus hub, e.g. Hyderabad, MGBS, ISBT',
       toPlaceholder: 'Enter destination city or bus hub'
+    }
+  }
+  if (mode === 'Multimodal') {
+    return {
+      from: 'From city, station, or airport',
+      to: 'To city, station, or airport',
+      fromPlaceholder: 'Enter origin city/station/airport, e.g. Delhi, NDLS, DEL',
+      toPlaceholder: 'Enter destination, e.g. Kanyakumari, HYD, BLR'
     }
   }
   return {
@@ -303,6 +318,9 @@ export const routeCombos = [
   { label: 'Flight + Bus', sequence: ['Flight', 'Bus'], speed: 84, cost: 58, reliability: 73, emergencyFit: 82, note: 'Fly to the nearest airport, then bus for last-mile travel.' },
   { label: 'Bus + Train', sequence: ['Bus', 'Train'], speed: 61, cost: 85, reliability: 72, emergencyFit: 70, note: 'Bus to a rail hub, then take a longer train.' },
   { label: 'Train + Bus', sequence: ['Train', 'Bus'], speed: 63, cost: 86, reliability: 75, emergencyFit: 72, note: 'Train to the nearest junction, then bus for last-mile travel.' },
+  { label: 'Bus + Flight', sequence: ['Bus', 'Flight'], speed: 78, cost: 64, reliability: 73, emergencyFit: 80, note: 'Travel by bus to the nearest airport city, then fly.' },
+  { label: 'Flight + Flight', sequence: ['Flight', 'Flight'], speed: 92, cost: 42, reliability: 78, emergencyFit: 85, note: '1-stop connecting flight itinerary across hub airports.' },
+  { label: 'Bus + Bus', sequence: ['Bus', 'Bus'], speed: 44, cost: 88, reliability: 66, emergencyFit: 60, note: 'Multi-leg regional state RTC bus transfer via major hub.' },
   { label: 'Train + Train connector', sequence: ['Train', 'Train'], speed: 58, cost: 90, reliability: 78, emergencyFit: 74, note: 'Use one long-distance train to a hub, then a short train connector for the last mile.' }
 ]
 

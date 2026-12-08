@@ -36,7 +36,7 @@ export default function CookiePolicy({ toast }) {
           Cookie & Local Storage Policy
         </h1>
         <p className="mt-3 text-sm text-slate-700 leading-relaxed max-w-3xl">
-          TravelMate Technologies operates TravelMate with a zero-tracking architecture. This document explains how client-side storage technologies are used.
+          TravelMate AI operates this prototype with a zero-tracking architecture. This document explains how client-side storage technologies are used.
         </p>
       </div>
 
@@ -143,10 +143,10 @@ export default function CookiePolicy({ toast }) {
         <section className="border-t border-slate-200 pt-6">
           <h2 className="text-lg font-bold text-slate-950">4. Business Contact Details</h2>
           <p className="mt-2 text-xs">
-            Legal Entity: TravelMate Technologies<br />
-            Business Address: Hyderabad, Telangana, India<br />
-            Privacy & Storage Contact: privacy@travelmate.in<br />
-            Governing Jurisdiction: Hyderabad, Telangana, India
+            Project: TravelMate AI (Pre-Launch Prototype)<br />
+            Maintainer: Gedala Naga Sai Surendra (India)<br />
+            Privacy & Storage Contact: surendragedala6@gmail.com (or in-app Contact Form)<br />
+            Governing Jurisdiction: India
           </p>
         </section>
       </div>

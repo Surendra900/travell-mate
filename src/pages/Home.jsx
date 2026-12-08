@@ -106,9 +106,7 @@ export default function Home({ toast }) {
   }
 
   function setDateOffset(days) {
-    const d = new Date()
-    d.setDate(d.getDate() + days)
-    setDate(d.toISOString().split('T')[0])
+    setDate(localDateIso(new Date(), days))
   }
 
   function handleSearch(e) {
@@ -117,7 +115,7 @@ export default function Home({ toast }) {
       toast?.('Please select both departure and destination stations.')
       return
     }
-    const targetMode = transportMode === 'Multimodal' ? 'Train' : transportMode
+    const targetMode = transportMode || 'Train'
     const params = new URLSearchParams({
       from: from.trim(),
       to: to.trim(),

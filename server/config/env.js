@@ -1,34 +1,40 @@
 /**
  * TravelMate Server Environment Configuration & Runtime Validator
- * Strictly isolates secrets to serverless execution contexts
+ * Delegates to centralized Zod-validated `envConfig.js`.
  */
+import { getServerConfig as getUnifiedConfig } from './envConfig.js'
 
-export function getServerConfig() {
+export function getServerConfig(opts = {}) {
+  const cfg = getUnifiedConfig(opts)
   return {
     databaseUrl: process.env.DATABASE_URL || '',
     directUrl: process.env.DIRECT_URL || '',
-    sambanovaKey: process.env.SAMBANOVA_API_KEY || '',
-    geminiKey: process.env.GEMINI_API_KEY || '',
-    rapidApiKey: process.env.RAPIDAPI_KEY || '',
-    rapidApiHost: process.env.RAPIDAPI_HOST || 'irctc1.p.rapidapi.com',
-    openRouteServiceKey: process.env.OPENROUTESERVICE_KEY || '',
-    nodeEnv: process.env.NODE_ENV || 'development'
+    sambanovaKey: cfg.pools.sambanova[0]?.value || '',
+    geminiKey: cfg.pools.gemini[0]?.value || '',
+    rapidApiKey: cfg.pools.irctcPnrStatus[0]?.value || '',
+    rapidApiHost: cfg.endpoints.pnrHost,
+    openRouteServiceKey: '',
+    nodeEnv: cfg.nodeEnv,
+    unified: cfg
   }
 }
 
 export function validateServerEnv() {
-  const cfg = getServerConfig()
-  const issues = []
-  if (!cfg.sambanovaKey && !cfg.geminiKey) {
-    issues.push('Neither SAMBANOVA_API_KEY nor GEMINI_API_KEY is configured. Grounded AI endpoints will fall back to computed fact templates.')
+  const cfg = getUnifiedConfig()
+  const issues = [...cfg.diagnostics.validationErrors, ...cfg.diagnostics.securityWarnings]
+  const hasLlm = cfg.pools.gemini.length > 0 || cfg.pools.sambanova.length > 0
+  const hasLiveRail = cfg.pools.railcore.length > 0 || cfg.pools.irctcPnrStatus.length > 0 || cfg.pools.railradar.length > 0
+
+  if (!hasLlm) {
+    issues.push('Neither GEMINI_API_KEY nor SAMBANOVA_API_KEY is configured.')
   }
-  if (!cfg.rapidApiKey) {
-    issues.push('RAPIDAPI_KEY is unconfigured. Real-time train seat checks will default to TIMETABLE graph and official deep-links.')
+  if (!hasLiveRail) {
+    issues.push('No live rail provider key is configured.')
   }
   return {
-    valid: true,
+    valid: cfg.diagnostics.validationErrors.length === 0,
     warnings: issues,
-    hasLlm: Boolean(cfg.sambanovaKey || cfg.geminiKey),
-    hasLiveRail: Boolean(cfg.rapidApiKey)
+    hasLlm,
+    hasLiveRail
   }
 }

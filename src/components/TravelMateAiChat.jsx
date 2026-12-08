@@ -313,7 +313,17 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
                     {isUser ? (
                       <p className="leading-relaxed whitespace-pre-wrap">{m.content}</p>
                     ) : (
-                      renderFormattedContent(m.content)
+                      <>
+                        {renderFormattedContent(m.content)}
+                        {(m.provider || m.errorClass || m.fetchedAt) && (
+                          <div className="mt-2 pt-1.5 border-t border-gray-100 flex flex-wrap items-center gap-1.5 text-[10px] text-gray-500">
+                            {m.provider && <span className="font-semibold text-gray-700">{m.provider}</span>}
+                            {m.source && <span className="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 font-mono">{m.source}</span>}
+                            {m.errorClass && <span className="px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 font-mono">{m.errorClass}</span>}
+                            {m.fetchedAt && <span>· {new Date(m.fetchedAt).toLocaleTimeString('en-IN', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' })} IST</span>}
+                          </div>
+                        )}
+                      </>
                     )}
                   </div>
                 </div>

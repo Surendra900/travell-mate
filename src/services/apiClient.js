@@ -1,49 +1,70 @@
-let tokenProvider = null
+/**
+ * Browser API Client with Mode-Aware Timeouts & Typed Provenance/Error Propagation (U2, U3)
+ * Raises timeouts to 32s for cold Skyscanner flight & Gemini/SambaNova AI requests.
+ */
 
-export function configureApiTokenProvider(provider) {
-  tokenProvider = typeof provider === 'function' ? provider : null
+function resolveDefaultTimeout(url = '') {
+  const s = String(url || '')
+  if (s.includes('/api/flights') || s.includes('/api/assistant')) return 32_000
+  if (s.includes('/api/trains') || s.includes('/api/recovery') || s.includes('/api/buses')) return 22_000
+  return 20_000
 }
 
 export async function requestApiJson(url, options = {}) {
+  const { timeoutMs = resolveDefaultTimeout(url), signal, headers = {}, ...fetchOptions } = options
   const controller = new AbortController()
-  const timeoutMs = Number(options.timeoutMs || 15_000)
-  const timeout = window.setTimeout(() => controller.abort(), timeoutMs)
+  let timedOut = false
+  const timeout = setTimeout(() => {
+    timedOut = true
+    controller.abort()
+  }, timeoutMs)
+
+  const onAbort = () => controller.abort()
+  if (signal) {
+    if (signal.aborted) controller.abort()
+    else signal.addEventListener('abort', onAbort, { once: true })
+  }
 
   try {
-    let token = ''
-    if (tokenProvider) {
-      try { token = await tokenProvider() || '' } catch { token = '' }
-    }
-
     const response = await fetch(url, {
-      ...options,
-      cache: 'no-store',
-      credentials: 'same-origin',
+      ...fetchOptions,
       signal: controller.signal,
-      headers: {
-        Accept: 'application/json',
-        ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        ...(options.headers || {})
-      }
+      headers: { Accept: 'application/json', ...headers }
     })
-
-    const data = await response.json().catch(() => ({
-      ok: false,
-      mode: 'error',
-      message: `The server returned HTTP ${response.status} without a JSON response.`
-    }))
-
-    return {
-      ...data,
-      httpStatus: response.status,
-      ok: response.ok && data.ok !== false
+    const text = await response.text()
+    let data = null
+    try {
+      data = text ? JSON.parse(text) : {}
+    } catch {
+      const parseErr = new Error(
+        response.ok
+          ? 'The server returned an invalid JSON response.'
+          : `Provider gateway error (HTTP ${response.status}).`
+      )
+      parseErr.status = response.status
+      parseErr.errorClass = 'MALFORMED_RESPONSE'
+      throw parseErr
     }
+
+    if (!response.ok || data?.ok === false) {
+      const err = new Error(data?.message || data?.error || `Request failed (HTTP ${response.status}).`)
+      err.status = response.status
+      err.errorClass = data?.errorClass || (response.status === 429 ? 'RATE_LIMITED' : (response.status >= 500 ? 'UPSTREAM_5XX' : 'API_ERROR'))
+      err.data = data
+      throw err
+    }
+
+    return data
   } catch (error) {
-    const message = error?.name === 'AbortError'
-      ? 'The request timed out. Try again.'
-      : error?.message || 'The request failed.'
-    return { ok: false, mode: 'network-error', message, results: [], result: null }
+    if (timedOut) {
+      const tErr = new Error(`Upstream provider did not respond within ${Math.round(timeoutMs / 1000)}s. Please try again.`)
+      tErr.status = 504
+      tErr.errorClass = 'TIMEOUT'
+      throw tErr
+    }
+    throw error
   } finally {
-    window.clearTimeout(timeout)
+    clearTimeout(timeout)
+    if (signal) signal.removeEventListener('abort', onAbort)
   }
 }

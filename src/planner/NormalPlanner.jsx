@@ -7,6 +7,7 @@ import {
   CheckCircle2,
   Clock,
   Compass,
+  Layers,
   MapPin,
   Plane,
   ShieldAlert,
@@ -63,13 +64,13 @@ export default function NormalPlanner({
   const routeLabels = getRouteInputLabels(plan.transportMode)
 
   function handleTransportChange(value) {
-    const nextClass = getCabinOptions(value)[0]
+    const nextClass = getCabinOptions(value === 'Multimodal' ? 'Train' : value)[0]
     const patch = {
       transportMode: value,
       classType: nextClass,
       ticketType: 'Normal',
       quota: 'Normal',
-      routeCombo: `${value} only`,
+      routeCombo: value === 'Multimodal' ? 'All Multi-Modal Combinations' : `${value} only`,
       selectedService: null,
       selectedServiceName: '',
       selectedServiceCode: ''
@@ -87,7 +88,8 @@ export default function NormalPlanner({
     update(patch)
   }
 
-  const icons = { Train: TrainFront, Bus: BusFront, Flight: Plane }
+  const icons = { Train: TrainFront, Bus: BusFront, Flight: Plane, Multimodal: Layers }
+  const plannerModeTabs = [...transportModes, 'Multimodal']
   const ModeIcon = icons[plan.transportMode] || TrainFront
 
   return (
@@ -116,9 +118,10 @@ export default function NormalPlanner({
 
           {/* Transport Mode Tabs */}
           <div className="flex flex-wrap items-center gap-2 my-4" role="tablist" aria-label="Transport method">
-            {transportModes.map((item) => {
+            {plannerModeTabs.map((item) => {
               const Icon = icons[item] || TrainFront
               const active = plan.transportMode === item
+              const label = item === 'Multimodal' ? 'All Modes (Multi-Modal)' : item
               return (
                 <button
                   key={item}
@@ -133,7 +136,7 @@ export default function NormalPlanner({
                   }`}
                 >
                   <Icon size={14} />
-                  <span>{item}</span>
+                  <span>{label}</span>
                 </button>
               )
             })}
@@ -286,8 +289,8 @@ export default function NormalPlanner({
             )}
           </div>
 
-          {/* Urgent Tonight Preset */}
-          <div className="mt-3.5 flex items-center">
+          {/* Urgent / Emergency Presets */}
+          <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
             <label className="flex items-center gap-2 px-3 py-2 rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 cursor-pointer transition select-none text-xs font-medium text-gray-800">
               <input
                 type="checkbox"
@@ -305,6 +308,23 @@ export default function NormalPlanner({
               <Clock size={14} className="text-amber-600" />
               <span>Need to travel tonight? (12h)</span>
             </label>
+
+            <label className="flex items-center gap-2 px-3 py-2 rounded-md border border-sky-200 bg-sky-50/70 hover:bg-sky-50 cursor-pointer transition select-none text-xs font-medium text-sky-950">
+              <input
+                type="checkbox"
+                data-testid="planner-urgent-emergency-checkbox"
+                checked={plan.urgency === 'Emergency'}
+                onChange={(e) => {
+                  const checked = e.target.checked
+                  update({
+                    urgency: checked ? 'Emergency' : 'Normal'
+                  })
+                }}
+                className="w-3.5 h-3.5 accent-sky-700 rounded"
+              />
+              <Zap size={14} className="text-sky-700" />
+              <span>Urgent / Emergency (Prioritize Confirmed Flights)</span>
+            </label>
           </div>
 
           {/* Primary Search Button */}
@@ -316,7 +336,7 @@ export default function NormalPlanner({
               className="w-full h-11 rounded-md bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer"
             >
               <Ticket size={16} />
-              <span>{plan.transportMode === 'Flight' ? 'Search Available Flight Options' : plan.transportMode === 'Bus' ? 'Search Available Bus Options' : 'Search Available Train Options'}</span>
+              <span>{plan.transportMode === 'Multimodal' ? 'Search Multi-Modal Combinations' : plan.transportMode === 'Flight' ? 'Search Available Flight Options' : plan.transportMode === 'Bus' ? 'Search Available Bus Options' : 'Search Available Train Options'}</span>
               <ArrowRight size={16} />
             </button>
             <p className="mt-2 text-[11px] text-center text-gray-500">

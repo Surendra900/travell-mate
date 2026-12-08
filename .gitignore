@@ -39,6 +39,7 @@ scripts/validate-*
 # Raw & Temporary Data Outputs
 data/raw/
 data/out/
+data/gtfs/
 tools/railpull/data/
 outputs/
 .vercel

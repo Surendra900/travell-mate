@@ -35,8 +35,10 @@ function clientIp(req) {
 }
 
 export async function enforceDistributedRateLimit(key, limit, windowMs) {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
+  const { getServerConfig } = await import('../server/config/envConfig.js')
+  const { endpoints } = getServerConfig()
+  const url = endpoints.upstashUrl
+  const token = endpoints.upstashToken
   if (!url || !token) return null
 
   try {
@@ -91,7 +93,8 @@ export function publicProviderError(
 }
 
 export async function enforceRateLimit(req, res, limit, windowMs) {
-  const isProduction = Boolean(process.env.VERCEL_REGION) && (process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL))
+  const { getServerConfig } = await import('../server/config/envConfig.js')
+  const isProduction = getServerConfig().isVercelProd
   const now = Date.now()
   const pathname = String(req?.url || req?.query?.path || 'api').split('?')[0]
   const key = `${clientIp(req)}:${pathname}`

@@ -199,6 +199,25 @@ export function assembleTwoLegRoutes(leg1Results = [], leg2Results = [], hubCity
         bookingLink:       r2.bookingLink ?? '',
       })
 
+      // Reject explicitly dated negative chronology (e.g. Dec 7 arrival -> Dec 6 departure must NOT wrap modulo 1440)
+      const parseIsoMoment = (tsOrDate, fallbackDate, fallbackHHMM) => {
+        if (typeof tsOrDate === 'string' && /^\d{4}-\d{2}-\d{2}T/.test(tsOrDate)) {
+          return new Date(tsOrDate)
+        }
+        if (typeof fallbackDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(fallbackDate)) {
+          const hm = typeof fallbackHHMM === 'string' && /^\d{1,2}:\d{2}$/.test(fallbackHHMM.trim())
+            ? fallbackHHMM.trim().padStart(5, '0')
+            : '00:00'
+          return new Date(`${fallbackDate}T${hm}:00+05:30`)
+        }
+        return null
+      }
+      const d1 = parseIsoMoment(r1.arrive || r1.arrival, r1.arrivalDateIST || r1.arrivalDate, leg1.arrive)
+      const d2 = parseIsoMoment(r2.depart || r2.departure, r2.departureDateIST || r2.departureDate, leg2.depart)
+      if (d1 && d2 && Number.isFinite(d1.getTime()) && Number.isFinite(d2.getTime()) && d2.getTime() < d1.getTime()) {
+        continue
+      }
+
       const transfer = buildTransferInfo(leg1, leg2, hubCity)
       const transferMin = transfer.durationMin ?? getMCT(leg1.mode, leg2.mode)
       const totalDurationMin = (leg1.durationMin || 0) + transferMin + (leg2.durationMin || 0)

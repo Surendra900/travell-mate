@@ -100,7 +100,8 @@ function dateConfidenceScore(plan = {}) {
   if (diffDays < 0) return 20
   if (diffDays === 0) return 72
   if (diffDays <= 30) return 100
-  if (diffDays <= 90) return 88
+  if (diffDays <= 60) return 88
+  if (diffDays <= 90) return 55
   return 70
 }
 
@@ -118,7 +119,7 @@ export function calculateRouteComboScore(combo, plan = {}) {
   let score = (combo.speed * 0.24) + (combo.cost * 0.2) + (serviceReliability * 0.23) + (combo.emergencyFit * 0.18) + (budgetScore * 0.15) + knownHubBonus
   if (urgency.includes('emergency') || urgency.includes('tatkal') || urgency.includes('urgent')) score += (combo.emergencyFit - 70) / 3
   if (Number(plan.budget || 0) <= 1800 && combo.cost >= 82) score += 4
-  if (String(combo.label).includes('+')) score += 2
+  if (!String(combo.label).includes('+')) score += 2
   return clamp(score, 35, 100)
 }
 

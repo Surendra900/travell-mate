@@ -23,6 +23,7 @@ export default function StationAutocomplete({
   const [highlightedIndex, setHighlightedIndex] = useState(-1)
   const wrapperRef = useRef(null)
   const inputRef = useRef(null)
+  const suppressNextFocusRef = useRef(false)
 
   const isFlight = mode === 'Flight'
 
@@ -58,7 +59,12 @@ export default function StationAutocomplete({
 
   function handleSelect(item) {
     const code = item.code || item.iataCode
-    const formatted = `${item.city} (${code})`
+    const rawCity = String(item.city || '').trim()
+    const displayPlace = (rawCity && !/^india$/i.test(rawCity) && !/^unverified/i.test(rawCity))
+      ? rawCity
+      : (item.name || code)
+    const formatted = `${displayPlace} (${code})`
+    suppressNextFocusRef.current = true
     setQuery(formatted)
     onChange?.(formatted)
     setIsOpen(false)
@@ -114,7 +120,13 @@ export default function StationAutocomplete({
           aria-activedescendant={isOpen && highlightedIndex >= 0 ? `${id}-item-${highlightedIndex}` : undefined}
           value={query}
           onChange={handleInputChange}
-          onFocus={() => setIsOpen(true)}
+          onFocus={() => {
+            if (suppressNextFocusRef.current) {
+              suppressNextFocusRef.current = false
+              return
+            }
+            setIsOpen(true)
+          }}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           required={required}

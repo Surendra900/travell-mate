@@ -1,6 +1,7 @@
 [
   {
     "id": "term_delhi_isbt_kg",
+    "masterId": "IN-BUS-term_delhi_isbt_kg",
     "name": "Maharana Pratap ISBT Kashmere Gate",
     "city": "Delhi",
     "type": "ISBT",
@@ -8,10 +9,13 @@
     "longitude": 77.2285,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_delhi_isbt_skk",
+    "masterId": "IN-BUS-term_delhi_isbt_skk",
     "name": "Sarai Kale Khan ISBT (Near Nizamuddin)",
     "city": "Delhi",
     "type": "ISBT",
@@ -19,10 +23,13 @@
     "longitude": 77.2558,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_delhi_isbt_av",
+    "masterId": "IN-BUS-term_delhi_isbt_av",
     "name": "Anand Vihar ISBT",
     "city": "Delhi",
     "type": "ISBT",
@@ -30,10 +37,13 @@
     "longitude": 77.315,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_kanpur_jhakarkati",
+    "masterId": "IN-BUS-term_kanpur_jhakarkati",
     "name": "Jhakarkati Central Bus Station",
     "city": "Kanpur",
     "type": "State Roadways",
@@ -41,10 +51,13 @@
     "longitude": 80.3319,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_patna_bairiya",
+    "masterId": "IN-BUS-term_patna_bairiya",
     "name": "Patiliputra ISBT Bairiya",
     "city": "Patna",
     "type": "ISBT",
@@ -52,10 +65,13 @@
     "longitude": 85.1824,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_kolkata_esplanade",
+    "masterId": "IN-BUS-term_kolkata_esplanade",
     "name": "Esplanade Bus Terminus",
     "city": "Kolkata",
     "type": "State Roadways",
@@ -63,10 +79,13 @@
     "longitude": 88.3518,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_jaipur_sindhicamp",
+    "masterId": "IN-BUS-term_jaipur_sindhicamp",
     "name": "Sindhi Camp Central Bus Stand",
     "city": "Jaipur",
     "type": "RSRTC Terminal",
@@ -74,10 +93,13 @@
     "longitude": 75.8016,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_ahmedabad_geetamandir",
+    "masterId": "IN-BUS-term_ahmedabad_geetamandir",
     "name": "Geeta Mandir Central Bus Terminus",
     "city": "Ahmedabad",
     "type": "GSRTC Terminal",
@@ -85,10 +107,13 @@
     "longitude": 72.5898,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_bhopal_isbt",
+    "masterId": "IN-BUS-term_bhopal_isbt",
     "name": "Kushabhau Thakre ISBT",
     "city": "Bhopal",
     "type": "ISBT",
@@ -96,10 +121,13 @@
     "longitude": 77.445,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_nagpur_ganeshpeth",
+    "masterId": "IN-BUS-term_nagpur_ganeshpeth",
     "name": "Ganeshpeth Central Bus Station",
     "city": "Nagpur",
     "type": "MSRTC Terminal",
@@ -107,10 +135,13 @@
     "longitude": 79.0965,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_prayagraj_civillines",
+    "masterId": "IN-BUS-term_prayagraj_civillines",
     "name": "Civil Lines Bus Stand",
     "city": "Prayagraj",
     "type": "UPSRTC Terminal",
@@ -118,10 +149,13 @@
     "longitude": 81.834,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_varanasi_cantt",
+    "masterId": "IN-BUS-term_varanasi_cantt",
     "name": "Varanasi Cantt Roadways Bus Stand",
     "city": "Varanasi",
     "type": "UPSRTC Terminal",
@@ -129,10 +163,13 @@
     "longitude": 82.984,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_gorakhpur_kachahari",
+    "masterId": "IN-BUS-term_gorakhpur_kachahari",
     "name": "Gorakhpur Railway Bus Stand",
     "city": "Gorakhpur",
     "type": "UPSRTC Terminal",
@@ -140,10 +177,13 @@
     "longitude": 83.3835,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_vijayawada_pnbs",
+    "masterId": "IN-BUS-term_vijayawada_pnbs",
     "name": "Pandit Nehru Bus Station (PNBS)",
     "city": "Vijayawada",
     "type": "APSRTC Terminal",
@@ -151,10 +191,13 @@
     "longitude": 80.6186,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_visakhapatnam_rtc",
+    "masterId": "IN-BUS-term_visakhapatnam_rtc",
     "name": "Dwaraka Bus Station (RTC Complex)",
     "city": "Visakhapatnam",
     "type": "APSRTC Terminal",
@@ -162,10 +205,13 @@
     "longitude": 83.3082,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_hyderabad_mgbs",
+    "masterId": "IN-BUS-term_hyderabad_mgbs",
     "name": "Mahatma Gandhi Bus Station (MGBS)",
     "city": "Hyderabad",
     "type": "TSRTC Terminal",
@@ -173,10 +219,13 @@
     "longitude": 78.4812,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "Telangana",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_hyderabad_jbs",
+    "masterId": "IN-BUS-term_hyderabad_jbs",
     "name": "Jubilee Bus Station (JBS Secunderabad)",
     "city": "Hyderabad",
     "type": "TSRTC Terminal",
@@ -184,10 +233,13 @@
     "longitude": 78.5028,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "Telangana",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_bengaluru_majestic",
+    "masterId": "IN-BUS-term_bengaluru_majestic",
     "name": "Kempegowda Bus Station (Majestic)",
     "city": "Bengaluru",
     "type": "KSRTC / BMTC Terminal",
@@ -195,10 +247,13 @@
     "longitude": 77.5714,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_chennai_cmbt",
+    "masterId": "IN-BUS-term_chennai_cmbt",
     "name": "Chennai Mofussil Bus Terminus (CMBT)",
     "city": "Chennai",
     "type": "SETC / MTC Terminal",
@@ -206,10 +261,13 @@
     "longitude": 80.2059,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_pune_swargate",
+    "masterId": "IN-BUS-term_pune_swargate",
     "name": "Swargate Bus Station",
     "city": "Pune",
     "type": "MSRTC Terminal",
@@ -217,10 +275,13 @@
     "longitude": 73.8586,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_pune_shivajinagar",
+    "masterId": "IN-BUS-term_pune_shivajinagar",
     "name": "Shivajinagar Bus Station",
     "city": "Pune",
     "type": "MSRTC Terminal",
@@ -228,10 +289,13 @@
     "longitude": 73.8523,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
   },
   {
     "id": "term_mumbai_central_bus",
+    "masterId": "IN-BUS-term_mumbai_central_bus",
     "name": "Mumbai Central MSRTC Stand",
     "city": "Mumbai",
     "type": "MSRTC Terminal",
@@ -239,6 +303,204 @@
     "longitude": 72.8188,
     "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
     "license": "Open Database License (ODbL) 1.0",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "state": "India",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_hyderabad_miyapur",
+    "masterId": "IN-BUS-term_hyderabad_miyapur",
+    "name": "Miyapur Intercity Bus Terminal",
+    "city": "Hyderabad",
+    "state": "Telangana",
+    "type": "ISBT",
+    "latitude": 17.4967,
+    "longitude": 78.3568,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_bengaluru_shantinagar",
+    "masterId": "IN-BUS-term_bengaluru_shantinagar",
+    "name": "Shantinagar TTMC Bus Terminal",
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "type": "ISBT",
+    "latitude": 12.9554,
+    "longitude": 77.5936,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_bengaluru_mysore_rd",
+    "masterId": "IN-BUS-term_bengaluru_mysore_rd",
+    "name": "Mysuru Road Satellite Bus Stand (MCTC)",
+    "city": "Bengaluru",
+    "state": "Karnataka",
+    "type": "ISBT",
+    "latitude": 12.9522,
+    "longitude": 77.5432,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_chennai_kilambakkam",
+    "masterId": "IN-BUS-term_chennai_kilambakkam",
+    "name": "Kalaignar Centenary Bus Terminus (Kilambakkam)",
+    "city": "Chennai",
+    "state": "Tamil Nadu",
+    "type": "ISBT",
+    "latitude": 12.8705,
+    "longitude": 80.0706,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_pune_wakad",
+    "masterId": "IN-BUS-term_pune_wakad",
+    "name": "Wakad / Hinjewadi Highway Boarding Hub",
+    "city": "Pune",
+    "state": "Maharashtra",
+    "type": "Hub",
+    "latitude": 18.5987,
+    "longitude": 73.7617,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_ahmedabad_geeta_mandir",
+    "masterId": "IN-BUS-term_ahmedabad_geeta_mandir",
+    "name": "Geeta Mandir GSRTC Central Bus Stand",
+    "city": "Ahmedabad",
+    "state": "Gujarat",
+    "type": "ISBT",
+    "latitude": 23.0124,
+    "longitude": 72.5925,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_jaipur_sindhi_camp",
+    "masterId": "IN-BUS-term_jaipur_sindhi_camp",
+    "name": "Sindhi Camp RSRTC Bus Stand",
+    "city": "Jaipur",
+    "state": "Rajasthan",
+    "type": "ISBT",
+    "latitude": 26.9225,
+    "longitude": 75.7988,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_lucknow_alambagh",
+    "masterId": "IN-BUS-term_lucknow_alambagh",
+    "name": "Alambagh UPSRTC Bus Terminal",
+    "city": "Lucknow",
+    "state": "Uttar Pradesh",
+    "type": "ISBT",
+    "latitude": 26.8141,
+    "longitude": 80.9025,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_patna_patliputra",
+    "masterId": "IN-BUS-term_patna_patliputra",
+    "name": "Patliputra Inter-State Bus Terminal (ISBT)",
+    "city": "Patna",
+    "state": "Bihar",
+    "type": "ISBT",
+    "latitude": 25.5655,
+    "longitude": 85.1886,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_guwahati_isbt",
+    "masterId": "IN-BUS-term_guwahati_isbt",
+    "name": "Rupnath Brahma ISBT Betkuchi",
+    "city": "Guwahati",
+    "state": "Assam",
+    "type": "ISBT",
+    "latitude": 26.1225,
+    "longitude": 91.7376,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_vskp_dwarka",
+    "masterId": "IN-BUS-term_vskp_dwarka",
+    "name": "Dwarka Bus Station Complex (APSRTC)",
+    "city": "Visakhapatnam",
+    "state": "Andhra Pradesh",
+    "type": "ISBT",
+    "latitude": 17.7285,
+    "longitude": 83.3069,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_prayagraj_civil_lines",
+    "masterId": "IN-BUS-term_prayagraj_civil_lines",
+    "name": "Civil Lines UPSRTC Bus Stand",
+    "city": "Prayagraj",
+    "state": "Uttar Pradesh",
+    "type": "ISBT",
+    "latitude": 25.4488,
+    "longitude": 81.8336,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_bhopal_nadra",
+    "masterId": "IN-BUS-term_bhopal_nadra",
+    "name": "ISBT Habibganj / Bhopal Bus Terminal",
+    "city": "Bhopal",
+    "state": "Madhya Pradesh",
+    "type": "ISBT",
+    "latitude": 23.229,
+    "longitude": 77.441,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
+  },
+  {
+    "id": "term_bza_pnbs",
+    "masterId": "IN-BUS-term_bza_pnbs",
+    "name": "Pandit Nehru Bus Station (PNBS)",
+    "city": "Vijayawada",
+    "state": "Andhra Pradesh",
+    "type": "ISBT",
+    "latitude": 16.5117,
+    "longitude": 80.6194,
+    "source": "OpenStreetMap (OSM) / State Road Transport Corporations",
+    "license": "Open Database License (ODbL) 1.0",
+    "provenance": "TIMETABLE",
+    "verifiedAt": "2026-12-02"
   }
 ]

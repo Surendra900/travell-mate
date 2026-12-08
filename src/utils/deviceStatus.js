@@ -80,13 +80,17 @@ export function useDeviceStatus() {
 
   const isSlowNetwork = useMemo(() => {
     if (!status.online) return false
+    const measuredLowDownlink =
+      typeof status.downlink === 'number' &&
+      status.downlink > 0 &&
+      status.downlink < 0.35 &&
+      status.effectiveType !== '4g'
     return (
       status.effectiveType === '2g' ||
       status.effectiveType === 'slow-2g' ||
-      (status.downlink !== null && status.downlink < 0.35) ||
-      status.saveData === true
+      measuredLowDownlink
     )
-  }, [status.online, status.effectiveType, status.downlink, status.saveData])
+  }, [status.online, status.effectiveType, status.downlink])
 
   const recommendedMode = useMemo(() => {
     if (!status.online) return 'low-network'
@@ -111,13 +115,21 @@ export function useDeviceStatus() {
         dotColor: 'bg-amber-400'
       }
     }
+    if (status.saveData) {
+      return {
+        tier: 'good',
+        label: 'Online · Data Saver Active',
+        badgeColor: 'border-sky-500/40 bg-sky-500/20 text-sky-200',
+        dotColor: 'bg-sky-400'
+      }
+    }
     return {
       tier: 'good',
       label: 'High-Speed Broadband / 4G',
       badgeColor: 'border-emerald-500/40 bg-emerald-500/20 text-emerald-200',
       dotColor: 'bg-emerald-400'
     }
-  }, [status.online, isSlowNetwork, status.effectiveType])
+  }, [status.online, isSlowNetwork, status.effectiveType, status.saveData])
 
   return {
     ...status,

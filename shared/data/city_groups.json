@@ -1,0 +1,683 @@
+[
+  {
+    "city": "Delhi",
+    "aliases": [
+      "New Delhi",
+      "NCR",
+      "Dilli"
+    ],
+    "state": "Delhi",
+    "primaryRail": "NDLS",
+    "railCodes": [
+      "NDLS",
+      "DLI",
+      "NZM",
+      "ANVT"
+    ],
+    "secondaryRailCodes": [
+      "DEE",
+      "DSJ",
+      "DKZ",
+      "SZM",
+      "ANVR"
+    ],
+    "airports": [
+      "DEL"
+    ],
+    "busTerminals": [
+      "term_delhi_isbt_kg",
+      "term_delhi_anand_vihar",
+      "term_delhi_sarai_kale_khan"
+    ]
+  },
+  {
+    "city": "Mumbai",
+    "aliases": [
+      "Bombay"
+    ],
+    "state": "Maharashtra",
+    "primaryRail": "CSMT",
+    "railCodes": [
+      "CSMT",
+      "MMCT",
+      "BCT",
+      "CSTM",
+      "LTT",
+      "BDTS"
+    ],
+    "secondaryRailCodes": [
+      "DR",
+      "TNA",
+      "KYN",
+      "PNVL",
+      "BVI"
+    ],
+    "airports": [
+      "BOM"
+    ],
+    "busTerminals": [
+      "term_mumbai_borivali",
+      "term_mumbai_dadar",
+      "term_mumbai_kurla_ne"
+    ]
+  },
+  {
+    "city": "Chennai",
+    "aliases": [
+      "Madras"
+    ],
+    "state": "Tamil Nadu",
+    "primaryRail": "MAS",
+    "railCodes": [
+      "MAS",
+      "MS",
+      "TBM"
+    ],
+    "secondaryRailCodes": [
+      "PER",
+      "CGL",
+      "MSB"
+    ],
+    "airports": [
+      "MAA"
+    ],
+    "busTerminals": [
+      "term_chennai_cmbt",
+      "term_chennai_kilambakkam"
+    ]
+  },
+  {
+    "city": "Kolkata",
+    "aliases": [
+      "Calcutta"
+    ],
+    "state": "West Bengal",
+    "primaryRail": "HWH",
+    "railCodes": [
+      "HWH",
+      "SDAH",
+      "KOAA",
+      "SHM",
+      "SRC"
+    ],
+    "airports": [
+      "CCU"
+    ],
+    "busTerminals": [
+      "term_kolkata_esplanade",
+      "term_kolkata_karunamoyee"
+    ]
+  },
+  {
+    "city": "Bengaluru",
+    "aliases": [
+      "Bangalore",
+      "BLR"
+    ],
+    "state": "Karnataka",
+    "primaryRail": "SBC",
+    "railCodes": [
+      "SBC",
+      "YPR",
+      "SMVB",
+      "KJM",
+      "BNC"
+    ],
+    "secondaryRailCodes": [
+      "YNK",
+      "BYPL",
+      "BAND"
+    ],
+    "airports": [
+      "BLR"
+    ],
+    "busTerminals": [
+      "term_bengaluru_majestic",
+      "term_bengaluru_shantinagar",
+      "term_bengaluru_mysore_rd"
+    ]
+  },
+  {
+    "city": "Hyderabad",
+    "aliases": [
+      "Secunderabad",
+      "Nampally",
+      "Cyberabad"
+    ],
+    "state": "Telangana",
+    "primaryRail": "SC",
+    "railCodes": [
+      "SC",
+      "HYB",
+      "KCG"
+    ],
+    "secondaryRailCodes": [
+      "LPI",
+      "CHZ",
+      "BMO"
+    ],
+    "airports": [
+      "HYD"
+    ],
+    "busTerminals": [
+      "term_hyderabad_mgbs",
+      "term_hyderabad_jbs",
+      "term_hyderabad_miyapur"
+    ]
+  },
+  {
+    "city": "Pune",
+    "aliases": [
+      "Poona"
+    ],
+    "state": "Maharashtra",
+    "primaryRail": "PUNE",
+    "railCodes": [
+      "PUNE",
+      "SVJR",
+      "KK",
+      "CCH"
+    ],
+    "airports": [
+      "PNQ"
+    ],
+    "busTerminals": [
+      "term_pune_swargate",
+      "term_pune_shivajinagar",
+      "term_pune_wakad"
+    ]
+  },
+  {
+    "city": "Ahmedabad",
+    "aliases": [
+      "Amdavad"
+    ],
+    "state": "Gujarat",
+    "primaryRail": "ADI",
+    "railCodes": [
+      "ADI",
+      "SBIB",
+      "MAN"
+    ],
+    "airports": [
+      "AMD"
+    ],
+    "busTerminals": [
+      "term_ahmedabad_geeta_mandir"
+    ]
+  },
+  {
+    "city": "Prayagraj",
+    "aliases": [
+      "Allahabad"
+    ],
+    "state": "Uttar Pradesh",
+    "primaryRail": "PRYJ",
+    "railCodes": [
+      "PRYJ",
+      "ALD",
+      "PRG",
+      "PYGS",
+      "COI",
+      "NYN"
+    ],
+    "airports": [
+      "IXD"
+    ],
+    "busTerminals": [
+      "term_prayagraj_civil_lines"
+    ]
+  },
+  {
+    "city": "Varanasi",
+    "aliases": [
+      "Benares",
+      "Banaras",
+      "Kashi"
+    ],
+    "state": "Uttar Pradesh",
+    "primaryRail": "BSB",
+    "railCodes": [
+      "BSB",
+      "BSBS",
+      "DDU",
+      "MGS",
+      "BCY"
+    ],
+    "airports": [
+      "VNS"
+    ],
+    "busTerminals": [
+      "term_varanasi_cantt"
+    ]
+  },
+  {
+    "city": "Ayodhya",
+    "aliases": [
+      "Faizabad"
+    ],
+    "state": "Uttar Pradesh",
+    "primaryRail": "AYC",
+    "railCodes": [
+      "AYC",
+      "FD",
+      "AY"
+    ],
+    "airports": [
+      "AYJ"
+    ],
+    "busTerminals": []
+  },
+  {
+    "city": "Bhopal",
+    "aliases": [
+      "Habibganj"
+    ],
+    "state": "Madhya Pradesh",
+    "primaryRail": "BPL",
+    "railCodes": [
+      "BPL",
+      "RKMP",
+      "HBJ",
+      "SHRN"
+    ],
+    "airports": [
+      "BHO"
+    ],
+    "busTerminals": [
+      "term_bhopal_nadra"
+    ]
+  },
+  {
+    "city": "Lucknow",
+    "aliases": [],
+    "state": "Uttar Pradesh",
+    "primaryRail": "LKO",
+    "railCodes": [
+      "LKO",
+      "LJN",
+      "ASH",
+      "GTNR",
+      "BNZ"
+    ],
+    "airports": [
+      "LKO"
+    ],
+    "busTerminals": [
+      "term_lucknow_alambagh",
+      "term_lucknow_kaisarbagh"
+    ]
+  },
+  {
+    "city": "Patna",
+    "aliases": [],
+    "state": "Bihar",
+    "primaryRail": "PNBE",
+    "railCodes": [
+      "PNBE",
+      "RJPB",
+      "PPTA",
+      "DNR",
+      "PNC"
+    ],
+    "airports": [
+      "PAT"
+    ],
+    "busTerminals": [
+      "term_patna_patliputra"
+    ]
+  },
+  {
+    "city": "Jaipur",
+    "aliases": [],
+    "state": "Rajasthan",
+    "primaryRail": "JP",
+    "railCodes": [
+      "JP",
+      "DJP",
+      "GADJ",
+      "GTJT"
+    ],
+    "airports": [
+      "JAI"
+    ],
+    "busTerminals": [
+      "term_jaipur_sindhi_camp"
+    ]
+  },
+  {
+    "city": "Kochi",
+    "aliases": [
+      "Cochin",
+      "Ernakulam"
+    ],
+    "state": "Kerala",
+    "primaryRail": "ERS",
+    "railCodes": [
+      "ERS",
+      "ERN",
+      "AWY"
+    ],
+    "airports": [
+      "COK"
+    ],
+    "busTerminals": [
+      "term_kochi_vytilla"
+    ]
+  },
+  {
+    "city": "Visakhapatnam",
+    "aliases": [
+      "Vizag",
+      "Vishakhapatnam",
+      "Waltair"
+    ],
+    "state": "Andhra Pradesh",
+    "primaryRail": "VSKP",
+    "railCodes": [
+      "VSKP",
+      "DVD",
+      "SCM"
+    ],
+    "airports": [
+      "VTZ"
+    ],
+    "busTerminals": [
+      "term_vskp_dwarka"
+    ]
+  },
+  {
+    "city": "Guwahati",
+    "aliases": [
+      "Gauhati"
+    ],
+    "state": "Assam",
+    "primaryRail": "GHY",
+    "railCodes": [
+      "GHY",
+      "KYQ",
+      "NNGE"
+    ],
+    "airports": [
+      "GAU"
+    ],
+    "busTerminals": [
+      "term_guwahati_isbt"
+    ]
+  },
+  {
+    "city": "Dibrugarh",
+    "aliases": [],
+    "state": "Assam",
+    "primaryRail": "DBRG",
+    "railCodes": [
+      "DBRG",
+      "DBRT"
+    ],
+    "airports": [
+      "DIB"
+    ],
+    "busTerminals": []
+  },
+  {
+    "city": "Chandigarh",
+    "aliases": [],
+    "state": "Chandigarh",
+    "primaryRail": "CDG",
+    "railCodes": [
+      "CDG",
+      "SASN"
+    ],
+    "airports": [
+      "IXC"
+    ],
+    "busTerminals": [
+      "term_chandigarh_isbt_43"
+    ]
+  },
+  {
+    "city": "Nagpur",
+    "aliases": [],
+    "state": "Maharashtra",
+    "primaryRail": "NGP",
+    "railCodes": [
+      "NGP",
+      "AJNI"
+    ],
+    "airports": [
+      "NAG"
+    ],
+    "busTerminals": [
+      "term_nagpur_ganeshpeth"
+    ]
+  },
+  {
+    "city": "Bhubaneswar",
+    "aliases": [
+      "BBSR"
+    ],
+    "state": "Odisha",
+    "primaryRail": "BBS",
+    "railCodes": [
+      "BBS",
+      "KUR"
+    ],
+    "airports": [
+      "BBI"
+    ],
+    "busTerminals": [
+      "term_bbs_baramunda"
+    ]
+  },
+  {
+    "city": "Vijayawada",
+    "aliases": [
+      "Bezawada"
+    ],
+    "state": "Andhra Pradesh",
+    "primaryRail": "BZA",
+    "railCodes": [
+      "BZA",
+      "RYP"
+    ],
+    "airports": [
+      "VGA"
+    ],
+    "busTerminals": [
+      "term_bza_pnbs"
+    ]
+  },
+  {
+    "city": "Surat",
+    "aliases": [],
+    "state": "Gujarat",
+    "primaryRail": "ST",
+    "railCodes": [
+      "ST",
+      "UDN"
+    ],
+    "airports": [
+      "STV"
+    ],
+    "busTerminals": [
+      "term_surat_central"
+    ]
+  },
+  {
+    "city": "Kanpur",
+    "aliases": [
+      "Cawnpore"
+    ],
+    "state": "Uttar Pradesh",
+    "primaryRail": "CNB",
+    "railCodes": [
+      "CNB",
+      "CPA",
+      "GOY"
+    ],
+    "airports": [
+      "KNU"
+    ],
+    "busTerminals": [
+      "term_kanpur_jhakarkati"
+    ]
+  },
+  {
+    "city": "Indore",
+    "aliases": [],
+    "state": "Madhya Pradesh",
+    "primaryRail": "INDB",
+    "railCodes": [
+      "INDB",
+      "LMNR"
+    ],
+    "airports": [
+      "IDR"
+    ],
+    "busTerminals": [
+      "term_indore_sarwate"
+    ]
+  },
+  {
+    "city": "Coimbatore",
+    "aliases": [
+      "Kovai"
+    ],
+    "state": "Tamil Nadu",
+    "primaryRail": "CBE",
+    "railCodes": [
+      "CBE",
+      "PTJ",
+      "CBF"
+    ],
+    "airports": [
+      "CJB"
+    ],
+    "busTerminals": [
+      "term_cbe_gandhipuram"
+    ]
+  },
+  {
+    "city": "Madurai",
+    "aliases": [],
+    "state": "Tamil Nadu",
+    "primaryRail": "MDU",
+    "railCodes": [
+      "MDU",
+      "KQN"
+    ],
+    "airports": [
+      "IXM"
+    ],
+    "busTerminals": [
+      "term_mdu_mattuthavani"
+    ]
+  },
+  {
+    "city": "Thiruvananthapuram",
+    "aliases": [
+      "Trivandrum"
+    ],
+    "state": "Kerala",
+    "primaryRail": "TVC",
+    "railCodes": [
+      "TVC",
+      "KCVL",
+      "TVP"
+    ],
+    "airports": [
+      "TRV"
+    ],
+    "busTerminals": [
+      "term_tvc_thampanoor"
+    ]
+  },
+  {
+    "city": "Mangaluru",
+    "aliases": [
+      "Mangalore"
+    ],
+    "state": "Karnataka",
+    "primaryRail": "MAQ",
+    "railCodes": [
+      "MAQ",
+      "MAJN"
+    ],
+    "airports": [
+      "IXE"
+    ],
+    "busTerminals": [
+      "term_mangaluru_ksrtc"
+    ]
+  },
+  {
+    "city": "Goa",
+    "aliases": [
+      "Madgaon",
+      "Margao",
+      "Vasco",
+      "Panjim"
+    ],
+    "state": "Goa",
+    "primaryRail": "MAO",
+    "railCodes": [
+      "MAO",
+      "VSG",
+      "THVM",
+      "KRMI"
+    ],
+    "airports": [
+      "GOI",
+      "GOX"
+    ],
+    "busTerminals": [
+      "term_goa_panjim"
+    ]
+  },
+  {
+    "city": "Gorakhpur",
+    "aliases": [],
+    "state": "Uttar Pradesh",
+    "primaryRail": "GKP",
+    "railCodes": [
+      "GKP",
+      "GKC"
+    ],
+    "airports": [
+      "GOP"
+    ],
+    "busTerminals": []
+  },
+  {
+    "city": "Jhansi",
+    "aliases": [
+      "Virangana Lakshmibai"
+    ],
+    "state": "Uttar Pradesh",
+    "primaryRail": "VGLJ",
+    "railCodes": [
+      "VGLJ",
+      "JHS"
+    ],
+    "airports": [
+      "GWL"
+    ],
+    "busTerminals": []
+  },
+  {
+    "city": "Ranchi",
+    "aliases": [],
+    "state": "Jharkhand",
+    "primaryRail": "RNC",
+    "railCodes": [
+      "RNC",
+      "HTE"
+    ],
+    "airports": [
+      "IXR"
+    ],
+    "busTerminals": [
+      "term_ranchi_khadgarha"
+    ]
+  }
+]

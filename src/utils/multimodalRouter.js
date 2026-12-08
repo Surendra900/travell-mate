@@ -1,5 +1,6 @@
 import { findTransportPlace, getProviderDeepLink, getStationCode, getAirportIata, transportPlaces } from '../data/transportData.js'
 import { haversineDistanceKm } from './travelMath.js'
+import { validateCorridorHub, crossTrackKm, alongTrackFraction } from '../../server/services/corridorGeometry.js'
 
 function formatHoursMinutes(totalMinutes) {
   const h = Math.floor(totalMinutes / 60)
@@ -8,9 +9,10 @@ function formatHoursMinutes(totalMinutes) {
 }
 
 /**
- * Finds candidate transit hubs between two locations in India
+ * Finds strictly in-corridor candidate transit hubs between two locations in India (R1c).
+ * Rejects backward routes, same-city micro-hops, and lateral detours (e.g. Pune on Delhi -> Chennai).
  */
-export function findTransitHubs(fromCity, toCity, maxDetourRatio = 1.35) {
+export function findTransitHubs(fromCity, toCity, maxDetourRatio = 1.18) {
   const fromPlace = findTransportPlace(fromCity)
   const toPlace = findTransportPlace(toCity)
   if (!fromPlace || !toPlace) return []
@@ -18,6 +20,8 @@ export function findTransitHubs(fromCity, toCity, maxDetourRatio = 1.35) {
   const directDist = haversineDistanceKm(fromPlace, toPlace)
   if (!directDist || directDist < 80) return []
 
+  const effectiveMaxRatio = directDist <= 600 ? Math.max(maxDetourRatio, 1.22) : maxDetourRatio
+  const maxXtdKm = Math.max(120, directDist * 0.25)
   const candidates = []
 
   for (const place of transportPlaces) {
@@ -28,20 +32,38 @@ export function findTransitHubs(fromCity, toCity, maxDetourRatio = 1.35) {
 
     const totalDist = d1 + d2
     const ratio = totalDist / directDist
+    const minLegKm = Math.min(60, directDist * 0.14)
+    if (d1 < minLegKm || d2 < minLegKm) continue
+    if (ratio > effectiveMaxRatio || d1 >= directDist * 0.92 || d2 >= directDist * 0.92) continue
 
-    if (ratio <= maxDetourRatio && d2 < directDist) {
-      candidates.push({
-        place,
-        city: place.city,
-        leg1Km: d1,
-        leg2Km: d2,
-        totalKm: totalDist,
-        detourRatio: ratio
-      })
-    }
+    const geoCheck = validateCorridorHub({
+      originCoords: fromPlace,
+      hubCoords: place,
+      destCoords: toPlace,
+      originCode: fromPlace.city,
+      hubCode: place.city,
+      destCode: toPlace.city,
+      originCluster: fromPlace.city,
+      hubCluster: place.city,
+      destCluster: toPlace.city,
+      modePair: 'multimodal'
+    })
+    const xtd = crossTrackKm(fromPlace, place, toPlace)
+    const proj = alongTrackFraction(fromPlace, place, toPlace, directDist)
+    if (!geoCheck.valid && (xtd > maxXtdKm || proj < 0.06 || proj > 0.94 || ratio > effectiveMaxRatio)) continue
+
+    candidates.push({
+      place,
+      city: place.city,
+      leg1Km: d1,
+      leg2Km: d2,
+      totalKm: totalDist,
+      detourRatio: ratio,
+      crossTrackKm: Math.round(xtd)
+    })
   }
 
-  return candidates.sort((a, b) => a.totalKm - b.totalKm)
+  return candidates.sort((a, b) => a.detourRatio - b.detourRatio || a.crossTrackKm - b.crossTrackKm)
 }
 
 /**
@@ -64,8 +86,8 @@ export function generateMultimodalRoutes({
   const directDist = haversineDistanceKm(fromPlace, toPlace) || 500
   const candidateHubs = findTransitHubs(from, to)
 
-  // Direct corridor priority: for corridors under 250 km or where no reasonable intermediate hub exists
-  if (directDist <= 250 || candidateHubs.length === 0) {
+  // Direct corridor priority: use direct routes ONLY for very short hops (<= 160km) or when no valid corridor hub exists
+  if (directDist <= 160 || candidateHubs.length === 0) {
     const trainDurationMin = Math.round((directDist / 60) * 60)
     const busDurationMin = Math.round((directDist / 45) * 60)
 
@@ -97,7 +119,7 @@ export function generateMultimodalRoutes({
           fare: trainFare,
           service: `${fromPlace.city} to ${toPlace.city} Direct Express`,
           provenance: 'ESTIMATE',
-          scheduleNote: 'Direct corridor route; check live portal for seat availability.',
+          scheduleNote: 'Direct corridor schedule estimate only; verify live timetable and seats on partner portal.',
           bookingLink: getProviderDeepLink({
             transport: 'Train',
             from: fromPlace.city,
@@ -130,7 +152,7 @@ export function generateMultimodalRoutes({
           fare: busFare,
           service: `${fromPlace.city} to ${toPlace.city} Highway Express Bus`,
           provenance: 'ESTIMATE',
-          scheduleNote: 'Frequent highway service; board at central bus station.',
+          scheduleNote: 'Frequent highway service estimate only; verify departure and operator portal before travel.',
           bookingLink: getProviderDeepLink({
             transport: 'Bus',
             from: fromPlace.city,

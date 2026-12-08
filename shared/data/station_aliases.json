@@ -35,32 +35,46 @@
     "note": "Renamed in 2022"
   },
   {
-    "oldCode": "CR",
+    "oldCode": "HBJ",
     "oldName": "Habibganj",
     "currentCode": "RKMP",
     "currentName": "Rani Kamlapati",
-    "note": "Renamed in 2021"
+    "note": "Renamed in 2021 (corrected legacy CR typo)"
   },
   {
-    "oldCode": "RJY",
-    "oldName": "Rajamahendravaram",
-    "currentCode": "RJY",
-    "currentName": "Rajahmundry",
-    "note": "Local official Telugu name"
+    "oldCode": "BCT",
+    "oldName": "Bombay Central",
+    "currentCode": "MMCT",
+    "currentName": "Mumbai Central",
+    "note": "Renamed from BCT to MMCT"
   },
   {
-    "oldCode": "BZA",
-    "oldName": "Bezawada",
-    "currentCode": "BZA",
-    "currentName": "Vijayawada",
-    "note": "Historical name"
+    "oldCode": "CSTM",
+    "oldName": "Victoria Terminus",
+    "currentCode": "CSMT",
+    "currentName": "Chhatrapati Shivaji Maharaj Terminus",
+    "note": "Code updated CSTM -> CSMT"
+  },
+  {
+    "oldCode": "VT",
+    "oldName": "Victoria Terminus Bombay",
+    "currentCode": "CSMT",
+    "currentName": "Chhatrapati Shivaji Maharaj Terminus",
+    "note": "Historical colonial shortcut"
+  },
+  {
+    "oldCode": "BYPL",
+    "oldName": "Baiyappanahalli Terminal",
+    "currentCode": "SMVB",
+    "currentName": "Sir M. Visvesvaraya Terminal Bengaluru",
+    "note": "Adjacent coaching mega-terminal"
   },
   {
     "oldCode": "MAS",
-    "oldName": "Madras",
+    "oldName": "Madras Central",
     "currentCode": "MAS",
-    "currentName": "MGR Chennai Central",
-    "note": "Colonial name"
+    "currentName": "Puratchi Thalaivar Dr. M.G. Ramachandran Central",
+    "note": "Colonial Madras -> Chennai"
   },
   {
     "oldCode": "MS",
@@ -70,46 +84,11 @@
     "note": "Colonial name"
   },
   {
-    "oldCode": "BCT",
-    "oldName": "Bombay Central",
-    "currentCode": "MMCT",
-    "currentName": "Mumbai Central",
-    "note": "Historical railway code BCT"
-  },
-  {
-    "oldCode": "MMCT",
-    "oldName": "Mumbai Central",
-    "currentCode": "BCT",
-    "currentName": "Bombay Central",
-    "note": "Canonical timetable code in Datameet"
-  },
-  {
-    "oldCode": "CSTM",
-    "oldName": "Victoria Terminus",
-    "currentCode": "CSMT",
-    "currentName": "Chhatrapati Shivaji Maharaj Terminus",
-    "note": "Historical code CSTM"
-  },
-  {
-    "oldCode": "CSMT",
-    "oldName": "Chhatrapati Shivaji Maharaj Terminus",
-    "currentCode": "CSTM",
-    "currentName": "Victoria Terminus",
-    "note": "Canonical timetable code in Datameet"
-  },
-  {
-    "oldCode": "VT",
-    "oldName": "VT",
-    "currentCode": "CSMT",
-    "currentName": "Chhatrapati Shivaji Maharaj Terminus",
-    "note": "Colonial code shortcut"
-  },
-  {
     "oldCode": "SBC",
     "oldName": "Bangalore City",
     "currentCode": "SBC",
-    "currentName": "KSR Bengaluru City",
-    "note": "Colonial name"
+    "currentName": "KSR Bengaluru City Junction",
+    "note": "Bangalore -> Bengaluru"
   },
   {
     "oldCode": "HYB",
@@ -120,51 +99,135 @@
   },
   {
     "oldCode": "HWH",
-    "oldName": "Calcutta",
+    "oldName": "Calcutta Howrah",
     "currentCode": "HWH",
     "currentName": "Howrah Junction",
-    "note": "Colonial city designation"
+    "note": "Colonial Calcutta -> Kolkata"
   },
   {
     "oldCode": "CNB",
     "oldName": "Cawnpore",
     "currentCode": "CNB",
     "currentName": "Kanpur Central",
-    "note": "Colonial name"
+    "note": "Colonial spelling"
   },
   {
     "oldCode": "BSB",
     "oldName": "Benares",
     "currentCode": "BSB",
     "currentName": "Varanasi Junction",
-    "note": "Colonial / historical name"
+    "note": "Historical name"
   },
   {
     "oldCode": "BSB",
-    "oldName": "Kashi",
+    "oldName": "Kashi Banaras",
     "currentCode": "BSB",
     "currentName": "Varanasi Junction",
-    "note": "Sacred name"
+    "note": "Cultural name"
   },
   {
     "oldCode": "VSKP",
     "oldName": "Vizag",
     "currentCode": "VSKP",
     "currentName": "Visakhapatnam Junction",
-    "note": "Colloquial name"
+    "note": "Popular short name"
   },
   {
     "oldCode": "VSKP",
     "oldName": "Waltair",
     "currentCode": "VSKP",
     "currentName": "Visakhapatnam Junction",
-    "note": "Colonial division name"
+    "note": "Historical division name"
   },
   {
     "oldCode": "PUNE",
     "oldName": "Poona",
     "currentCode": "PUNE",
     "currentName": "Pune Junction",
-    "note": "Colonial name"
+    "note": "Historical name"
+  },
+  {
+    "oldCode": "RJY",
+    "oldName": "Rajamahendravaram",
+    "currentCode": "RJY",
+    "currentName": "Rajahmundry",
+    "note": "Official local Telugu name"
+  },
+  {
+    "oldCode": "BZA",
+    "oldName": "Bezawada",
+    "currentCode": "BZA",
+    "currentName": "Vijayawada Junction",
+    "note": "Historical name"
+  },
+  {
+    "oldCode": "TVC",
+    "oldName": "Trivandrum Central",
+    "currentCode": "TVC",
+    "currentName": "Thiruvananthapuram Central",
+    "note": "Renamed 1991"
+  },
+  {
+    "oldCode": "ERS",
+    "oldName": "Cochin Ernakulam",
+    "currentCode": "ERS",
+    "currentName": "Ernakulam Junction",
+    "note": "Cochin -> Kochi"
+  },
+  {
+    "oldCode": "GHY",
+    "oldName": "Gauhati",
+    "currentCode": "GHY",
+    "currentName": "Guwahati",
+    "note": "Historical spelling"
+  },
+  {
+    "oldCode": "BRC",
+    "oldName": "Baroda",
+    "currentCode": "BRC",
+    "currentName": "Vadodara Junction",
+    "note": "Baroda -> Vadodara"
+  },
+  {
+    "oldCode": "MYS",
+    "oldName": "Mysore",
+    "currentCode": "MYS",
+    "currentName": "Mysuru Junction",
+    "note": "Renamed 2014"
+  },
+  {
+    "oldCode": "MAQ",
+    "oldName": "Mangalore",
+    "currentCode": "MAQ",
+    "currentName": "Mangaluru Central",
+    "note": "Renamed 2014"
+  },
+  {
+    "oldCode": "UBL",
+    "oldName": "Hubli",
+    "currentCode": "UBL",
+    "currentName": "SSS Hubballi Junction",
+    "note": "Renamed"
+  },
+  {
+    "oldCode": "QLN",
+    "oldName": "Quilon",
+    "currentCode": "QLN",
+    "currentName": "Kollam Junction",
+    "note": "Historical name"
+  },
+  {
+    "oldCode": "CLT",
+    "oldName": "Calicut",
+    "currentCode": "CLT",
+    "currentName": "Kozhikode",
+    "note": "Historical name"
+  },
+  {
+    "oldCode": "GGN",
+    "oldName": "Gurgaon",
+    "currentCode": "GGN",
+    "currentName": "Gurugram",
+    "note": "Renamed 2016"
   }
 ]

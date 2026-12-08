@@ -100,3 +100,19 @@ This log records all authoritative product and architectural decisions made duri
 **Rationale:** These decisions prioritize visual consistency, accessibility, and the Indian mobile-first user base, while keeping every existing test green (308/308 + 136/136).
 
 **Affects:** Home.jsx, Navbar.jsx, OnboardingModal.jsx, LiveResultsPanel.jsx, tailwind.config.js, index.css, index.html, src/components/ui/*.
+
+---
+
+## D-009 — Provider Bake-Off, Re-Wiring & Commercial Adapter Architecture (`R10`)
+**Date:** 2026-12-02  
+**Agents:** 00 (CTO), 16 (API Fusion), 72 (Realtime Data), 04 (API Keys), 22 (Gatekeeper)  
+**References:** [API_AUDIT.md](file:///c:/Users/SURENDRA.G/.gemini/antigravity/scratch/travelmate-app/docs/accuracy/API_AUDIT.md), [API_BAKEOFF.md](file:///c:/Users/SURENDRA.G/.gemini/antigravity/scratch/travelmate-app/docs/accuracy/API_BAKEOFF.md), [PROVIDER_DECISION.md](file:///c:/Users/SURENDRA.G/.gemini/antigravity/scratch/travelmate-app/docs/accuracy/PROVIDER_DECISION.md)
+
+**Decisions:**
+1. **Unify All Transit APIs Behind `server/adapters/`:** Separate provider transport details from route/UI logic using a common normalized schema with per-field provenance (`LIVE_PROVIDER_DATA` | `TIMETABLE` | `UNAVAILABLE`), structured conflict flags (`R10f`), and feature-flag switching (`RAIL_PROVIDER`, `FLIGHT_PROVIDER`, `BUS_API_PROVIDER`).
+2. **Replace Broken Default Rail Endpoint Wiring:** Probing verified that `irctc1.p.rapidapi.com` (`403 unsubscribed`) and `irctc-train-api` (`429 0/10 quota`) are unusable while `irctc-indian-railway-pnr-status.p.rapidapi.com` (`RAPIDAPI_PNR_HOST`) succeeded on `30/30` bake-off routes (`p50 = 359ms`, `p95 = 712ms`) and `5/5` autocomplete queries. Default active adapter priority becomes `irctc-pnr-status` -> `irctc-train-api` -> local `timetable`, keeping every endpoint flag-switchable.
+3. **Require Commercial Approval Before Paid Provider Rollout:** Free tiers (`100/mo` RapidAPI search caps) suffice only for verification/low-volume dev; scaling to `>= 100` searches/day requires user approval on paid plans (`RailCore Starter ₹699/mo`, `Duffel` production, and `redBus/AbhiBus/TBO` B2B KYC onboarding) documented in `PROVIDER_DECISION.md`.
+4. **Retire Non-Commercial Aviationstack Free Path & Sunset Amadeus:** Exclude `Amadeus Self-Service` (permanently shut down 17 July 2026) and keep `Aviationstack` strictly disabled unless `AVIATIONSTACK_COMMERCIAL=true`.
+5. **Enforce Honest Bus Fallback:** Zero fabricated `ESTIMATE` bus schedules; emit structured `provider-unconfigured` (`503`) / `GTFS TIMETABLE` until official B2B keys are added.
+
+**Affects:** `server/adapters/`, `api/trains/*`, `api/flights/search.js`, `api/buses/search.js`, `api/_health.js`, `.env.example`.

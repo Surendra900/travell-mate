@@ -74,6 +74,10 @@
       "destination": "/api/assistant?action=health"
     },
     {
+      "source": "/api/providers",
+      "destination": "/api/assistant?action=providers"
+    },
+    {
       "source": "/api/chat",
       "destination": "/api/assistant?action=chat"
     },
@@ -101,6 +105,9 @@
   "functions": {
     "api/assistant.js": {
       "maxDuration": 60
+    },
+    "api/recovery.js": {
+      "maxDuration": 30
     },
     "api/translate.js": {
       "maxDuration": 60

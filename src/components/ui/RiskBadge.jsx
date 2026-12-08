@@ -17,7 +17,7 @@ export function RiskBadge({
 
   const norm = label.toLowerCase()
 
-  if (norm.includes('safe')) {
+  if (norm.includes('safe') || norm === 'low') {
     return (
       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 ${className}`.trim()}>
         <ShieldCheck size={13} className="text-emerald-600" />
@@ -27,7 +27,7 @@ export function RiskBadge({
     )
   }
 
-  if (norm.includes('moderate')) {
+  if (norm.includes('moderate') || norm === 'medium') {
     return (
       <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 ${className}`.trim()}>
         <ShieldCheck size={13} className="text-blue-600" />
@@ -45,11 +45,11 @@ export function RiskBadge({
     )
   }
 
-  // High Risk (<60 min)
+  // High Risk
   return (
     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-200 ${className}`.trim()}>
       <AlertOctagon size={13} className="text-red-600" />
-      <span>High Risk (&lt;60m)</span>
+      <span>High Risk ({bufferMinutes}m wait)</span>
     </span>
   )
 }

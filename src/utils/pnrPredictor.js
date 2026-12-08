@@ -107,7 +107,11 @@ export function predictWaitlistConfirmation({
       isHeuristicEstimate: true,
       summary: 'Please provide a valid Indian Railways waitlist status (e.g. GNWL 12, RAC 5).',
       insights: ['No waitlist position or quota could be identified from the input.'],
-      recommendation: 'Enter your booking or current status from your IRCTC ticket.'
+      recommendation: 'Enter your booking or current status from your IRCTC ticket.',
+      modelVersion: 'pnr-rule-v2.1-8h-chart',
+      dataVersion: 'rule-prior-no-consented-outcomes-2026-12',
+      inferenceEngine: 'deterministic-rule-heuristic',
+      mlActive: false
     }
   }
 
@@ -128,9 +132,13 @@ export function predictWaitlistConfirmation({
         'Berth and coach details are confirmed by Indian Railways.',
         chartPrepared
           ? 'Reservation chart is prepared. Board with valid Govt ID.'
-          : 'Final coach and berth number will be printed when chart is prepared 4 hours before departure.'
+          : 'Final coach and berth allotment appears once IRCTC prepares the chart (~8 hours before departure, or 9:00 PM prior evening for early morning trains).'
       ],
-      recommendation: 'Your journey is confirmed. Board with valid government photo ID.'
+      recommendation: 'Your journey is confirmed. Board with valid government photo ID.',
+      modelVersion: 'pnr-rule-v2.1-8h-chart',
+      dataVersion: 'rule-prior-no-consented-outcomes-2026-12',
+      inferenceEngine: 'deterministic-rule-heuristic',
+      mlActive: false
     }
   }
 
@@ -153,7 +161,11 @@ export function predictWaitlistConfirmation({
         'Chart has been prepared; no further cancellations will clear this ticket.',
         'Waitlisted online tickets are not permitted to board trains.'
       ],
-      recommendation: 'Take an instant multimodal route or emergency Tatkal bus immediately.'
+      recommendation: 'Take an instant multimodal route or emergency Tatkal bus immediately.',
+      modelVersion: 'pnr-rule-v2.1-8h-chart',
+      dataVersion: 'rule-prior-no-consented-outcomes-2026-12',
+      inferenceEngine: 'deterministic-rule-heuristic',
+      mlActive: false
     }
   }
 
@@ -172,7 +184,11 @@ export function predictWaitlistConfirmation({
         'Board the train legally with your allocated RAC berth.',
         'If any confirmed passenger no-shows, the TTE will upgrade you to a full berth during the journey.'
       ],
-      recommendation: 'Safe to board. Present digital pass to TTE.'
+      recommendation: 'Safe to board. Present digital pass to TTE.',
+      modelVersion: 'pnr-rule-v2.1-8h-chart',
+      dataVersion: 'rule-prior-no-consented-outcomes-2026-12',
+      inferenceEngine: 'deterministic-rule-heuristic',
+      mlActive: false
     }
   }
 
@@ -205,7 +221,7 @@ export function predictWaitlistConfirmation({
   let label = `${finalProb}/100 Estimated Clearance Index (Heuristic)`
   let badgeClass = 'bg-amber-400/20 text-amber-300 border border-amber-400/40'
   let color = '#f59e0b'
-  let recommendation = 'Keep an eye on chart preparation 4 hours before departure. Prepare a backup multimodal option.'
+  let recommendation = 'Monitor status up to chart preparation (~8 hours before departure, or 9:00 PM prior evening for early trains). Keep a backup multimodal option ready.'
 
   if (finalProb >= 75) {
     tier = 'high'
@@ -242,8 +258,13 @@ export function predictWaitlistConfirmation({
       ? `RAC ${parsed.currentWl} has guaranteed boarding rights with high chance of full berth.`
       : `${parsed.quota} ${parsed.currentWl} has ~${finalProb}/100 clearance index into confirmed or RAC status.`,
     insights,
-    methodologyDisclosure: 'Estimated using a heuristic parametric model combining quota priority (GNWL > RLWL > PQWL > TQWL), coach class cancellation velocity, and days remaining before charting. This is a heuristic clearance index, not an official IRCTC probability guarantee.',
-    recommendation
+    methodologyDisclosure: 'Estimated using a heuristic parametric model combining quota priority (GNWL > RLWL > PQWL > TQWL), coach class cancellation velocity, and 8-hour pre-departure charting lead time. This is a heuristic clearance index, not an official IRCTC probability guarantee.',
+    recommendation,
+    modelVersion: 'pnr-rule-v2.1-8h-chart',
+    dataVersion: 'rule-prior-no-consented-outcomes-2026-12',
+    inferenceEngine: 'deterministic-rule-heuristic',
+    mlActive: false,
+    mlGateNote: 'Requires >=500 consented non-synthetic outcomes (AUC>=0.72, Brier<=0.19, ECE<=0.08) before ML activation.'
   }
 }
 

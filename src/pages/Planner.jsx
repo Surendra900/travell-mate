@@ -42,17 +42,17 @@ function getInitialPlan(search) {
     const isTonight = urgency === 'Tonight' || params.get('urgent') === '12h'
     const passengers = Number(params.get('passengers')) || 1
 
-    if (from || to || date || ['Train', 'Bus', 'Flight'].includes(requestedMode) || isTonight) {
+    if (from || to || date || ['Train', 'Bus', 'Flight', 'Multimodal'].includes(requestedMode) || isTonight) {
       return {
         ...basePlan,
         ...(from ? { from } : {}),
         ...(to ? { to } : {}),
         ...(date ? { date } : isTonight ? { date: localDateIso() } : {}),
         ...(isTonight ? { urgency: 'Tonight' } : urgency ? { urgency } : {}),
-        ...(['Train', 'Bus', 'Flight'].includes(requestedMode) ? {
+        ...(['Train', 'Bus', 'Flight', 'Multimodal'].includes(requestedMode) ? {
           transportMode: requestedMode,
-          routeCombo: `${requestedMode} only`,
-          classType: getCabinOptions(requestedMode)[0]
+          routeCombo: requestedMode === 'Multimodal' ? 'All Multi-Modal Combinations' : `${requestedMode} only`,
+          classType: getCabinOptions(requestedMode === 'Multimodal' ? 'Train' : requestedMode)[0]
         } : {}),
         passengers
       }
@@ -140,16 +140,20 @@ export default function Planner({ status, toast, language = 'en' }) {
     }
 
     const isTonight = urgency === 'Tonight' || params.get('urgent') === '12h'
-    const resolvedTransport = ['Train', 'Bus', 'Flight'].includes(requestedMode) ? requestedMode : 'Train'
+    const resolvedTransport = ['Train', 'Bus', 'Flight', 'Multimodal'].includes(requestedMode) ? requestedMode : 'Train'
 
     let updatedFields = null
-    if (from || to || date || ['Train', 'Bus', 'Flight'].includes(requestedMode) || isTonight) {
+    if (from || to || date || ['Train', 'Bus', 'Flight', 'Multimodal'].includes(requestedMode) || isTonight) {
       updatedFields = {
         ...(from ? { from } : {}),
         ...(to ? { to } : {}),
         ...(date ? { date } : isTonight ? { date: localDateIso() } : {}),
         ...(isTonight ? { urgency: 'Tonight' } : urgency ? { urgency } : {}),
-        ...(['Train', 'Bus', 'Flight'].includes(requestedMode) ? { transportMode: requestedMode, routeCombo: `${requestedMode} only`, classType: getCabinOptions(requestedMode)[0] } : {}),
+        ...(['Train', 'Bus', 'Flight', 'Multimodal'].includes(requestedMode) ? {
+          transportMode: resolvedTransport,
+          routeCombo: resolvedTransport === 'Multimodal' ? 'Train + Bus' : `${resolvedTransport} only`,
+          classType: getCabinOptions(resolvedTransport === 'Multimodal' ? 'Train' : resolvedTransport)[0]
+        } : {}),
         ...(passengers ? { passengers } : {})
       }
       setPlan((old) => ({ ...old, ...updatedFields }))
@@ -257,8 +261,13 @@ export default function Planner({ status, toast, language = 'en' }) {
   }, [pendingVoiceAction])
 
   useEffect(() => {
-    const currentKey = `${plan.from?.trim() || ''}|${plan.to?.trim() || ''}|${plan.date || ''}|${plan.transportMode || 'Train'}|${plan.urgency || 'Normal'}`
+    const routePrefix = `${plan.from?.trim() || ''}|${plan.to?.trim() || ''}|${plan.date || ''}|${plan.transportMode || 'Train'}|`
+    const currentKey = `${routePrefix}${plan.urgency || 'Normal'}`
     if (lastSearchedParamsRef.current && currentKey === lastSearchedParamsRef.current) {
+      return
+    }
+    if (lastSearchedParamsRef.current && lastSearchedParamsRef.current.startsWith(routePrefix) && (plan.urgency === 'Emergency' || plan.urgency === 'Normal')) {
+      lastSearchedParamsRef.current = currentKey
       return
     }
     setLiveResults([])
@@ -278,8 +287,9 @@ export default function Planner({ status, toast, language = 'en' }) {
     } catch {}
   }, [plan.from, plan.to, plan.transportMode, plan.date])
 
+  const [onlineOverride, setOnlineOverride] = useState(false)
   const forcedOffline = status.online === false
-  const forcedLowSignal = status.recommendedMode === 'low-network'
+  const forcedLowSignal = status.recommendedMode === 'low-network' && !onlineOverride && status.online !== false
   const mode = (forcedOffline || forcedLowSignal) ? 'low-network' : manualMode
   const enrichedPlan = useMemo(() => ({
     ...plan,
@@ -360,7 +370,9 @@ export default function Planner({ status, toast, language = 'en' }) {
   }
 
   async function runLiveSearch(nextPlan, { announce = true } = {}) {
-    const transport = nextPlan.transportMode || 'Train'
+    const rawTransport = nextPlan.transportMode || 'Train'
+    const isMultiModal = rawTransport === 'Multimodal'
+    const transport = isMultiModal ? 'Train' : rawTransport
     const from = nextPlan.from || ''
     const to = nextPlan.to || ''
 
@@ -370,29 +382,115 @@ export default function Planner({ status, toast, language = 'en' }) {
       return missingRoute
     }
 
-    setLiveStatus({ loading: true, mode: 'checking', message: `Checking ${transport} provider endpoint...`, error: '' })
-    const data = await searchLiveTransport({
-      transport,
-      from,
-      to,
-      date: nextPlan.date,
-      adults: nextPlan.passengers || 1,
-      airline: nextPlan.airline || 'All'
-    })
-    const results = Array.isArray(data.results) ? data.results : []
-    const normalized = { ...data, results }
-    setLiveResults(results)
     setLiveStatus({
-      loading: false,
-      mode: data.mode || (data.ok ? 'ready' : 'fallback'),
-      message: data.message || `${transport} provider checked.`,
-      error: data.ok === false ? (data.message || `${transport} provider request failed.`) : '',
-      sourceBadge: data.sourceBadge
+      loading: true,
+      mode: 'checking',
+      message: isMultiModal ? 'Searching Trains, Flights, and Multi-Modal combinations...' : `Checking ${transport} provider endpoint...`,
+      error: ''
     })
-    if (announce) {
-      toast(results.length ? `${results.length} ${transport.toLowerCase()} provider result(s) loaded.` : data.message || `No ${transport.toLowerCase()} provider rows returned.`)
+    try {
+      let data
+      let results = []
+      if (isMultiModal) {
+        const [trainRes, flightRes, busRes] = await Promise.allSettled([
+          searchLiveTransport({
+            transport: 'Train',
+            from,
+            to,
+            date: nextPlan.date,
+            passengers: nextPlan.passengers || 1,
+            classType: nextPlan.classType || '3A',
+            quota: String(nextPlan.quota || '').toLowerCase().includes('tatkal') ? 'TQ' : 'GN'
+          }),
+          searchLiveTransport({
+            transport: 'Flight',
+            from,
+            to,
+            date: nextPlan.date,
+            passengers: nextPlan.passengers || 1,
+            airline: nextPlan.airline || 'All'
+          }),
+          searchLiveTransport({
+            transport: 'Bus',
+            from,
+            to,
+            date: nextPlan.date,
+            passengers: nextPlan.passengers || 1
+          })
+        ])
+        const trRows = trainRes.status === 'fulfilled' && Array.isArray(trainRes.value?.results)
+          ? trainRes.value.results.map((r) => ({ ...r, mode: 'Train' }))
+          : []
+        const flRows = flightRes.status === 'fulfilled' && Array.isArray(flightRes.value?.results)
+          ? flightRes.value.results.map((r) => ({ ...r, mode: 'Flight' }))
+          : []
+        const busRows = busRes.status === 'fulfilled' && Array.isArray(busRes.value?.results)
+          ? busRes.value.results.map((r) => ({ ...r, mode: 'Bus' }))
+          : []
+        results = [...trRows, ...flRows, ...busRows]
+        const primaryData = (trainRes.status === 'fulfilled' ? trainRes.value : null) || { ok: results.length > 0 }
+        data = {
+          ...primaryData,
+          ok: results.length > 0 || Boolean(primaryData?.ok),
+          results,
+          sourceBadge: results.length > 0 ? 'MULTI-MODAL DISCOVERY' : (primaryData?.sourceBadge || 'FALLBACK'),
+          message: `Found ${trRows.length} trains, ${flRows.length} flights, ${busRows.length} buses (plus hub combinations below).`
+        }
+      } else {
+        data = await searchLiveTransport({
+          transport,
+          from,
+          to,
+          date: nextPlan.date,
+          passengers: nextPlan.passengers || 1,
+          classType: nextPlan.classType || '3A',
+          quota: String(nextPlan.quota || '').toLowerCase().includes('tatkal') ? 'TQ' : 'GN',
+          airline: nextPlan.airline || 'All'
+        })
+        results = Array.isArray(data.results) ? data.results : []
+      }
+      const normalized = { ...data, results }
+      setLiveResults(results)
+      setLiveStatus({
+        loading: false,
+        outcome: data.outcome || (data.ok === false ? 'PROVIDER_ERROR' : (results.length > 0 ? 'RESULTS' : 'EMPTY_VALID')),
+        mode: data.mode || (data.ok ? 'ready' : 'fallback'),
+        message: data.message || `${transport} provider checked.`,
+        error: data.ok === false ? (data.message || `${transport} provider request failed.`) : '',
+        requestId: data.requestId || null,
+        errorClass: data.errorClass || null,
+        liveProviderFailed: Boolean(data.liveProviderFailed),
+        liveProviderError: data.liveProviderError || null,
+        arpWindowExceeded: Boolean(data.arpWindowExceeded || data.outsideArpWindow),
+        arpNotice: data.arpNotice || null,
+        alternateDates: data.alternateDates || [],
+        sourceBadge: data.sourceBadge,
+        provider: data.provider,
+        lastUpdated: data.lastUpdated,
+        stale: Boolean(data.stale),
+        degraded: Boolean(data.degraded),
+        fromCache: Boolean(data.fromCache),
+        outsideArpWindow: Boolean(data.arpWindowExceeded || data.outsideArpWindow),
+        disagreements: data.disagreements || []
+      })
+      if (announce) {
+        toast(results.length ? `${results.length} ${transport.toLowerCase()} provider result(s) loaded.` : data.message || `No ${transport.toLowerCase()} provider rows returned.`)
+      }
+      return normalized
+    } catch (err) {
+      const payload = err?.payload || {}
+      setLiveResults([])
+      setLiveStatus({
+        loading: false,
+        mode: payload.mode || 'provider-error',
+        message: payload.message || err.message || `${transport} provider unavailable.`,
+        error: payload.message || err.message || `${transport} provider request failed.`,
+        sourceBadge: payload.sourceBadge || 'UNAVAILABLE',
+        lastUpdated: new Date().toISOString()
+      })
+      if (announce) toast(payload.message || err.message)
+      return { ok: false, mode: payload.mode || 'provider-error', results: [] }
     }
-    return normalized
   }
 
   async function handleLiveSearch() {
@@ -553,8 +651,11 @@ export default function Planner({ status, toast, language = 'en' }) {
                         ? 'border border-amber-200 bg-[#FEF7E6] text-[#A15C07] hover:bg-amber-100'
                         : 'text-gray-600 hover:bg-gray-100'
                   }`}
-                  onClick={() => !(forcedOffline || forcedLowSignal) && setManualMode(value)}
-                  disabled={forcedOffline || forcedLowSignal}
+                  onClick={() => {
+                    if (forcedLowSignal && !forcedOffline) setOnlineOverride(true)
+                    if (!forcedOffline) setManualMode(value)
+                  }}
+                  disabled={forcedOffline}
                 >
                   {label}
                 </button>
@@ -645,6 +746,16 @@ export default function Planner({ status, toast, language = 'en' }) {
               </p>
             </div>
           </div>
+          {!forcedOffline && (
+            <button
+              type="button"
+              data-testid="stay-live-online-btn"
+              onClick={() => setOnlineOverride(true)}
+              className="text-xs font-bold px-3 py-1.5 rounded-md bg-white border border-amber-300 hover:bg-amber-100 text-amber-950 transition shrink-0 cursor-pointer"
+            >
+              Stay in Live Online Mode
+            </button>
+          )}
         </div>
       )}
 

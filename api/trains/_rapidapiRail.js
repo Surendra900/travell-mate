@@ -1,97 +1,104 @@
-import { transportPlaces } from '../../src/data/transportData.js'
-import { fetchJsonWithTimeout } from '../_security.js'
+/**
+ * Shared RapidAPI Rail Configuration & Canonical Station Resolution Helpers
+ * Harmonized with `shared/data/city_groups.json`, `station_aliases.json`, and `shared/utils/stationResolver.js`.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { createTransitResolver, extractParenCode } from '../../shared/utils/stationResolver.js'
+import { readSecretEnv } from '../../server/adapters/types.js'
 
-const manualStationGroups = {
-  DELHI: ['NDLS', 'DLI', 'NZM', 'ANVT'],
-  'NEW DELHI': ['NDLS', 'DLI', 'NZM', 'ANVT'],
-  'HAZRAT NIZAMUDDIN': ['NZM'],
-  HAZRATNIZAMUDDIN: ['NZM'],
-  HYDERABAD: ['SC', 'HYB', 'KCG'],
-  SECUNDERABAD: ['SC', 'HYB', 'KCG'],
-  KACHEGUDA: ['KCG'],
-  VIJAYAWADA: ['BZA'],
-  RAJAHMUNDRY: ['RJY'],
-  RAJAMAHENDRAVARAM: ['RJY'],
-  RAJAMUNDRY: ['RJY'],
-  KARUNAGAPPALLI: ['KPY'],
-  KARUNAGAPPALLY: ['KPY'],
-  KARUNAGAPALLI: ['KPY'],
-  KOLLAM: ['QLN'],
-  QUILON: ['QLN'],
-  ERNAKULAM: ['ERS', 'ERN'],
-  KOCHI: ['ERS', 'ERN'],
-  COCHIN: ['ERS', 'ERN'],
-  CHENNAI: ['MAS', 'MS', 'TBM'],
-  'CHENNAI CENTRAL': ['MAS'],
-  BENGALURU: ['SBC', 'YPR', 'SMVB'],
-  BANGALORE: ['SBC', 'YPR', 'SMVB'],
-  MUMBAI: ['CSMT', 'LTT', 'BDTS', 'BCT'],
-  KOLKATA: ['HWH', 'SDAH'],
-  HOWRAH: ['HWH'],
-  PUNE: ['PUNE'],
-  GOA: ['MAO', 'THVM'],
-  MADGAON: ['MAO'],
-  VISAKHAPATNAM: ['VSKP'],
-  VIZAG: ['VSKP'],
-  TIRUPATI: ['TPTY'],
-  GUNTUR: ['GNT'],
-  WARANGAL: ['WL'],
-  KAZIPET: ['KZJ']
-}
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const DATA_DIR = path.resolve(__dirname, '../../shared/data')
 
-function normalizeAliasKey(value = '') {
-  return String(value || '')
-    .toUpperCase()
-    .replace(/&/g, ' AND ')
-    .replace(/[^A-Z0-9]+/g, ' ')
-    .trim()
-    .replace(/\s+/g, ' ')
+let cachedMaster = null
+function loadMaster() {
+  if (cachedMaster) return cachedMaster
+  const stations = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'stations.json'), 'utf8'))
+  const cityGroups = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'city_groups.json'), 'utf8'))
+  const aliases = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'station_aliases.json'), 'utf8'))
+  const airports = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'airports.json'), 'utf8'))
+
+  const resolver = createTransitResolver({ stations, cityGroups, aliases, airports })
+  const codeToGroup = new Map()
+  const keyToCodes = new Map()
+  const oldToCanonical = new Map()
+  const aliasGroup = new Map()
+
+  for (const grp of cityGroups) {
+    const codes = Array.isArray(grp.railCodes) ? grp.railCodes : []
+    const canonical = [grp.city, ...(grp.aliases || [])]
+    for (const alias of canonical) {
+      keyToCodes.set(alias.toLowerCase(), codes)
+    }
+    for (const c of codes) {
+      codeToGroup.set(c.toUpperCase(), codes)
+    }
+  }
+  for (const al of aliases) {
+    const cur = String(al.currentCode || '').toUpperCase()
+    const old = String(al.oldCode || '').toUpperCase()
+    if (cur && old && cur !== old) {
+      oldToCanonical.set(old, cur)
+      if (!aliasGroup.has(cur)) aliasGroup.set(cur, [cur, old])
+      if (!aliasGroup.has(old)) aliasGroup.set(old, [cur, old])
+    }
+  }
+
+  cachedMaster = { resolver, codeToGroup, keyToCodes, oldToCanonical, aliasGroup }
+  return cachedMaster
 }
 
 export function extractStationCode(label = '') {
-  const match = String(label || '').toUpperCase().match(/\(([A-Z0-9]{2,5})\)/)
-  return match ? match[1] : ''
-}
-
-function buildStationAliases() {
-  const aliases = {}
-  for (const place of transportPlaces || []) {
-    const station = extractStationCode(place.train)
-    if (!station) continue
-    const cityKey = normalizeAliasKey(place.city)
-    const configuredGroup = manualStationGroups[cityKey] || [station]
-    const candidates = [place.city, place.train, station, ...(Array.isArray(place.aliases) ? place.aliases : [])]
-    for (const candidate of candidates) {
-      const key = normalizeAliasKey(candidate)
-      if (key) aliases[key] = [...new Set(configuredGroup)]
-    }
-  }
-  for (const [name, codes] of Object.entries(manualStationGroups)) aliases[normalizeAliasKey(name)] = codes
-  for (const codes of Object.values(manualStationGroups)) {
-    for (const station of codes) aliases[station] = [station]
-  }
-  return aliases
-}
-
-const stationAliases = buildStationAliases()
-
-function usableSecret(value = '') {
-  const trimmed = String(value || '').trim()
-  if (!trimmed) return ''
-  if (/^(your_|replace_|add_|paste_|example|demo|test_|xxx)/i.test(trimmed)) return ''
-  if (/(_here|placeholder|dummy|sample)/i.test(trimmed)) return ''
-  return trimmed
+  const paren = extractParenCode(label)
+  if (paren) return paren
+  const raw = String(label || '').trim()
+  if (!raw) return ''
+  const upper = raw.toUpperCase()
+  const { keyToCodes, oldToCanonical } = loadMaster()
+  // Never treat 2-6 letter city names ("Delhi", "Mumbai", "Pune", "Agra", "Kota") as station codes
+  if (keyToCodes.has(raw.toLowerCase())) return ''
+  if (oldToCanonical.has(upper)) return oldToCanonical.get(upper)
+  if (/^[A-Z0-9]{1,6}$/.test(upper)) return upper
+  return ''
 }
 
 export function stationCodes(value = '') {
   const raw = String(value || '').trim()
   if (!raw) return []
-  const bracketCode = extractStationCode(raw)
-  if (bracketCode) return [bracketCode]
-  const aliasKey = normalizeAliasKey(raw)
-  if (stationAliases[aliasKey]) return [...stationAliases[aliasKey]]
-  const upper = raw.toUpperCase().trim()
-  if (/^[A-Z0-9]{2,5}$/.test(upper)) return [upper]
+  const { resolver, codeToGroup, keyToCodes, oldToCanonical, aliasGroup } = loadMaster()
+
+  const paren = extractParenCode(raw)
+  if (paren) {
+    const canonical = oldToCanonical.get(paren) || paren
+    const grp = codeToGroup.get(canonical) || aliasGroup.get(canonical) || aliasGroup.get(paren)
+    return grp ? [...new Set([canonical, ...grp])] : [canonical]
+  }
+
+  const lower = raw.toLowerCase()
+  if (keyToCodes.has(lower)) {
+    return [...keyToCodes.get(lower)]
+  }
+
+  const upper = raw.toUpperCase()
+  if (oldToCanonical.has(upper)) {
+    const canonical = oldToCanonical.get(upper)
+    const grp = codeToGroup.get(canonical) || aliasGroup.get(upper)
+    return grp ? [...new Set([canonical, ...grp])] : [canonical, upper]
+  }
+
+  if (/^[A-Z0-9]{1,6}$/.test(upper)) {
+    const grp = codeToGroup.get(upper) || aliasGroup.get(upper)
+    return grp ? [...new Set([upper, ...grp])] : [upper]
+  }
+
+  const resolved = resolver.resolveStation(raw)
+  if (resolved?.code) {
+    const canonical = oldToCanonical.get(resolved.code) || resolved.code
+    const grp = codeToGroup.get(canonical) || aliasGroup.get(canonical)
+    return grp ? [...new Set([canonical, ...grp])] : [canonical]
+  }
+
   return []
 }
 
@@ -100,64 +107,74 @@ export function stationCode(value = '') {
 }
 
 export function getRapidConfig() {
-  const host = usableSecret(process.env.RAPIDAPI_TRAIN_HOST || process.env.IRCTC_API_HOST) || 'irctc1.p.rapidapi.com'
-  const key = usableSecret(process.env.RAPIDAPI_KEY || process.env.TRAIN_RAPIDAPI_KEY || process.env.IRCTC_RAPIDAPI_KEY || process.env.TRAIN_API_KEY || process.env.TRAIN_STATUS_API_KEY)
-  const base = usableSecret(process.env.IRCTC_API_BASE_URL) || `https://${host}`
-  return { host, key, base }
+  const pnrHost = readSecretEnv('RAPIDAPI_PNR_HOST', 'irctc-indian-railway-pnr-status.p.rapidapi.com')
+  const pnrKey = readSecretEnv('RAPIDAPI_PNR_KEY') || readSecretEnv('RAPIDAPI_KEY')
+  const flag = readSecretEnv('RAIL_PROVIDER', 'auto').toLowerCase()
+
+  if ((flag === 'auto' || flag === 'irctc-pnr-status') && pnrKey && pnrHost) {
+    return { host: pnrHost, key: pnrKey, base: `https://${pnrHost}`, providerId: 'irctc-pnr-status' }
+  }
+
+  const legacyHost = readSecretEnv('RAPIDAPI_TRAIN_HOST') || readSecretEnv('IRCTC_API_HOST') || 'irctc-train-api.p.rapidapi.com'
+  const key = readSecretEnv('RAPIDAPI_KEY') || readSecretEnv('TRAIN_RAPIDAPI_KEY') || readSecretEnv('IRCTC_RAPIDAPI_KEY') || pnrKey
+  // Ensure base URL always matches active host instead of hardcoded mismatch irctc1.p.rapidapi.com
+  return { host: legacyHost, key, base: `https://${legacyHost}`, providerId: legacyHost }
 }
 
 export function hasRapidRailConfig() {
-  return Boolean(getRapidConfig().key)
-}
-
-export async function callRapidRail(path, params = {}, timeoutMs = 25_000) {
   const { host, key, base } = getRapidConfig()
-  if (!key) {
-    const missing = new Error('RAPIDAPI_KEY is not configured for this deployment.')
-    missing.code = 'MISSING_RAPIDAPI_KEY'
-    throw missing
-  }
-
-  const url = new URL(path.startsWith('http') ? path : `${base}${path}`)
-  Object.entries(params).forEach(([name, value]) => {
-    if (value !== undefined && value !== null && String(value).trim() !== '') url.searchParams.set(name, String(value).trim())
-  })
-
-  const { response, payload } = await fetchJsonWithTimeout(url.toString(), {
-    headers: {
-      Accept: 'application/json',
-      'x-rapidapi-host': host,
-      'x-rapidapi-key': key
-    }
-  }, timeoutMs)
-
-  const providerMessage = payload?.message || payload?.error || payload?.detail
-  if (!response.ok || payload?.success === false || payload?.status === false) {
-    if (providerMessage) console.warn('RapidAPI rail provider rejected a request:', String(providerMessage).slice(0, 300))
-    const error = new Error(`Train provider rejected the request (HTTP ${response.status}). Check the RapidAPI subscription, endpoint quota and request parameters.`)
-    error.status = response.status
-    error.code = 'RAPIDAPI_ERROR'
-    throw error
-  }
-  return payload
+  return Boolean(host && key && base)
 }
 
-function firstArray(value, depth = 0) {
-  if (!value || depth > 5) return null
-  if (Array.isArray(value)) return value
-  if (typeof value !== 'object') return null
-  const priorityKeys = [
-    'data', 'results', 'result', 'trains', 'train', 'train_list', 'trainList',
-    'train_details', 'trainDetails', 'train_between_stations', 'trainBetweenStations',
-    'station', 'stations', 'station_list', 'stationList', 'availability', 'avlDayList'
-  ]
-  for (const key of priorityKeys) {
-    const found = firstArray(value[key], depth + 1)
-    if (found) return found
+export async function callRapidRail(pathStr, params = {}, timeoutMs = 20_000) {
+  const { host, key, base } = getRapidConfig()
+  if (!host || !key) {
+    return { ok: false, status: 503, data: null, error: 'RapidAPI rail key not configured' }
   }
-  for (const inner of Object.values(value)) {
-    const found = firstArray(inner, depth + 1)
-    if (found) return found
+
+  const query = new URLSearchParams()
+  for (const [k, v] of Object.entries(params)) {
+    if (v !== undefined && v !== null && v !== '') query.set(k, String(v))
+  }
+  const qs = query.toString()
+  const url = `${base}${pathStr.startsWith('/') ? pathStr : `/${pathStr}`}${qs ? `?${qs}` : ''}`
+
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
+  try {
+    const res = await fetch(url, {
+      headers: {
+        'x-rapidapi-key': key,
+        'x-rapidapi-host': host,
+        Accept: 'application/json'
+      },
+      signal: controller.signal,
+      cache: 'no-store'
+    })
+    clearTimeout(timer)
+    const text = await res.text()
+    let data = null
+    try { data = JSON.parse(text) } catch {}
+    return {
+      ok: res.ok,
+      status: res.status,
+      data,
+      rateLimitRemaining: res.headers.get('x-ratelimit-requests-remaining')
+    }
+  } catch (err) {
+    clearTimeout(timer)
+    return { ok: false, status: 504, data: null, error: err.message }
+  }
+}
+
+function firstArray(node, depth = 0) {
+  if (depth > 5 || !node) return null
+  if (Array.isArray(node)) return node
+  if (typeof node === 'object') {
+    for (const val of Object.values(node)) {
+      const found = firstArray(val, depth + 1)
+      if (found) return found
+    }
   }
   return null
 }

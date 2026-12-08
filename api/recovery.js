@@ -1,82 +1,566 @@
-import { prepareApiRequest, publicProviderError } from './_security.js';
-import { searchRecoveryRoutes } from '../server/services/routeEngine.js';
-import { simulateLeg1Delay } from '../server/services/contingencyEngine.js';
-import { RecoveryQuerySchema, DelaySimulationSchema, validateSchema } from '../shared/schemas.js';
+/**
+ * Multimodal Split-Route Recovery & Live SSE Stream API Handler (U2, G4)
+ * Delegates `?action=stream` to `api/_stream.js`, `?action=providers` to `api/_providers.js`,
+ * and normal GET requests to CSR RAPTOR + Multi-Modal Combination Engine (Train/Flight/Bus) + India_GTFS SQLite.
+ */
+import { prepareApiRequest, sanitizeInput } from './_security.js'
+import { withCache, CACHE_TTL } from './_cache.js'
+import { handleLiveStream } from './_stream.js'
+import { handleProvidersDiagnostics } from './_providers.js'
+import { searchRecoveryRoutes, getBookingDeepLink } from '../server/services/routeEngine.js'
+import { findDirectGtfsTrips, findSameTrainQuotaExtensions } from '../server/services/gtfsService.js'
+import { discoverMultimodalJourneys, classifyItineraryConfirmation, rankCascadeItineraries } from '../server/services/multimodalEngine.js'
+import { searchTrainsViaAdapter } from '../server/adapters/railAdapter.js'
+import { getAvailableTrainClasses, inferTrainOperator } from '../server/services/trainClassCatalog.js'
+import { getMinimumConnectionTime } from '../server/config/connectionTimes.js'
+import { calculateTransferMissRisk } from '../server/services/corridorGeometry.js'
+import { normalizeRecoveryItinerary, sortItineraries } from '../src/utils/itineraryNormalizer.js'
 
-export default async function handler(req, res) {
-  if (!await prepareApiRequest(req, res, { methods: ['GET', 'POST'], rateLimit: 40 })) return;
+function parseHmMin(t) {
+  const m = String(t || '').match(/(\d{1,2}):(\d{2})/)
+  return m ? Number(m[1]) * 60 + Number(m[2]) : null
+}
 
-  // Handle POST for Delay Simulation
-  if (req.method === 'POST') {
-    const validation = validateSchema(DelaySimulationSchema, {
-      itinerary: req.body?.itinerary,
-      delayMinutes: parseInt(req.body?.delayMinutes, 10) || 30
-    });
+function addDaysYmd(ymd, delta = 0) {
+  const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!m) return String(ymd || '')
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + Number(delta || 0)))
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`
+}
 
-    if (!validation.success) {
-      return res.status(400).json({
-        ok: false,
-        mode: 'invalid',
-        message: `Invalid simulation payload: ${validation.errors}`
-      });
-    }
+function diffDaysYmd(a, b) {
+  const mA = String(a || '').match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  const mB = String(b || '').match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!mA || !mB) return 0
+  return Math.round((Date.UTC(Number(mA[1]), Number(mA[2]) - 1, Number(mA[3])) - Date.UTC(Number(mB[1]), Number(mB[2]) - 1, Number(mB[3]))) / 86400000)
+}
 
-    const { itinerary, delayMinutes } = validation.data;
-    const delay = Math.max(0, Math.min(360, delayMinutes));
+function withTimeout(promise, ms = 5500) {
+  return Promise.race([
+    promise,
+    new Promise((resolve) => setTimeout(() => resolve(null), ms))
+  ]).catch(() => null)
+}
 
-    try {
-      const simulationResult = simulateLeg1Delay(itinerary, delay);
-      return res.status(200).json({
-        ok: true,
-        mode: 'success',
-        data: simulationResult
-      });
-    } catch (err) {
-      const safe = publicProviderError(err, 'Failed to simulate delay contingency.');
-      return res.status(500).json({
-        ok: false,
-        mode: 'error',
-        message: safe.message,
-        error: safe.error
-      });
+async function hydrateMultimodalWithLiveRail({
+  originCode,
+  destCode,
+  travelDate,
+  classCode,
+  passengers,
+  mmResult,
+  recoveryBase
+}) {
+  if (!originCode || !destCode || !travelDate) {
+    return { hydratedCombos: [], directLive: [], liveUsed: false }
+  }
+
+  const corridorSplits = [
+    ...(recoveryBase?.allSplitRoutes || []),
+    ...(mmResult?.combinations || []).filter((c) => c.combinationPair === 'train+train' && !c.feederDistanceKm)
+  ]
+  const feederSplits = (mmResult?.combinations || []).filter((c) => c.combinationPair === 'train+train' && c.feederDistanceKm)
+
+  // Pick up to 4 quota-distinct hubs: top 2 corridor junctions + top 2 destination feeders (<=150km)
+  const corridorHubs = []
+  const feederHubs = []
+  const seenHubs = new Set()
+  const addHubCandidate = (s, targetList, cap) => {
+    if (targetList.length >= cap) return
+    const h = String(s.hubCode || '').toUpperCase().trim()
+    if (!h || seenHubs.has(h) || h === originCode || h === destCode) return
+    seenHubs.add(h)
+    const leg1Arr = s.leg1?.arrivalDate || s.transfer?.arrivalDate || travelDate
+    const leg2Dep = s.leg2?.departureDate || leg1Arr
+    targetList.push({
+      hubCode: h,
+      hubName: s.hubName || s.hubCity || h,
+      hubCity: s.hubCity || s.hubName || h,
+      feederDistanceKm: s.feederDistanceKm || null,
+      leg2Dates: [...new Set([leg2Dep, leg1Arr])].slice(0, 2)
+    })
+  }
+  for (const s of corridorSplits) {
+    addHubCandidate(s, corridorHubs, 2)
+    if (corridorHubs.length >= 2) break
+  }
+  for (const s of feederSplits) {
+    addHubCandidate(s, feederHubs, 2)
+    if (feederHubs.length >= 2) break
+  }
+  const hubPlan = [...corridorHubs, ...feederHubs]
+  if (hubPlan.length < 4) {
+    for (const s of [...corridorSplits, ...feederSplits]) {
+      addHubCandidate(s, hubPlan, 4)
+      if (hubPlan.length >= 4) break
     }
   }
 
-  // Handle GET for Route Recovery Search
-  const queryValidation = validateSchema(RecoveryQuerySchema, req.query);
-  if (!queryValidation.success) {
+  const directTask = withTimeout(searchTrainsViaAdapter({ from: originCode, to: destCode, date: travelDate, fetchFares: false }))
+  const hubResults = await Promise.all(hubPlan.map(async (hp) => {
+    const leg1Res = await withTimeout(searchTrainsViaAdapter({ from: originCode, to: hp.hubCode, date: travelDate, fetchFares: false }))
+    const leg1Trains = leg1Res?.ok && Array.isArray(leg1Res.routes) ? leg1Res.routes : []
+    const datesToQuery = new Set(hp.leg2Dates)
+    for (const r of leg1Trains.slice(0, 5)) {
+      const aDate = r.arrDate || addDaysYmd(travelDate, r.arrRelativeDayOffset || 0)
+      if (aDate) datesToQuery.add(aDate)
+    }
+    const orderedDates = [...datesToQuery].sort().slice(0, 2)
+    const leg2ByDate = new Map()
+    await Promise.all(orderedDates.map(async (d) => {
+      const res2 = await withTimeout(searchTrainsViaAdapter({ from: hp.hubCode, to: destCode, date: d, fetchFares: false }))
+      if (res2?.ok && Array.isArray(res2.routes)) {
+        leg2ByDate.set(d, res2.routes)
+      }
+    }))
+    return { hp, leg1Trains, leg2ByDate }
+  }))
+
+  const directLiveRes = await directTask
+  const directLive = directLiveRes?.ok && Array.isArray(directLiveRes.routes) ? directLiveRes.routes : []
+  const hydratedHubCodes = new Set()
+  const hydratedSplits = []
+  const mct = getMinimumConnectionTime('train', 'train', true)
+
+  for (const { hp, leg1Trains, leg2ByDate } of hubResults) {
+    if (!leg1Trains.length || !leg2ByDate.size) continue
+    hydratedHubCodes.add(hp.hubCode)
+    const allLeg2 = []
+    for (const [d, list] of leg2ByDate.entries()) {
+      for (const t of list.slice(0, 12)) {
+        allLeg2.push({ ...t, queryDate: d })
+      }
+    }
+
+    const seenPair = new Set()
+    for (const l1 of leg1Trains.slice(0, 10)) {
+      const l1DepDate = l1.depDate || travelDate
+      const l1ArrDate = l1.arrDate || addDaysYmd(l1DepDate, l1.arrRelativeDayOffset || 0)
+      const arrMin = parseHmMin(l1.arrivalTime)
+      if (arrMin === null) continue
+
+      for (const l2 of allLeg2) {
+        if (String(l1.trainNumber) === String(l2.trainNumber)) continue
+        const l2DepDate = l2.depDate || l2.queryDate || travelDate
+        const depMin = parseHmMin(l2.departureTime)
+        if (depMin === null) continue
+        const dayGap = diffDaysYmd(l2DepDate, l1ArrDate)
+        const waitMin = dayGap * 1440 + (depMin - arrMin)
+        if (waitMin < mct || waitMin > 720) continue
+
+        const pk = `${l1.trainNumber}:${hp.hubCode}:${l2.trainNumber}:${l2DepDate}`
+        if (seenPair.has(pk)) continue
+        seenPair.add(pk)
+
+        const risk = calculateTransferMissRisk({
+          slackMinutes: waitMin,
+          mctMinutes: mct,
+          leg1DistanceKm: Number(l1.distanceKm) || 600,
+          trainType: l1.trainType || 'SF'
+        })
+        const l1Dur = Number(l1.durationMinutes) || 0
+        const l2Dur = Number(l2.durationMinutes) || 0
+        const l2ArrDate = l2.arrDate || addDaysYmd(l2DepDate, l2.arrRelativeDayOffset || 0)
+        const totalDurationMin = l1Dur + waitMin + l2Dur
+
+        const norm = normalizeRecoveryItinerary({
+          id: `live_split_${l1.trainNumber}_${hp.hubCode}_${l2.trainNumber}_${l2DepDate}`,
+          type: hp.feederDistanceKm ? 'feeder-split' : 'split',
+          cascadeTier: hp.feederDistanceKm ? 'split-rail-feeder' : 'split-rail-corridor',
+          feederDistanceKm: hp.feederDistanceKm || null,
+          combinationPair: 'train+train',
+          hubCode: hp.hubCode,
+          hubName: hp.hubName,
+          hubCity: hp.hubCity,
+          originCode,
+          destCode,
+          slackMinutes: waitMin,
+          totalDurationMin,
+          riskScore: risk.missProbability,
+          riskLevel: risk.riskLevel,
+          transfer: {
+            hubCode: hp.hubCode,
+            hubName: hp.hubName,
+            location: hp.hubCity,
+            arrivalTime: l1.arrivalTime,
+            arrivalDate: l1ArrDate,
+            departureTime: l2.departureTime,
+            departureDate: l2DepDate,
+            mctMinutes: mct,
+            waitingMinutes: waitMin,
+            slackMinutes: waitMin,
+            bufferMinutes: risk.bufferMinutes,
+            missProbability: risk.missProbability,
+            confidencePercent: risk.confidencePercent,
+            riskLevel: risk.riskLevel,
+            feasible: true,
+            sameTerminal: true,
+            groundTransferKm: 0,
+            groundTransferMin: 15,
+            explanation: risk.explanation
+          },
+          leg1: {
+            ...l1,
+            mode: 'Train',
+            from: `${l1.fromName || hp.hubName} (${l1.fromStationCode || originCode})`,
+            to: `${l1.toName || hp.hubName} (${hp.hubCode})`,
+            fromCode: l1.fromStationCode || originCode,
+            toCode: hp.hubCode,
+            depart: l1.departureTime,
+            arrive: l1.arrivalTime,
+            departureDate: l1DepDate,
+            arrivalDate: l1ArrDate,
+            dayOffset: l1.arrRelativeDayOffset || 0,
+            durationMin: l1Dur,
+            source: 'API',
+            provenance: 'LIVE_PROVIDER_DATA',
+            bookingUrl: getBookingDeepLink('train', { fromCode: l1.fromStationCode || originCode, toCode: hp.hubCode, date: l1DepDate })
+          },
+          leg2: {
+            ...l2,
+            mode: 'Train',
+            from: `${l2.fromName || hp.hubName} (${hp.hubCode})`,
+            to: `${l2.toName || destCode} (${l2.toStationCode || destCode})`,
+            fromCode: hp.hubCode,
+            toCode: l2.toStationCode || destCode,
+            depart: l2.departureTime,
+            arrive: l2.arrivalTime,
+            departureDate: l2DepDate,
+            arrivalDate: l2ArrDate,
+            dayOffset: l2.arrRelativeDayOffset || 0,
+            durationMin: l2Dur,
+            source: 'API',
+            provenance: 'LIVE_PROVIDER_DATA',
+            bookingUrl: getBookingDeepLink('train', { fromCode: hp.hubCode, toCode: l2.toStationCode || destCode, date: l2DepDate })
+          },
+          worstProvenance: 'LIVE_PROVIDER_DATA',
+          provenance: 'LIVE_PROVIDER_DATA',
+          whyPicked: `Live verified via ${hp.hubCity} (${hp.hubCode}) · ${risk.explanation}`,
+          legalNotice: 'Split tickets are separate independent bookings with distinct PNRs; missed transfers due to Leg 1 delay are not auto-protected by Indian Railways.'
+        }, { passengers, preferredTrainClass: classCode, travelDate, includeEstimatedFares: false })
+
+        if (norm) {
+          if (hp.feederDistanceKm) {
+            norm.feederDistanceKm = hp.feederDistanceKm
+            norm.cascadeTier = 'split-rail-feeder'
+          }
+          hydratedSplits.push(norm)
+        }
+      }
+    }
+  }
+
+  return {
+    hydratedSplits,
+    hydratedHubCodes,
+    directLive,
+    liveUsed: hydratedSplits.length > 0 || directLive.length > 0
+  }
+}
+
+export default async function handler(req, res) {
+  if (req.query?.action === 'stream') {
+    return handleLiveStream(req, res)
+  }
+  if (req.query?.action === 'providers') {
+    return handleProvidersDiagnostics(req, res)
+  }
+
+  if (!await prepareApiRequest(req, res, { rateLimit: 30, useGlobalAuth: false })) return
+
+  const from = sanitizeInput(req.query.from || req.query.origin || '', 80)
+  const to = sanitizeInput(req.query.to || req.query.destination || '', 80)
+  const date = sanitizeInput(req.query.date || '', 20)
+  const classCode = sanitizeInput(req.query.classType || req.query.class || '3A', 8).toUpperCase()
+  const flightCabin = sanitizeInput(req.query.flightCabin || 'Economy', 30)
+  const preferredMode = sanitizeInput(req.query.preferredMode || 'All', 24)
+  const passengers = Math.min(9, Math.max(1, Number(req.query.passengers || 1) || 1))
+  const maxTransferCount = Math.min(2, Math.max(1, Number(req.query.maxTransfers || 1) || 1))
+  const sortBy = sanitizeInput(req.query.sortBy || 'best', 24)
+  const urgency = sanitizeInput(req.query.urgency || 'Normal', 24)
+  const maxBudget = req.query.maxBudget ? Math.max(0, Number(req.query.maxBudget) || 0) : null
+
+  if (!from || !to) {
     return res.status(400).json({
       ok: false,
       mode: 'invalid',
-      message: queryValidation.errors,
-      directRoutes: [],
-      rankedTiers: []
-    });
+      errorClass: 'INVALID_INPUT',
+      message: 'Both origin and destination parameters are required.',
+      data: null
+    })
   }
 
-  const { from, to, date, allowOvernight, includeHighRisk } = queryValidation.data;
-
   try {
-    const results = searchRecoveryRoutes({
-      from,
-      to,
+    const cached = await withCache('recovery_v13', {
+      from: from.toLowerCase(),
+      to: to.toLowerCase(),
       date,
-      allowOvernight,
-      includeHighRisk
-    });
+      classCode,
+      flightCabin,
+      preferredMode,
+      passengers,
+      maxTransferCount,
+      sortBy,
+      urgency,
+      maxBudget: maxBudget || ''
+    }, CACHE_TTL.STATIC, async () => {
+      const [mmResult, recoveryBase] = await Promise.all([
+        discoverMultimodalJourneys({
+          from,
+          to,
+          date,
+          passengers,
+          classCode,
+          flightCabin,
+          preferredMode,
+          sortBy,
+          urgency,
+          maxBudget,
+          includeEstimatedFares: false
+        }),
+        Promise.resolve(searchRecoveryRoutes({
+          from,
+          to,
+          date,
+          maxTransferCount,
+          classCode,
+          sortBy,
+          includeEstimatedFares: false
+        }))
+      ])
+
+      const originCode = mmResult?.originCode || recoveryBase?.originCode
+      const destCode = mmResult?.destCode || recoveryBase?.destCode
+      const effectiveDate = mmResult?.travelDate || recoveryBase?.travelDate || date
+
+      const liveHydration = await hydrateMultimodalWithLiveRail({
+        originCode,
+        destCode,
+        travelDate: effectiveDate,
+        classCode,
+        passengers,
+        mmResult,
+        recoveryBase
+      })
+
+      const gtfsSupplement = findDirectGtfsTrips({ from, to, date, mode: 'rail', limit: 15 })
+      const baseDirect = mmResult?.directRoutes?.length ? mmResult.directRoutes : (recoveryBase.directRoutes || [])
+      const liveDirectMap = new Map(liveHydration.directLive.map((t) => [String(t.trainNumber), t]))
+      const hydratedBaseDirect = baseDirect.map((d) => {
+        const lt = liveDirectMap.get(String(d.trainNumber))
+        return lt ? { ...d, ...lt, source: 'API', provenance: 'LIVE_PROVIDER_DATA' } : d
+      })
+      const existingTrainNums = new Set(hydratedBaseDirect.map((r) => String(r.trainNumber || '')).filter(Boolean))
+      for (const lt of liveHydration.directLive) {
+        const tn = String(lt.trainNumber || '')
+        if (!tn || existingTrainNums.has(tn)) continue
+        existingTrainNums.add(tn)
+        hydratedBaseDirect.push({ ...lt, mode: 'train', type: 'direct', source: 'API', provenance: 'LIVE_PROVIDER_DATA' })
+      }
+      const gtfsAdded = (gtfsSupplement.ok ? gtfsSupplement.results : [])
+        .filter((g) => g.trainNumber && !existingTrainNums.has(String(g.trainNumber)))
+        .map((g) => {
+          const classes = getAvailableTrainClasses({
+            trainNumber: g.trainNumber,
+            trainName: g.trainName,
+            includeEstimatedFares: false
+          })
+          return {
+            id: `gtfs_direct_${g.trainNumber}_${g.fromStationCode}_${g.toStationCode}`,
+            type: 'direct',
+            mode: 'train',
+            trainNumber: g.trainNumber,
+            vehicleNumber: g.trainNumber,
+            trainName: g.trainName,
+            vehicleName: g.trainName,
+            operator: inferTrainOperator({ trainNumber: g.trainNumber, trainName: g.trainName }),
+            originCode: g.fromStationCode,
+            destCode: g.toStationCode,
+            departTime: g.departureTime,
+            arriveTime: g.arrivalTime,
+            departureDate: g.depDate,
+            arrivalDate: g.arrDate,
+            dayOffset: g.arrRelativeDayOffset || 0,
+            durationMin: g.durationMinutes,
+            durationMinutes: g.durationMinutes,
+            durationFormatted: g.duration,
+            availableClasses: classes,
+            selectedClass: classes[0]?.code || '3A',
+            estimatedFare: null,
+            fare: null,
+            fareSource: 'UNAVAILABLE',
+            provenance: 'GTFS_STATIC',
+            provenanceNote: 'Official India_GTFS SQLite schedule. Confirm live fares & availability on IRCTC.'
+          }
+        })
+
+      const directRoutes = [...hydratedBaseDirect, ...gtfsAdded]
+      const nowIso = new Date().toISOString()
+
+      // Discover 0-transfer 1-PNR Same-Train Quota Hopper extensions on top direct trains
+      const quotaExtensions = []
+      const seenQuotaIds = new Set()
+      for (const dt of directRoutes.slice(0, 2)) {
+        if (!dt?.trainNumber) continue
+        const exts = findSameTrainQuotaExtensions({
+          trainNumber: dt.trainNumber,
+          fromCode: dt.originCode || dt.fromStationCode || originCode,
+          toCode: dt.destCode || dt.toStationCode || destCode,
+          date: effectiveDate
+        })
+        for (const ext of exts.slice(0, 2)) {
+          const qId = `quota_ext_${ext.trainNumber}_${ext.extensionFromCode}_${ext.extensionToCode}_${ext.departureDate}`
+          if (seenQuotaIds.has(qId)) continue
+          seenQuotaIds.add(qId)
+          quotaExtensions.push(ext)
+        }
+      }
+
+      const quotaHopperItineraries = quotaExtensions.slice(0, 4).map((ext) => normalizeRecoveryItinerary({
+        id: `quota_ext_${ext.trainNumber}_${ext.extensionFromCode}_${ext.extensionToCode}_${ext.departureDate}`,
+        type: 'quota-extension',
+        cascadeTier: '2-quota-hopper',
+        combinationPair: 'train+only',
+        transferCount: 0,
+        originCode,
+        destCode,
+        legs: [{
+          mode: 'Train',
+          trainNumber: ext.trainNumber,
+          vehicleNumber: ext.trainNumber,
+          trainName: ext.trainName,
+          vehicleName: ext.trainName,
+          from: `${ext.extensionFromName || ext.extensionFromCode} (${ext.extensionFromCode})`,
+          to: `${ext.extensionToName || ext.extensionToCode} (${ext.extensionToCode})`,
+          fromCode: ext.extensionFromCode,
+          toCode: ext.extensionToCode,
+          depart: ext.depart,
+          arrive: ext.arrive,
+          departureDate: ext.departureDate,
+          arrivalDate: ext.arrivalDate,
+          dayOffset: ext.dayOffset,
+          durationMin: ext.durationMinutes,
+          source: 'GTFS_STATIC',
+          provenance: 'GTFS_STATIC',
+          bookingUrl: getBookingDeepLink('train', { fromCode: ext.extensionFromCode, toCode: ext.extensionToCode, date: ext.departureDate })
+        }],
+        totalDurationMin: ext.durationMinutes,
+        worstProvenance: 'GTFS_STATIC',
+        provenance: 'GTFS_STATIC',
+        whyPicked: `0-Transfer 1-PNR Quota Extension (${ext.strategy === 'UPSTREAM_BOARDING_SHIFT' ? `book from earlier stop ${ext.extensionFromCode}, board at ${originCode}` : `book up to next stop ${ext.extensionToCode}, alight at ${destCode}`}) — stay on ${ext.trainName} (${ext.trainNumber}) without changing trains.`,
+        legalNotice: 'If booking from an earlier station than your physical boarding stop, update Boarding Point on IRCTC >=24h prior to departure.'
+      }, { passengers, preferredTrainClass: classCode, travelDate: effectiveDate, includeEstimatedFares: false })).filter(Boolean)
+
+      // Drop static Train+Train combinations at hubs that were live-verified, AND upgrade direct train combos with live RailCore data
+      const staticCombos = (mmResult?.combinations || [])
+        .filter((c) => !(c.combinationPair === 'train+train' && liveHydration.hydratedHubCodes.has(String(c.hubCode || '').toUpperCase())))
+        .map((c) => {
+          if (c.combinationPair !== 'train+only') return c
+          const tn = String(c.leg1?.trainNumber || c.leg1?.vehicleNumber || '').trim()
+          const lt = liveDirectMap.get(tn)
+          if (!lt) return c
+          return normalizeRecoveryItinerary({
+            ...c,
+            type: 'direct',
+            combinationPair: 'train+only',
+            legs: [{
+              ...lt,
+              mode: 'Train',
+              from: `${lt.fromName || lt.fromStationCode} (${lt.fromStationCode})`,
+              to: `${lt.toName || lt.toStationCode} (${lt.toStationCode})`,
+              fromCode: lt.fromStationCode,
+              toCode: lt.toStationCode,
+              depart: lt.departureTime,
+              arrive: lt.arrivalTime,
+              departureDate: lt.depDate || effectiveDate,
+              arrivalDate: lt.arrDate || addDaysYmd(lt.depDate || effectiveDate, lt.arrRelativeDayOffset ?? Math.floor(((parseHmMin(lt.departureTime) ?? 0) + (lt.durationMinutes || 0)) / 1440)),
+              dayOffset: lt.arrRelativeDayOffset ?? Math.floor(((parseHmMin(lt.departureTime) ?? 0) + (lt.durationMinutes || 0)) / 1440),
+              durationMin: lt.durationMinutes,
+              source: 'API',
+              provenance: 'LIVE_PROVIDER_DATA',
+              bookingUrl: getBookingDeepLink('train', { fromCode: lt.fromStationCode, toCode: lt.toStationCode, date: lt.depDate || effectiveDate })
+            }],
+            totalDurationMin: lt.durationMinutes,
+            worstProvenance: 'LIVE_PROVIDER_DATA',
+            provenance: 'LIVE_PROVIDER_DATA',
+            whyPicked: `Live verified direct train ${lt.trainName} (${tn}) from ${lt.fromStationCode} to ${lt.toStationCode} (0 transfers)`
+          }, { passengers, preferredTrainClass: classCode, travelDate: effectiveDate, includeEstimatedFares: false }) || c
+        })
+      const stampedCombos = [
+        ...quotaHopperItineraries,
+        ...liveHydration.hydratedSplits,
+        ...staticCombos
+      ].map((c) => ({ ...c, ...classifyItineraryConfirmation(c) }))
+
+      const mergedCombos = (sortBy === 'fastest' || sortBy === 'cheapest') && String(urgency || 'Normal').toLowerCase() === 'normal'
+        ? sortItineraries(stampedCombos, sortBy, { preferredMode })
+        : rankCascadeItineraries(stampedCombos, { urgency, maxBudget })
+
+      const rankedTiers = mergedCombos.length > 0
+        ? [
+            ...(liveHydration.hydratedSplits.length ? [{ ...liveHydration.hydratedSplits[0], ...classifyItineraryConfirmation(liveHydration.hydratedSplits[0]), tier: 'smart-balanced', tierLabel: 'Smart Balanced (Live Verified)' }] : []),
+            ...mergedCombos.filter((c) => c.id !== liveHydration.hydratedSplits[0]?.id).slice(0, 5)
+          ].slice(0, 6)
+        : (mmResult?.rankedTiers?.length ? mmResult.rankedTiers : (recoveryBase.rankedTiers || []))
+
+      const allSplitRoutes = [
+        ...liveHydration.hydratedSplits,
+        ...(mmResult?.allSplitRoutes || recoveryBase.allSplitRoutes || [])
+          .filter((s) => !liveHydration.hydratedHubCodes.has(String(s.hubCode || '').toUpperCase()))
+      ]
+
+      return {
+        ...recoveryBase,
+        ...mmResult,
+        urgency,
+        directRoutes,
+        directCount: directRoutes.length,
+        quotaExtensions,
+        quotaExtensionsCount: quotaExtensions.length,
+        allSplitRoutes,
+        splitRoutesCount: allSplitRoutes.length,
+        rankedTiers,
+        combinations: mergedCombos,
+        tieredRoutes: rankedTiers,
+        fetched_at: nowIso,
+        gtfsUsed: gtfsAdded.length > 0,
+        liveRailUsed: liveHydration.liveUsed
+      }
+    })
+
+    const data = cached.data
+    const fetchedAt = data.fetched_at || cached.cachedAt || new Date().toISOString()
+    const source = data.liveRailUsed ? 'API' : (data.gtfsUsed ? 'GTFS_STATIC' : 'TIMETABLE')
+    const provenance = {
+      source,
+      provider: data.liveRailUsed ? 'RailCore Live + TravelMate RAPTOR + India_GTFS' : 'TravelMate RAPTOR + India_GTFS',
+      providerId: data.liveRailUsed ? 'railcore+raptor-gtfs' : 'local-raptor-gtfs',
+      keyLabel: data.liveRailUsed ? 'railcore_live+gtfs' : 'local_raptor_csr+gtfs',
+      fetched_at: fetchedAt,
+      dataAgeMs: Math.max(0, Date.now() - Date.parse(fetchedAt)),
+      confidence: data.liveRailUsed ? 0.96 : 0.85
+    }
 
     return res.status(200).json({
       ok: true,
       mode: 'success',
-      data: results
-    });
+      source,
+      provider: provenance.provider,
+      keyLabel: provenance.keyLabel,
+      fetched_at: fetchedAt,
+      dataAgeMs: provenance.dataAgeMs,
+      confidence: provenance.confidence,
+      provenance,
+      fromCache: Boolean(cached.fromCache),
+      data
+    })
   } catch (err) {
-    const safe = publicProviderError(err, 'Failed to compute route recovery graph.');
-    return res.status(500).json({
+    return res.status(502).json({
       ok: false,
-      mode: 'error',
-      message: safe.message,
-      error: safe.error
-    });
+      mode: 'engine-error',
+      errorClass: 'UPSTREAM_5XX',
+      message: err.message || 'Multimodal recovery engine failed.',
+      data: null
+    })
   }
 }

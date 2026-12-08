@@ -40,7 +40,7 @@ export default function PrivacyPolicy({ toast }) {
           Privacy Policy and Data Protection
         </h1>
         <p className="mt-3 text-base text-slate-700 leading-relaxed max-w-3xl">
-          TravelMate Technologies (Hyderabad, Telangana, India) operates this application on strict principles of <strong>Data Minimization</strong> and <strong>Zero-ID architecture</strong> under the Digital Personal Data Protection (DPDP) Act, 2023 of India. We prioritize traveler autonomy and zero tracking.
+          TravelMate AI (Independent Pre-Launch Prototype by Gedala Naga Sai Surendra, India) operates this application on strict principles of <strong>Data Minimization</strong> and <strong>Zero-ID architecture</strong> under the Digital Personal Data Protection (DPDP) Act, 2023 of India. We prioritize traveler autonomy and zero tracking.
         </p>
       </div>
 
@@ -51,7 +51,7 @@ export default function PrivacyPolicy({ toast }) {
             <Lock size={18} /> Zero-ID Storage Policy
           </div>
           <p className="mt-2 text-xs text-slate-700 leading-relaxed">
-            TravelMate Technologies strictly <strong>never requests, processes, or stores</strong> government identity numbers (Aadhaar, Passport, PAN, Voter ID) or payment card credentials anywhere in local storage or on servers.
+            TravelMate AI strictly <strong>never requests, processes, or stores</strong> government identity numbers (Aadhaar, Passport, PAN, Voter ID) or payment card credentials anywhere in local storage or on servers.
           </p>
         </div>
 
@@ -120,7 +120,7 @@ export default function PrivacyPolicy({ toast }) {
         <section className="border-t border-slate-200 pt-6">
           <h2 className="text-lg font-bold text-slate-900">4. Data Protection Officer and Contact</h2>
           <p className="mt-2 text-xs">
-            For questions regarding privacy practices or technical compliance under the DPDP Act 2023, contact our designated privacy desk at TravelMate Technologies: <span className="font-mono text-sky-800 font-semibold">privacy@travelmate.in</span>. Governing jurisdiction: Hyderabad, Telangana, India.
+            For questions regarding privacy practices or technical compliance under the DPDP Act 2023, reach the prototype maintainer via the in-app Contact Form in the footer or at <span className="font-mono text-sky-800 font-semibold">surendragedala6@gmail.com</span>. Governing jurisdiction: India.
           </p>
         </section>
       </div>

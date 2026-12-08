@@ -1,0 +1,2442 @@
+{
+  "capturedAt": "2026-12-08T11:43:45.582Z",
+  "totalCalls": 30,
+  "cases": [
+    {
+      "id": "S01",
+      "tier": "major",
+      "zone": "SR->SCR",
+      "from": "KYJ",
+      "to": "RJY",
+      "date": "2027-01-08",
+      "primaryFrom": "KYJ",
+      "primaryTo": "RJY",
+      "fromCodes": [
+        "KYJ"
+      ],
+      "toCodes": [
+        "RJY"
+      ],
+      "capturedAt": "2026-12-08T11:43:16.910Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "18568"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "18568",
+          "trainName": "QLN VSKP EXP",
+          "departureTime": "20:20",
+          "arrivalTime": "19:28",
+          "runsOn": "Fri",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 1,
+      "gtfsTrainNumbers": [
+        "18568"
+      ],
+      "raptorCount": 4
+    },
+    {
+      "id": "S02",
+      "tier": "major",
+      "zone": "SCR->SER",
+      "from": "BZA",
+      "to": "HWH",
+      "date": "2026-12-12",
+      "primaryFrom": "BZA",
+      "primaryTo": "HWH",
+      "fromCodes": [
+        "BZA",
+        "RYP"
+      ],
+      "toCodes": [
+        "HWH",
+        "SDAH",
+        "KOAA",
+        "SHM",
+        "SRC"
+      ],
+      "capturedAt": "2026-12-08T11:43:17.730Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "12840",
+        "12664",
+        "18048",
+        "07221",
+        "08046",
+        "12509",
+        "12842",
+        "18046",
+        "06085",
+        "22503",
+        "18064",
+        "16597",
+        "12704",
+        "15645",
+        "12864"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "12840",
+          "trainName": "MAS HWH SF MAIL",
+          "departureTime": "01:30",
+          "arrivalTime": "23:20",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12664",
+          "trainName": "TPJ HWH SF EXP",
+          "departureTime": "02:15",
+          "arrivalTime": "00:05",
+          "runsOn": "Wed, Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "18048",
+          "trainName": "VSG SHM EXP",
+          "departureTime": "02:40",
+          "arrivalTime": "23:45",
+          "runsOn": "Mon, Wed, Fri, Sat",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 2,
+      "gtfsTrainNumbers": [
+        "12664",
+        "12842"
+      ],
+      "raptorCount": 23
+    },
+    {
+      "id": "S03",
+      "tier": "major",
+      "zone": "WCR->NR",
+      "from": "BPL",
+      "to": "NDLS",
+      "date": "2026-12-10",
+      "primaryFrom": "BPL",
+      "primaryTo": "NDLS",
+      "fromCodes": [
+        "BPL",
+        "RKMP",
+        "HBJ",
+        "SHRN"
+      ],
+      "toCodes": [
+        "NDLS",
+        "DLI",
+        "NZM",
+        "ANVT"
+      ],
+      "capturedAt": "2026-12-08T11:43:19.040Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "12629",
+        "12421",
+        "22221",
+        "12437",
+        "12715",
+        "12617",
+        "12625",
+        "20171",
+        "18237",
+        "12643",
+        "12807",
+        "12707",
+        "11077",
+        "16031",
+        "12137",
+        "22403",
+        "12001",
+        "11057",
+        "20423",
+        "12919",
+        "12721",
+        "12615",
+        "12779",
+        "12409",
+        "12621",
+        "12171",
+        "20805",
+        "22691",
+        "12723",
+        "12155",
+        "12627",
+        "12649",
+        "12192"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "12629",
+          "trainName": "SAMPARK KRANTI",
+          "departureTime": "00:10",
+          "arrivalTime": "11:40",
+          "runsOn": "Thu, Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12421",
+          "trainName": "NED ASR SF EXP",
+          "departureTime": "00:30",
+          "arrivalTime": "10:10",
+          "runsOn": "Thu",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "22221",
+          "trainName": "NZM RAJDHANI",
+          "departureTime": "02:00",
+          "arrivalTime": "09:55",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 28,
+      "gtfsTrainNumbers": [
+        "12629",
+        "12421",
+        "22221",
+        "12437",
+        "12715",
+        "12617",
+        "12625",
+        "20171",
+        "18237",
+        "12643",
+        "12807",
+        "12707",
+        "12137",
+        "22403",
+        "12001",
+        "12721",
+        "12615",
+        "12779",
+        "12409",
+        "12621",
+        "20805",
+        "12171",
+        "22691",
+        "12723",
+        "12155",
+        "12627",
+        "12649",
+        "12192"
+      ],
+      "raptorCount": 54
+    },
+    {
+      "id": "S04",
+      "tier": "major",
+      "zone": "NR->NCR",
+      "from": "NDLS",
+      "to": "CNB",
+      "date": "2026-12-10",
+      "primaryFrom": "NDLS",
+      "primaryTo": "CNB",
+      "fromCodes": [
+        "NDLS",
+        "DLI",
+        "NZM",
+        "ANVT"
+      ],
+      "toCodes": [
+        "CNB",
+        "CPA",
+        "GOY"
+      ],
+      "capturedAt": "2026-12-08T11:43:20.611Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "20434",
+        "12004",
+        "22426",
+        "13052",
+        "18102",
+        "12816",
+        "15484",
+        "12506",
+        "12324",
+        "12488",
+        "12398",
+        "12282",
+        "12566",
+        "12420",
+        "12368",
+        "22416",
+        "82502",
+        "12034",
+        "12878",
+        "12424",
+        "12314",
+        "22412",
+        "12302",
+        "22824",
+        "12310",
+        "12236",
+        "12236",
+        "12394",
+        "15708",
+        "12304",
+        "14006",
+        "22362",
+        "12260",
+        "12572",
+        "12560",
+        "12226",
+        "15566",
+        "12818",
+        "20802",
+        "12562",
+        "12556",
+        "14218",
+        "27422",
+        "15744",
+        "12428",
+        "12418",
+        "02418",
+        "12802",
+        "12582",
+        "14118",
+        "22438",
+        "14154",
+        "15657",
+        "14038",
+        "12452"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "20434",
+          "trainName": "JAMMU MAIL",
+          "departureTime": "04:20",
+          "arrivalTime": "09:25",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12004",
+          "trainName": "SHATABDI EXPRESS",
+          "departureTime": "06:10",
+          "arrivalTime": "11:23",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "22426",
+          "trainName": "VANDE BHARAT EXP",
+          "departureTime": "06:10",
+          "arrivalTime": "11:00",
+          "runsOn": "Sun, Mon, Tue, Thu, Fri, Sat",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 40,
+      "gtfsTrainNumbers": [
+        "20434",
+        "12004",
+        "22426",
+        "13052",
+        "18102",
+        "12816",
+        "15484",
+        "12506",
+        "12324",
+        "12488",
+        "12398",
+        "12282",
+        "12566",
+        "12420",
+        "12368",
+        "22416",
+        "82502",
+        "12034",
+        "12878",
+        "12424",
+        "12314",
+        "22412",
+        "22824",
+        "12310",
+        "12236",
+        "12394",
+        "15708",
+        "12304",
+        "14006",
+        "22362",
+        "12572",
+        "12560",
+        "12226",
+        "15566",
+        "12818",
+        "20802",
+        "12562",
+        "14218",
+        "12556",
+        "15744"
+      ],
+      "raptorCount": 64
+    },
+    {
+      "id": "S05",
+      "tier": "major",
+      "zone": "WR->NR",
+      "from": "ADI",
+      "to": "NDLS",
+      "date": "2026-12-12",
+      "primaryFrom": "ADI",
+      "primaryTo": "NDLS",
+      "fromCodes": [
+        "ADI",
+        "SBIB",
+        "MAN"
+      ],
+      "toCodes": [
+        "NDLS",
+        "DLI",
+        "NZM",
+        "ANVT"
+      ],
+      "capturedAt": "2026-12-08T11:43:21.766Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "19269",
+        "19031",
+        "12473",
+        "12957",
+        "12915"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "19269",
+          "trainName": "PBR MFP EXPRESS",
+          "departureTime": "04:10",
+          "arrivalTime": "20:20",
+          "runsOn": "Fri, Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "19031",
+          "trainName": "YOGA EXPRESS",
+          "departureTime": "11:25",
+          "arrivalTime": "04:50",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12473",
+          "trainName": "SARVODAYA EXP",
+          "departureTime": "14:20",
+          "arrivalTime": "05:25",
+          "runsOn": "Sat",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 2,
+      "gtfsTrainNumbers": [
+        "19031",
+        "12957"
+      ],
+      "raptorCount": 9
+    },
+    {
+      "id": "S06",
+      "tier": "major",
+      "zone": "WR->SWR",
+      "from": "ADI",
+      "to": "SBC",
+      "date": "2026-12-12",
+      "primaryFrom": "ADI",
+      "primaryTo": "SBC",
+      "fromCodes": [
+        "ADI",
+        "SBIB",
+        "MAN"
+      ],
+      "toCodes": [
+        "SBC",
+        "YPR",
+        "SMVB",
+        "KJM",
+        "BNC"
+      ],
+      "capturedAt": "2026-12-08T11:43:21.972Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "20693"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "20693",
+          "trainName": "JU SBC SUPERFAST",
+          "departureTime": "14:05",
+          "arrivalTime": "20:30",
+          "runsOn": "Thu, Sat",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 1,
+      "gtfsTrainNumbers": [
+        "20693"
+      ],
+      "raptorCount": 10
+    },
+    {
+      "id": "S07",
+      "tier": "major",
+      "zone": "NFR->ER",
+      "from": "GHY",
+      "to": "HWH",
+      "date": "2026-12-10",
+      "primaryFrom": "GHY",
+      "primaryTo": "HWH",
+      "fromCodes": [
+        "GHY",
+        "KYQ",
+        "NNGE"
+      ],
+      "toCodes": [
+        "HWH",
+        "SDAH",
+        "KOAA",
+        "SHM",
+        "SRC"
+      ],
+      "capturedAt": "2026-12-08T11:43:22.899Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "15646",
+        "22504",
+        "15960",
+        "12346",
+        "27576",
+        "13126",
+        "13174",
+        "15644"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "15646",
+          "trainName": "SCL SC EXPRESS",
+          "departureTime": "06:05",
+          "arrivalTime": "00:01",
+          "runsOn": "Thu",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "22504",
+          "trainName": "VIVEK EXPRESS",
+          "departureTime": "07:00",
+          "arrivalTime": "01:15",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "15960",
+          "trainName": "KAMRUP EXPRESS",
+          "departureTime": "08:30",
+          "arrivalTime": "04:40",
+          "runsOn": "Sun, Tue, Wed, Thu, Sat",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 5,
+      "gtfsTrainNumbers": [
+        "15960",
+        "12346",
+        "13126",
+        "13174",
+        "15644"
+      ],
+      "raptorCount": 11
+    },
+    {
+      "id": "S08",
+      "tier": "major",
+      "zone": "CR->SCR",
+      "from": "PUNE",
+      "to": "SC",
+      "date": "2026-12-11",
+      "primaryFrom": "PUNE",
+      "primaryTo": "SC",
+      "fromCodes": [
+        "PUNE",
+        "SVJR",
+        "KK",
+        "CCH"
+      ],
+      "toCodes": [
+        "SC",
+        "HYB",
+        "KCG"
+      ],
+      "capturedAt": "2026-12-08T11:43:23.161Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "12701",
+        "12025",
+        "18520",
+        "17013",
+        "11019",
+        "22732"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "12701",
+          "trainName": "HUSSAINSAGAR EXP",
+          "departureTime": "01:25",
+          "arrivalTime": "12:05",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12025",
+          "trainName": "SHATABDI EXP",
+          "departureTime": "06:00",
+          "arrivalTime": "14:12",
+          "runsOn": "Sun, Mon, Wed, Thu, Fri, Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "18520",
+          "trainName": "LTT VSKP EXPRESS",
+          "departureTime": "10:20",
+          "arrivalTime": "20:35",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 3,
+      "gtfsTrainNumbers": [
+        "12701",
+        "12025",
+        "22732"
+      ],
+      "raptorCount": 11
+    },
+    {
+      "id": "S09",
+      "tier": "major",
+      "zone": "NR->ER",
+      "from": "LKO",
+      "to": "HWH",
+      "date": "2026-12-11",
+      "primaryFrom": "LKO",
+      "primaryTo": "HWH",
+      "fromCodes": [
+        "LKO",
+        "LJN",
+        "ASH",
+        "GTNR",
+        "BNZ"
+      ],
+      "toCodes": [
+        "HWH",
+        "SDAH",
+        "KOAA",
+        "SHM",
+        "SRC"
+      ],
+      "capturedAt": "2026-12-08T11:43:23.803Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "13020",
+        "13038",
+        "13010",
+        "13006",
+        "13042",
+        "13152",
+        "12318"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "13020",
+          "trainName": "BAGH EXPRESS",
+          "departureTime": "06:20",
+          "arrivalTime": "11:15",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "13038",
+          "trainName": "KUMBHA EXPRESS",
+          "departureTime": "08:10",
+          "arrivalTime": "03:15",
+          "runsOn": "Mon, Tue, Wed, Fri, Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "13010",
+          "trainName": "DOON EXPRESS",
+          "departureTime": "08:50",
+          "arrivalTime": "07:00",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 5,
+      "gtfsTrainNumbers": [
+        "13020",
+        "13010",
+        "13006",
+        "13042",
+        "13152"
+      ],
+      "raptorCount": 12
+    },
+    {
+      "id": "S10",
+      "tier": "major",
+      "zone": "NWR->WR",
+      "from": "JP",
+      "to": "MMCT",
+      "date": "2026-12-11",
+      "primaryFrom": "JP",
+      "primaryTo": "MMCT",
+      "fromCodes": [
+        "JP",
+        "DJP",
+        "GADJ",
+        "GTJT"
+      ],
+      "toCodes": [
+        "MMCT",
+        "CSMT",
+        "BCT",
+        "CSTM",
+        "LTT",
+        "BDTS"
+      ],
+      "capturedAt": "2026-12-08T11:43:24.110Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "14701",
+        "12978",
+        "12956",
+        "12980"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "14701",
+          "trainName": "ARAVALI EXPRESS",
+          "departureTime": "09:25",
+          "arrivalTime": "06:15",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12978",
+          "trainName": "MARU SAGAR EXP",
+          "departureTime": "12:15",
+          "arrivalTime": "05:22",
+          "runsOn": "Fri",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12956",
+          "trainName": "JP MMCT SF EXP",
+          "departureTime": "14:00",
+          "arrivalTime": "06:55",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 2,
+      "gtfsTrainNumbers": [
+        "12956",
+        "12980"
+      ],
+      "raptorCount": 5
+    },
+    {
+      "id": "S11",
+      "tier": "midsize",
+      "zone": "SCR",
+      "from": "GNT",
+      "to": "SC",
+      "date": "2026-12-11",
+      "primaryFrom": "GNT",
+      "primaryTo": "SC",
+      "fromCodes": [
+        "GNT"
+      ],
+      "toCodes": [
+        "SC",
+        "HYB",
+        "KCG"
+      ],
+      "capturedAt": "2026-12-08T11:43:24.561Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "17626",
+        "12733",
+        "17015",
+        "22203",
+        "12703",
+        "12747",
+        "17201",
+        "20630",
+        "17253",
+        "17646",
+        "12805",
+        "17231",
+        "12705",
+        "17289",
+        "17251",
+        "12795",
+        "20702",
+        "15646",
+        "16357",
+        "17255",
+        "12603"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "17626",
+          "trainName": "RAL VKB EXP",
+          "departureTime": "00:10",
+          "arrivalTime": "06:30",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12733",
+          "trainName": "NARAYANADRI SF",
+          "departureTime": "00:30",
+          "arrivalTime": "05:35",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "17015",
+          "trainName": "VISAKHA EXPRESS",
+          "departureTime": "01:05",
+          "arrivalTime": "07:45",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 15,
+      "gtfsTrainNumbers": [
+        "17626",
+        "12733",
+        "17015",
+        "22203",
+        "12703",
+        "12747",
+        "17201",
+        "20630",
+        "17253",
+        "17646",
+        "12805",
+        "12705",
+        "17289",
+        "12795",
+        "17251"
+      ],
+      "raptorCount": 16
+    },
+    {
+      "id": "S12",
+      "tier": "midsize",
+      "zone": "SR",
+      "from": "KTYM",
+      "to": "MAS",
+      "date": "2026-12-14",
+      "primaryFrom": "KTYM",
+      "primaryTo": "MAS",
+      "fromCodes": [
+        "KTYM"
+      ],
+      "toCodes": [
+        "MAS",
+        "MS",
+        "TBM"
+      ],
+      "capturedAt": "2026-12-08T11:43:25.332Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "22648",
+        "07194",
+        "12624",
+        "12696"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "22648",
+          "trainName": "TVCN KRBA SF EXP",
+          "departureTime": "08:51",
+          "arrivalTime": "23:05",
+          "runsOn": "Mon, Thu",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "07194",
+          "trainName": "QLN HYB SPECIAL",
+          "departureTime": "12:42",
+          "arrivalTime": "02:45",
+          "runsOn": "Mon",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12624",
+          "trainName": "TVC MAS SF MAIL",
+          "departureTime": "17:50",
+          "arrivalTime": "07:45",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 3,
+      "gtfsTrainNumbers": [
+        "22648",
+        "12624",
+        "12696"
+      ],
+      "raptorCount": 11
+    },
+    {
+      "id": "S13",
+      "tier": "midsize",
+      "zone": "SCR->ECoR",
+      "from": "SC",
+      "to": "VSKP",
+      "date": "2026-12-12",
+      "primaryFrom": "SC",
+      "primaryTo": "VSKP",
+      "fromCodes": [
+        "SC",
+        "HYB",
+        "KCG"
+      ],
+      "toCodes": [
+        "VSKP",
+        "DVD",
+        "SCM"
+      ],
+      "capturedAt": "2026-12-08T11:43:25.865Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "11019",
+        "20707",
+        "07221",
+        "08046",
+        "12806",
+        "18046",
+        "18504",
+        "18528",
+        "20834",
+        "12704",
+        "15645",
+        "17016",
+        "12728",
+        "12862",
+        "17045",
+        "22204",
+        "12740",
+        "18520",
+        "12784",
+        "20810"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "11019",
+          "trainName": "KONARK EXPRESS",
+          "departureTime": "03:40",
+          "arrivalTime": "15:40",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "20707",
+          "trainName": "VSKP VANDEBHARAT",
+          "departureTime": "05:00",
+          "arrivalTime": "13:50",
+          "runsOn": "Sun, Tue, Wed, Thu, Fri, Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "07221",
+          "trainName": "CHZ SRC  SPL",
+          "departureTime": "05:40",
+          "arrivalTime": "19:33",
+          "runsOn": "Sat",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 6,
+      "gtfsTrainNumbers": [
+        "12806",
+        "12728",
+        "12862",
+        "22204",
+        "12740",
+        "12784"
+      ],
+      "raptorCount": 14
+    },
+    {
+      "id": "S14",
+      "tier": "midsize",
+      "zone": "SECR->CR",
+      "from": "R",
+      "to": "NGP",
+      "date": "2026-12-11",
+      "primaryFrom": "R",
+      "primaryTo": "NGP",
+      "fromCodes": [
+        "R"
+      ],
+      "toCodes": [
+        "NGP",
+        "AJNI"
+      ],
+      "capturedAt": "2026-12-08T11:43:26.476Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "12860",
+        "22894",
+        "18030",
+        "12409",
+        "20825",
+        "12810",
+        "12102",
+        "12843",
+        "12130",
+        "20823",
+        "12834",
+        "19022",
+        "18237",
+        "12262",
+        "12855",
+        "12812",
+        "18109",
+        "18239"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "12860",
+          "trainName": "GITANJALI EXP",
+          "departureTime": "02:45",
+          "arrivalTime": "07:40",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "22894",
+          "trainName": "HWH SNSI SF EXP",
+          "departureTime": "03:00",
+          "arrivalTime": "08:00",
+          "runsOn": "Fri",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "18030",
+          "trainName": "SHM LTT EXPRESS",
+          "departureTime": "06:35",
+          "arrivalTime": "13:15",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 0,
+      "gtfsTrainNumbers": [],
+      "raptorCount": 35
+    },
+    {
+      "id": "S15",
+      "tier": "midsize",
+      "zone": "NER->NR",
+      "from": "GKP",
+      "to": "NDLS",
+      "date": "2026-12-11",
+      "primaryFrom": "GKP",
+      "primaryTo": "NDLS",
+      "fromCodes": [
+        "GKP",
+        "GKC"
+      ],
+      "toCodes": [
+        "NDLS",
+        "DLI",
+        "NZM",
+        "ANVT"
+      ],
+      "capturedAt": "2026-12-08T11:43:27.092Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "12203",
+        "14009",
+        "15621",
+        "15133",
+        "15707",
+        "15567",
+        "15273",
+        "12565",
+        "12555",
+        "15565",
+        "12557",
+        "12571",
+        "12211",
+        "15909"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "12203",
+          "trainName": "GARIB RATH EXP",
+          "departureTime": "00:45",
+          "arrivalTime": "13:55",
+          "runsOn": "Mon, Tue, Fri",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "14009",
+          "trainName": "CHAMPRN SATYGRH",
+          "departureTime": "02:40",
+          "arrivalTime": "18:15",
+          "runsOn": "Mon, Wed, Fri",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "15621",
+          "trainName": "KYQ ANVT EXP",
+          "departureTime": "03:00",
+          "arrivalTime": "18:50",
+          "runsOn": "Fri",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 13,
+      "gtfsTrainNumbers": [
+        "14009",
+        "15621",
+        "15133",
+        "15707",
+        "15567",
+        "15273",
+        "12565",
+        "12555",
+        "15565",
+        "12557",
+        "12571",
+        "12211",
+        "15909"
+      ],
+      "raptorCount": 14
+    },
+    {
+      "id": "S16",
+      "tier": "midsize",
+      "zone": "NCR->CR",
+      "from": "AGC",
+      "to": "CSMT",
+      "date": "2026-12-12",
+      "primaryFrom": "AGC",
+      "primaryTo": "CSMT",
+      "fromCodes": [
+        "AGC"
+      ],
+      "toCodes": [
+        "CSMT",
+        "MMCT",
+        "BCT",
+        "CSTM",
+        "LTT",
+        "BDTS"
+      ],
+      "capturedAt": "2026-12-08T11:43:27.400Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "12172",
+        "04139",
+        "19038",
+        "09184",
+        "12138",
+        "12618",
+        "22222",
+        "14314",
+        "12162",
+        "11058"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "12172",
+          "trainName": "HW LTT AC EXP",
+          "departureTime": "00:55",
+          "arrivalTime": "21:30",
+          "runsOn": "Wed, Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "04139",
+          "trainName": "PRYJ DDR SPL",
+          "departureTime": "01:25",
+          "arrivalTime": "22:40",
+          "runsOn": "Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "19038",
+          "trainName": "AVADH EXPRESS",
+          "departureTime": "05:40",
+          "arrivalTime": "04:05",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 5,
+      "gtfsTrainNumbers": [
+        "12172",
+        "22222",
+        "14314",
+        "12162",
+        "11058"
+      ],
+      "raptorCount": 5
+    },
+    {
+      "id": "S17",
+      "tier": "midsize",
+      "zone": "ECR->NR",
+      "from": "PNBE",
+      "to": "NDLS",
+      "date": "2026-12-11",
+      "primaryFrom": "PNBE",
+      "primaryTo": "NDLS",
+      "fromCodes": [
+        "PNBE",
+        "RJPB",
+        "PPTA",
+        "DNR",
+        "PNC"
+      ],
+      "toCodes": [
+        "NDLS",
+        "DLI",
+        "NZM",
+        "ANVT"
+      ],
+      "capturedAt": "2026-12-08T11:43:28.028Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "15483",
+        "15733",
+        "12487",
+        "12505",
+        "12391",
+        "15658",
+        "12303",
+        "12273",
+        "12367",
+        "20801",
+        "13429",
+        "12435",
+        "12309",
+        "12393",
+        "22361",
+        "12235",
+        "12423",
+        "14619"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "15483",
+          "trainName": "SIKKIMMAHANANDA",
+          "departureTime": "03:00",
+          "arrivalTime": "21:45",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "15733",
+          "trainName": "FARAKKA EXPRESS",
+          "departureTime": "04:45",
+          "arrivalTime": "06:05",
+          "runsOn": "Sun, Tue, Fri",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12487",
+          "trainName": "SEEMANCHAL EXP",
+          "departureTime": "05:00",
+          "arrivalTime": "20:50",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 17,
+      "gtfsTrainNumbers": [
+        "15483",
+        "15733",
+        "12487",
+        "12505",
+        "12391",
+        "15658",
+        "12273",
+        "12367",
+        "20801",
+        "13429",
+        "12435",
+        "12309",
+        "12393",
+        "22361",
+        "12235",
+        "12423",
+        "14619"
+      ],
+      "raptorCount": 21
+    },
+    {
+      "id": "S18",
+      "tier": "midsize",
+      "zone": "KR->SR",
+      "from": "MAO",
+      "to": "ERS",
+      "date": "2026-12-12",
+      "primaryFrom": "MAO",
+      "primaryTo": "ERS",
+      "fromCodes": [
+        "MAO",
+        "VSG",
+        "THVM",
+        "KRMI"
+      ],
+      "toCodes": [
+        "ERS",
+        "ERN",
+        "AWY"
+      ],
+      "capturedAt": "2026-12-08T11:43:28.357Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "12201",
+        "16335",
+        "22656",
+        "12978",
+        "12618",
+        "12218",
+        "19578",
+        "16345"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "12201",
+          "trainName": "TVCN GARIBRATH",
+          "departureTime": "03:10",
+          "arrivalTime": "14:55",
+          "runsOn": "Tue, Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "16335",
+          "trainName": "GIMB NCJ EXP",
+          "departureTime": "09:00",
+          "arrivalTime": "22:55",
+          "runsOn": "Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "22656",
+          "trainName": "NZM ERS SF EXP",
+          "departureTime": "10:20",
+          "arrivalTime": "00:15",
+          "runsOn": "Sat",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 7,
+      "gtfsTrainNumbers": [
+        "16335",
+        "22656",
+        "12978",
+        "12618",
+        "12218",
+        "16345",
+        "19578"
+      ],
+      "raptorCount": 17
+    },
+    {
+      "id": "S19",
+      "tier": "halt",
+      "zone": "SCR",
+      "from": "NDD",
+      "to": "RJY",
+      "date": "2026-12-10",
+      "primaryFrom": "NDD",
+      "primaryTo": "RJY",
+      "fromCodes": [
+        "NDD"
+      ],
+      "toCodes": [
+        "RJY"
+      ],
+      "capturedAt": "2026-12-08T11:43:28.676Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "12728",
+        "17219",
+        "17016",
+        "12862",
+        "17243",
+        "17209",
+        "12840",
+        "12738",
+        "18522",
+        "17643",
+        "18520",
+        "18464",
+        "18190",
+        "12718",
+        "13352",
+        "17249",
+        "17239",
+        "11019",
+        "18046",
+        "17482"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "12728",
+          "trainName": "GODAVARI SF EXP",
+          "departureTime": "00:45",
+          "arrivalTime": "01:18",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "17219",
+          "trainName": "MTM VSKP EXP",
+          "departureTime": "01:15",
+          "arrivalTime": "01:58",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "17016",
+          "trainName": "VISAKHA EXP",
+          "departureTime": "01:50",
+          "arrivalTime": "02:23",
+          "runsOn": "Daily",
+          "hasAvail": false
+        }
+      ],
+      "gtfsCount": 18,
+      "gtfsTrainNumbers": [
+        "12728",
+        "17219",
+        "12862",
+        "17243",
+        "17209",
+        "12738",
+        "18522",
+        "17643",
+        "67262",
+        "18190",
+        "12718",
+        "13352",
+        "17249",
+        "17239",
+        "17257",
+        "67202",
+        "67246",
+        "17482"
+      ],
+      "raptorCount": 73
+    },
+    {
+      "id": "S20",
+      "tier": "halt",
+      "zone": "SCR",
+      "from": "CLX",
+      "to": "BZA",
+      "date": "2026-12-10",
+      "primaryFrom": "CLX",
+      "primaryTo": "BZA",
+      "fromCodes": [
+        "CLX"
+      ],
+      "toCodes": [
+        "BZA",
+        "RYP"
+      ],
+      "capturedAt": "2026-12-08T11:43:29.036Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "18522",
+        "18190",
+        "13352",
+        "12512",
+        "17249",
+        "12743",
+        "16031",
+        "17405",
+        "12077",
+        "12656",
+        "17482",
+        "12712",
+        "12864",
+        "12709",
+        "17292",
+        "17209",
+        "17656",
+        "12615",
+        "12759",
+        "12840",
+        "17248"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "18522",
+          "trainName": "TIRUMALA EXP",
+          "departureTime": "01:15",
+          "arrivalTime": "03:20",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "18190",
+          "trainName": "ERS TATA EXPRESS",
+          "departureTime": "01:40",
+          "arrivalTime": "03:25",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "13352",
+          "trainName": "ALLP DHN EXPRESS",
+          "departureTime": "03:40",
+          "arrivalTime": "05:40",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 23,
+      "gtfsTrainNumbers": [
+        "18522",
+        "18190",
+        "22708",
+        "13352",
+        "12512",
+        "17249",
+        "67260",
+        "12743",
+        "67226",
+        "17405",
+        "12656",
+        "67274",
+        "17482",
+        "17259",
+        "12712",
+        "12709",
+        "17048",
+        "17292",
+        "17209",
+        "17656",
+        "12615",
+        "12759",
+        "17248"
+      ],
+      "raptorCount": 85
+    },
+    {
+      "id": "S21",
+      "tier": "halt",
+      "zone": "SR",
+      "from": "CHPD",
+      "to": "ERS",
+      "date": "2026-12-12",
+      "primaryFrom": "CHPD",
+      "primaryTo": "ERS",
+      "fromCodes": [
+        "CHPD"
+      ],
+      "toCodes": [
+        "ERS",
+        "ERN",
+        "AWY"
+      ],
+      "capturedAt": "2026-12-08T11:43:38.032Z",
+      "liveOk": false,
+      "liveProvider": null,
+      "liveErrorClass": "MALFORMED_RESPONSE",
+      "liveTrainNumbers": [],
+      "liveSample": [],
+      "gtfsCount": 1,
+      "gtfsTrainNumbers": [
+        "56320"
+      ],
+      "raptorCount": 20
+    },
+    {
+      "id": "S22",
+      "tier": "halt",
+      "zone": "ECoR",
+      "from": "VZM",
+      "to": "BBS",
+      "date": "2026-12-12",
+      "primaryFrom": "VZM",
+      "primaryTo": "BBS",
+      "fromCodes": [
+        "VZM"
+      ],
+      "toCodes": [
+        "BBS",
+        "KUR"
+      ],
+      "capturedAt": "2026-12-08T11:43:38.844Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "22832",
+        "22503",
+        "20807",
+        "18448",
+        "12246",
+        "12704",
+        "12503",
+        "12864",
+        "16107",
+        "17016",
+        "12840",
+        "18048",
+        "12664",
+        "18464",
+        "20842",
+        "11019",
+        "22820",
+        "12509",
+        "07221",
+        "08046",
+        "18046",
+        "20838"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "22832",
+          "trainName": "YPR HWH SF EXP",
+          "departureTime": "00:20",
+          "arrivalTime": "05:25",
+          "runsOn": "Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "22503",
+          "trainName": "DBRG VIVEK EXP",
+          "departureTime": "01:00",
+          "arrivalTime": "06:45",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "20807",
+          "trainName": "HIRAKUD EXPRESS",
+          "departureTime": "01:20",
+          "arrivalTime": "07:10",
+          "runsOn": "Tue, Fri, Sat",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 3,
+      "gtfsTrainNumbers": [
+        "22832",
+        "12246",
+        "12664"
+      ],
+      "raptorCount": 46
+    },
+    {
+      "id": "S23",
+      "tier": "halt",
+      "zone": "WR",
+      "from": "ANND",
+      "to": "BRC",
+      "date": "2026-12-12",
+      "primaryFrom": "ANND",
+      "primaryTo": "BRC",
+      "fromCodes": [
+        "ANND"
+      ],
+      "toCodes": [
+        "BRC"
+      ],
+      "capturedAt": "2026-12-08T11:43:39.332Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "19165",
+        "19418",
+        "12833",
+        "19483",
+        "22924",
+        "22956",
+        "12966",
+        "12993",
+        "12934",
+        "12990",
+        "20908",
+        "12932",
+        "22954",
+        "20947",
+        "19204",
+        "19016",
+        "19489",
+        "20954",
+        "22960",
+        "20902",
+        "20693",
+        "12473",
+        "12010",
+        "16337",
+        "19034",
+        "11465",
+        "12844",
+        "19309",
+        "20960",
+        "26904",
+        "11087",
+        "19218",
+        "22946",
+        "19018",
+        "12655",
+        "14701",
+        "12902",
+        "14707"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "19165",
+          "trainName": "SABARMATI EXP",
+          "departureTime": "00:12",
+          "arrivalTime": "00:52",
+          "runsOn": "Mon, Thu, Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "19418",
+          "trainName": "ADI BVI EXP",
+          "departureTime": "01:18",
+          "arrivalTime": "02:45",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12833",
+          "trainName": "ADI HWH EXP",
+          "departureTime": "01:25",
+          "arrivalTime": "02:04",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 35,
+      "gtfsTrainNumbers": [
+        "19418",
+        "12833",
+        "19483",
+        "22924",
+        "22956",
+        "69104",
+        "12993",
+        "12934",
+        "12990",
+        "12932",
+        "69114",
+        "22954",
+        "69108",
+        "20947",
+        "19204",
+        "19016",
+        "59550",
+        "20954",
+        "22960",
+        "19036",
+        "20693",
+        "12010",
+        "20949",
+        "16337",
+        "69176",
+        "69102",
+        "19034",
+        "20960",
+        "11087",
+        "19218",
+        "22946",
+        "19018",
+        "12655",
+        "12902",
+        "14707"
+      ],
+      "raptorCount": 88
+    },
+    {
+      "id": "S24",
+      "tier": "halt",
+      "zone": "NR",
+      "from": "PNP",
+      "to": "UMB",
+      "date": "2026-12-12",
+      "primaryFrom": "PNP",
+      "primaryTo": "UMB",
+      "fromCodes": [
+        "PNP"
+      ],
+      "toCodes": [
+        "UMB"
+      ],
+      "capturedAt": "2026-12-08T11:43:40.257Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "14053",
+        "12983",
+        "15707",
+        "11057",
+        "12919",
+        "14217",
+        "14795",
+        "12471",
+        "12497",
+        "12011",
+        "22429",
+        "14717",
+        "12925",
+        "12715",
+        "14507",
+        "14679",
+        "12057",
+        "20807",
+        "26461",
+        "12005",
+        "20433",
+        "12445",
+        "13051",
+        "18101",
+        "11077",
+        "22401",
+        "11905"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "14053",
+          "trainName": "HIMACHAL EXP",
+          "departureTime": "00:30",
+          "arrivalTime": "02:55",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12983",
+          "trainName": "AII CDG G RATH",
+          "departureTime": "03:58",
+          "arrivalTime": "05:45",
+          "runsOn": "Mon, Wed, Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "15707",
+          "trainName": "KIR ASR EXPRESS",
+          "departureTime": "04:57",
+          "arrivalTime": "06:45",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 20,
+      "gtfsTrainNumbers": [
+        "12983",
+        "15707",
+        "14217",
+        "64541",
+        "14795",
+        "12497",
+        "12011",
+        "22429",
+        "14717",
+        "12925",
+        "12715",
+        "14507",
+        "14679",
+        "12057",
+        "14331",
+        "12005",
+        "64481",
+        "20433",
+        "13051",
+        "11905"
+      ],
+      "raptorCount": 43
+    },
+    {
+      "id": "S25",
+      "tier": "renamed",
+      "zone": "ECR->NR",
+      "from": "MGS",
+      "to": "NDLS",
+      "date": "2026-12-10",
+      "primaryFrom": "DDU",
+      "primaryTo": "NDLS",
+      "fromCodes": [
+        "DDU",
+        "BSB",
+        "BSBS",
+        "MGS",
+        "BCY"
+      ],
+      "toCodes": [
+        "NDLS",
+        "DLI",
+        "NZM",
+        "ANVT"
+      ],
+      "capturedAt": "2026-12-08T11:43:40.922Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "22811",
+        "12301",
+        "12423",
+        "12313",
+        "12259",
+        "20839",
+        "22449",
+        "12817",
+        "12815",
+        "15483",
+        "13051",
+        "12819",
+        "12487",
+        "12505",
+        "15743",
+        "12391",
+        "15658",
+        "12801",
+        "12397",
+        "12381",
+        "13697",
+        "22465",
+        "12367",
+        "20801",
+        "12309",
+        "12393",
+        "12443",
+        "22405",
+        "22361"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "22811",
+          "trainName": "TEJAS RAJ EXP",
+          "departureTime": "00:40",
+          "arrivalTime": "09:55",
+          "runsOn": "Mon, Thu",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12301",
+          "trainName": "RAJDHANI EXPRES",
+          "departureTime": "00:50",
+          "arrivalTime": "10:05",
+          "runsOn": "Sun, Tue, Wed, Thu, Fri, Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12423",
+          "trainName": "RAJDHANI EXP",
+          "departureTime": "01:00",
+          "arrivalTime": "10:30",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 32,
+      "gtfsTrainNumbers": [
+        "22811",
+        "12423",
+        "12313",
+        "20839",
+        "22449",
+        "12817",
+        "12815",
+        "12561",
+        "22415",
+        "15483",
+        "13051",
+        "12819",
+        "12487",
+        "12505",
+        "15743",
+        "14007",
+        "12391",
+        "14005",
+        "15658",
+        "12801",
+        "12397",
+        "12381",
+        "22417",
+        "13697",
+        "22465",
+        "12367",
+        "20801",
+        "12309",
+        "12393",
+        "12443",
+        "22405",
+        "22361"
+      ],
+      "raptorCount": 55
+    },
+    {
+      "id": "S26",
+      "tier": "renamed",
+      "zone": "NCR->CR",
+      "from": "ALD",
+      "to": "LTT",
+      "date": "2026-12-10",
+      "primaryFrom": "PRYJ",
+      "primaryTo": "LTT",
+      "fromCodes": [
+        "PRYJ",
+        "ALD",
+        "PRG",
+        "PYGS",
+        "COI",
+        "NYN"
+      ],
+      "toCodes": [
+        "LTT",
+        "CSMT",
+        "MMCT",
+        "BCT",
+        "CSTM",
+        "BDTS"
+      ],
+      "capturedAt": "2026-12-08T11:43:41.751Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "11062",
+        "22972",
+        "13201",
+        "18609",
+        "14121",
+        "22178",
+        "12321",
+        "12168",
+        "15018",
+        "11060",
+        "12142",
+        "22184",
+        "11072",
+        "15946",
+        "11048"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "11062",
+          "trainName": "JYG LTT EXP",
+          "departureTime": "03:15",
+          "arrivalTime": "00:30",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "22972",
+          "trainName": "PNBE BDTS SF EX",
+          "departureTime": "05:12",
+          "arrivalTime": "04:45",
+          "runsOn": "Thu",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "13201",
+          "trainName": "RGD LTT EXP",
+          "departureTime": "07:15",
+          "arrivalTime": "10:50",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 5,
+      "gtfsTrainNumbers": [
+        "11062",
+        "18609",
+        "15018",
+        "22184",
+        "11072"
+      ],
+      "raptorCount": 26
+    },
+    {
+      "id": "S27",
+      "tier": "renamed",
+      "zone": "WCR->NR",
+      "from": "HBJ",
+      "to": "NDLS",
+      "date": "2026-12-12",
+      "primaryFrom": "RKMP",
+      "primaryTo": "NDLS",
+      "fromCodes": [
+        "RKMP",
+        "BPL",
+        "HBJ",
+        "SHRN"
+      ],
+      "toCodes": [
+        "NDLS",
+        "DLI",
+        "NZM",
+        "ANVT"
+      ],
+      "capturedAt": "2026-12-08T11:43:43.251Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "12629",
+        "12751",
+        "22221",
+        "12269",
+        "12433",
+        "12715",
+        "12617",
+        "12625",
+        "18237",
+        "12803",
+        "12707",
+        "11077",
+        "12137",
+        "11057",
+        "12001",
+        "20423",
+        "12721",
+        "12919",
+        "12615",
+        "12779",
+        "12409",
+        "12621",
+        "20805",
+        "22455",
+        "22691",
+        "12723",
+        "12155",
+        "12627",
+        "12649",
+        "12192"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "12629",
+          "trainName": "SAMPARK KRANTI",
+          "departureTime": "00:10",
+          "arrivalTime": "11:40",
+          "runsOn": "Thu, Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12751",
+          "trainName": "JAT HUMSAFAR",
+          "departureTime": "00:20",
+          "arrivalTime": "10:10",
+          "runsOn": "Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "22221",
+          "trainName": "NZM RAJDHANI",
+          "departureTime": "02:00",
+          "arrivalTime": "09:55",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 26,
+      "gtfsTrainNumbers": [
+        "12629",
+        "12751",
+        "22221",
+        "12269",
+        "12433",
+        "12715",
+        "12617",
+        "12625",
+        "18237",
+        "12803",
+        "12707",
+        "12137",
+        "12001",
+        "12721",
+        "12615",
+        "12779",
+        "12409",
+        "12621",
+        "20805",
+        "22455",
+        "22691",
+        "12723",
+        "12155",
+        "12627",
+        "12649",
+        "12192"
+      ],
+      "raptorCount": 54
+    },
+    {
+      "id": "S28",
+      "tier": "multi-city",
+      "zone": "NR->WR",
+      "from": "Delhi",
+      "to": "Mumbai",
+      "date": "2026-12-10",
+      "primaryFrom": "NDLS",
+      "primaryTo": "CSMT",
+      "fromCodes": [
+        "NDLS",
+        "DLI",
+        "NZM",
+        "ANVT"
+      ],
+      "toCodes": [
+        "CSMT",
+        "MMCT",
+        "BCT",
+        "CSTM",
+        "LTT",
+        "BDTS"
+      ],
+      "capturedAt": "2026-12-08T11:43:44.737Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "12904",
+        "12138",
+        "12618",
+        "12264",
+        "12215",
+        "22950",
+        "12908",
+        "12926",
+        "12952",
+        "22222",
+        "12954",
+        "19020",
+        "11058",
+        "22918"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "12904",
+          "trainName": "GOLDEN TEMPLE M",
+          "departureTime": "04:00",
+          "arrivalTime": "23:55",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12138",
+          "trainName": "PUNJAB MAIL",
+          "departureTime": "05:10",
+          "arrivalTime": "07:35",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12618",
+          "trainName": "MANGLADWEEP EXP",
+          "departureTime": "05:35",
+          "arrivalTime": "05:17",
+          "runsOn": "Daily",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 6,
+      "gtfsTrainNumbers": [
+        "12908",
+        "12926",
+        "12952",
+        "22222",
+        "12954",
+        "11058"
+      ],
+      "raptorCount": 14
+    },
+    {
+      "id": "S29",
+      "tier": "multi-city",
+      "zone": "SCR->SWR",
+      "from": "Hyderabad",
+      "to": "Bengaluru",
+      "date": "2026-12-10",
+      "primaryFrom": "SC",
+      "primaryTo": "SBC",
+      "fromCodes": [
+        "SC",
+        "HYB",
+        "KCG"
+      ],
+      "toCodes": [
+        "SBC",
+        "YPR",
+        "SMVB",
+        "KJM",
+        "BNC"
+      ],
+      "capturedAt": "2026-12-08T11:43:45.225Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "20703",
+        "18261",
+        "12648",
+        "22692",
+        "12785",
+        "17603"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "20703",
+          "trainName": "YPR VANDEBHARAT",
+          "departureTime": "05:45",
+          "arrivalTime": "14:00",
+          "runsOn": "Sun, Mon, Tue, Thu, Fri, Sat",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "18261",
+          "trainName": "BSP YNK EXPRESS",
+          "departureTime": "06:05",
+          "arrivalTime": "19:00",
+          "runsOn": "Thu",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12648",
+          "trainName": "KONGU SF EXP",
+          "departureTime": "08:30",
+          "arrivalTime": "21:48",
+          "runsOn": "Thu",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 3,
+      "gtfsTrainNumbers": [
+        "12648",
+        "22692",
+        "12785"
+      ],
+      "raptorCount": 12
+    },
+    {
+      "id": "S30",
+      "tier": "multi-city",
+      "zone": "SER->SR",
+      "from": "Kolkata",
+      "to": "Chennai",
+      "date": "2026-12-10",
+      "primaryFrom": "HWH",
+      "primaryTo": "MAS",
+      "fromCodes": [
+        "HWH",
+        "SDAH",
+        "KOAA",
+        "SHM",
+        "SRC"
+      ],
+      "toCodes": [
+        "MAS",
+        "MS",
+        "TBM"
+      ],
+      "capturedAt": "2026-12-08T11:43:45.578Z",
+      "liveOk": true,
+      "liveProvider": "RailCore",
+      "liveErrorClass": null,
+      "liveTrainNumbers": [
+        "15628",
+        "12841",
+        "12663",
+        "12839"
+      ],
+      "liveSample": [
+        {
+          "trainNumber": "15628",
+          "trainName": "SCL CBE EXPRESS",
+          "departureTime": "00:06",
+          "arrivalTime": "03:10",
+          "runsOn": "Thu",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12841",
+          "trainName": "COROMANDAL EXP",
+          "departureTime": "15:10",
+          "arrivalTime": "17:00",
+          "runsOn": "Daily",
+          "hasAvail": true
+        },
+        {
+          "trainNumber": "12663",
+          "trainName": "HWH TPJ SUF EXP",
+          "departureTime": "17:35",
+          "arrivalTime": "20:40",
+          "runsOn": "Sun, Thu",
+          "hasAvail": true
+        }
+      ],
+      "gtfsCount": 3,
+      "gtfsTrainNumbers": [
+        "12841",
+        "12663",
+        "12839"
+      ],
+      "raptorCount": 9
+    }
+  ]
+}

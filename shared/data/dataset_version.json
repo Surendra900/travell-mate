@@ -5,15 +5,27 @@
   "sourceReference": "https://github.com/datameet/railways/tree/e0c538a1e41ae5eace454d2818902e1065608e16",
   "checksum": "105d63816acb177eac30a7d156eb2d312625a42ddebd273edee810d2989878ec",
   "checksums": {
-    "stations": "9bd5e1da3a859e5359a95f40b6009aa468efb177da4faac57ffdcd7daeb4df18",
+    "stations": "59ac387d571030202032ec137b1796f38ae7b2834711ca5dd218b429832187c5",
     "trains": "e434d9c56016ccdf2291ccd446586ef87a7fab101084efa5f68871ab27800167",
-    "schedules": "105d63816acb177eac30a7d156eb2d312625a42ddebd273edee810d2989878ec"
+    "schedules": "105d63816acb177eac30a7d156eb2d312625a42ddebd273edee810d2989878ec",
+    "airports": "3ce29b87edd38d3ececf6cf69ca0c8dcd20c0714b7ae2a34253de72ae51554fc",
+    "terminals": "abd273b9140c7425a07f43c247387954ff307909589e907c6cb67651eb6ab5c9",
+    "cityGroups": "01c200eaee76b87dd29170236e9ef7b053ab5ac36dbe09b5d92dffbb9401ae58",
+    "aliases": "37f8ca9aa6a77d8b4bb5f86a2c48bdb9841ca62dca68d4516a6b6570d0bbb997"
   },
   "rowCounts": {
-    "stations": 8995,
+    "stations": 8999,
     "trains": 5208,
     "stopRows": 417080,
-    "scheduledTrains": 5208
+    "scheduledTrains": 5208,
+    "activePassengerStations": 8557,
+    "airports": 147,
+    "terminals": 36,
+    "cityGroups": 34,
+    "aliases": 33
   },
-  "importedAt": "2026-10-12T11:49:02.128Z"
+  "importedAt": "2026-10-12T11:49:02.128Z",
+  "version": "2.6.0-master",
+  "harmonizedAt": "2026-12-02T10:14:44.936Z",
+  "verifiedDate": "2026-12-02"
 }

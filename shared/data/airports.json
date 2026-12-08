@@ -1,5 +1,6 @@
 [
   {
+    "id": "IN-AIR-IXA",
     "iataCode": "IXA",
     "name": "Agartala Airport",
     "city": "Agartala",
@@ -8,31 +9,40 @@
     "longitude": 91.2404022217,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Agartala",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-AGX",
     "iataCode": "AGX",
     "name": "Agatti Airport",
     "city": "Agatti",
-    "state": "Laccadives",
+    "state": "Lakshadweep",
     "latitude": 10.8236999512,
     "longitude": 72.1760025024,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Agatti",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-AGR",
     "iataCode": "AGR",
     "name": "Agra Airport",
     "city": "Agra",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 27.1557998657,
     "longitude": 77.960899353,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Agra",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-AMD",
     "iataCode": "AMD",
     "name": "Sardar Vallabhbhai Patel International Airport",
     "city": "Ahmedabad",
@@ -41,9 +51,12 @@
     "longitude": 72.6346969604,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Ahmedabad",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-AJL",
     "iataCode": "AJL",
     "name": "Lengpui Airport",
     "city": "Aizawl",
@@ -52,9 +65,12 @@
     "longitude": 92.6196975708,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Aizawl",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-AKD",
     "iataCode": "AKD",
     "name": "Akola Airport",
     "city": "Akola",
@@ -63,42 +79,54 @@
     "longitude": 77.0586013794,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Akola",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-HRH",
     "iataCode": "HRH",
     "name": "Dhanipur Airstrip",
     "city": "Aligarth",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 27.860856311,
     "longitude": 78.1468677521,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Aligarth",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXD",
     "iataCode": "IXD",
     "name": "Allahabad Airport",
-    "city": "Allahabad",
-    "state": "Uttar-Pradesh",
+    "city": "Prayagraj",
+    "state": "Uttar Pradesh",
     "latitude": 25.4400997162,
     "longitude": 81.7339019775,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Prayagraj",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXV",
     "iataCode": "IXV",
     "name": "Along Airport",
     "city": "Along",
-    "state": "Arunachal-Pradesh",
+    "state": "Arunachal Pradesh",
     "latitude": 28.1753005981,
     "longitude": 94.8020019531,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Along",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-ATQ",
     "iataCode": "ATQ",
     "name": "Sri Guru Ram Dass Jee International Airport Amritsar",
     "city": "Amritsar",
@@ -107,9 +135,12 @@
     "longitude": 74.7973022461,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Amritsar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXU",
     "iataCode": "IXU",
     "name": "Aurangabad Airport",
     "city": "Aurangabad",
@@ -118,64 +149,82 @@
     "longitude": 75.3981018066,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Aurangabad",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-AYJ",
     "iataCode": "AYJ",
     "name": "Ayodhya Airport",
     "city": "Ayodhya",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 26.748034,
     "longitude": 82.150781,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Ayodhya",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-AZH",
     "iataCode": "AZH",
     "name": "Azamgarh Airport",
     "city": "Azamgarh",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 26.153333,
     "longitude": 83.118333,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Azamgarh",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-RGH",
     "iataCode": "RGH",
     "name": "Balurghat Airport",
     "city": "Balurghat",
-    "state": "West-Bengal",
+    "state": "West Bengal",
     "latitude": 25.2616996765,
     "longitude": 88.7956008911,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Balurghat",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-BLR",
     "iataCode": "BLR",
     "name": "Bengaluru International Airport",
-    "city": "Bangalore",
+    "city": "Bengaluru",
     "state": "Karnataka",
     "latitude": 13.1978998184,
     "longitude": 77.7062988281,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Bengaluru",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-BEK",
     "iataCode": "BEK",
     "name": "Bareilly Air Force Station",
     "city": "Bareilly",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 28.4221000671,
     "longitude": 79.4507980347,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Bareilly",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-BUP",
     "iataCode": "BUP",
     "name": "Bhatinda Air Force Station",
     "city": "Bathinda",
@@ -184,9 +233,12 @@
     "longitude": 74.7557983398,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Bathinda",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXG",
     "iataCode": "IXG",
     "name": "Belgaum Airport",
     "city": "Belgaum",
@@ -195,9 +247,12 @@
     "longitude": 74.6183013916,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Belgaum",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-BEP",
     "iataCode": "BEP",
     "name": "Bellary Airport",
     "city": "Bellary",
@@ -206,9 +261,12 @@
     "longitude": 76.8827972412,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Bellary",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-VDY",
     "iataCode": "VDY",
     "name": "Vijayanagar Aerodrome (JSW)",
     "city": "Bellary",
@@ -217,9 +275,12 @@
     "longitude": 76.6349472222,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Bellary",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-BHU",
     "iataCode": "BHU",
     "name": "Bhavnagar Airport",
     "city": "Bhavnagar",
@@ -228,20 +289,26 @@
     "longitude": 72.1852035522,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Bhavnagar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-BHO",
     "iataCode": "BHO",
     "name": "Bhopal Airport",
     "city": "Bhopal",
-    "state": "Madhya-Pradesh",
+    "state": "Madhya Pradesh",
     "latitude": 23.2875003815,
     "longitude": 77.3374023438,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Bhopal",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-BBI",
     "iataCode": "BBI",
     "name": "Biju Patnaik Airport",
     "city": "Bhubaneswar",
@@ -250,9 +317,12 @@
     "longitude": 85.8178024292,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Bhubaneswar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-BHJ",
     "iataCode": "BHJ",
     "name": "Bhuj Airport",
     "city": "Bhuj",
@@ -261,9 +331,12 @@
     "longitude": 69.6701965332,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Bhuj",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-BKB",
     "iataCode": "BKB",
     "name": "Nal Airport",
     "city": "Bikaner",
@@ -272,9 +345,12 @@
     "longitude": 73.2071990967,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Bikaner",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-PAB",
     "iataCode": "PAB",
     "name": "Bilaspur Airport",
     "city": "Bilaspur",
@@ -283,9 +359,12 @@
     "longitude": 82.111000061,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Bilaspur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-CCJ",
     "iataCode": "CCJ",
     "name": "Calicut International Airport",
     "city": "Calicut",
@@ -294,20 +373,26 @@
     "longitude": 75.9552993774,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Calicut",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-CBD",
     "iataCode": "CBD",
     "name": "Car Nicobar Air Force Station",
     "city": "Car Nicobar",
-    "state": "Andaman-and-Nicobar",
+    "state": "Andaman and Nicobar",
     "latitude": 9.1525096893,
     "longitude": 92.8196029663,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Car Nicobar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXC",
     "iataCode": "IXC",
     "name": "Chandigarh Airport",
     "city": "Chandigarh",
@@ -316,97 +401,124 @@
     "longitude": 76.7884979248,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Chandigarh",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-MAA",
     "iataCode": "MAA",
     "name": "Chennai International Airport",
     "city": "Chennai",
-    "state": "Tamil-Nadu",
+    "state": "Tamil Nadu",
     "latitude": 12.9900054932,
     "longitude": 80.1692962646,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Chennai",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-CWK",
     "iataCode": "CWK",
     "name": "Chitrakoot Airport",
     "city": "Chitrakoot",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 25.167694,
     "longitude": 80.9358,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Chitrakoot",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-COK",
     "iataCode": "COK",
     "name": "Cochin International Airport",
-    "city": "Cochin",
+    "city": "Kochi",
     "state": "Kerala",
     "latitude": 10.1520004272,
     "longitude": 76.4019012451,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kochi",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-CJB",
     "iataCode": "CJB",
     "name": "Coimbatore International Airport",
     "city": "Coimbatore",
-    "state": "Tamil-Nadu",
+    "state": "Tamil Nadu",
     "latitude": 11.029999733,
     "longitude": 77.0434036255,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Coimbatore",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-COH",
     "iataCode": "COH",
     "name": "Cooch Behar Airport",
     "city": "Cooch Behar",
-    "state": "West-Bengal",
+    "state": "West Bengal",
     "latitude": 26.330499649,
     "longitude": 89.4672012329,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Cooch Behar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-GOI",
     "iataCode": "GOI",
     "name": "Dabolim Airport",
-    "city": "Dabolim",
+    "city": "Goa",
     "state": "Goa",
     "latitude": 15.380833,
     "longitude": 73.827,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Goa",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-NMB",
     "iataCode": "NMB",
     "name": "Daman Airport",
     "city": "Daman",
-    "state": "Dadra-and-Nagar-Haveli-and-Daman-and-Diu",
+    "state": "Dadra and Nagar Haveli and Daman and Diu",
     "latitude": 20.4344005585,
     "longitude": 72.8432006836,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Daman",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-DEP",
     "iataCode": "DEP",
     "name": "Daporijo Airport",
     "city": "Daporijo",
-    "state": "Arunachal-Pradesh",
+    "state": "Arunachal Pradesh",
     "latitude": 27.9855003357,
     "longitude": 94.2228012085,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Daporijo",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-DBR",
     "iataCode": "DBR",
     "name": "Darbhanga Airport",
     "city": "Darbhanga",
@@ -415,20 +527,26 @@
     "longitude": 85.9175,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Darbhanga",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-DED",
     "iataCode": "DED",
     "name": "Dehradun Airport",
     "city": "Dehradun",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 30.189699173,
     "longitude": 78.1802978516,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Dehradun",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-DGH",
     "iataCode": "DGH",
     "name": "Deoghar Airport",
     "city": "Deoghar",
@@ -437,9 +555,12 @@
     "longitude": 86.7025,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Deoghar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-DBD",
     "iataCode": "DBD",
     "name": "Dhanbad Airport",
     "city": "Dhanbad",
@@ -448,9 +569,12 @@
     "longitude": 86.4253005981,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Dhanbad",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-RUP",
     "iataCode": "RUP",
     "name": "Rupsi India Airport",
     "city": "Dhubri",
@@ -459,9 +583,12 @@
     "longitude": 89.9100036621,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Dhubri",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-DIB",
     "iataCode": "DIB",
     "name": "Dibrugarh Airport",
     "city": "Dibrugarh",
@@ -470,9 +597,12 @@
     "longitude": 95.0168991089,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Dibrugarh",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-DMU",
     "iataCode": "DMU",
     "name": "Dimapur Airport",
     "city": "Dimapur",
@@ -481,20 +611,26 @@
     "longitude": 93.7711029053,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Dimapur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-DIU",
     "iataCode": "DIU",
     "name": "Diu Airport",
     "city": "Diu",
-    "state": "Dadra-and-Nagar-Haveli-and-Daman-and-Diu",
+    "state": "Dadra and Nagar Haveli and Daman and Diu",
     "latitude": 20.7131004333,
     "longitude": 70.9210968018,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Diu",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-GAY",
     "iataCode": "GAY",
     "name": "Gaya Airport",
     "city": "Gaya",
@@ -503,42 +639,54 @@
     "longitude": 84.9512023926,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Gaya",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-HDO",
     "iataCode": "HDO",
     "name": "Hindon Air Force Station",
     "city": "Ghaziabad",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 28.7077007294,
     "longitude": 77.3589019775,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Ghaziabad",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-GOP",
     "iataCode": "GOP",
     "name": "Gorakhpur Airport",
     "city": "Gorakhpur",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 26.7397003174,
     "longitude": 83.4496994019,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Gorakhpur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-GUX",
     "iataCode": "GUX",
     "name": "Guna Airport",
     "city": "Guna Airport",
-    "state": "Madhya-Pradesh",
+    "state": "Madhya Pradesh",
     "latitude": 24.6546993256,
     "longitude": 77.3472976685,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Guna Airport",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-GAU",
     "iataCode": "GAU",
     "name": "Lokpriya Gopinath Bordoloi International Airport",
     "city": "Guwahati",
@@ -547,20 +695,26 @@
     "longitude": 91.585899353,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Guwahati",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-GWL",
     "iataCode": "GWL",
     "name": "Gwalior Airport",
-    "city": "Gwalior",
-    "state": "Madhya-Pradesh",
+    "city": "Jhansi",
+    "state": "Madhya Pradesh",
     "latitude": 26.2933006287,
     "longitude": 78.2277984619,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Jhansi",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-HSS",
     "iataCode": "HSS",
     "name": "Hissar Airport",
     "city": "Hisar",
@@ -569,9 +723,12 @@
     "longitude": 75.7553024292,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Hisar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-HBX",
     "iataCode": "HBX",
     "name": "Hubli Airport",
     "city": "Hubli",
@@ -580,9 +737,12 @@
     "longitude": 75.0848999023,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Hubli",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-BPM",
     "iataCode": "BPM",
     "name": "Begumpet Airport",
     "city": "Hyderabad",
@@ -591,9 +751,12 @@
     "longitude": 78.4675979614,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Hyderabad",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-HYD",
     "iataCode": "HYD",
     "name": "Rajiv Gandhi International Airport Shamshabad",
     "city": "Hyderabad",
@@ -602,9 +765,12 @@
     "longitude": 78.4298553467,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Hyderabad",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IMF",
     "iataCode": "IMF",
     "name": "Imphal Airport",
     "city": "Imphal",
@@ -613,42 +779,54 @@
     "longitude": 93.896697998,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Imphal",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IDR",
     "iataCode": "IDR",
     "name": "Devi Ahilyabai Holkar Airport",
     "city": "Indore",
-    "state": "Madhya-Pradesh",
+    "state": "Madhya Pradesh",
     "latitude": 22.7217998505,
     "longitude": 75.8011016846,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Indore",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-HGI",
     "iataCode": "HGI",
     "name": "Donyi Polo Airport",
     "city": "Itanagar",
-    "state": "Arunachal-Pradesh",
+    "state": "Arunachal Pradesh",
     "latitude": 26.971841,
     "longitude": 93.642308,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Itanagar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-JLR",
     "iataCode": "JLR",
     "name": "Jabalpur Airport",
     "city": "Jabalpur",
-    "state": "Madhya-Pradesh",
+    "state": "Madhya Pradesh",
     "latitude": 23.1777992249,
     "longitude": 80.0520019531,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Jabalpur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-JAI",
     "iataCode": "JAI",
     "name": "Jaipur International Airport",
     "city": "Jaipur",
@@ -657,9 +835,12 @@
     "longitude": 75.8122024536,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Jaipur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-JSA",
     "iataCode": "JSA",
     "name": "Jaisalmer Airport",
     "city": "Jaisalmer",
@@ -668,9 +849,12 @@
     "longitude": 70.8649978638,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Jaisalmer",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-AIP",
     "iataCode": "AIP",
     "name": "Adampur Air Force Station",
     "city": "Jalandhar",
@@ -679,20 +863,26 @@
     "longitude": 75.7587966919,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Jalandhar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXJ",
     "iataCode": "IXJ",
     "name": "Jammu Airport",
     "city": "Jammu",
-    "state": "Jammu-and-Kashmir",
+    "state": "Jammu and Kashmir",
     "latitude": 32.6890983582,
     "longitude": 74.8374023438,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Jammu",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-JGA",
     "iataCode": "JGA",
     "name": "Jamnagar Airport",
     "city": "Jamnagar",
@@ -701,9 +891,12 @@
     "longitude": 70.0126037598,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Jamnagar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXW",
     "iataCode": "IXW",
     "name": "Jamshedpur Airport",
     "city": "Jamshedpur",
@@ -712,9 +905,12 @@
     "longitude": 86.168800354,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Jamshedpur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-PYB",
     "iataCode": "PYB",
     "name": "Jeypore Airport",
     "city": "Jeypore",
@@ -723,9 +919,12 @@
     "longitude": 82.5520019531,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Jeypore",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-JRG",
     "iataCode": "JRG",
     "name": "Jharsuguda Airport",
     "city": "Jharsuguda",
@@ -734,9 +933,12 @@
     "longitude": 84.0503997803,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Jharsuguda",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-JDH",
     "iataCode": "JDH",
     "name": "Jodhpur Airport",
     "city": "Jodhpur",
@@ -745,9 +947,12 @@
     "longitude": 73.0488967896,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Jodhpur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-JRH",
     "iataCode": "JRH",
     "name": "Jorhat Airport",
     "city": "Jorhat",
@@ -756,20 +961,26 @@
     "longitude": 94.1754989624,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Jorhat",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-CDP",
     "iataCode": "CDP",
     "name": "Cuddapah Airport",
     "city": "Kadapa",
-    "state": "Andhra-Pradesh",
+    "state": "Andhra Pradesh",
     "latitude": 14.5100002289,
     "longitude": 78.7727966309,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kadapa",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXH",
     "iataCode": "IXH",
     "name": "Kailashahar Airport",
     "city": "Kailashahar",
@@ -778,9 +989,12 @@
     "longitude": 92.0072021484,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kailashahar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-SAG",
     "iataCode": "SAG",
     "name": "Shirdi Airport",
     "city": "Kakadi",
@@ -789,9 +1003,12 @@
     "longitude": 74.378889,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kakadi",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-GBI",
     "iataCode": "GBI",
     "name": "Gulbarga Kalaburagi Airport",
     "city": "Kalaburagi",
@@ -800,9 +1017,12 @@
     "longitude": 76.958056,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kalaburagi",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXQ",
     "iataCode": "IXQ",
     "name": "Kamalpur Airport",
     "city": "Kamalpur",
@@ -811,9 +1031,12 @@
     "longitude": 91.814201355,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kamalpur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXY",
     "iataCode": "IXY",
     "name": "Kandla Airport",
     "city": "Kandla",
@@ -822,31 +1045,40 @@
     "longitude": 70.1003036499,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kandla",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-DHM",
     "iataCode": "DHM",
     "name": "Kangra Airport",
     "city": "Kangra",
-    "state": "Himachal-Pradesh",
+    "state": "Himachal Pradesh",
     "latitude": 32.1651000977,
     "longitude": 76.2633972168,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kangra",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-KNU",
     "iataCode": "KNU",
     "name": "Kanpur Airport",
     "city": "Kanpur",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 26.399462,
     "longitude": 80.42695,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kanpur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXK",
     "iataCode": "IXK",
     "name": "Keshod Airport",
     "city": "Keshod",
@@ -855,20 +1087,26 @@
     "longitude": 70.270401001,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Keshod",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-HJR",
     "iataCode": "HJR",
     "name": "Khajuraho Airport",
     "city": "Khajuraho",
-    "state": "Madhya-Pradesh",
+    "state": "Madhya Pradesh",
     "latitude": 24.817199707,
     "longitude": 79.9186019897,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Khajuraho",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXN",
     "iataCode": "IXN",
     "name": "Khowai Airport",
     "city": "Khowai",
@@ -877,9 +1115,12 @@
     "longitude": 91.6038970947,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Khowai",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-KQH",
     "iataCode": "KQH",
     "name": "Kishangarh Airport, Ajmer",
     "city": "Kishangarh",
@@ -888,9 +1129,12 @@
     "longitude": 74.816167,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kishangarh",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-KLH",
     "iataCode": "KLH",
     "name": "Kolhapur Airport",
     "city": "Kolhapur",
@@ -899,20 +1143,26 @@
     "longitude": 74.2893981934,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kolhapur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-CCU",
     "iataCode": "CCU",
     "name": "Netaji Subhash Chandra Bose International Airport",
     "city": "Kolkata",
-    "state": "West-Bengal",
+    "state": "West Bengal",
     "latitude": 22.6546993256,
     "longitude": 88.4467010498,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kolkata",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-KTU",
     "iataCode": "KTU",
     "name": "Kota Airport",
     "city": "Kota",
@@ -921,42 +1171,54 @@
     "longitude": 75.8455963135,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kota",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-KUU",
     "iataCode": "KUU",
     "name": "Kullu Manali Airport",
     "city": "Kullu",
-    "state": "Himachal-Pradesh",
+    "state": "Himachal Pradesh",
     "latitude": 31.8766994476,
     "longitude": 77.1544036865,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kullu",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-KJB",
     "iataCode": "KJB",
     "name": "Kurnool Airport",
     "city": "Kurnool",
-    "state": "Andhra-Pradesh",
+    "state": "Andhra Pradesh",
     "latitude": 15.713681,
     "longitude": 78.161561,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kurnool",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-KBK",
     "iataCode": "KBK",
     "name": "Kushinagar International Airport",
     "city": "Kushinagar",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 26.77,
     "longitude": 83.908056,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Kushinagar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-LTU",
     "iataCode": "LTU",
     "name": "Murod Kond Airport",
     "city": "Latur",
@@ -965,9 +1227,12 @@
     "longitude": 76.4646987915,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Latur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXL",
     "iataCode": "IXL",
     "name": "Leh Kushok Bakula Rimpochee Airport",
     "city": "Leh",
@@ -976,9 +1241,12 @@
     "longitude": 77.5465011597,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Leh",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXI",
     "iataCode": "IXI",
     "name": "North Lakhimpur Airport",
     "city": "Lilabari",
@@ -987,20 +1255,26 @@
     "longitude": 94.0976028442,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Lilabari",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-LKO",
     "iataCode": "LKO",
     "name": "Chaudhary Charan Singh International Airport",
     "city": "Lucknow",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 26.7605991364,
     "longitude": 80.8892974854,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Lucknow",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-LUH",
     "iataCode": "LUH",
     "name": "Ludhiana Airport",
     "city": "Ludhiana",
@@ -1009,42 +1283,54 @@
     "longitude": 75.9525985718,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Ludhiana",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXM",
     "iataCode": "IXM",
     "name": "Madurai Airport",
     "city": "Madurai",
-    "state": "Tamil-Nadu",
+    "state": "Tamil Nadu",
     "latitude": 9.8345098496,
     "longitude": 78.0933990479,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Madurai",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-LDA",
     "iataCode": "LDA",
     "name": "Malda Airport",
     "city": "Malda",
-    "state": "West-Bengal",
+    "state": "West Bengal",
     "latitude": 25.011,
     "longitude": 88.127,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Malda",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXE",
     "iataCode": "IXE",
     "name": "Mangalore International Airport",
-    "city": "Mangalore",
+    "city": "Mangaluru",
     "state": "Karnataka",
     "latitude": 12.9612998962,
     "longitude": 74.8900985718,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Mangaluru",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-CNN",
     "iataCode": "CNN",
     "name": "Kannur International Airport",
     "city": "Mattanur",
@@ -1053,20 +1339,26 @@
     "longitude": 75.55,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Mattanur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-GOX",
     "iataCode": "GOX",
     "name": "Manohar International Airport",
-    "city": "Mopa",
+    "city": "Goa",
     "state": "Goa",
     "latitude": 15.7322,
     "longitude": 73.868,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Goa",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-BOM",
     "iataCode": "BOM",
     "name": "Chhatrapati Shivaji International Airport",
     "city": "Mumbai",
@@ -1075,9 +1367,12 @@
     "longitude": 72.8678970337,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Mumbai",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-MZU",
     "iataCode": "MZU",
     "name": "Muzaffarpur Airport",
     "city": "Muzaffarpur",
@@ -1086,9 +1381,12 @@
     "longitude": 85.3136978149,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Muzaffarpur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-MYQ",
     "iataCode": "MYQ",
     "name": "Mysore Airport",
     "city": "Mysore",
@@ -1097,9 +1395,12 @@
     "longitude": 76.6496963501,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Mysore",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-NDC",
     "iataCode": "NDC",
     "name": "Nanded Airport",
     "city": "Nanded",
@@ -1108,20 +1409,26 @@
     "longitude": 77.3167037964,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Nanded",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-NAG",
     "iataCode": "NAG",
     "name": "Dr. Babasaheb Ambedkar International Airport",
-    "city": "Naqpur",
+    "city": "Nagpur",
     "state": "Maharashtra",
     "latitude": 21.0921993256,
     "longitude": 79.047203064,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Nagpur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-ISK",
     "iataCode": "ISK",
     "name": "Ozar Airport",
     "city": "Nasik",
@@ -1130,9 +1437,12 @@
     "longitude": 73.912902832,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Nasik",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-NMI",
     "iataCode": "NMI",
     "name": "Navi Mumbai International Airport",
     "city": "Navi Mumbai",
@@ -1141,31 +1451,40 @@
     "longitude": 73.070264,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Navi Mumbai",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-DEL",
     "iataCode": "DEL",
     "name": "Indira Gandhi International Airport",
-    "city": "New Delhi",
+    "city": "Delhi",
     "state": "NCT",
     "latitude": 28.5664997101,
     "longitude": 77.1031036377,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Delhi",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-DXN",
     "iataCode": "DXN",
     "name": "Noida International Airport",
     "city": "Noida",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 28.17,
     "longitude": 77.61,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Noida",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-PYG",
     "iataCode": "PYG",
     "name": "Pakyong Airport",
     "city": "Pakyong",
@@ -1174,31 +1493,40 @@
     "longitude": 88.588333,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Pakyong",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-PGH",
     "iataCode": "PGH",
     "name": "Pantnagar Airport",
     "city": "Pantnagar",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 29.0333995819,
     "longitude": 79.4737014771,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Pantnagar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXT",
     "iataCode": "IXT",
     "name": "Pasighat Airport",
     "city": "Pasighat",
-    "state": "Arunachal-Pradesh",
+    "state": "Arunachal Pradesh",
     "latitude": 28.0660991669,
     "longitude": 95.3356018066,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Pasighat",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXP",
     "iataCode": "IXP",
     "name": "Pathankot Air Force Station",
     "city": "Pathankot",
@@ -1207,9 +1535,12 @@
     "longitude": 75.6345977783,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Pathankot",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-PAT",
     "iataCode": "PAT",
     "name": "Lok Nayak Jayaprakash Airport",
     "city": "Patna",
@@ -1218,9 +1549,12 @@
     "longitude": 85.0879974365,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Patna",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-PBD",
     "iataCode": "PBD",
     "name": "Porbandar Airport",
     "city": "Porbandar",
@@ -1229,20 +1563,26 @@
     "longitude": 69.6572036743,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Porbandar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXZ",
     "iataCode": "IXZ",
     "name": "Vir Savarkar International Airport",
     "city": "Port Blair",
-    "state": "Andaman-and-Nicobar",
+    "state": "Andaman and Nicobar",
     "latitude": 11.6412000656,
     "longitude": 92.7296981812,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Port Blair",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-PNY",
     "iataCode": "PNY",
     "name": "Pondicherry Airport",
     "city": "Puducherry",
@@ -1251,9 +1591,12 @@
     "longitude": 79.8100967407,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Puducherry",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-PNQ",
     "iataCode": "PNQ",
     "name": "Pune Airport",
     "city": "Pune",
@@ -1262,31 +1605,40 @@
     "longitude": 73.9197006226,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Pune",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-RPR",
     "iataCode": "RPR",
     "name": "Raipur Airport",
     "city": "Raipur",
-    "state": "Madhya-Pradesh",
+    "state": "Madhya Pradesh",
     "latitude": 21.1804008484,
     "longitude": 81.7388000488,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Raipur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-RJA",
     "iataCode": "RJA",
     "name": "Rajahmundry Airport",
     "city": "Rajahmundry",
-    "state": "Andhra-Pradesh",
+    "state": "Andhra Pradesh",
     "latitude": 17.1103992462,
     "longitude": 81.8181991577,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Rajahmundry",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-HSR",
     "iataCode": "HSR",
     "name": "Rajkot International Airport",
     "city": "Rajkot",
@@ -1295,9 +1647,12 @@
     "longitude": 71.031681,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Rajkot",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-RAJ",
     "iataCode": "RAJ",
     "name": "Rajkot Airport",
     "city": "Rajkot",
@@ -1306,9 +1661,12 @@
     "longitude": 70.7795028687,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Rajkot",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXR",
     "iataCode": "IXR",
     "name": "Birsa Munda Airport",
     "city": "Ranchi",
@@ -1317,9 +1675,12 @@
     "longitude": 85.3217010498,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Ranchi",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-RTC",
     "iataCode": "RTC",
     "name": "Ratnagiri Airport",
     "city": "Ratnagiri",
@@ -1328,9 +1689,12 @@
     "longitude": 73.327796936,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Ratnagiri",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-RRK",
     "iataCode": "RRK",
     "name": "Rourkela Airport",
     "city": "Rourkela",
@@ -1339,31 +1703,40 @@
     "longitude": 84.8145980835,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Rourkela",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-SXV",
     "iataCode": "SXV",
     "name": "Salem Airport",
     "city": "Salem",
-    "state": "Tamil-Nadu",
+    "state": "Tamil Nadu",
     "latitude": 11.7833003998,
     "longitude": 78.0655975342,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Salem",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-TNI",
     "iataCode": "TNI",
     "name": "Satna Airport",
     "city": "Satna",
-    "state": "Madhya-Pradesh",
+    "state": "Madhya Pradesh",
     "latitude": 24.5622997284,
     "longitude": 80.8548965454,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Satna",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-SHL",
     "iataCode": "SHL",
     "name": "Shillong Airport",
     "city": "Shillong",
@@ -1372,20 +1745,26 @@
     "longitude": 91.9786987305,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Shillong",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-SLV",
     "iataCode": "SLV",
     "name": "Shimla Airport",
     "city": "Shimla",
-    "state": "Himachal-Pradesh",
+    "state": "Himachal Pradesh",
     "latitude": 31.0818004608,
     "longitude": 77.0680007935,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Shimla",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-RQY",
     "iataCode": "RQY",
     "name": "Shivamogga Airport",
     "city": "Shimoga",
@@ -1394,20 +1773,26 @@
     "longitude": 75.610556,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Shimoga",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-VSV",
     "iataCode": "VSV",
     "name": "Shravasti Airport",
     "city": "Shravasti",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 27.503056,
     "longitude": 82.026944,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Shravasti",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXS",
     "iataCode": "IXS",
     "name": "Silchar Airport",
     "city": "Silchar",
@@ -1416,20 +1801,26 @@
     "longitude": 92.9786987305,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Silchar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-IXB",
     "iataCode": "IXB",
     "name": "Bagdogra Airport",
     "city": "Siliguri",
-    "state": "West-Bengal",
+    "state": "West Bengal",
     "latitude": 26.6812000275,
     "longitude": 88.3285980225,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Siliguri",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-SSE",
     "iataCode": "SSE",
     "name": "Solapur Airport",
     "city": "Solapur",
@@ -1438,20 +1829,26 @@
     "longitude": 75.9347991943,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Solapur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-SXR",
     "iataCode": "SXR",
     "name": "Sheikh ul Alam Airport",
     "city": "Srinagar",
-    "state": "Jammu-and-Kashmir",
+    "state": "Jammu and Kashmir",
     "latitude": 33.9870986938,
     "longitude": 74.7742004395,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Srinagar",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-STV",
     "iataCode": "STV",
     "name": "Surat Airport",
     "city": "Surat",
@@ -1460,9 +1857,12 @@
     "longitude": 72.7417984009,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Surat",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-TEZ",
     "iataCode": "TEZ",
     "name": "Tezpur Airport",
     "city": "Tezpur",
@@ -1471,75 +1871,96 @@
     "longitude": 92.7846984863,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Tezpur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-TEI",
     "iataCode": "TEI",
     "name": "Tezu Airport",
     "city": "Tezu",
-    "state": "Arunachal-Pradesh",
+    "state": "Arunachal Pradesh",
     "latitude": 27.9412002563,
     "longitude": 96.1343994141,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Tezu",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-TJV",
     "iataCode": "TJV",
     "name": "Tanjore Air Force Base",
     "city": "Thanjavur",
-    "state": "Tamil-Nadu",
+    "state": "Tamil Nadu",
     "latitude": 10.7223997116,
     "longitude": 79.101600647,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Thanjavur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-TCR",
     "iataCode": "TCR",
     "name": "Tuticorin Airport",
     "city": "Thoothukkudi",
-    "state": "Tamil-Nadu",
+    "state": "Tamil Nadu",
     "latitude": 8.724167,
     "longitude": 78.025833,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Thoothukkudi",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-TRZ",
     "iataCode": "TRZ",
     "name": "Tiruchirapally Civil Airport Airport",
     "city": "Tiruchirappally",
-    "state": "Tamil-Nadu",
+    "state": "Tamil Nadu",
     "latitude": 10.7653999329,
     "longitude": 78.7097015381,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Tiruchirappally",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-TIR",
     "iataCode": "TIR",
     "name": "Tirupati Airport",
     "city": "Tirupati",
-    "state": "Andhra-Pradesh",
+    "state": "Andhra Pradesh",
     "latitude": 13.6324996948,
     "longitude": 79.543296814,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Tirupati",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-TRV",
     "iataCode": "TRV",
     "name": "Trivandrum International Airport",
-    "city": "Trivandrum",
+    "city": "Thiruvananthapuram",
     "state": "Kerala",
     "latitude": 8.4821195602,
     "longitude": 76.9200973511,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Thiruvananthapuram",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-UDR",
     "iataCode": "UDR",
     "name": "Maharana Pratap Airport",
     "city": "Udaipur",
@@ -1548,9 +1969,12 @@
     "longitude": 73.8961029053,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Udaipur",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-BDQ",
     "iataCode": "BDQ",
     "name": "Vadodara Airport",
     "city": "Vadodara",
@@ -1559,42 +1983,54 @@
     "longitude": 73.2263031006,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Vadodara",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-VNS",
     "iataCode": "VNS",
     "name": "Lal Bahadur Shastri Airport",
     "city": "Varanasi",
-    "state": "Uttar-Pradesh",
+    "state": "Uttar Pradesh",
     "latitude": 25.4524002075,
     "longitude": 82.8592987061,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Varanasi",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-VGA",
     "iataCode": "VGA",
     "name": "Vijayawada Airport",
     "city": "Vijayawada",
-    "state": "Andhra-Pradesh",
+    "state": "Andhra Pradesh",
     "latitude": 16.5303993225,
     "longitude": 80.7967987061,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Vijayawada",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-VTZ",
     "iataCode": "VTZ",
     "name": "Vishakhapatnam Airport",
     "city": "Visakhapatnam",
-    "state": "Andhra-Pradesh",
+    "state": "Andhra Pradesh",
     "latitude": 17.721200943,
     "longitude": 83.2245025635,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Visakhapatnam",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-WGC",
     "iataCode": "WGC",
     "name": "Warangal Airport",
     "city": "Warrangal",
@@ -1603,17 +2039,22 @@
     "longitude": 79.6022033691,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Warrangal",
+    "verifiedAt": "2026-12-02"
   },
   {
+    "id": "IN-AIR-ZER",
     "iataCode": "ZER",
     "name": "Zero Airport",
     "city": "Ziro",
-    "state": "Arunachal-Pradesh",
+    "state": "Arunachal Pradesh",
     "latitude": 27.588300705,
     "longitude": 93.8281021118,
     "source": "mwgg/Airports & OurAirports Open Database",
     "license": "CC0 1.0 Universal / MIT",
-    "provenance": "TIMETABLE"
+    "provenance": "TIMETABLE",
+    "cityCluster": "Ziro",
+    "verifiedAt": "2026-12-02"
   }
 ]

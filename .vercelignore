@@ -10,6 +10,7 @@ tools
 data/raw
 data/out
 data/processed
+data/gtfs
 *.md
 .DS_Store
 npm-debug.log*

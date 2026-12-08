@@ -13,8 +13,9 @@ import {
   BusFront,
   Layers
 } from 'lucide-react';
-import { findTransportPlace, routeCombos } from '../data/transportData';
+import { resolveMapEndpoints } from '../utils/routeMapResolver';
 import { getTransitHubGuide, transitHubDirectory } from '../data/transitHubData';
+export { resolveMapEndpoints, getTransitHubGuide, transitHubDirectory };
 
 const segmentColors = {
   Train: '#22d3ee', // Cyan
@@ -25,93 +26,20 @@ const segmentColors = {
 import { escapeHtml } from '../utils/sanitize.js';
 export { escapeHtml };
 
-function midpoint(a, b, offset = 0) {
-  return [(a[0] + b[0]) / 2 + offset, (a[1] + b[1]) / 2 + offset];
-}
-
-function resolveHubDetails(cityName) {
-  if (!cityName) return null;
-  for (const [key, hub] of Object.entries(transitHubDirectory)) {
-    if (key.toLowerCase() === cityName.toLowerCase() || cityName.toLowerCase().includes(key.toLowerCase())) {
-      return hub;
-    }
-  }
-  return null;
-}
-
-function pathForPlan(plan) {
-  const from = findTransportPlace(plan.from || 'Delhi');
-  const to = findTransportPlace(plan.to || 'Mumbai');
-  if (!from || !to || from.city === to.city) {
-    // Default fallback to trunk route Delhi -> Mumbai
-    const defaultFrom = findTransportPlace('Delhi');
-    const defaultTo = findTransportPlace('Mumbai');
-    return {
-      combo: routeCombos[0],
-      points: [[defaultFrom.lat, defaultFrom.lng], [defaultTo.lat, defaultTo.lng]],
-      labels: [defaultFrom.city, defaultTo.city],
-      places: [defaultFrom, defaultTo],
-      junctionHub: null
-    };
-  }
-
-  const combo =
-    routeCombos.find((item) => item.label === plan.routeCombo) ||
-    routeCombos.find((item) => item.label === `${plan.transportMode || 'Train'} only`) ||
-    routeCombos[0];
-
-  const start = [from.lat, from.lng];
-  const end = [to.lat, to.lng];
-
-  if (combo.sequence.length === 1) {
-    return {
-      combo,
-      points: [start, end],
-      labels: [from.city, to.city],
-      places: [from, to],
-      junctionHub: null
-    };
-  }
-
-  // Multimodal route with intermediate transfer hub
-  // Check if intermediate hub is near Nagpur, Jaipur, Vijayawada, etc.
-  let junctionCity = 'Nagpur';
-  if ((from.city === 'Delhi' || to.city === 'Delhi') && (from.city === 'Mumbai' || to.city === 'Mumbai')) {
-    junctionCity = 'Jaipur';
-  } else if (from.city.includes('Bengaluru') || to.city.includes('Bengaluru') || from.city.includes('Chennai')) {
-    junctionCity = 'Vijayawada';
-  }
-
-  const junctionPlace = findTransportPlace(junctionCity) || {
-    city: junctionCity,
-    lat: midpoint(start, end, 1.2)[0],
-    lng: midpoint(start, end, 1.2)[1],
-    station: `${junctionCity} Junction`
-  };
-
-  const stop = [junctionPlace.lat, junctionPlace.lng];
-  const junctionHub = resolveHubDetails(junctionCity) || getTransitHubGuide({ junctionCity });
-
-  return {
-    combo,
-    points: [start, stop, end],
-    labels: [from.city, `${junctionCity} Junction Transfer`, to.city],
-    places: [from, junctionPlace, to],
-    junctionCity,
-    junctionHub
-  };
-}
-
 export default function RouteMap({ plan = {} }) {
   const mapContainerRef = useRef(null);
   const mapInstanceRef = useRef(null);
   const [online, setOnline] = useState(() => (typeof navigator !== 'undefined' ? navigator.onLine : true));
+  const [tileError, setTileError] = useState(false);
   const [selectedJunctionInfo, setSelectedJunctionInfo] = useState(null);
 
-  const route = useMemo(() => pathForPlan(plan), [plan.from, plan.to, plan.routeCombo, plan.transportMode]);
+  const route = useMemo(() => resolveMapEndpoints(plan), [plan.from, plan.to, plan.routeCombo, plan.transportMode]);
 
   useEffect(() => {
-    const handleOnline = () => setOnline(true);
+    const handleOnline = () => {
+      setOnline(true);
+      setTileError(false);
+    };
     const handleOffline = () => setOnline(false);
     window.addEventListener('online', handleOnline);
     window.addEventListener('offline', handleOffline);
@@ -122,7 +50,11 @@ export default function RouteMap({ plan = {} }) {
   }, []);
 
   useEffect(() => {
-    if (!online || !route || !mapContainerRef.current) return undefined;
+    setTileError(false);
+  }, [plan.from, plan.to, plan.routeCombo]);
+
+  useEffect(() => {
+    if (!online || tileError || !route || !mapContainerRef.current) return undefined;
 
     // Destroy prior map instance if exists
     if (mapInstanceRef.current) {
@@ -138,10 +70,22 @@ export default function RouteMap({ plan = {} }) {
 
     mapInstanceRef.current = map;
 
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    const tileLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 18,
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors'
     }).addTo(map);
+
+    let loadedTiles = 0;
+    let failedTiles = 0;
+    tileLayer.on('tileload', () => {
+      loadedTiles += 1;
+    });
+    tileLayer.on('tileerror', () => {
+      failedTiles += 1;
+      if (loadedTiles === 0 && failedTiles >= 2) {
+        setTileError(true);
+      }
+    });
 
     L.control.zoom({ position: 'bottomright' }).addTo(map);
 
@@ -228,7 +172,7 @@ export default function RouteMap({ plan = {} }) {
         mapInstanceRef.current = null;
       }
     };
-  }, [online, route]);
+  }, [online, tileError, route]);
 
   function handleZoomFit() {
     if (!mapInstanceRef.current || !route) return;
@@ -263,7 +207,9 @@ export default function RouteMap({ plan = {} }) {
             </span>
           </div>
           <h3 className="text-xl font-black text-gray-900 sm:text-2xl">
-            {route ? `${route.labels[0]} to ${route.labels.at(-1)}` : 'India Transit Corridor Visualizer'}
+            {route?.unavailableReason
+              ? route.unavailableReason
+              : (route ? `${route.labels[0]} to ${route.labels.at(-1)}` : 'India Transit Corridor Visualizer')}
           </h3>
         </div>
 
@@ -305,7 +251,7 @@ export default function RouteMap({ plan = {} }) {
             </p>
           </div>
         </div>
-      ) : online ? (
+      ) : online && !tileError ? (
         <div className="relative">
           <div
             ref={mapContainerRef}

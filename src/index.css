@@ -198,18 +198,29 @@ body {
   background-color: #B91C1C;
 }
 
-/* Form Inputs */
-.input {
-  width: 100%;
-  min-height: 44px;
-  padding: 0 12px;
-  border-radius: 6px;
-  border: 1px solid #D1D5DB;
-  background-color: #FFFFFF;
-  color: #1F2937;
-  font-size: 16px;
-  outline: none;
-  transition: border-color 0.15s ease-in-out;
+/* Form Inputs (layered so Tailwind utilities like pl-9/pr-4 override cleanly without icon overlap) */
+@layer components {
+  .input {
+    width: 100%;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 6px;
+    border: 1px solid #D1D5DB;
+    background-color: #FFFFFF;
+    color: #1F2937;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.15s ease-in-out;
+  }
+
+  .input:focus {
+    border-color: #15803D;
+    box-shadow: 0 0 0 1px #15803D;
+  }
+
+  .input::placeholder {
+    color: #9CA3AF;
+  }
 }
 
 /* Base Select & Form Controls Accessibility */
@@ -235,15 +246,6 @@ select,
   .input {
     font-size: 16px !important;
   }
-}
-
-.input:focus {
-  border-color: #15803D;
-  box-shadow: 0 0 0 1px #15803D;
-}
-
-.input::placeholder {
-  color: #9CA3AF;
 }
 
 /* Dialog close button required by tests */

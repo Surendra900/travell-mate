@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { TravelQuerySchema, RouteFactsSchema } from '../schemas/querySchema.js';
+import { createTransitResolver } from '../../shared/utils/stationResolver.js';
 
 /**
  * AI Provider Interface supporting SambaNova as primary and Google Gemini as alternative.
@@ -57,20 +58,24 @@ async function callSambaNova(messages, options = {}) {
 let cachedWorkingModel = null;
 
 export async function callGemini(promptText, options = {}) {
-  const apiKey = String(process.env.GEMINI_API_KEY || '').trim();
+  const { getServerConfig } = await import('../config/envConfig.js');
+  const cfg = getServerConfig();
+  const poolKey = cfg.pools?.gemini?.[0]?.value || '';
+  const apiKey = String(poolKey || process.env.GEMINI_API_KEY || '').trim();
   if (!apiKey || apiKey.startsWith('[SENSITIVE') || apiKey.startsWith('[')) {
-    throw new Error('GEMINI_API_KEY not configured or is a placeholder');
+    const err = new Error('GEMINI_API_KEY not configured or is a placeholder');
+    err.errorClass = 'INVALID_KEY';
+    throw err;
   }
 
   const candidateModels = Array.from(new Set([
     cachedWorkingModel,
     process.env.GEMINI_MODEL,
-    'gemini-1.5-flash',
-    'gemini-2.0-flash',
-    'gemini-1.5-flash-latest',
-    'gemini-1.5-pro',
-    'gemini-pro'
-  ].filter(Boolean)));
+    'gemini-2.5-flash-lite',
+    'gemini-flash-lite-latest',
+    'gemini-2.5-flash',
+    'gemini-flash-latest'
+  ].filter((m) => m && !/(1\.5|tts|image|audio|embedding|gemma-)/i.test(m))));
 
   const timeoutMs = options.timeout ?? 9000;
   let lastError = null;
@@ -142,12 +147,15 @@ export async function callGemini(promptText, options = {}) {
 
   // If candidate models returned 404, query dynamic available models for this specific API key
   try {
-    const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+    const listCtrl = new AbortController();
+    const listTimer = setTimeout(() => listCtrl.abort(), 8000);
+    const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`, { signal: listCtrl.signal }).finally(() => clearTimeout(listTimer));
     if (listRes.ok) {
       const listData = await listRes.json();
       const dynamicModels = (listData.models || [])
         .filter((m) => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes('generateContent'))
         .map((m) => String(m.name || '').replace(/^models\//, ''))
+        .filter((m) => !/(tts|image|audio|embedding|gemma-|1\.5)/i.test(m))
         .filter((m) => !candidateModels.includes(m));
 
       for (const model of dynamicModels.slice(0, 5)) {
@@ -203,12 +211,17 @@ export async function testGeminiConnectivity(customKey = null) {
     let lastError = null;
     let successfulModel = null;
 
-    for (const testModel of candidatesToTry.slice(0, 6)) {
+    const filteredPing = candidatesToTry.filter((m) => !/(tts|image|audio|embedding|gemma-|1\.5)/i.test(m));
+    const pingList = (filteredPing.length > 0 ? filteredPing : candidatesToTry).slice(0, 4);
+    for (const testModel of pingList) {
+      const pingCtrl = new AbortController();
+      const pingTimer = setTimeout(() => pingCtrl.abort(), 8000);
       const pingRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(testModel)}:generateContent?key=${encodeURIComponent(key)}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ contents: [{ parts: [{ text: 'ping' }] }] })
-      });
+        body: JSON.stringify({ contents: [{ parts: [{ text: 'ping' }] }] }),
+        signal: pingCtrl.signal
+      }).finally(() => clearTimeout(pingTimer));
 
       if (pingRes.ok) {
         successfulModel = testModel;
@@ -221,14 +234,15 @@ export async function testGeminiConnectivity(customKey = null) {
     }
 
     if (successfulModel) {
-      return { ok: true, code: 'OK', model: successfulModel, message: 'Gemini API is healthy and responsive.' };
+      return { ok: true, errorClass: 'NONE', code: 'OK', model: successfulModel, message: 'Gemini API is healthy and responsive.' };
     }
 
-    if (lastError?.status === 404) return { ok: false, code: 'MODEL_NOT_FOUND', status: 404, message: `Model ${lastError.model} was not found.`, discoveredModels: discoveredModels.slice(0, 5) };
-    if (lastError?.status === 429) return { ok: false, code: 'RATE_LIMIT_EXCEEDED', status: 429, message: 'Google Gemini rate limit exceeded.' };
-    return { ok: false, code: 'GENERATE_CONTENT_ERROR', status: lastError?.status, message: `GenerateContent failed: ${lastError?.errText?.substring(0, 100)}` };
+    if (lastError?.status === 401 || lastError?.status === 403) return { ok: false, errorClass: 'INVALID_KEY', code: 'INVALID_KEY', status: lastError.status, message: 'Gemini API key rejected (HTTP ' + lastError.status + ').' };
+    if (lastError?.status === 404) return { ok: false, errorClass: 'MODEL_NOT_FOUND', code: 'MODEL_NOT_FOUND', status: 404, message: `Model ${lastError.model} was not found.`, discoveredModels: discoveredModels.slice(0, 5) };
+    if (lastError?.status === 429) return { ok: false, errorClass: 'RATE_LIMITED', code: 'RATE_LIMIT_EXCEEDED', status: 429, message: 'Google Gemini rate limit exceeded.' };
+    return { ok: false, errorClass: 'UPSTREAM_5XX', code: 'GENERATE_CONTENT_ERROR', status: lastError?.status, message: `GenerateContent failed: ${lastError?.errText?.substring(0, 100)}` };
   } catch (err) {
-    return { ok: false, code: 'NETWORK_ERROR', message: err.message };
+    return { ok: false, errorClass: err.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR', code: err.name === 'AbortError' ? 'TIMEOUT' : 'NETWORK_ERROR', message: err.message };
   }
 }
 
@@ -860,36 +874,49 @@ export const CITY_ALIASES = {
 
 let stationsIndexCache = null;
 let junctionIndexCache = null;
+let transitResolverCache = null;
+
+function readMasterJson(filename) {
+  const p = path.resolve(process.cwd(), 'shared/data', filename);
+  try {
+    return fs.existsSync(p) ? JSON.parse(fs.readFileSync(p, 'utf8')) : [];
+  } catch {
+    return [];
+  }
+}
 
 function loadStationsIndices() {
-  if (stationsIndexCache) return { all: stationsIndexCache, junctions: junctionIndexCache };
-  const possiblePaths = [
-    path.resolve(process.cwd(), 'shared/data/stations.json'),
-    path.resolve(process.cwd(), 'data/processed/stations.json')
-  ];
-  let rawList = [];
-  for (const p of possiblePaths) {
+  if (stationsIndexCache) return { all: stationsIndexCache, junctions: junctionIndexCache, resolver: transitResolverCache };
+  let rawList = readMasterJson('stations.json');
+  if (!rawList.length) {
     try {
-      if (fs.existsSync(p)) {
-        rawList = JSON.parse(fs.readFileSync(p, 'utf8'));
-        if (Array.isArray(rawList) && rawList.length > 0) break;
-      }
+      const legacy = path.resolve(process.cwd(), 'data/processed/stations.json');
+      if (fs.existsSync(legacy)) rawList = JSON.parse(fs.readFileSync(legacy, 'utf8'));
     } catch {}
   }
 
-  junctionIndexCache = rawList.filter(s => s.isJunction).map(s => ({
+  const activeList = rawList.filter(s => s.passengerStation !== false && s.active !== false);
+
+  transitResolverCache = createTransitResolver({
+    stations: rawList,
+    cityGroups: readMasterJson('city_groups.json'),
+    aliases: readMasterJson('station_aliases.json'),
+    airports: readMasterJson('airports.json')
+  });
+
+  junctionIndexCache = activeList.filter(s => s.isJunction).map(s => ({
     name: String(s.name || '').toUpperCase().replace(/[^A-Z]/g, ''),
     rawName: s.name,
     code: String(s.code || '').toUpperCase()
   })).filter(s => s.name.length >= 3);
 
-  stationsIndexCache = rawList.map(s => ({
+  stationsIndexCache = activeList.map(s => ({
     name: String(s.name || '').toUpperCase().replace(/[^A-Z]/g, ''),
     rawName: s.name,
     code: String(s.code || '').toUpperCase()
   })).filter(s => s.name.length >= 3);
 
-  return { all: stationsIndexCache, junctions: junctionIndexCache };
+  return { all: stationsIndexCache, junctions: junctionIndexCache, resolver: transitResolverCache };
 }
 
 export function levenshteinDistance(a, b) {
@@ -943,8 +970,14 @@ export function resolveCityAlias(name = '') {
   }
   if (bestAlias) return bestAlias;
 
-  // 3. Exact Station Code or Junction match in 8,995 dataset
-  const { all, junctions } = loadStationsIndices();
+  // 3. Exact or Fuzzy/Phonetic canonical resolution via unified Transit Resolver (R2f)
+  const { all, junctions, resolver } = loadStationsIndices();
+  if (resolver) {
+    const resolved = resolver.resolveStation(clean);
+    if (resolved?.resolved?.cityCluster) return resolved.resolved.cityCluster;
+    if (resolved?.resolved?.city && resolved.score >= 0.85) return resolved.resolved.city;
+    if (resolved?.resolved?.name && resolved.score >= 0.80) return titleCase(resolved.resolved.name);
+  }
   const qUpper = clean.toUpperCase().replace(/[^A-Z]/g, '');
 
   const codeMatch = all.find(c => c.code === qUpper);
@@ -1176,7 +1209,11 @@ Convert it into a JSON object adhering to this exact schema:
 }
 Return ONLY valid JSON with no markdown formatting, no codeblocks, no explanations.`;
 
-  const primary = getActiveAiProvider();
+  const { getServerConfig } = await import('../config/envConfig.js');
+  const cfg = getServerConfig();
+  const hasGemini = (cfg.pools?.gemini?.length || 0) > 0 || Boolean(process.env.GEMINI_API_KEY);
+  const hasSamba = (cfg.pools?.sambanova?.length || 0) > 0 || Boolean(process.env.SAMBANOVA_API_KEY);
+  const primary = hasGemini ? 'gemini' : (hasSamba ? 'sambanova' : getActiveAiProvider());
   let rawJson = '';
 
   try {
@@ -1188,7 +1225,7 @@ Return ONLY valid JSON with no markdown formatting, no codeblocks, no explanatio
         ]);
       } catch (err) {
         console.warn('SambaNova query parse failed, attempting Gemini fallback:', err.message);
-        if (process.env.GEMINI_API_KEY) {
+        if (hasGemini) {
           rawJson = await callGemini(prompt);
         } else {
           throw err;
@@ -1199,7 +1236,7 @@ Return ONLY valid JSON with no markdown formatting, no codeblocks, no explanatio
         rawJson = await callGemini(prompt);
       } catch (err) {
         console.warn('Gemini query parse failed, attempting SambaNova fallback:', err.message);
-        if (process.env.SAMBANOVA_API_KEY) {
+        if (hasSamba) {
           rawJson = await callSambaNova([{ role: 'user', content: prompt }]);
         } else {
           throw err;
@@ -1321,7 +1358,11 @@ CRITICAL RULES:
 3. If facts do not specify a detail, do not invent it.
 4. Output plain text only.`;
 
-  const primary = getActiveAiProvider();
+  const { getServerConfig } = await import('../config/envConfig.js');
+  const cfg = getServerConfig();
+  const hasGemini = (cfg.pools?.gemini?.length || 0) > 0 || Boolean(process.env.GEMINI_API_KEY);
+  const hasSamba = (cfg.pools?.sambanova?.length || 0) > 0 || Boolean(process.env.SAMBANOVA_API_KEY);
+  const primary = hasGemini ? 'gemini' : (hasSamba ? 'sambanova' : getActiveAiProvider());
   let candidateText = '';
 
   try {
@@ -1332,7 +1373,7 @@ CRITICAL RULES:
           { role: 'user', content: prompt }
         ]);
       } catch (err) {
-        if (process.env.GEMINI_API_KEY) {
+        if (hasGemini) {
           candidateText = await callGemini(prompt);
         } else {
           throw err;
@@ -1342,7 +1383,7 @@ CRITICAL RULES:
       try {
         candidateText = await callGemini(prompt);
       } catch (err) {
-        if (process.env.SAMBANOVA_API_KEY) {
+        if (hasSamba) {
           candidateText = await callSambaNova([{ role: 'user', content: prompt }]);
         } else {
           throw err;

@@ -1,44 +1,75 @@
-import { prepareApiRequest, providerStatus, publicProviderError } from '../_security.js'
-import { callRapidRail, dataRows, stationCode } from './_rapidapiRail.js'
-
-function normalizeStationRow(row, index, fromStationCode, toStationCode) {
-  return {
-    id: row.train_number || row.trainNo || row.train_no || row.number || `station-${index}`,
-    type: 'train',
-    serviceName: `${row.train_name || row.trainName || row.name || 'Train'} ${row.train_number || row.trainNo || row.train_no || ''}`.trim(),
-    code: row.train_number || row.trainNo || row.train_no || 'N/A',
-    from: row.source || row.from || row.from_station_name || fromStationCode,
-    to: row.destination || row.to || row.to_station_name || toStationCode || 'Route destination',
-    departure: row.sch_dep_time || row.departure || row.departure_time || row.std || row.actual_departure || 'Check provider',
-    arrival: row.sch_arr_time || row.arrival || row.arrival_time || row.sta || row.actual_arrival || 'Check provider',
-    duration: row.duration || row.travel_time || 'Check provider',
-    provider: 'RapidAPI IRCTC / irctc1',
-    sourceBadge: 'Live API result',
-    verification: 'Live station response. Verify platform and final availability with the official provider.'
-  }
-}
-
-function normalizeRows(payload, fromStationCode, toStationCode) {
-  return dataRows(payload).slice(0, 50).flatMap((row, index) => {
-    const nested = Array.isArray(row?.trains) ? row.trains : Array.isArray(row?.train) ? row.train : null
-    return nested ? nested.map((item, inner) => normalizeStationRow(item, `${index}-${inner}`, fromStationCode, toStationCode)) : [normalizeStationRow(row, index, fromStationCode, toStationCode)]
-  })
-}
+/**
+ * Live Station Departure Board API Handler (K4, U2, U3)
+ * Uses ordered failover: RailCore (/stations/:code/live) -> RapidAPI IRCTC (/station/:code/trains).
+ */
+import { prepareApiRequest, sanitizeInput } from '../_security.js'
+import { withCache, CACHE_TTL } from '../_cache.js'
+import { fetchLiveStationBoardViaAdapter } from '../../server/adapters/railAdapter.js'
+import { stationCode } from './_rapidapiRail.js'
 
 export default async function handler(req, res) {
   if (!await prepareApiRequest(req, res, { rateLimit: 20 })) return
-  const fromStationCode = stationCode(req.query.fromStationCode || req.query.from || req.query.stationCode || '')
-  const toStationCode = stationCode(req.query.toStationCode || req.query.to || '')
-  const hours = String(req.query.hours || '4')
-  if (!fromStationCode) return res.status(400).json({ ok: false, mode: 'invalid', message: 'A valid fromStationCode is required.', results: [] })
-  if (!/^(1|2|3|4|6|8|12)$/.test(hours)) return res.status(400).json({ ok: false, mode: 'invalid', message: 'hours must be one of 1, 2, 3, 4, 6, 8, or 12.', results: [] })
+
+  const rawStation = sanitizeInput(req.query.station || req.query.stationCode || req.query.fromStationCode || '', 40)
+  const hours = Math.min(8, Math.max(1, Number(req.query.hours || 4) || 4))
+  const code = stationCode(rawStation) || rawStation.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6)
+
+  if (!code) {
+    return res.status(400).json({
+      ok: false,
+      mode: 'invalid',
+      errorClass: 'INVALID_INPUT',
+      message: 'Provide a valid station code or name (e.g. NDLS, BZA, MAS).',
+      results: []
+    })
+  }
 
   try {
-    const payload = await callRapidRail('/api/v3/getLiveStation', { fromStationCode, toStationCode, hours })
-    const results = normalizeRows(payload, fromStationCode, toStationCode)
-    return res.status(200).json({ ok: true, mode: 'live', provider: 'RapidAPI IRCTC / irctc1', sourceBadge: 'Live API result', message: results.length ? `Live station data loaded for ${fromStationCode}.` : `No live station rows returned for ${fromStationCode}.`, count: results.length, results })
-  } catch (error) {
-    const safe = publicProviderError(error, 'Live station data unavailable.')
-    return res.status(providerStatus(error)).json({ ok: false, mode: 'provider-error', provider: 'RapidAPI IRCTC / irctc1', sourceBadge: 'Provider unavailable', message: safe.message, error: safe.error, results: [] })
+    const cached = await withCache('live_station_v2', { code, hours }, CACHE_TTL.LIVE_STATION, async () => {
+      return fetchLiveStationBoardViaAdapter({ stationCode: code, windowHours: hours })
+    })
+
+    const payload = cached.data
+    if (!payload?.ok) {
+      return res.status(502).json({
+        ok: false,
+        mode: 'provider-error',
+        errorClass: payload?.errorClass || 'UPSTREAM_5XX',
+        message: payload?.message || `Live station board temporarily unavailable for ${code}.`,
+        attempts: payload?.attempts || [],
+        results: []
+      })
+    }
+
+    const trains = Array.isArray(payload.data) ? payload.data : []
+    const fetchedAt = payload.provenance?.fetched_at || cached.cachedAt || new Date().toISOString()
+
+    return res.status(200).json({
+      ok: true,
+      mode: 'live',
+      stationCode: code,
+      windowHours: hours,
+      count: trains.length,
+      provider: payload.provenance?.provider || 'RailCore',
+      source: payload.provenance?.source || 'API',
+      keyLabel: payload.provenance?.keyLabel || null,
+      fetched_at: fetchedAt,
+      dataAgeMs: Math.max(0, Date.now() - Date.parse(fetchedAt)),
+      confidence: payload.provenance?.confidence ?? 0.92,
+      provenance: payload.provenance,
+      sourceBadge: trains.length ? 'LIVE_API' : 'EMPTY_VALID',
+      fromCache: Boolean(cached.fromCache),
+      stale: Boolean(cached.stale),
+      message: payload.message || `${trains.length} trains expected at ${code} in next ${hours}h.`,
+      results: trains
+    })
+  } catch (err) {
+    return res.status(502).json({
+      ok: false,
+      mode: 'provider-error',
+      errorClass: 'UPSTREAM_5XX',
+      message: err.message || 'Unable to load live station departures.',
+      results: []
+    })
   }
 }

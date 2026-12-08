@@ -1,147 +1,70 @@
-import { fetchJsonWithTimeout, prepareApiRequest, providerStatus, publicProviderError, sanitizeInput } from '../_security.js'
-
-function rowsFrom(payload) {
-  if (Array.isArray(payload?.results)) return payload.results
-  if (Array.isArray(payload?.data)) return payload.data
-  if (Array.isArray(payload?.buses)) return payload.buses
-  return []
-}
-
-function normalizeBus(row, index, from, to) {
-  const depart = String(row.departure || row.departureTime || row.startTime || '').trim()
-  const arrive = String(row.arrival || row.arrivalTime || row.endTime || '').trim()
-  const price = Number.isFinite(Number(row.price || row.fare)) ? Number(row.price || row.fare) : null
-  const availability = String(row.availability || row.seatsAvailable || '').trim()
-
-  const hasSchedule = Boolean(depart && arrive && depart !== 'Check provider' && arrive !== 'Check provider')
-  const hasFareOrAvailability = price !== null || Boolean(availability && availability !== 'Check provider')
-
-  let status = 'PROVIDER_VERIFICATION_REQUIRED'
-  if (hasSchedule && hasFareOrAvailability) {
-    status = 'LIVE_PROVIDER_DATA'
-  } else if (hasSchedule) {
-    status = 'LIVE_SCHEDULE_ONLY'
-  }
-
-  return {
-    id: String(row.id || row.busId || row.service_id || `bus-${index}`),
-    type: 'bus',
-    serviceName: String(row.serviceName || row.operatorName || row.operator || row.name || 'Bus service').slice(0, 160),
-    code: String(row.serviceNumber || row.busNumber || row.code || 'N/A').slice(0, 60),
-    from: String(row.from || row.source || row.boardingPoint || from).slice(0, 160),
-    to: String(row.to || row.destination || row.droppingPoint || to).slice(0, 160),
-    departure: depart || 'Check provider',
-    depart: depart || 'Check provider',
-    arrival: arrive || 'Check provider',
-    arrive: arrive || 'Check provider',
-    duration: String(row.duration || row.travelTime || 'Check provider').slice(0, 80),
-    price,
-    currency: String(row.currency || 'INR').slice(0, 8),
-    availability: availability || 'Check provider',
-    provider: 'Configured bus provider',
-    sourceBadge: status,
-    provenance: status,
-    verification: 'Verify boarding point, live fare, seat, cancellation and operator details before payment.'
-  }
-}
+/**
+ * Unified Bus Search Handler (G4, G5, U2, Rule 1 & Rule 2)
+ * Uses Commercial B2B Bus API when configured, or verified India_GTFS + live GTFS-RT where covered.
+ * Returns honest 503 unavailable when neither B2B nor GTFS covers the route (never invents buses).
+ */
+import { prepareApiRequest, sanitizeInput } from '../_security.js'
+import { withCache, CACHE_TTL } from '../_cache.js'
+import { searchBusesViaAdapter } from '../../server/adapters/busAdapter.js'
+import { PROVENANCE } from '../../server/adapters/types.js'
+import { resolveTravelDate } from '../../server/services/routeEngine.js'
 
 export default async function handler(req, res) {
-  if (!await prepareApiRequest(req, res, { rateLimit: 20 })) return
-  const from = sanitizeInput(req.query.from || '', 80)
-  const to = sanitizeInput(req.query.to || '', 80)
-  const date = String(req.query.date || '')
-  if (!from || !to) return res.status(400).json({ ok: false, mode: 'invalid', message: 'From and To are required.', results: [] })
-  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(date)) return res.status(400).json({ ok: false, mode: 'invalid', message: 'Date must use YYYY-MM-DD format.', results: [] })
+  if (!await prepareApiRequest(req, res, { methods: ['GET'], rateLimit: 30, useGlobalAuth: false })) return
 
-  const apiUrl = String(process.env.BUS_API_URL || '').trim()
-  const apiKey = String(process.env.BUS_API_KEY || '').trim()
-  const allowedHosts = String(process.env.BUS_API_ALLOWED_HOSTS || '')
-    .split(',')
-    .map((value) => value.trim().toLowerCase())
-    .filter(Boolean)
+  const from = sanitizeInput(req.query.from || req.query.origin || '', 80)
+  const to = sanitizeInput(req.query.to || req.query.destination || '', 80)
+  const date = resolveTravelDate(sanitizeInput(req.query.date || '', 20))
 
-  if (!apiUrl || !apiKey || !allowedHosts.length) {
+  if (!from || !to) {
+    return res.status(400).json({ ok: false, mode: 'invalid', message: 'Enter both origin and destination cities.', results: [] })
+  }
+
+  let busRes = null
+  const cached = await withCache('buses_search_v4', { from: from.toLowerCase(), to: to.toLowerCase(), date }, CACHE_TTL.BUSES_SEARCH, async () => {
+    const out = await searchBusesViaAdapter({ from, to, date })
+    busRes = out
+    return out.ok ? out : null
+  })
+  busRes = cached.data || busRes || { ok: false, configured: false, status: 503, message: 'Bus service unavailable.', routes: [] }
+  if (!busRes.configured) {
     return res.status(503).json({
       ok: false,
       mode: 'provider-unconfigured',
-      provider: 'Bus provider',
-      sourceBadge: 'PROVIDER_VERIFICATION_REQUIRED',
-      message: 'Live bus provider is not configured. The local route catalogue remains available separately.',
+      provider: 'Bus Provider Adapter',
+      sourceBadge: PROVENANCE.UNAVAILABLE,
+      provenance: PROVENANCE.UNAVAILABLE,
+      message: busRes.message,
       results: []
     })
   }
 
-  let url
-  try {
-    url = new URL(apiUrl)
-  } catch {
-    return res.status(500).json({
+  if (!busRes.ok) {
+    return res.status(busRes.status || 502).json({
       ok: false,
       mode: 'provider-error',
-      message: 'Invalid BUS_API_URL format.',
+      provider: busRes.providerId,
+      message: busRes.error || 'Bus provider request failed.',
       results: []
     })
   }
 
-  if (url.protocol !== 'https:') {
-    return res.status(500).json({
-      ok: false,
-      mode: 'provider-error',
-      message: 'BUS_API_URL must use HTTPS.',
-      results: []
-    })
-  }
-
-  if (!allowedHosts.includes(url.hostname.toLowerCase())) {
-    return res.status(500).json({
-      ok: false,
-      mode: 'provider-error',
-      message: 'BUS_API_URL hostname is not allowlisted.',
-      results: []
-    })
-  }
-
-  try {
-    url.searchParams.set('from', from)
-    url.searchParams.set('to', to)
-    if (date) url.searchParams.set('date', date)
-
-    const { response, payload } = await fetchJsonWithTimeout(url.toString(), {
-      headers: {
-        Accept: 'application/json',
-        'x-api-key': apiKey
-      }
-    }, 12_000)
-
-    if (!response.ok) {
-      const error = new Error(`Bus provider returned HTTP ${response.status}.`)
-      error.status = response.status
-      error.code = 'PROVIDER_ERROR'
-      throw error
-    }
-
-    const results = rowsFrom(payload).slice(0, 30).map((row, index) => normalizeBus(row, index, from, to))
-    const status = results.length ? (results[0].sourceBadge || 'LIVE_PROVIDER_DATA') : 'LIVE_SCHEDULE_ONLY'
-
-    return res.status(200).json({
-      ok: true,
-      mode: 'live',
-      provider: 'Configured bus provider',
-      sourceBadge: status,
-      message: results.length ? 'Live bus provider results loaded.' : 'The bus provider returned no matching services.',
-      count: results.length,
-      results
-    })
-  } catch (error) {
-    const safe = publicProviderError(error, 'Bus provider request failed.')
-    return res.status(providerStatus(error)).json({
-      ok: false,
-      mode: 'provider-error',
-      provider: 'Configured bus provider',
-      sourceBadge: 'PROVIDER_VERIFICATION_REQUIRED',
-      message: safe.message,
-      error: safe.error,
-      results: []
-    })
-  }
+  const fetchedAt = busRes.lastUpdated || cached.cachedAt || new Date().toISOString()
+  return res.status(200).json({
+    ok: true,
+    mode: busRes.gtfsBacked ? 'scheduled-gtfs' : 'live',
+    provider: busRes.gtfsBacked ? 'India_GTFS Bus Backbone' : 'Authorized B2B Bus Partner',
+    source: busRes.source || 'API',
+    sourceBadge: busRes.sourceBadge || PROVENANCE.LIVE,
+    keyLabel: busRes.gtfsBacked ? 'local_gtfs_sqlite' : 'bus_b2b/key_1',
+    fetched_at: fetchedAt,
+    dataAgeMs: Math.max(0, Date.now() - Date.parse(fetchedAt)),
+    confidence: busRes.gtfsBacked ? 0.85 : 0.95,
+    provenance: busRes.routes?.[0]?.provenance || PROVENANCE.LIVE,
+    rtTelemetry: busRes.rtTelemetry || null,
+    fromCache: Boolean(cached.fromCache),
+    lastUpdated: fetchedAt,
+    count: (busRes.routes || []).length,
+    results: busRes.routes || []
+  })
 }

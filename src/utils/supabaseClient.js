@@ -28,6 +28,16 @@ export const supabase = isSupabaseConfigured
   : null
 
 let activeSessionUserId = null
+let remoteSyncBlocked = false
+
+export function hasAuthenticatedCloudSession() {
+  if (activeSessionUserId) return true
+  try {
+    return Boolean(typeof window !== 'undefined' && window.Clerk?.user?.id)
+  } catch {
+    return false
+  }
+}
 
 export function setActiveSessionUserId(userId) {
   activeSessionUserId = userId ? String(userId).trim() : null
@@ -50,7 +60,8 @@ export function validateSessionOwner(targetUserId) {
  * Returns null if Supabase is unconfigured, if session mismatch (IDOR blocked), or if network fails.
  */
 export async function fetchRemoteSavedPlans(userId) {
-  if (!isSupabaseConfigured || !supabase || !userId) return null
+  if (!isSupabaseConfigured || !supabase || !userId || remoteSyncBlocked) return null
+  if (!hasAuthenticatedCloudSession()) return null
   if (!validateSessionOwner(userId)) {
     console.warn(`[IDOR Prevention] Blocked remote plan fetch for unauthorized userId: ${userId}`)
     return null
@@ -64,7 +75,7 @@ export async function fetchRemoteSavedPlans(userId) {
       .order('created_at', { ascending: false })
 
     if (error) {
-      console.warn('Supabase fetchRemoteSavedPlans error:', error.message)
+      remoteSyncBlocked = true
       return null
     }
 
@@ -78,8 +89,8 @@ export async function fetchRemoteSavedPlans(userId) {
       ...(row.plan_data || {}),
       savedAt: row.created_at
     }))
-  } catch (err) {
-    console.warn('Supabase fetchRemoteSavedPlans exception:', err.message)
+  } catch {
+    remoteSyncBlocked = true
     return null
   }
 }
@@ -88,7 +99,8 @@ export async function fetchRemoteSavedPlans(userId) {
  * Save or update a plan in Supabase.
  */
 export async function saveRemotePlan(userId, plan) {
-  if (!isSupabaseConfigured || !supabase || !userId || !plan) return null
+  if (!isSupabaseConfigured || !supabase || !userId || !plan || remoteSyncBlocked) return null
+  if (!hasAuthenticatedCloudSession()) return null
   if (!validateSessionOwner(userId)) {
     console.warn(`[IDOR Prevention] Blocked remote plan save for unauthorized userId: ${userId}`)
     return null
@@ -113,13 +125,13 @@ export async function saveRemotePlan(userId, plan) {
       .single()
 
     if (error) {
-      console.warn('Supabase saveRemotePlan error:', error.message)
+      remoteSyncBlocked = true
       return null
     }
 
     return data
-  } catch (err) {
-    console.warn('Supabase saveRemotePlan exception:', err.message)
+  } catch {
+    remoteSyncBlocked = true
     return null
   }
 }
@@ -128,7 +140,8 @@ export async function saveRemotePlan(userId, plan) {
  * Delete a plan from Supabase.
  */
 export async function deleteRemotePlan(userId, planId) {
-  if (!isSupabaseConfigured || !supabase || !userId || !planId) return false
+  if (!isSupabaseConfigured || !supabase || !userId || !planId || remoteSyncBlocked) return false
+  if (!hasAuthenticatedCloudSession()) return false
   if (!validateSessionOwner(userId)) {
     console.warn(`[IDOR Prevention] Blocked remote plan deletion for unauthorized userId: ${userId}`)
     return false
@@ -142,13 +155,13 @@ export async function deleteRemotePlan(userId, planId) {
       .eq('user_id', userId)
 
     if (error) {
-      console.warn('Supabase deleteRemotePlan error:', error.message)
+      remoteSyncBlocked = true
       return false
     }
 
     return true
-  } catch (err) {
-    console.warn('Supabase deleteRemotePlan exception:', err.message)
+  } catch {
+    remoteSyncBlocked = true
     return false
   }
 }
@@ -158,7 +171,9 @@ export async function deleteRemotePlan(userId, planId) {
  * Combines local storage and Supabase remote plans so offline access is preserved.
  */
 export async function syncSavedPlans(userId, localPlans = []) {
-  if (!isSupabaseConfigured || !supabase || !userId) return localPlans
+  if (!isSupabaseConfigured || !supabase || !userId || remoteSyncBlocked || !hasAuthenticatedCloudSession()) {
+    return localPlans
+  }
 
   try {
     const remote = await fetchRemoteSavedPlans(userId)

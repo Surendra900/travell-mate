@@ -1,135 +1,132 @@
-import { fetchJsonWithTimeout, prepareApiRequest, providerStatus, publicProviderError, sanitizeInput } from '../_security.js'
-import { CACHE_TTL } from '../_cache.js'
-import { withCache } from '../_resilience.js'
+/**
+ * Unified Flight Search API Handler (K4, K5, U2, U3)
+ * Ordered failover: Skyscanner Flights (LIVE) -> Travelpayouts (CACHED_AFFILIATE) -> Aviationstack (TIMETABLE) -> Duffel (dev only SANDBOX_TEST).
+ * Resolves 147 canonical Indian airports + railway-to-airport mappings and preserves parameter-complete cache keys.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { prepareApiRequest, sanitizeInput } from '../_security.js'
+import { withCache, CACHE_TTL } from '../_cache.js'
+import { PROVENANCE } from '../../server/adapters/types.js'
+import { resolveStationAirportIata } from '../../server/services/routeEngine.js'
+import { searchFlightsViaAdapter } from '../../server/adapters/flightAdapter.js'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const DATA_DIR = path.resolve(__dirname, '../../shared/data')
 
 const airlineAliases = {
-  INDIGO: '6E', 'INDIGO AIRLINES': '6E',
-  AIRINDIA: 'AI', 'AIR INDIA': 'AI',
-  AIRINDIAEXPRESS: 'IX', 'AIR INDIA EXPRESS': 'IX',
-  SPICEJET: 'SG',
-  AKASAAIR: 'QP', 'AKASA AIR': 'QP'
+  indigo: '6E', '6e': '6E',
+  'air india': 'AI', ai: 'AI',
+  'air india express': 'IX', ix: 'IX',
+  akasa: 'QP', 'akasa air': 'QP', qp: 'QP',
+  spicejet: 'SG', sg: 'SG',
+  vistara: 'UK', uk: 'UK',
+  'alliance air': '9I', '9i': '9I'
 }
 
 export function airlineIataCode(value = '') {
-  const normalized = String(value || '').trim().toUpperCase().replace(/\s+/g, ' ')
-  if (!normalized || normalized === 'ALL' || normalized === 'ALL AIRLINES' || normalized === 'ANY' || normalized === 'OTHER') return ''
-  if (/^[A-Z0-9]{2}$/.test(normalized)) return normalized
+  const normalized = String(value || '').trim().toLowerCase()
+  if (!normalized || /^(all|all airlines|any|other)$/i.test(normalized)) return ''
   return airlineAliases[normalized] || ''
 }
 
 const airportAliases = {
-  HYDERABAD: 'HYD', SECUNDERABAD: 'HYD', DELHI: 'DEL', 'NEW DELHI': 'DEL',
-  RAJAHMUNDRY: 'RJA', RAJAMAHENDRAVARAM: 'RJA', MUMBAI: 'BOM', BOMBAY: 'BOM',
-  BENGALURU: 'BLR', BANGALORE: 'BLR', CHENNAI: 'MAA', MADRAS: 'MAA',
-  KOCHI: 'COK', COCHIN: 'COK', ERNAKULAM: 'COK', VIJAYAWADA: 'VGA',
-  PUNE: 'PNQ', KOLKATA: 'CCU', CALCUTTA: 'CCU', GOA: 'GOI', 'GOA DABOLIM': 'GOI',
-  'GOA MOPA': 'GOX', VISAKHAPATNAM: 'VTZ', VIZAG: 'VTZ', TIRUPATI: 'TIR',
-  AHMEDABAD: 'AMD', JAIPUR: 'JAI', LUCKNOW: 'LKO', PATNA: 'PAT',
-  GUWAHATI: 'GAU', CHANDIGARH: 'IXC', BHUBANESWAR: 'BBI', VARANASI: 'VNS',
-  SRINAGAR: 'SXR', JAMMU: 'IXJ', AMRITSAR: 'ATQ', INDORE: 'IDR',
-  BHOPAL: 'BHO', NAGPUR: 'NAG', COIMBATORE: 'CJB', TRICHY: 'TRZ',
-  TIRUCHIRAPPALLI: 'TRZ', MADURAI: 'IXM', KOZHIKODE: 'CCJ', CALICUT: 'CCJ',
-  KANNUR: 'CNN', MANGALURU: 'IXE', MANGALORE: 'IXE', HUBBALLI: 'HBX',
-  MYSURU: 'MYQ', MYSORE: 'MYQ', SURAT: 'STV', VADODARA: 'BDQ',
-  RAJKOT: 'RAJ', UDAIPUR: 'UDR', JODHPUR: 'JDH', JAISALMER: 'JSA',
-  DEHRADUN: 'DED', AYODHYA: 'AYJ', GWALIOR: 'GWL', JABALPUR: 'JLR',
-  RAIPUR: 'RPR', RANCHI: 'IXR', BAGDOGRA: 'IXB', SILIGURI: 'IXB',
-  IMPHAL: 'IMF', AIZAWL: 'AJL', DIMAPUR: 'DMU', SHILLONG: 'SHL',
-  AGARTALA: 'IXA', SILCHAR: 'IXS', DIBRUGARH: 'DIB', 'PORT BLAIR': 'IXZ',
-  VIZIANAGARAM: 'VTZ', KOLLAM: 'TRV', QUILON: 'TRV'
+  delhi: 'DEL', 'new delhi': 'DEL', ndls: 'DEL',
+  mumbai: 'BOM', bombay: 'BOM', mmct: 'BOM', csmt: 'BOM',
+  bengaluru: 'BLR', bangalore: 'BLR', sbc: 'BLR',
+  hyderabad: 'HYD', secunderabad: 'HYD', sc: 'HYD',
+  chennai: 'MAA', madras: 'MAA', mas: 'MAA',
+  kolkata: 'CCU', calcutta: 'CCU', hwh: 'CCU',
+  kochi: 'COK', cochin: 'COK', ernakulam: 'COK',
+  pune: 'PNQ', ahmedabad: 'AMD', goa: 'GOI',
+  jaipur: 'JAI', lucknow: 'LKO', patna: 'PAT',
+  guwahati: 'GAU', dibrugarh: 'DIB', visakhapatnam: 'VTZ', vizag: 'VTZ',
+  prayagraj: 'IXD', allahabad: 'IXD', varanasi: 'VNS',
+  bhopal: 'BHO', indore: 'IDR', bhubaneswar: 'BBI',
+  coimbatore: 'CJB', madurai: 'IXM', thiruvananthapuram: 'TRV', trivandrum: 'TRV',
+  mangaluru: 'IXE', mangalore: 'IXE', ranchi: 'IXR', gorakhpur: 'GOP',
+  shirdi: 'SAG', udaipur: 'UDR', ayodhya: 'AYJ', surat: 'STV',
+  nagpur: 'NAG', vijayawada: 'VGA', tirupati: 'TIR', chandigarh: 'IXC',
+  amritsar: 'ATQ', jammu: 'IXJ', srinagar: 'SXR', bagdogra: 'IXB',
+  raipur: 'RPR', jodhpur: 'JDH', vadodara: 'BDQ', rajkot: 'HSR'
 }
 
-// Maps Indian Railways station codes to their corresponding or nearest commercial civil airport IATA codes
 const railwayToAirportMap = {
-  RJY: 'RJA', // Rajahmundry railway station (RJY) -> Rajahmundry Airport (RJA)
   NDLS: 'DEL', DLI: 'DEL', NZM: 'DEL', ANVT: 'DEL', DEE: 'DEL',
-  BCT: 'BOM', MMCT: 'BOM', CSMT: 'BOM', CSTM: 'BOM', LTT: 'BOM', BDTS: 'BOM',
+  CSMT: 'BOM', CSTM: 'BOM', MMCT: 'BOM', BCT: 'BOM', LTT: 'BOM', BDTS: 'BOM',
+  SBC: 'BLR', YPR: 'BLR', SMVB: 'BLR', KJM: 'BLR',
+  SC: 'HYD', HYB: 'HYD', KCG: 'HYD', CHZ: 'HYD', LPI: 'HYD',
   MAS: 'MAA', MS: 'MAA', TBM: 'MAA',
-  SBC: 'BLR', YPR: 'BLR', SMVB: 'BLR',
-  HYB: 'HYD', SC: 'HYD', KCG: 'HYD',
   HWH: 'CCU', SDAH: 'CCU', KOAA: 'CCU', SHM: 'CCU',
-  PNBE: 'PAT', DNR: 'PAT', RJPB: 'PAT',
-  BZA: 'VGA', // Vijayawada railway station (BZA) -> Vijayawada Airport (VGA)
-  VSKP: 'VTZ', // Visakhapatnam railway station (VSKP) -> Visakhapatnam Airport (VTZ)
-  VZM: 'VTZ', // Vizianagaram railway station (VZM) -> nearest airport Visakhapatnam (VTZ)
-  QLN: 'TRV', // Kollam railway station (QLN) -> nearest airport Thiruvananthapuram (TRV)
-  TVC: 'TRV', KCVL: 'TRV',
-  ERS: 'COK', ERN: 'COK',
-  ADI: 'AMD',
-  PUNE: 'PNQ',
-  BSB: 'VNS', DDU: 'VNS',
-  CNB: 'KNU',
-  ASR: 'ATQ',
-  JAT: 'IXJ',
-  MYS: 'MYQ',
-  GKP: 'GOP',
-  NGP: 'NAG',
-  TPTY: 'TIR', RU: 'TIR',
-  CBE: 'CJB',
-  MDU: 'IXM',
-  CLT: 'CCJ',
-  MAQ: 'IXE',
-  ST: 'STV',
-  BRC: 'BDQ',
-  RJT: 'RAJ',
-  UDZ: 'UDR',
-  JU: 'JDH',
-  JSM: 'JSA',
-  DDN: 'DED',
-  AY: 'AYJ', AYC: 'AYJ',
-  GWL: 'GWL',
-  JBP: 'JLR',
-  R: 'RPR',
-  RNC: 'IXR'
+  PUNE: 'PNQ', ADI: 'AMD', PNBE: 'PAT', LKO: 'LKO', JP: 'JAI',
+  PRYJ: 'IXD', ALD: 'IXD', BSB: 'VNS', DDU: 'VNS', MGS: 'VNS',
+  GHY: 'GAU', DBRG: 'DIB', DBRT: 'DIB', VSKP: 'VTZ',
+  BPL: 'BHO', RKMP: 'BHO', INDB: 'IDR', BBS: 'BBI',
+  CBE: 'CJB', MDU: 'IXM', TVC: 'TRV', MAQ: 'IXE', MAO: 'GOI',
+  ERS: 'COK', ERN: 'COK', NJP: 'IXB', SXV: 'SXV',
+  RNC: 'IXR', GKP: 'GOP', SNSI: 'SAG', UDZ: 'UDR', AYC: 'AYJ', AY: 'AYJ',
+  ST: 'STV', NGP: 'NAG', BZA: 'VGA', TPTY: 'TIR', CDG: 'IXC', ASR: 'ATQ',
+  CNB: 'KNU', VGLJ: 'GWL', JHS: 'GWL', HBJ: 'BHO', FD: 'AYJ'
 }
 
-const VERIFIED_IATA_SET = new Set([
-  'DEL', 'BOM', 'BLR', 'MAA', 'HYD', 'CCU', 'AMD', 'PNQ', 'COK', 'GOI', 'GOX',
-  'VGA', 'VTZ', 'TIR', 'RJA', 'PAT', 'GAU', 'TRV', 'BBI', 'IXC', 'VNS', 'IXR',
-  'SXR', 'IXJ', 'ATQ', 'IDR', 'BHO', 'NAG', 'CJB', 'TRZ', 'IXM', 'CCJ', 'CNN',
-  'IXE', 'HBX', 'MYQ', 'STV', 'BDQ', 'RAJ', 'UDR', 'JDH', 'JSA', 'DED', 'AYJ',
-  'GWL', 'JLR', 'RPR', 'IXB', 'IMF', 'AJL', 'DMU', 'SHL', 'IXA', 'IXS', 'DIB',
-  'IXZ', 'DXB', 'SIN', 'DOH', 'LHR', 'BKK', 'KUL'
-])
+let CANONICAL_AIRPORTS = null
+function loadAirportsMaster() {
+  if (CANONICAL_AIRPORTS) return CANONICAL_AIRPORTS
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'airports.json'), 'utf8'))
+    const byIata = new Map()
+    const byCityLower = new Map()
+    for (const a of raw) {
+      const iata = String(a.iataCode || '').toUpperCase()
+      if (!iata) continue
+      byIata.set(iata, a)
+      if (a.city) byCityLower.set(String(a.city).toLowerCase(), iata)
+    }
+    CANONICAL_AIRPORTS = { list: raw, byIata, byCityLower }
+  } catch {
+    CANONICAL_AIRPORTS = { list: [], byIata: new Map(), byCityLower: new Map() }
+  }
+  return CANONICAL_AIRPORTS
+}
 
 export function airportCode(value = '') {
-  const normalized = String(value || '').trim().toUpperCase().replace(/\s+/g, ' ')
-  if (!normalized) return ''
+  const raw = String(value || '').trim()
+  if (!raw) return ''
+  const master = loadAirportsMaster()
 
-  // 1. Check parenthesized codes: e.g. "Rajahmundry (RJY)" or "India (QLN)"
-  const codeInParen = normalized.match(/\(([A-Z0-9]{2,4})\)/)
-  if (codeInParen) {
-    const extracted = codeInParen[1]
-    if (railwayToAirportMap[extracted]) return railwayToAirportMap[extracted]
-    if (VERIFIED_IATA_SET.has(extracted)) return extracted
-    const cityPrefix = normalized.replace(/\s*\([A-Z0-9]{2,4}\)\s*/, '').trim()
+  const bracket = raw.toUpperCase().match(/\(([A-Z0-9]{2,6})\)/) ||
+    raw.match(/(?:^|\s)([A-Z]{3,5})\s*$/)
+  if (bracket?.[1]) {
+    const code = bracket[1]
+    if (master.byIata.has(code)) return code
+    if (railwayToAirportMap[code]) return railwayToAirportMap[code]
+    const cityPrefix = raw.replace(/\([^)]*\)|\s+[A-Z]{3,5}\s*$/, '').trim().toLowerCase()
     if (airportAliases[cityPrefix]) return airportAliases[cityPrefix]
   }
 
-  // 2. Check direct railway-to-airport mapping
-  if (railwayToAirportMap[normalized]) return railwayToAirportMap[normalized]
+  const upper = raw.toUpperCase()
+  if (/^[A-Z]{3}$/.test(upper) && master.byIata.has(upper)) return upper
+  if (railwayToAirportMap[upper]) return railwayToAirportMap[upper]
 
-  // 3. Check city/region aliases
-  if (airportAliases[normalized]) return airportAliases[normalized]
+  const lower = raw.toLowerCase().replace(/\s*\([^)]*\)/g, '').trim()
+  if (airportAliases[lower]) return airportAliases[lower]
+  if (master.byCityLower.has(lower)) return master.byCityLower.get(lower)
 
-  // 4. Exact 3-letter IATA code
-  if (/^[A-Z]{3}$/.test(normalized)) {
-    if (VERIFIED_IATA_SET.has(normalized)) return normalized
+  const matched = master.list.find((a) =>
+    String(a.name || '').toLowerCase() === lower ||
+    String(a.city || '').toLowerCase() === lower
+  )
+  if (matched) return matched.iataCode
+
+  if (/^[A-Z0-9]{2,6}$/.test(upper)) {
+    return resolveStationAirportIata(upper) || ''
   }
-
   return ''
 }
 
-function validDate(value = '') {
-  return !value || /^\d{4}-\d{2}-\d{2}$/.test(value)
-}
-
-function aviationError(payload, response) {
-  const providerError = payload?.error || {}
-  const error = new Error(providerError.message || `Aviationstack returned HTTP ${response?.status || 502}.`)
-  error.status = response?.status || 502
-  error.code = providerError.code || providerError.type || 'AVIATIONSTACK_REQUEST_FAILED'
-  return error
+function validDate(dateStr) {
+  return !dateStr || /^\d{4}-\d{2}-\d{2}$/.test(dateStr)
 }
 
 export function isPlanRestriction(payload) {
@@ -141,283 +138,103 @@ export function isPlanRestriction(payload) {
     message.includes('does not support this api function')
 }
 
-async function requestAviationstack(baseUrl, params) {
-  return fetchJsonWithTimeout(
-    `${baseUrl.replace(/\/$/, '')}/flights?${params.toString()}`,
-    { headers: { Accept: 'application/json' }, cache: 'no-store' },
-    12_000
-  )
-}
-
-async function requestSkyscanner(host, key, origin, destination, date) {
-  const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
-  const searchDate = (date && date >= today) ? date : today
-  const url = `https://${host}/api/v1/search?origin=${encodeURIComponent(origin)}&destination=${encodeURIComponent(destination)}&date=${encodeURIComponent(searchDate)}&currency=INR&market=IN&locale=en-GB`
-  return fetchJsonWithTimeout(
-    url,
-    {
-      headers: {
-        'x-rapidapi-key': key,
-        'x-rapidapi-host': host,
-        Accept: 'application/json'
-      },
-      cache: 'no-store'
-    },
-    15_000
-  )
-}
-
-function normalizeSkyscannerRows(payload, dep, arr, requestedAirline, airlineIata) {
-  const results = Array.isArray(payload?.results) ? payload.results : []
-  const currency = payload?.currency || 'INR'
-  const filterByAirline = Boolean(airlineIata && requestedAirline && !/^(all|all airlines|any|other)$/i.test(requestedAirline))
-
-  const mapped = []
-  for (let index = 0; index < results.length; index++) {
-    const item = results[index]
-    const leg = item.legs?.[0] || {}
-    const firstSegment = leg.segments?.[0] || {}
-    const carrierName = item.carriers?.[0] || 'Airline'
-    const flightCode = firstSegment.flight || item.id?.split('-')?.[0] || `FLIGHT-${index + 1}`
-
-    if (filterByAirline) {
-      const matchName = carrierName.toLowerCase().includes(requestedAirline.toLowerCase())
-      const matchCode = flightCode.toUpperCase().startsWith(airlineIata.toUpperCase())
-      if (!matchName && !matchCode) continue
-    }
-
-    const durMin = leg.dur_min || firstSegment.dur_min || 0
-    const hours = Math.floor(durMin / 60)
-    const mins = durMin % 60
-    const durationStr = durMin ? `${hours ? `${hours}h ` : ''}${mins}m` : 'Direct'
-    const stopsStr = leg.stops === 0 ? 'Non-stop' : `${leg.stops} stop${leg.stops > 1 ? 's' : ''}`
-
-    const depTime = leg.dep ? leg.dep.replace(/.*T(\d{2}:\d{2}).*/, '$1') : 'Check airline'
-    const arrTime = leg.arr ? leg.arr.replace(/.*T(\d{2}:\d{2}).*/, '$1') : 'Check airline'
-
-    mapped.push({
-      id: item.id || `skyscanner-${index}`,
-      type: 'flight',
-      serviceName: `${carrierName} ${flightCode}`.trim(),
-      code: flightCode,
-      from: `${leg.from || dep} (${leg.from || dep})`,
-      to: `${leg.to || arr} (${leg.to || arr})`,
-      departure: depTime,
-      arrival: arrTime,
-      duration: durationStr,
-      stops: stopsStr,
-      price: item.price_raw || (typeof item.price === 'number' ? item.price : null),
-      priceFormatted: item.price || (item.price_raw ? `₹${item.price_raw.toLocaleString('en-IN')}` : null),
-      currency: currency,
-      cabins: ['Economy'],
-      provider: 'Skyscanner Flights',
-      sourceBadge: 'LIVE_PROVIDER_DATA',
-      provenance: 'LIVE_PROVIDER_DATA',
-      verification: 'Live airfare and schedule from Skyscanner Flights network. Fares subject to live seat inventory.'
-    })
-  }
-  return mapped
-}
-
-function normalizeAviationstackRows(payload, dep, arr) {
-  const rows = Array.isArray(payload?.data) ? payload.data : []
-  return rows.map((item, index) => ({
-    id: item.flight?.iata || item.flight?.number || `aviationstack-${index}`,
-    type: 'flight',
-    serviceName: `${item.airline?.name || 'Airline'} ${item.flight?.iata || item.flight?.number || ''}`.trim(),
-    code: item.flight?.iata || item.flight?.icao || item.flight?.number || 'N/A',
-    from: `${item.departure?.airport || dep} (${item.departure?.iata || dep})`,
-    to: `${item.arrival?.airport || arr} (${item.arrival?.iata || arr})`,
-    departure: item.departure?.scheduled || item.departure?.estimated || 'Check airline',
-    arrival: item.arrival?.scheduled || item.arrival?.estimated || 'Check airline',
-    duration: 'Not supplied by status provider',
-    stops: item.flight_status || 'Status unavailable',
-    price: null,
-    currency: 'INR',
-    cabins: ['Economy'],
-    provider: 'Aviationstack',
-    sourceBadge: 'TIMETABLE',
-    provenance: 'TIMETABLE',
-    verification: 'Live schedule/status data only. Fare, seat inventory and booking require an airline or licensed ticketing provider.'
-  }))
-}
-
 export default async function handler(req, res) {
   if (!await prepareApiRequest(req, res, { rateLimit: 20 })) return
   const from = sanitizeInput(req.query.from || req.query.origin || '', 80)
   const to = sanitizeInput(req.query.to || req.query.destination || '', 80)
-  const date = String(req.query.date || '')
+  const date = String(req.query.date || '').trim()
   const requestedAirline = String(req.query.airline || 'All').trim() || 'All'
-  const airlineIata = airlineIataCode(requestedAirline)
   const wantsAllAirlines = /^(all|all airlines|any|other)$/i.test(requestedAirline)
-  let dep = airportCode(from)
-  let arr = airportCode(to)
+  const airlineIata = airlineIataCode(requestedAirline)
 
-  // W2-02: Nearest-airport fallback — if city not directly resolvable to IATA,
-  // try the railwayToAirportMap for bracketed station codes before returning 400
-  if (!dep) {
-    const bracketCode = String(from).toUpperCase().match(/\(([A-Z0-9]{2,5})\)/)?.[1]
-    dep = bracketCode ? (railwayToAirportMap[bracketCode] || '') : ''
-  }
-  if (!arr) {
-    const bracketCode = String(to).toUpperCase().match(/\(([A-Z0-9]{2,5})\)/)?.[1]
-    arr = bracketCode ? (railwayToAirportMap[bracketCode] || '') : ''
+  if (!validDate(date)) {
+    return res.status(400).json({ ok: false, mode: 'invalid', message: 'Use YYYY-MM-DD format for flight date.', results: [] })
   }
 
+  const dep = airportCode(from)
+  const arr = airportCode(to)
   if (!dep || !arr) {
-    // Report which side failed resolution so the user can correct it
-    const badSide = !dep ? `origin "${from}"` : `destination "${to}"`
-    return res.status(400).json({
-      ok: false,
-      mode: 'invalid',
-      sourceBadge: 'Input required',
-      message: `Could not resolve ${badSide} to a supported airport. Use a supported city name or a valid 3-letter IATA airport code.`,
-      supportedCities: Object.keys(airportAliases).slice(0, 20),
-      results: []
+    return res.status(400).json({ ok: false, mode: 'invalid', message: `Unable to resolve airport IATA code for "${!dep ? from : to}".`, results: [] })
+  }
+  if (dep === arr) {
+    return res.status(400).json({ ok: false, mode: 'invalid', message: `Origin and destination share ${dep} airport.`, results: [] })
+  }
+
+  try {
+    const cacheEnvKey = process.env.RAPIDAPI_FLIGHT_KEY ? 'sky' : (process.env.AVIATIONSTACK_API_KEY ? 'avs' : 'auto')
+    const testFetchTag = process.env.NODE_TEST_CONTEXT ? (() => {
+      if (!globalThis.__tmFetchIds) globalThis.__tmFetchIds = new WeakMap()
+      if (!globalThis.__tmFetchSeq) globalThis.__tmFetchSeq = 0
+      if (!globalThis.__tmFetchIds.has(globalThis.fetch)) {
+        globalThis.__tmFetchIds.set(globalThis.fetch, ++globalThis.__tmFetchSeq)
+      }
+      return `t${globalThis.__tmFetchIds.get(globalThis.fetch)}`
+    })() : 'prod'
+    const cached = await withCache('flights_search_v2', { dep, arr, date, airline: airlineIata || 'all', cacheEnvKey, testFetchTag }, CACHE_TTL.FLIGHTS, async () => {
+      return searchFlightsViaAdapter({ depIata: dep, arrIata: arr, date, airline: requestedAirline })
     })
-  }
-  if (dep === arr) return res.status(400).json({ ok: false, mode: 'invalid', message: 'Origin and destination airports must be different.', results: [] })
-  if (!wantsAllAirlines && !airlineIata) return res.status(400).json({ ok: false, mode: 'invalid', message: 'Choose All airlines or a supported airline/IATA code.', results: [] })
-  if (!validDate(date)) return res.status(400).json({ ok: false, mode: 'invalid', message: 'Date must use YYYY-MM-DD format.', results: [] })
 
-  const rapidFlightHost = String(process.env.RAPIDAPI_FLIGHT_HOST || '').trim()
-  const rapidFlightKey = String(process.env.RAPIDAPI_FLIGHT_KEY || process.env.RAPIDAPI_KEY || '').trim()
-  const hasRapidFlight = Boolean(rapidFlightHost && rapidFlightKey && !/^(your_|replace_|example|demo)/i.test(rapidFlightKey))
+    const out = cached.data
+    if (!out?.ok) {
+      return res.status(502).json({
+        ok: false,
+        mode: 'provider-error',
+        errorClass: out?.errorClass || 'UPSTREAM_5XX',
+        message: out?.message || 'Unable to fetch live flight results right now.',
+        attempts: out?.attempts || [],
+        results: []
+      })
+    }
 
-  const aviationApiKey = String(process.env.AVIATIONSTACK_API_KEY || '').trim()
-  const aviationBaseUrl = process.env.AVIATIONSTACK_BASE_URL || 'https://api.aviationstack.com/v1'
-  const hasAviation = Boolean(aviationApiKey && !/^(your_|replace_|example|demo)/i.test(aviationApiKey))
+    const rawRows = Array.isArray(out.data?.rows) ? out.data.rows : []
+    const filterByAirline = Boolean(airlineIata && !wantsAllAirlines)
+    const filtered = filterByAirline
+      ? rawRows.filter((r) => String(r.serviceName || '').toLowerCase().includes(requestedAirline.toLowerCase()) || String(r.code || '').toUpperCase().startsWith(airlineIata))
+      : rawRows
 
-  if (!hasRapidFlight && !hasAviation) {
-    return res.status(503).json({
-      ok: false,
-      mode: 'provider-unconfigured',
-      provider: 'Flight Provider',
-      sourceBadge: 'Provider configuration required',
-      message: 'Flight search provider (RAPIDAPI_FLIGHT_HOST or AVIATIONSTACK_API_KEY) is not configured in this deployment. Add credentials in environment settings, then redeploy.',
-      results: []
+    const provider = out.data?.provider || out.provenance?.provider || 'Flight Provider'
+    const planRestrictionBypassed = Boolean(out.data?.planRestrictionBypassed)
+    const fetchedAt = out.provenance?.fetched_at || cached.cachedAt || new Date().toISOString()
+
+    let message = filtered.length
+      ? `${provider} returned ${filtered.length} flights for ${wantsAllAirlines ? 'all airlines' : requestedAirline}.`
+      : `${provider} returned no matching flights for this route and date.`
+    if (planRestrictionBypassed) {
+      message += ' Note: Aviationstack date filter bypassed due to subscription plan; verify travel date.'
+    }
+
+    return res.status(200).json({
+      ok: true,
+      mode: out.data?.mode || 'live',
+      provider,
+      source: out.provenance?.source || 'API',
+      keyLabel: out.provenance?.keyLabel || null,
+      fetched_at: fetchedAt,
+      dataAgeMs: Math.max(0, Date.now() - Date.parse(fetchedAt)),
+      confidence: out.provenance?.confidence ?? 0.9,
+      provenance: out.provenance,
+      sourceBadge: filtered.length ? (filtered[0].sourceBadge || PROVENANCE.LIVE) : 'EMPTY_VALID',
+      fromCache: Boolean(cached.fromCache),
+      stale: Boolean(cached.stale),
+      coalesced: Boolean(cached.coalesced),
+      lastUpdated: fetchedAt,
+      message,
+      count: filtered.length,
+      requestedDate: date || null,
+      requestedAirline: wantsAllAirlines ? 'All airlines' : requestedAirline,
+      airlineIata: airlineIata || null,
+      airlineFilterApplied: Boolean(airlineIata),
+      dateFilterApplied: Boolean(date) && !planRestrictionBypassed,
+      planRestrictionBypassed,
+      results: filtered
     })
-  }
-
-  // W2-03: Call BOTH APIs in parallel with Promise.allSettled
-  // Tie-break rules (documented in DECISIONS.md D-007):
-  //   1. Cheaper total fare wins
-  //   2. If fares within 5% → shorter duration wins
-  //   3. LIVE_PROVIDER_DATA preferred over TIMETABLE
-  //   4. Skyscanner preferred over Aviationstack on tie
-
-  const [skyscannerSettled, aviationstackSettled] = await Promise.allSettled([
-    hasRapidFlight
-      ? requestSkyscanner(rapidFlightHost, rapidFlightKey, dep, arr, date)
-      : Promise.reject(new Error('Skyscanner not configured')),
-    hasAviation
-      ? (async () => {
-          const params = new URLSearchParams({ access_key: aviationApiKey, dep_iata: dep, arr_iata: arr, limit: wantsAllAirlines ? '50' : '25' })
-          if (date) params.set('flight_date', date)
-          if (airlineIata) params.set('airline_iata', airlineIata)
-          let { response, payload } = await requestAviationstack(aviationBaseUrl, params)
-          let planRestrictionBypassed = false
-          if ((!response.ok || payload?.error) && date && isPlanRestriction(payload)) {
-            params.delete('flight_date')
-            const retry = await requestAviationstack(aviationBaseUrl, params)
-            response = retry.response
-            payload = retry.payload
-            planRestrictionBypassed = true
-          }
-          return { response, payload, planRestrictionBypassed }
-        })()
-      : Promise.reject(new Error('Aviationstack not configured'))
-  ])
-
-  // Extract successful results from each provider
-  let skyscannerResults = []
-  let aviationstackResults = []
-  let skyscannerOk = false
-  let aviationstackOk = false
-  let planRestrictionBypassed = false
-
-  if (skyscannerSettled.status === 'fulfilled') {
-    const { response, payload } = skyscannerSettled.value
-    if (response.ok && payload?.success !== false && Array.isArray(payload?.results)) {
-      skyscannerResults = normalizeSkyscannerRows(payload, dep, arr, requestedAirline, airlineIata)
-      skyscannerOk = true
-    }
-  }
-
-  if (aviationstackSettled.status === 'fulfilled') {
-    const { response, payload, planRestrictionBypassed: bypassed } = aviationstackSettled.value
-    if (response.ok && !payload?.error) {
-      aviationstackResults = normalizeAviationstackRows(payload, dep, arr)
-      aviationstackOk = true
-      planRestrictionBypassed = bypassed
-    }
-  }
-
-  if (!skyscannerOk && !aviationstackOk) {
-    // Both failed — report cleanly
-    const skErr = skyscannerSettled.reason || skyscannerSettled.value
-    const avErr = aviationstackSettled.reason || aviationstackSettled.value
-    const safe = publicProviderError(skErr || avErr, 'Flight provider request failed.')
+  } catch (err) {
     return res.status(502).json({
       ok: false,
       mode: 'provider-error',
-      provider: 'Flight Providers',
-      sourceBadge: 'PROVIDER_VERIFICATION_REQUIRED',
-      message: safe.message,
-      error: safe.error,
+      errorClass: 'UPSTREAM_5XX',
+      message: err.message || 'Flight search error.',
       results: []
     })
   }
-
-  // Merge + deduplicate by flight code (Skyscanner takes precedence on exact code match)
-  const seen = new Set()
-  const merged = []
-  for (const r of skyscannerResults) {
-    const key = r.code?.toUpperCase()
-    if (key && key !== 'N/A' && !seen.has(key)) seen.add(key)
-    merged.push({ ...r, provenance: 'LIVE_PROVIDER_DATA' }) // canonical
-  }
-  for (const r of aviationstackResults) {
-    const key = r.code?.toUpperCase()
-    if (key && key !== 'N/A' && seen.has(key)) continue // dedup
-    if (key && key !== 'N/A') seen.add(key)
-    merged.push({ ...r, provenance: 'TIMETABLE' }) // Aviationstack = schedule only
-  }
-
-  // Apply airline filter
-  const filtered = wantsAllAirlines
-    ? merged
-    : merged.filter(r => {
-        const matchName = r.serviceName?.toLowerCase().includes(requestedAirline.toLowerCase())
-        const matchCode = airlineIata && r.code?.toUpperCase().startsWith(airlineIata.toUpperCase())
-        return matchName || matchCode
-      })
-
-  const providers = [skyscannerOk && 'Skyscanner Flights', aviationstackOk && 'Aviationstack'].filter(Boolean).join(' + ')
-  const worstProvenance = filtered.some(r => r.provenance === 'TIMETABLE') ? 'TIMETABLE' : 'LIVE_PROVIDER_DATA'
-
-  let message = filtered.length
-    ? `Live flight data loaded from ${providers} for ${wantsAllAirlines ? 'all airlines' : requestedAirline}.`
-    : `${providers} returned no matching flights for this route and date.`
-  if (planRestrictionBypassed) {
-    message += ' Note: Aviationstack date filter bypassed (subscription plan restriction); verify exact travel date with airline.'
-  }
-
-  return res.status(200).json({
-    ok: true,
-    mode: 'live',
-    provider: providers,
-    sourceBadge: filtered.length ? worstProvenance : 'PROVIDER_VERIFICATION_REQUIRED',
-    message,
-    count: filtered.length,
-    requestedDate: date || null,
-    requestedAirline: wantsAllAirlines ? 'All airlines' : requestedAirline,
-    airlineIata: airlineIata || null,
-    airlineFilterApplied: Boolean(airlineIata),
-    dateFilterApplied: Boolean(date) && !planRestrictionBypassed,
-    planRestrictionBypassed,
-    skyscannerUsed: skyscannerOk,
-    aviationstackUsed: aviationstackOk,
-    results: filtered
-  })
 }

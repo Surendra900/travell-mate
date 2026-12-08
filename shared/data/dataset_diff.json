@@ -1,0 +1,18 @@
+{
+  "generatedAt": "2026-12-02T10:14:44.897Z",
+  "prevStationCount": 8999,
+  "nextStationCount": 8999,
+  "added": [],
+  "removed": [],
+  "renamedCount": 0,
+  "movedOver2KmCount": 0,
+  "fixedStates": 0,
+  "fixedCities": 6,
+  "filledInterpolatedCoords": 0,
+  "inactiveOperationalCabins": 442,
+  "remainingMissingCoords": 129,
+  "airportsCount": 147,
+  "terminalsCount": 36,
+  "cityGroupsCount": 34,
+  "aliasesCount": 33
+}

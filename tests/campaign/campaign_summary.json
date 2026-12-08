@@ -1,0 +1,370 @@
+{
+  "executedAt": "2026-12-08T18:24:51.830Z",
+  "iterationsCompleted": 50,
+  "consecutiveCleanIterations": 50,
+  "totalScenariosExecuted": 2970,
+  "goldenCasesCount": 120,
+  "liveApiRecordedRoutesReplayed": 51,
+  "liveApiRecordingDate": "2026-12-02T09:42:11.043Z",
+  "totalFailures": 0,
+  "passRatePercent": 100,
+  "wilson95LowerBoundPercent": 99.87,
+  "latencyMs": {
+    "p50": 1.35,
+    "p95": 203.38,
+    "p99": 309.56,
+    "max": 923.8
+  },
+  "iterations": [
+    {
+      "iteration": 1,
+      "seed": 20261299,
+      "passed": 144,
+      "failed": 0,
+      "elapsedMs": 7173.8
+    },
+    {
+      "iteration": 2,
+      "seed": 20261396,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2674.8
+    },
+    {
+      "iteration": 3,
+      "seed": 20261493,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2437.5
+    },
+    {
+      "iteration": 4,
+      "seed": 20261590,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2565.1
+    },
+    {
+      "iteration": 5,
+      "seed": 20261687,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2742.5
+    },
+    {
+      "iteration": 6,
+      "seed": 20261784,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2433.2
+    },
+    {
+      "iteration": 7,
+      "seed": 20261881,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2526.3
+    },
+    {
+      "iteration": 8,
+      "seed": 20261978,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2361.7
+    },
+    {
+      "iteration": 9,
+      "seed": 20262075,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2440.3
+    },
+    {
+      "iteration": 10,
+      "seed": 20262172,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 1760
+    },
+    {
+      "iteration": 11,
+      "seed": 20262269,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2200.9
+    },
+    {
+      "iteration": 12,
+      "seed": 20262366,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2307.8
+    },
+    {
+      "iteration": 13,
+      "seed": 20262463,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 3100.3
+    },
+    {
+      "iteration": 14,
+      "seed": 20262560,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2286.3
+    },
+    {
+      "iteration": 15,
+      "seed": 20262657,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2957
+    },
+    {
+      "iteration": 16,
+      "seed": 20262754,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2092.6
+    },
+    {
+      "iteration": 17,
+      "seed": 20262851,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 3083
+    },
+    {
+      "iteration": 18,
+      "seed": 20262948,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2289.1
+    },
+    {
+      "iteration": 19,
+      "seed": 20263045,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2146.1
+    },
+    {
+      "iteration": 20,
+      "seed": 20263142,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 1938.6
+    },
+    {
+      "iteration": 21,
+      "seed": 20263239,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2303.2
+    },
+    {
+      "iteration": 22,
+      "seed": 20263336,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2477.3
+    },
+    {
+      "iteration": 23,
+      "seed": 20263433,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 3583.2
+    },
+    {
+      "iteration": 24,
+      "seed": 20263530,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2029
+    },
+    {
+      "iteration": 25,
+      "seed": 20263627,
+      "passed": 144,
+      "failed": 0,
+      "elapsedMs": 7500
+    },
+    {
+      "iteration": 26,
+      "seed": 20263724,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2018
+    },
+    {
+      "iteration": 27,
+      "seed": 20263821,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 1961.1
+    },
+    {
+      "iteration": 28,
+      "seed": 20263918,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2926.9
+    },
+    {
+      "iteration": 29,
+      "seed": 20264015,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 3826.3
+    },
+    {
+      "iteration": 30,
+      "seed": 20264112,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 4148.2
+    },
+    {
+      "iteration": 31,
+      "seed": 20264209,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 3800.8
+    },
+    {
+      "iteration": 32,
+      "seed": 20264306,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 3308.7
+    },
+    {
+      "iteration": 33,
+      "seed": 20264403,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 3462.1
+    },
+    {
+      "iteration": 34,
+      "seed": 20264500,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 3011.1
+    },
+    {
+      "iteration": 35,
+      "seed": 20264597,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 3605
+    },
+    {
+      "iteration": 36,
+      "seed": 20264694,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 3083.6
+    },
+    {
+      "iteration": 37,
+      "seed": 20264791,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2192.7
+    },
+    {
+      "iteration": 38,
+      "seed": 20264888,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2445.2
+    },
+    {
+      "iteration": 39,
+      "seed": 20264985,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 1980
+    },
+    {
+      "iteration": 40,
+      "seed": 20265082,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2096.8
+    },
+    {
+      "iteration": 41,
+      "seed": 20265179,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2658.4
+    },
+    {
+      "iteration": 42,
+      "seed": 20265276,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 1839.9
+    },
+    {
+      "iteration": 43,
+      "seed": 20265373,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 1747.1
+    },
+    {
+      "iteration": 44,
+      "seed": 20265470,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 1771.5
+    },
+    {
+      "iteration": 45,
+      "seed": 20265567,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2473.7
+    },
+    {
+      "iteration": 46,
+      "seed": 20265664,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 1764.5
+    },
+    {
+      "iteration": 47,
+      "seed": 20265761,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 1732.1
+    },
+    {
+      "iteration": 48,
+      "seed": 20265858,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 1955.6
+    },
+    {
+      "iteration": 49,
+      "seed": 20265955,
+      "passed": 54,
+      "failed": 0,
+      "elapsedMs": 2201.7
+    },
+    {
+      "iteration": 50,
+      "seed": 20266052,
+      "passed": 144,
+      "failed": 0,
+      "elapsedMs": 6593.5
+    }
+  ]
+}

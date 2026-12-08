@@ -1,4 +1,4 @@
-const CACHE_NAME = 'travelmate-static-v15-responsive-dialogs'
+const CACHE_NAME = 'travelmate-static-v16-clean-fallbacks'
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
@@ -20,7 +20,14 @@ self.addEventListener('fetch', (event) => {
 
   // Provider, PNR and availability responses must never be persisted by the service worker.
   if (url.origin === self.location.origin && url.pathname.startsWith('/api/')) {
-    event.respondWith(fetch(request, { cache: 'no-store' }))
+    event.respondWith(
+      fetch(request, { cache: 'no-store' }).catch(
+        () => new Response(JSON.stringify({ ok: false, offline: true, error: 'Network unavailable offline.' }), {
+          status: 503,
+          headers: { 'Content-Type': 'application/json' }
+        })
+      )
+    )
     return
   }
 

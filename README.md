@@ -253,7 +253,7 @@ Verifies IST dates, raw fields, package-lock integrity, and PWA icon definitions
 ### Primary Video Pitch (Live Walkthrough & Technical Demonstration)
 - 🔗 **Main Video Pitch URL:** [BuildX 2026 Official Video Pitch (Google Drive)](https://drive.google.com/file/d/1TWO1Db1cw3mIHdOxiTsa2AfpixrPiexH/view?usp=sharing)
 - ⏱️ **Duration:** ~4–5 minutes
-- 🎙️ **Presenters:** Surendra G & Rishitha
+- 🎙️ **Presenter:** Surendra G
 - 📝 **Verbatim Demo Script:** [docs/BUILDX_DEMO_SCRIPT.md](docs/BUILDX_DEMO_SCRIPT.md) (Step-by-step narration covering problem, routing engine, and real-time fallback)
 
 ### Secondary Video Pitch / Audio Deep-Dive (Alternative / Extended)
@@ -309,20 +309,14 @@ npm run check
 
 ---
 
-## 12. Team Members & Contributions
+## 12. Founder & Engineering Contributions
 
-- **Surendra G** (Team Lead & Full-Stack Architect) — GitHub: [`@Surendra900`](https://github.com/Surendra900)
+- **Surendra G** (Founder & Full-Stack Architect) — GitHub: [`@Surendra900`](https://github.com/Surendra900)
   - Designed multimodal graph routing heuristics, Minimum Connection Time (MCT) safety margins, and delay risk simulator.
   - Implemented serverless API fusion layer with Upstash Redis caching and resilience wrappers (`withTimeout`, `withCache`).
-  - Executed complete high-density utility UI redesign matching flat ConfirmTkt and redBus design standards.
-  - Built comprehensive automated verification suite (459 tests across transport, security, a11y, and integration).
+  - Designed accessible and responsive user interfaces (WCAG 2.1 AA), multimodal timeline cards, station autocomplete combobox, and offline traveler pass generator.
+  - Built comprehensive automated verification suite (`550+` tests across transport, security, a11y, and integration).
   - Configured CI/CD pipeline, Vercel cloud deployment, and DPDP Act 2023 client-side privacy architecture.
-
-- **Rishitha** (Co-Developer & Frontend / UI-UX Lead)
-  - Designed accessible and responsive user interfaces conforming to WCAG 2.1 AA standards across mobile, tablet, and desktop viewports.
-  - Developed and styled multimodal timeline cards, station autocomplete combobox, and offline traveler pass generator.
-  - Conducted end-to-end user experience audits and usability testing for high-density transit results.
-  - Collaborated on hackathon pitch presentation, product architecture documentation, and demonstration workflows.
 
 ---
 

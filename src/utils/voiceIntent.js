@@ -138,6 +138,8 @@ function detectRoute(text) {
   return broad ? routePair(broad[1], broad[2]) : null
 }
 
+import { localDateIso } from './date.js'
+
 function detectTransport(text) {
   if (/\b(?:flight|plane|air\s*travel|airline|fly|flying)\b/i.test(text)) return 'Flight'
   if (/\b(?:bus|coach|roadways?)\b/i.test(text)) return 'Bus'
@@ -158,7 +160,7 @@ export function extractVoiceDate(text = '', baseDate = new Date()) {
 
   if (/\b(?:today|tonight)\b/i.test(lower)) {
     return {
-      date: d.toISOString().split('T')[0],
+      date: localDateIso(d),
       label: 'today',
       timeOfDay: /\btonight\b/i.test(lower) ? 'night' : 'anytime'
     }
@@ -167,7 +169,7 @@ export function extractVoiceDate(text = '', baseDate = new Date()) {
   if (/\bday\s+after\s+tomorrow\b/i.test(lower)) {
     d.setDate(d.getDate() + 2)
     return {
-      date: d.toISOString().split('T')[0],
+      date: localDateIso(d),
       label: 'day after tomorrow',
       timeOfDay: /\bmorning\b/i.test(lower) ? 'morning' : /\bnight\b/i.test(lower) ? 'night' : 'anytime'
     }
@@ -176,7 +178,7 @@ export function extractVoiceDate(text = '', baseDate = new Date()) {
   if (/\btomorrow\b/i.test(lower)) {
     d.setDate(d.getDate() + 1)
     return {
-      date: d.toISOString().split('T')[0],
+      date: localDateIso(d),
       label: 'tomorrow',
       timeOfDay: /\bmorning\b/i.test(lower) ? 'morning' : /\bevening\b/i.test(lower) ? 'evening' : /\bnight\b/i.test(lower) ? 'night' : 'anytime'
     }
@@ -191,7 +193,7 @@ export function extractVoiceDate(text = '', baseDate = new Date()) {
       if (diff <= 0) diff += 7
       d.setDate(d.getDate() + diff)
       return {
-        date: d.toISOString().split('T')[0],
+        date: localDateIso(d),
         label: `next ${dayName}`,
         timeOfDay: 'anytime'
       }

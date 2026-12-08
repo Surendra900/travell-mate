@@ -1,141 +1,214 @@
 /**
- * TravelMate AI — API Response Cache
- * Agent 19: Resilience & Performance — W4-01
- *
- * Thin cache layer using Upstash Redis (HTTP REST API).
- * Falls back gracefully to a no-op when Redis is not configured.
- *
- * Usage in an API handler:
- *   import { getCached, setCached, makeCacheKey } from '../_cache.js'
- *
- *   const key = makeCacheKey('trains', { from, to, date })
- *   const cached = await getCached(key)
- *   if (cached) return res.status(200).json(cached)
- *   // ... fetch real data ...
- *   await setCached(key, responseBody, 60)  // TTL 60 s
+ * TravelMate Distributed Cache, Single-Flight Coalescing & Parameter-Complete Key Layer (R3a, R3b, R3d)
+ * Uses Upstash Redis REST `/pipeline` format when configured, falling back to in-memory LRU+TTL Map.
+ * Guarantees parameter-complete key partitioning, in-flight promise coalescing, and stale-while-revalidate recovery.
  */
+import crypto from 'node:crypto'
+import { readSecretEnv, DEFAULT_TTL_SECONDS } from '../server/adapters/types.js'
+import { getServerConfig } from '../server/config/envConfig.js'
 
-const REDIS_TIMEOUT_MS = 2_000
-const MEMORY_CACHE = globalThis.__travelmateMemoryCache || new Map()
-globalThis.__travelmateMemoryCache = MEMORY_CACHE
+const MEMORY_CACHE = new Map()
+const STALE_CACHE = new Map()
+const IN_FLIGHT = new Map()
+const MAX_MEMORY_ENTRIES = 800
 
-function redisConfig() {
-  const url   = String(process.env.UPSTASH_REDIS_REST_URL   || '').trim()
-  const token = String(process.env.UPSTASH_REDIS_REST_TOKEN || '').trim()
-  return url && token ? { url: url.replace(/\/$/, ''), token } : null
+export const CACHE_TTL = Object.freeze({
+  TRAINS: DEFAULT_TTL_SECONDS.TRAIN_SEARCH,
+  TRAINS_SEARCH: DEFAULT_TTL_SECONDS.TRAIN_SEARCH,
+  TRAIN_STATUS: DEFAULT_TTL_SECONDS.LIVE_STATUS,
+  LIVE_STATION: DEFAULT_TTL_SECONDS.LIVE_STATUS,
+  PNR_STATUS: DEFAULT_TTL_SECONDS.PNR_STATUS,
+  SEAT_AVAILABILITY: DEFAULT_TTL_SECONDS.SEAT_AVAILABILITY,
+  FLIGHTS: DEFAULT_TTL_SECONDS.FLIGHT_SEARCH,
+  FLIGHTS_SEARCH: DEFAULT_TTL_SECONDS.FLIGHT_SEARCH,
+  BUSES: DEFAULT_TTL_SECONDS.BUS_SEARCH,
+  BUSES_SEARCH: DEFAULT_TTL_SECONDS.BUS_SEARCH,
+  STATIC: DEFAULT_TTL_SECONDS.STATION_MASTER,
+  STATION_SEARCH: DEFAULT_TTL_SECONDS.STATION_MASTER,
+  AI_PARSE: 300
+})
+
+function getUpstashConfig() {
+  const cfg = getServerConfig()
+  const url = (cfg.endpoints.upstashUrl || readSecretEnv('UPSTASH_REDIS_REST_URL')).replace(/\/+$/, '')
+  const token = cfg.endpoints.upstashToken || readSecretEnv('UPSTASH_REDIS_REST_TOKEN')
+  if (!url || !token || !url.startsWith('https://')) return null
+  return { url, token }
 }
 
 /**
- * Builds a deterministic cache key from a namespace and a params object.
- * Keys are lowercased and sorted so param order does not matter.
- * @param {string} namespace   — e.g. 'trains', 'flights', 'buses'
- * @param {Object} params      — query params that identify the request
- * @returns {string}
+ * Generates deterministic, parameter-complete cache key partitioned across all query dimensions (R3d).
  */
-export function makeCacheKey(namespace, params = {}) {
-  const sorted = Object.entries(params)
-    .filter(([, v]) => v != null && String(v).trim() !== '')
+export function makeCacheKey(prefix, params = {}) {
+  const sortedEntries = Object.entries(params)
+    .filter(([, v]) => v !== undefined && v !== null && v !== '')
     .sort(([a], [b]) => a.localeCompare(b))
-    .map(([k, v]) => `${k}=${String(v).toLowerCase().trim()}`)
-    .join('&')
-  return `travelmate:${namespace}:${sorted}`
+    .map(([k, v]) => `${k}=${String(v).trim().toLowerCase()}`)
+  const payload = sortedEntries.join('&')
+  const digest = crypto.createHash('sha256').update(payload).digest('hex').slice(0, 24)
+  return `travelmate:${String(prefix || 'cache').trim().toLowerCase()}:v2:${digest}`
 }
 
-/**
- * Reads a cached value from Upstash Redis.
- * Returns the parsed JSON value, or null on miss / error / unconfigured.
- * @param {string} key
- * @returns {Promise<any|null>}
- */
-export async function getCached(key) {
-  const cfg = redisConfig()
-  if (!cfg) {
-    const record = MEMORY_CACHE.get(key)
-    if (!record) return null
-    if (Date.now() > record.expiresAt) {
-      MEMORY_CACHE.delete(key)
-      return null
-    }
-    return record.value
+function setMemoryEntry(map, key, entry) {
+  if (map.size >= MAX_MEMORY_ENTRIES) {
+    const oldestKey = map.keys().next().value
+    map.delete(oldestKey)
   }
-  try {
-    const res = await fetch(`${cfg.url}/get/${encodeURIComponent(key)}`, {
-      headers: { Authorization: `Bearer ${cfg.token}` },
-      signal: AbortSignal.timeout(REDIS_TIMEOUT_MS)
-    })
-    if (!res.ok) return null
-    const body = await res.json()
-    const raw = body?.result
-    if (!raw) return null
-    return JSON.parse(raw)
-  } catch {
+  map.set(key, entry)
+}
+
+export async function getCached(key) {
+  const cfg = getUpstashConfig()
+  if (cfg) {
+    try {
+      const res = await fetch(`${cfg.url}/pipeline`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${cfg.token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify([['GET', key]]),
+        cache: 'no-store'
+      })
+      if (res.ok) {
+        const arr = await res.json()
+        const raw = arr?.[0]?.result
+        if (raw) {
+          const parsed = typeof raw === 'string' ? JSON.parse(raw) : raw
+          return parsed ?? null
+        }
+      }
+    } catch {
+      // Fall through cleanly to local L1 memory cache
+    }
+  }
+
+  const local = MEMORY_CACHE.get(key)
+  if (!local) return null
+  if (Date.now() > local.expiresAt) {
+    MEMORY_CACHE.delete(key)
     return null
   }
+  return local.value
 }
 
-/**
- * Stores a value in Upstash Redis with a TTL in seconds.
- * Silently ignores errors — cache failures never break the request.
- * @param {string} key
- * @param {any}    value      — will be JSON-serialised
- * @param {number} [ttlSec=60]
- */
-export async function setCached(key, value, ttlSec = 60) {
-  const cfg = redisConfig()
-  if (!cfg) {
-    MEMORY_CACHE.set(key, {
-      value,
-      expiresAt: Date.now() + (ttlSec * 1000)
-    })
-    if (MEMORY_CACHE.size > 2000) {
-      const now = Date.now()
-      for (const [k, v] of MEMORY_CACHE) {
-        if (v.expiresAt <= now) MEMORY_CACHE.delete(k)
-      }
+export async function setCached(key, value, ttlSeconds = 120) {
+  const ttlSec = Math.max(10, Math.min(86400, Number(ttlSeconds) || 120))
+  const now = Date.now()
+  const payload = { value, cachedAt: new Date(now).toISOString(), ttlSeconds: ttlSec }
+
+  setMemoryEntry(MEMORY_CACHE, key, { value, expiresAt: now + ttlSec * 1000, cachedAt: payload.cachedAt })
+  // Keep longer L1 stale fallback copy (3x TTL) for outage resilience
+  setMemoryEntry(STALE_CACHE, key, { value, expiresAt: now + Math.min(3600, ttlSec * 3) * 1000, cachedAt: payload.cachedAt })
+
+  const cfg = getUpstashConfig()
+  if (cfg) {
+    try {
+      await fetch(`${cfg.url}/pipeline`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${cfg.token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify([
+          ['SET', key, JSON.stringify(value), 'EX', ttlSec]
+        ]),
+        cache: 'no-store'
+      })
+    } catch {
+      // Non-blocking remote Redis write
     }
-    return
-  }
-  try {
-    await fetch(`${cfg.url}/set/${encodeURIComponent(key)}`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${cfg.token}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ value: JSON.stringify(value), ex: ttlSec }),
-      signal: AbortSignal.timeout(REDIS_TIMEOUT_MS)
-    })
-  } catch {
-    // Intentional no-op — cache write failure must never surface to user
   }
 }
 
-/**
- * Deletes a cached key (call after a data-mutating action if needed).
- * @param {string} key
- */
 export async function deleteCached(key) {
-  const cfg = redisConfig()
-  if (!cfg) {
-    MEMORY_CACHE.delete(key)
-    return
+  MEMORY_CACHE.delete(key)
+  STALE_CACHE.delete(key)
+  const cfg = getUpstashConfig()
+  if (cfg) {
+    try {
+      await fetch(`${cfg.url}/pipeline`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${cfg.token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify([['DEL', key]]),
+        cache: 'no-store'
+      })
+    } catch {}
   }
-  try {
-    await fetch(`${cfg.url}/del/${encodeURIComponent(key)}`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${cfg.token}` },
-      signal: AbortSignal.timeout(REDIS_TIMEOUT_MS)
-    })
-  } catch { /* no-op */ }
+}
+
+export function getStaleFallback(key) {
+  const entry = STALE_CACHE.get(key)
+  if (!entry || Date.now() > entry.expiresAt) return null
+  return entry
 }
 
 /**
- * Cache TTL constants (seconds).
- * Keep short — transport data is live and time-sensitive.
+ * Single-Flight Coalescing + Stale-While-Revalidate wrapper (R3b).
+ * Concurrent cache misses sharing identical parameters await ONE upstream promise.
  */
-export const CACHE_TTL = Object.freeze({
-  TRAINS:  60,   // 1 minute — live schedule may change
-  FLIGHTS: 90,   // 1.5 minutes — fares fluctuate fast
-  BUSES:   120,  // 2 minutes — less volatile
-  STATIC:  300,  // 5 minutes — station/airport lookups
-})
+export async function withCache(prefix, params, ttlSeconds, fetcher) {
+  const key = makeCacheKey(prefix, params)
+  const cached = await getCached(key)
+  if (cached !== null && cached !== undefined) {
+    const meta = MEMORY_CACHE.get(key)
+    return {
+      data: cached,
+      fromCache: true,
+      stale: false,
+      cachedAt: meta?.cachedAt || null,
+      cacheKey: key
+    }
+  }
+
+  if (IN_FLIGHT.has(key)) {
+    const coalesced = await IN_FLIGHT.get(key)
+    return {
+      ...coalesced,
+      coalesced: true,
+      cacheKey: key
+    }
+  }
+
+  const workPromise = (async () => {
+    try {
+      const fresh = await fetcher()
+      if (fresh !== null && fresh !== undefined && !fresh?._skipCache) {
+        await setCached(key, fresh, ttlSeconds)
+      }
+      return {
+        data: fresh,
+        fromCache: false,
+        stale: false,
+        cachedAt: new Date().toISOString()
+      }
+    } catch (err) {
+      const staleEntry = getStaleFallback(key)
+      if (staleEntry) {
+        return {
+          data: staleEntry.value,
+          fromCache: true,
+          stale: true,
+          cachedAt: staleEntry.cachedAt,
+          staleReason: err.message
+        }
+      }
+      throw err
+    } finally {
+      IN_FLIGHT.delete(key)
+    }
+  })()
+
+  IN_FLIGHT.set(key, workPromise)
+  const res = await workPromise
+  return { ...res, cacheKey: key }
+}
+
+export function resetCacheForTests() {
+  MEMORY_CACHE.clear()
+  STALE_CACHE.clear()
+  IN_FLIGHT.clear()
+}

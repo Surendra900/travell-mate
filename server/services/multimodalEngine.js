@@ -1,0 +1,1056 @@
+/**
+ * Intelligent Multi-Modal Journey Discovery & Optimization Engine
+ * Independently discovers and validates feasible journeys across:
+ *   Train+Train, Train+Flight, Flight+Train, Train+Bus, Bus+Train,
+ *   Flight+Bus, Bus+Flight, Flight+Flight, Bus+Bus, and Direct Train/Flight/Bus.
+ * Never forces Train+Train as default when alternative mode combinations have real data,
+ * never invents fake schedules or prices, and enforces corridor + MCT + hub transfer geometry.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { getMCT, transferRisk, NEARBY_RADIUS_KM } from '../../src/config/routingConfig.js'
+import { worstProvenance } from '../../src/types/routeSchema.js'
+import {
+  normalizeLeg,
+  normalizeRecoveryItinerary,
+  sortItineraries
+} from '../../src/utils/itineraryNormalizer.js'
+import { collectCorridorRailLegs, resolveStationCode, resolveTravelDate } from './raptorEngine.js'
+import { haversineKm, validateCorridorHub, calculateTransferMissRisk } from './corridorGeometry.js'
+import { findDirectGtfsTrips } from './gtfsService.js'
+import { searchFlightsViaAdapter } from '../adapters/flightAdapter.js'
+import { getBusConfig, searchBusesViaAdapter } from '../adapters/busAdapter.js'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const DATA_DIR = path.resolve(__dirname, '../../shared/data')
+
+let AIRPORT_MASTER = null
+let STATION_MASTER = null
+
+function loadAirportMaster() {
+  if (AIRPORT_MASTER) return AIRPORT_MASTER
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'airports.json'), 'utf8'))
+    const byIata = new Map()
+    const byCityLower = new Map()
+    const list = []
+    for (const a of raw) {
+      const iata = String(a.iataCode || '').toUpperCase().trim()
+      const lat = Number(a.latitude ?? a.lat)
+      const lon = Number(a.longitude ?? a.lon)
+      if (!iata || !Number.isFinite(lat) || !Number.isFinite(lon)) continue
+      const row = { ...a, iataCode: iata, coords: { lat, lng: lon } }
+      byIata.set(iata, row)
+      if (a.city) byCityLower.set(String(a.city).toLowerCase().trim(), row)
+      list.push(row)
+    }
+    AIRPORT_MASTER = { list, byIata, byCityLower }
+  } catch {
+    AIRPORT_MASTER = { list: [], byIata: new Map(), byCityLower: new Map() }
+  }
+  return AIRPORT_MASTER
+}
+
+function loadStationCoords() {
+  if (STATION_MASTER) return STATION_MASTER
+  const byCode = new Map()
+  const byCityLower = new Map()
+  try {
+    const raw = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'stations.json'), 'utf8'))
+    for (const s of raw) {
+      const code = String(s.code || '').toUpperCase().trim()
+      const lat = Number(s.latitude ?? s.lat)
+      const lon = Number(s.longitude ?? s.lon)
+      if (!code || !Number.isFinite(lat) || !Number.isFinite(lon)) continue
+      const entry = { code, name: s.name || code, city: s.city || s.name || code, coords: { lat, lng: lon } }
+      byCode.set(code, entry)
+      if (s.city) byCityLower.set(String(s.city).toLowerCase().trim(), entry)
+    }
+  } catch {}
+  STATION_MASTER = { byCode, byCityLower }
+  return STATION_MASTER
+}
+
+const RAIL_TO_AIRPORT_HINTS = {
+  NDLS: 'DEL', DLI: 'DEL', NZM: 'DEL', ANVT: 'DEL', DEE: 'DEL',
+  CSMT: 'BOM', CSTM: 'BOM', MMCT: 'BOM', LTT: 'BOM', BDTS: 'BOM',
+  SBC: 'BLR', YPR: 'BLR', SMVB: 'BLR',
+  SC: 'HYD', HYB: 'HYD', KCG: 'HYD', LPI: 'HYD',
+  MAS: 'MAA', MS: 'MAA', TBM: 'MAA',
+  HWH: 'CCU', SDAH: 'CCU', KOAA: 'CCU',
+  PUNE: 'PNQ', ADI: 'AMD', PNBE: 'PAT', LKO: 'LKO', JP: 'JAI',
+  PRYJ: 'IXD', ALD: 'IXD', BSB: 'VNS', DDU: 'VNS',
+  GHY: 'GAU', VSKP: 'VTZ', BPL: 'BHO', RKMP: 'BHO', HBJ: 'BHO',
+  INDB: 'IDR', BBS: 'BBI', CBE: 'CJB', MDU: 'IXM',
+  TVC: 'TRV', CAPE: 'TRV', MAQ: 'IXE', MAO: 'GOI', ERS: 'COK', ERN: 'COK',
+  RNC: 'IXR', GKP: 'GOP', ST: 'STV', NGP: 'NAG', BZA: 'VGA', TPTY: 'TIR',
+  CDG: 'IXC', ASR: 'ATQ', GWL: 'GWL', JHS: 'GWL'
+}
+
+const AIRPORT_TO_RAIL_HINTS = {
+  DEL: 'NDLS', BOM: 'CSMT', BLR: 'SBC', HYD: 'SC', MAA: 'MAS', CCU: 'HWH',
+  PNQ: 'PUNE', AMD: 'ADI', PAT: 'PNBE', LKO: 'LKO', JAI: 'JP',
+  IXD: 'PRYJ', VNS: 'BSB', GAU: 'GHY', VTZ: 'VSKP', BHO: 'BPL',
+  IDR: 'INDB', BBI: 'BBS', CJB: 'CBE', IXM: 'MDU', TRV: 'TVC',
+  IXE: 'MAQ', GOI: 'MAO', COK: 'ERS', IXR: 'RNC', GOP: 'GKP',
+  STV: 'ST', NAG: 'NGP', VGA: 'BZA', TIR: 'TPTY', IXC: 'CDG',
+  ATQ: 'ASR', GWL: 'GWL', RJA: 'RJY'
+}
+
+const TIER1_AIRPORT_CODES = new Set([
+  'DEL', 'BOM', 'BLR', 'HYD', 'MAA', 'CCU', 'AMD', 'PNQ', 'GOI', 'COK', 'TRV', 'JAI', 'LKO', 'PAT', 'NAG', 'VGA', 'VTZ'
+])
+
+const MAJOR_MULTIMODAL_HUBS = [
+  'BPL', 'HBJ', 'NGP', 'SC', 'HYB', 'BZA', 'MAS', 'SBC', 'YPR',
+  'PUNE', 'CSMT', 'ADI', 'JP', 'LKO', 'PRYJ', 'BSB', 'PNBE',
+  'VSKP', 'TPTY', 'ERS', 'TVC', 'MDU', 'CBE', 'RNC', 'BBS', 'INDB'
+]
+
+function resolvePlaceCoords(query = '', railCode = '') {
+  const stations = loadStationCoords()
+  if (railCode && stations.byCode.has(railCode)) return stations.byCode.get(railCode).coords
+  const clean = String(query || '').toLowerCase().replace(/\([^)]*\)/g, '').trim()
+  if (clean && stations.byCityLower.has(clean)) return stations.byCityLower.get(clean).coords
+  const airports = loadAirportMaster()
+  if (clean && airports.byCityLower.has(clean)) return airports.byCityLower.get(clean).coords
+  return null
+}
+
+export function resolveNearestAirportsForPlace(query = '', railCode = '', maxKm = 250) {
+  const airports = loadAirportMaster()
+  const coords = resolvePlaceCoords(query, railCode)
+  const bracketIata = String(query || '').toUpperCase().match(/\(([A-Z]{3})\)/)?.[1]
+  const clean = String(query || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/\b(junction|jn|central|terminus|terminal|cantt)\b/g, ' ').trim()
+
+  const candidates = []
+  const seen = new Set()
+
+  const pushAirport = (ap, distKm, isLocal) => {
+    if (!ap || seen.has(ap.iataCode)) return
+    seen.add(ap.iataCode)
+    candidates.push({
+      iataCode: ap.iataCode,
+      city: ap.city,
+      name: ap.name,
+      coords: ap.coords,
+      distKm: Math.round(distKm),
+      isLocalAirport: isLocal,
+      railCode: AIRPORT_TO_RAIL_HINTS[ap.iataCode] || ''
+    })
+  }
+
+  if (bracketIata && airports.byIata.has(bracketIata)) {
+    pushAirport(airports.byIata.get(bracketIata), 0, true)
+  }
+  const cleanUpper = String(query || '').trim().toUpperCase()
+  if (/^[A-Z]{3}$/.test(cleanUpper) && airports.byIata.has(cleanUpper)) {
+    pushAirport(airports.byIata.get(cleanUpper), 0, true)
+  }
+  if (clean && airports.byCityLower.has(clean)) {
+    const ap = airports.byCityLower.get(clean)
+    const d = coords ? haversineKm(coords, ap.coords) : 15
+    pushAirport(ap, d ?? 15, (d ?? 15) <= 65)
+  }
+  if (railCode && RAIL_TO_AIRPORT_HINTS[railCode] && airports.byIata.has(RAIL_TO_AIRPORT_HINTS[railCode])) {
+    const ap = airports.byIata.get(RAIL_TO_AIRPORT_HINTS[railCode])
+    const d = coords ? haversineKm(coords, ap.coords) : 25
+    if (d === null || d <= maxKm) {
+      pushAirport(ap, d ?? 25, (d ?? 25) <= 65)
+    }
+  }
+
+  if (coords) {
+    const nearby = airports.list
+      .map((ap) => ({ ap, distKm: haversineKm(coords, ap.coords) }))
+      .filter((x) => Number.isFinite(x.distKm) && x.distKm <= maxKm)
+      .sort((a, b) => a.distKm - b.distKm)
+    for (const item of nearby.slice(0, 4)) {
+      pushAirport(item.ap, item.distKm, item.distKm <= 65)
+    }
+  }
+
+  return candidates.sort((a, b) => a.distKm - b.distKm)
+}
+
+function addIsoDays(isoDate, deltaDays = 0) {
+  const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!m) return String(isoDate || '')
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + Number(deltaDays || 0)))
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`
+}
+
+function diffIsoDays(dateA, dateB) {
+  const mA = String(dateA || '').match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  const mB = String(dateB || '').match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!mA || !mB) return 0
+  const utcA = Date.UTC(Number(mA[1]), Number(mA[2]) - 1, Number(mA[3]))
+  const utcB = Date.UTC(Number(mB[1]), Number(mB[2]) - 1, Number(mB[3]))
+  return Math.round((utcA - utcB) / 86400000)
+}
+
+function parseHm(timeStr) {
+  if (!timeStr) return null
+  const m = String(timeStr).match(/(\d{1,2}):(\d{2})/)
+  if (!m) return null
+  const h = Number(m[1])
+  const min = Number(m[2])
+  if (h > 23 || min > 59) return null
+  return h * 60 + min
+}
+
+function formatHm(min) {
+  if (!Number.isFinite(min)) return '--:--'
+  const norm = ((Math.round(min) % 1440) + 1440) % 1440
+  return `${String(Math.floor(norm / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`
+}
+
+function isHubAirport(iata) {
+  return loadAirportMaster().byIata.get(String(iata || '').toUpperCase()) || null
+}
+
+function isHubTrainStation(code) {
+  return loadStationCoords().byCode.get(String(code || '').toUpperCase()) || null
+}
+
+function defaultProviders() {
+  return {
+    getTrainRoutes: ({ from, to, date, classCode, extraHubCodes }) =>
+      collectCorridorRailLegs({ from, to, date, classCode, extraHubCodes }),
+    getFlightLegs: async ({ depIata, arrIata, date, airline = 'All' }) => {
+      if (!depIata || !arrIata || depIata === arrIata) return { ok: false, routes: [] }
+      let res = await searchFlightsViaAdapter({
+        depIata,
+        arrIata,
+        date,
+        airline,
+        preferCachedAffiliate: true
+      }).catch(() => ({ ok: false }))
+      let rows = Array.isArray(res?.data?.rows)
+        ? res.data.rows
+        : (Array.isArray(res?.routes) ? res.routes : [])
+
+      // Fall back to live Skyscanner query when cached affiliate coverage returns 0 for tier-2/regional airports (e.g. COK->VTZ)
+      if (!rows.length) {
+        res = await searchFlightsViaAdapter({
+          depIata,
+          arrIata,
+          date,
+          airline,
+          preferCachedAffiliate: false
+        }).catch(() => ({ ok: false }))
+        rows = Array.isArray(res?.data?.rows)
+          ? res.data.rows
+          : (Array.isArray(res?.routes) ? res.routes : [])
+      }
+      return {
+        ok: Boolean(res?.ok && rows.length > 0),
+        routes: rows,
+        provider: res?.data?.provider || res?.provenance?.provider || 'Flight Provider'
+      }
+    },
+    getBusLegs: async ({ from, to, date }) => {
+      if (!from || !to) return { ok: false, routes: [] }
+      const busCfg = getBusConfig()
+      if (busCfg.b2bConfigured) {
+        return searchBusesViaAdapter({ from, to, date }).catch(() => ({ ok: false, routes: [] }))
+      }
+      // Fast local SQLite India_GTFS lookup during multimodal corridor fanout (spread across all day windows, skipping untimed --:-- rows)
+      const gtfs = findDirectGtfsTrips({ from, to, date, mode: 'bus', limit: 120 })
+      if (!gtfs?.ok || !Array.isArray(gtfs.results) || !gtfs.results.length) {
+        return { ok: false, routes: [] }
+      }
+      const timed = gtfs.results.filter((r) =>
+        r.departureTime && !/--/.test(r.departureTime) &&
+        r.arrivalTime && !/--/.test(r.arrivalTime) &&
+        Number(r.durationMinutes) > 0
+      )
+      if (!timed.length) return { ok: false, routes: [] }
+      // Interleave departures across all 24h quadrants (morning/afternoon/evening/night) so night trips don't starve daytime connections
+      const byHour = new Map()
+      for (const r of timed) {
+        const hr = Number(String(r.departureTime).slice(0, 2))
+        if (!byHour.has(hr)) byHour.set(hr, r)
+      }
+      const hourOrder = [6, 12, 18, 0, 8, 14, 20, 2, 10, 16, 22, 4, 7, 13, 19, 1, 9, 15, 21, 3, 11, 17, 23, 5]
+      const byHourBucket = hourOrder.map((h) => byHour.get(h)).filter(Boolean)
+      const selected = [...byHourBucket, ...timed.filter((r) => !byHourBucket.includes(r))].slice(0, 20)
+      return {
+        ok: true,
+        routes: selected.map((r, idx) => ({
+          id: `gtfs-bus-${r.feedId}-${r.tripId}-${idx}`,
+          type: 'bus',
+          mode: 'Bus',
+          serviceName: r.trainName || r.feedName,
+          operator: r.feedName,
+          code: r.trainNumber,
+          from: `${r.fromName} (${r.fromStationCode})`,
+          to: `${r.toName} (${r.toStationCode})`,
+          departure: r.departureTime,
+          arrival: r.arrivalTime,
+          duration: r.duration,
+          durationMinutes: r.durationMinutes,
+          price: null,
+          cabins: ['STU Scheduled Bus'],
+          provider: r.provenance?.provider || `India_GTFS (${r.feedId})`,
+          provenance: 'GTFS_STATIC',
+          scheduleNote: 'Scheduled via India_GTFS transit feed. Verify ticket fare & platform on state RTC portal.'
+        }))
+      }
+    }
+  }
+}
+
+function buildTransferAssessment({ leg1, leg2, hubInfo, travelDate = '', includeHighRisk = false }) {
+  const arrMin = parseHm(leg1.arrive)
+  const depMin = parseHm(leg2.depart)
+  if (arrMin === null || depMin === null) return null
+
+  const leg1DepDate = leg1.departureDate || travelDate || ''
+  const leg1DayOffset = Number(leg1.dayOffset ?? (leg1.arrivalDate && leg1DepDate ? diffIsoDays(leg1.arrivalDate, leg1DepDate) : 0)) || 0
+  const leg1ArrDate = leg1.arrivalDate || (leg1DepDate ? addIsoDays(leg1DepDate, leg1DayOffset) : '')
+
+  let waitingMinutes
+  let leg2DepDate
+  if (leg1ArrDate && leg2.departureDate) {
+    const dayGap = diffIsoDays(leg2.departureDate, leg1ArrDate)
+    waitingMinutes = dayGap * 1440 + (depMin - arrMin)
+    leg2DepDate = leg2.departureDate
+  } else {
+    waitingMinutes = depMin - arrMin
+    let rollover = 0
+    if (waitingMinutes <= 0) {
+      waitingMinutes += 1440
+      rollover = 1
+    }
+    leg2DepDate = leg1ArrDate ? addIsoDays(leg1ArrDate, rollover) : ''
+  }
+
+  if (waitingMinutes <= 0 || waitingMinutes > 720) return null
+  const leg2ArrDate = leg2DepDate ? addIsoDays(leg2DepDate, Number(leg2.dayOffset) || 0) : ''
+
+  const leg1ToCode = String(leg1.toCode || '').toUpperCase().trim()
+  const leg2FromCode = String(leg2.fromCode || '').toUpperCase().trim()
+  const leg1RailSt = leg1.mode === 'Train' && leg1ToCode ? isHubTrainStation(leg1ToCode) : null
+  const leg2RailSt = leg2.mode === 'Train' && leg2FromCode ? isHubTrainStation(leg2FromCode) : null
+
+  const c1 = leg1.mode === 'Train'
+    ? (leg1RailSt?.coords || leg1.toCoords || hubInfo.railCoords || hubInfo.coords)
+    : (leg1.mode === 'Flight' ? (leg1.toCoords || hubInfo.airportCoords || hubInfo.coords) : (leg1.toCoords || hubInfo.railCoords || hubInfo.coords))
+  const c2 = leg2.mode === 'Train'
+    ? (leg2RailSt?.coords || leg2.fromCoords || hubInfo.railCoords || hubInfo.coords)
+    : (leg2.mode === 'Flight' ? (leg2.fromCoords || hubInfo.airportCoords || hubInfo.coords) : (leg2.fromCoords || hubInfo.railCoords || hubInfo.coords))
+
+  const distKm = (c1 && c2) ? haversineKm(c1, c2) : (leg1.mode === leg2.mode && leg1ToCode && leg1ToCode === leg2FromCode ? 0 : 12)
+  const roundedDistKm = Number.isFinite(distKm) ? Math.round(distKm * 10) / 10 : 0
+  if (roundedDistKm > 45) return null
+
+  const sameCode = Boolean(leg1ToCode && leg2FromCode && leg1ToCode === leg2FromCode)
+  const sameTerminal = leg1.mode === leg2.mode
+    ? (sameCode && roundedDistKm < 1.5)
+    : (roundedDistKm < 1.2 && sameCode)
+  const groundTransferMin = sameTerminal ? 12 : Math.round(18 + roundedDistKm * 2.2)
+
+  // Mode-pair MCT aligned symmetrically with routingConfig.js
+  const m1 = leg1.mode.toLowerCase()
+  const m2 = leg2.mode.toLowerCase()
+  const canonicalMct = getMCT(leg1.mode, leg2.mode, sameTerminal)
+  const effectiveMct = (m1 === 'flight' && m2 !== 'flight')
+    ? Math.max(90, canonicalMct)
+    : canonicalMct
+
+  const feasible = waitingMinutes >= effectiveMct && waitingMinutes >= groundTransferMin + 25
+  if (!feasible && !includeHighRisk) return null
+
+  const riskLevel = !feasible
+    ? 'HIGH'
+    : transferRisk(waitingMinutes, effectiveMct)
+
+  const detailRisk = calculateTransferMissRisk({
+    slackMinutes: waitingMinutes,
+    mctMinutes: effectiveMct,
+    leg1DistanceKm: Number(leg1.distanceKm) || 350,
+    trainType: leg1.trainType || 'EXP'
+  })
+
+  const bufferMinutes = waitingMinutes - effectiveMct
+  const leg1DistKm = Number(leg1.distanceKm) || 350
+  const isLongTrainToFlight = leg1.mode === 'Train' && leg2.mode === 'Flight' && leg1DistKm > 300
+  const delayFinancialRisk = isLongTrainToFlight
+    ? 'HIGH'
+    : (leg2.mode === 'Flight' && waitingMinutes < 240 ? 'MEDIUM' : 'LOW')
+  const delayFinancialWarning = isLongTrainToFlight
+    ? 'High delay/financial risk: Long-distance train (>300 km) connecting to a flight — train delays can forfeit flight fare. Ensure 4h+ buffer or fly directly.'
+    : null
+
+  const hubDisplayName = (leg1.mode === 'Flight' || leg2.mode === 'Flight')
+    ? (hubInfo.airportName || hubInfo.name || hubInfo.city || hubInfo.code)
+    : (sameTerminal
+        ? (leg1RailSt?.name || hubInfo.railName || hubInfo.name || hubInfo.city || hubInfo.code)
+        : (leg1RailSt?.name && leg2RailSt?.name ? `${leg1RailSt.name} (${leg1ToCode}) → ${leg2RailSt.name} (${leg2FromCode})` : (hubInfo.railName || hubInfo.name)))
+
+  const explanation = sameTerminal
+    ? `Same station platform interchange at ${hubDisplayName} (${waitingMinutes}m wait vs ${effectiveMct}m MCT · ~${groundTransferMin}m platform walk)`
+    : `${roundedDistKm} km transfer in ${hubInfo.city || hubInfo.code} (~${groundTransferMin}m road/metro + ${waitingMinutes}m total wait vs ${effectiveMct}m MCT)`
+
+  return {
+    hubCode: hubInfo.code,
+    hubName: hubDisplayName,
+    location: hubInfo.city || hubInfo.name || hubInfo.code,
+    arrivalTime: leg1.arrive,
+    arrivalDate: leg1ArrDate || null,
+    departureTime: leg2.depart,
+    departureDate: leg2DepDate || null,
+    leg2ArrDate: leg2ArrDate || null,
+    waitingMinutes,
+    slackMinutes: waitingMinutes,
+    mctMinutes: effectiveMct,
+    bufferMinutes,
+    feasible,
+    sameTerminal,
+    groundTransferKm: roundedDistKm,
+    groundTransferMin,
+    riskLevel,
+    delayFinancialRisk,
+    delayFinancialWarning,
+    missProbability: detailRisk.missProbability,
+    confidencePercent: detailRisk.confidencePercent,
+    explanation
+  }
+}
+
+const UNAVAILABLE_DATA_RE = /not\s+available\s+from\s+our\s+sources|^unavailable$|check\s+live/i
+const WL_STATUS_RE = /\b(?:[A-Z]{0,3}WL|REGRET)\b|\b[A-Z]{0,3}WL\d+|^NOT\s*(?:AVAILABLE|AVL)$/i
+const RAC_STATUS_RE = /\bRAC\b|\bRAC\s*\d+/i
+const CNF_STATUS_RE = /\b(?:AVL|AVAILABLE|CNF|CONFIRMED)\b|\b(?:AVL|CNF)\s*\d+/i
+
+/**
+ * Classifies an itinerary's rail/multimodal confirmation certainty so Waitlisted options
+ * never appear alongside Confirmed Non-WL alternatives.
+ */
+export function classifyItineraryConfirmation(itinerary = {}) {
+  const legs = Array.isArray(itinerary?.legs) && itinerary.legs.length
+    ? itinerary.legs
+    : [itinerary?.leg1, itinerary?.leg2].filter(Boolean)
+
+  const pair = String(itinerary?.combinationPair || '').toLowerCase()
+  const legStatuses = []
+  let hasWaitlist = false
+  let hasRac = false
+  let hasConfirmedRail = false
+  let hasUnverifiedRail = false
+  let hasConfirmedAirOrLiveBus = false
+
+  for (let idx = 0; idx < legs.length; idx++) {
+    const leg = legs[idx]
+    const mode = String(leg?.mode || '').toLowerCase()
+    if (mode === 'train') {
+      const selCls = String(leg.selectedClass || '').toUpperCase()
+      const clsMatch = Array.isArray(leg.availableClasses)
+        ? leg.availableClasses.find((c) => String(c.code || '').toUpperCase() === selCls)
+        : null
+      const statusText = String(
+        leg.availabilityText ||
+        leg.statusText ||
+        leg.status ||
+        clsMatch?.status ||
+        ''
+      ).trim()
+
+      if (!statusText || UNAVAILABLE_DATA_RE.test(statusText)) {
+        const isShortFeeder = idx > 0 && hasConfirmedRail && (Number(leg.distanceKm) || 999) <= 100
+        if (isShortFeeder) {
+          legStatuses.push('FEEDER_UNVERIFIED')
+        } else {
+          hasUnverifiedRail = true
+          legStatuses.push('UNVERIFIED')
+        }
+      } else if (WL_STATUS_RE.test(statusText)) {
+        hasWaitlist = true
+        legStatuses.push('WAITLISTED')
+      } else if (RAC_STATUS_RE.test(statusText)) {
+        hasRac = true
+        legStatuses.push('RAC')
+      } else if (CNF_STATUS_RE.test(statusText)) {
+        hasConfirmedRail = true
+        legStatuses.push('CONFIRMED')
+      } else {
+        const isShortFeeder = idx > 0 && hasConfirmedRail && (Number(leg.distanceKm) || 999) <= 100
+        if (isShortFeeder) {
+          legStatuses.push('FEEDER_UNVERIFIED')
+        } else {
+          hasUnverifiedRail = true
+          legStatuses.push('UNVERIFIED')
+        }
+      }
+    } else if (mode === 'flight') {
+      const isLive = leg?.fareSource === 'LIVE_API' ||
+        leg?.provenance === 'LIVE_PROVIDER_DATA' ||
+        (Number(leg?.fare) > 0)
+      if (isLive) {
+        hasConfirmedAirOrLiveBus = true
+        legStatuses.push('CONFIRMED')
+      } else {
+        legStatuses.push('UNVERIFIED')
+      }
+    } else {
+      const isLiveBus = leg?.fareSource === 'LIVE_API' ||
+        leg?.provenance === 'LIVE_PROVIDER_DATA' ||
+        (Number(leg?.fare) > 0)
+      if (isLiveBus) {
+        hasConfirmedAirOrLiveBus = true
+        legStatuses.push('CONFIRMED')
+      } else {
+        legStatuses.push(leg?.provenance === 'GTFS_STATIC' ? 'SCHEDULED_BUS' : 'UNVERIFIED')
+      }
+    }
+  }
+
+  let confirmationTier = 'UNVERIFIED'
+  if (hasWaitlist) {
+    confirmationTier = 'WAITLISTED'
+  } else if (hasConfirmedRail && !hasRac && !hasUnverifiedRail) {
+    confirmationTier = 'CONFIRMED'
+  } else if (!legs.some((l) => String(l?.mode || '').toLowerCase() === 'train') && hasConfirmedAirOrLiveBus) {
+    confirmationTier = 'CONFIRMED'
+  } else if (hasRac || (hasConfirmedRail && hasUnverifiedRail)) {
+    confirmationTier = 'MIXED_OR_RAC'
+  }
+
+  let cascadeTier = '6-waitlisted-or-unverified'
+  if (itinerary?.type === 'quota-extension') {
+    cascadeTier = confirmationTier === 'WAITLISTED' ? '6-waitlisted-or-unverified' : '2-quota-hopper'
+  } else if (pair.includes('flight')) {
+    cascadeTier = confirmationTier === 'WAITLISTED' ? '6-waitlisted-or-unverified' : '5-air-multimodal'
+  } else if (confirmationTier === 'CONFIRMED' && (pair === 'train+only' || (itinerary?.type === 'direct' && legs[0]?.mode === 'Train'))) {
+    cascadeTier = '1-direct-confirmed'
+  } else if (confirmationTier === 'CONFIRMED' && pair === 'train+train') {
+    cascadeTier = '3-split-rail-confirmed'
+  } else if (pair === 'train+bus' || pair === 'bus+train' || pair === 'bus+bus' || pair === 'bus+only') {
+    cascadeTier = '4-surface-multimodal'
+  } else if (itinerary?.cascadeTier) {
+    cascadeTier = itinerary.cascadeTier
+  }
+
+  return { confirmationTier, cascadeTier, hasWaitlist, hasConfirmedRail, legStatuses }
+}
+
+/**
+ * Ranks itineraries according to the approved Non-WL -> Splits/Feeders -> Surface -> Air -> Waitlist cascade,
+ * elevating Confirmed Air+Ground ahead of Waitlisted/slow splits when urgency is Emergency/Urgent.
+ */
+export function rankCascadeItineraries(itineraries = [], { urgency = 'Normal', maxBudget = null } = {}) {
+  const urgNorm = String(urgency || 'Normal').trim().toLowerCase()
+  const isEmergency = urgNorm === 'emergency' || urgNorm === 'urgent' || urgNorm === 'tonight'
+  const budgetCap = Number(maxBudget) > 0 ? Number(maxBudget) : null
+
+  const scored = (itineraries || []).map((item) => {
+    const cls = (item?.confirmationTier && item?.cascadeTier)
+      ? { confirmationTier: item.confirmationTier, cascadeTier: item.cascadeTier }
+      : classifyItineraryConfirmation(item)
+    const tier = cls.confirmationTier
+    const pair = String(item?.combinationPair || '').toLowerCase()
+    const isAir = pair.includes('flight')
+    const isQuotaExt = item?.type === 'quota-extension'
+    const isDirectRail = pair === 'train+only' || (item?.type === 'direct' && String(item?.legs?.[0]?.mode || '').toLowerCase() === 'train')
+    const isRailSplit = pair === 'train+train'
+    const isSurface = pair === 'train+bus' || pair === 'bus+train' || pair === 'bus+bus' || pair === 'bus+only'
+
+    const itemFare = Number(item?.knownFareTotal ?? item?.totalFare)
+    const overBudget = budgetCap !== null && Number.isFinite(itemFare) && itemFare > budgetCap
+    const hasConfirmedFlightLeg = Array.isArray(item?.legs) && item.legs.some((l) =>
+      String(l?.mode || '').toLowerCase() === 'flight' &&
+      (l?.fareSource === 'LIVE_API' || l?.provenance === 'LIVE_PROVIDER_DATA' || Number(l?.fare) > 0)
+    )
+
+    let priorityRank = 60
+    if (tier === 'WAITLISTED') {
+      priorityRank = 85
+    } else if (isEmergency) {
+      if (isAir && (tier === 'CONFIRMED' || hasConfirmedFlightLeg)) priorityRank = 8
+      else if (tier === 'CONFIRMED' && isDirectRail) priorityRank = 10
+      else if (tier === 'CONFIRMED' && isQuotaExt) priorityRank = 15
+      else if (tier === 'CONFIRMED' && isRailSplit) priorityRank = 22
+      else if (isDirectRail) priorityRank = 32
+      else if (isQuotaExt) priorityRank = 34
+      else if (isRailSplit) priorityRank = 38
+      else if (isAir) priorityRank = 40
+      else if (isSurface) priorityRank = 44
+      else if (tier === 'MIXED_OR_RAC') priorityRank = 42
+      else priorityRank = 55
+    } else {
+      if (tier === 'CONFIRMED' && isDirectRail) priorityRank = 10
+      else if (tier === 'CONFIRMED' && isQuotaExt) priorityRank = 15
+      else if (tier === 'CONFIRMED' && isRailSplit) priorityRank = 20
+      else if (isDirectRail) priorityRank = 28
+      else if (isQuotaExt) priorityRank = 30
+      else if (isRailSplit) priorityRank = 34
+      else if (tier === 'MIXED_OR_RAC') priorityRank = 36
+      else if (isSurface) priorityRank = 42
+      else if (isAir && (tier === 'CONFIRMED' || hasConfirmedFlightLeg)) priorityRank = 48
+      else if (isAir) priorityRank = 56
+      else priorityRank = 60
+    }
+
+    if (overBudget) priorityRank += 100
+
+    return {
+      item: {
+        ...item,
+        confirmationTier: cls.confirmationTier,
+        cascadeTier: item.cascadeTier || cls.cascadeTier,
+        cascadePriorityRank: priorityRank
+      },
+      priorityRank,
+      dur: Number(item?.totalDurationMin) || 999999,
+      fare: Number.isFinite(itemFare) && itemFare > 0 ? itemFare : 999999,
+      risk: Number(item?.riskScore ?? item?.transfer?.missProbability) || 0
+    }
+  })
+
+  scored.sort((a, b) =>
+    a.priorityRank - b.priorityRank ||
+    a.dur - b.dur ||
+    a.fare - b.fare ||
+    a.risk - b.risk
+  )
+
+  return scored.map((s) => s.item)
+}
+
+export async function discoverMultimodalJourneys({
+  from,
+  to,
+  date,
+  passengers = 1,
+  classCode = '3A',
+  flightCabin = 'Economy',
+  preferredMode = 'All',
+  sortBy = 'best',
+  urgency = 'Normal',
+  maxBudget = null,
+  includeHighRisk = false,
+  includeEstimatedFares = true,
+  providers: customProviders = null
+} = {}) {
+  const travelDate = resolveTravelDate(date)
+  const pax = Math.max(1, Number(passengers) || 1)
+  const providers = { ...defaultProviders(), ...(customProviders || {}) }
+
+  const originRail = resolveStationCode(from) || String(from || '').trim().toUpperCase().slice(0, 5)
+  const destRail = resolveStationCode(to) || String(to || '').trim().toUpperCase().slice(0, 5)
+  const originAirports = resolveNearestAirportsForPlace(from, originRail, 240)
+  const destAirports = resolveNearestAirportsForPlace(to, destRail, 240)
+
+  const originLocalAp = originAirports.find((a) => a.isLocalAirport) || null
+  const destLocalAp = destAirports.find((a) => a.isLocalAirport) || null
+
+  const oCoords = resolvePlaceCoords(from, originRail) || originLocalAp?.coords || originAirports[0]?.coords || null
+  const dCoords = resolvePlaceCoords(to, destRail) || destLocalAp?.coords || destAirports[0]?.coords || null
+
+  // Collect gateway rail hub codes near airport gateways (e.g. TVC for CAPE -> TRV)
+  const gatewayRailCodes = [
+    ...originAirports.filter((a) => !a.isLocalAirport && a.railCode).map((a) => a.railCode),
+    ...destAirports.filter((a) => !a.isLocalAirport && a.railCode).map((a) => a.railCode),
+    ...MAJOR_MULTIMODAL_HUBS
+  ]
+
+  const railData = providers.getTrainRoutes({
+    from,
+    to,
+    date: travelDate,
+    classCode,
+    extraHubCodes: gatewayRailCodes,
+    includeEstimatedFares
+  })
+
+  // Build candidate intermediate hubs across rail hubs, airports, and gateway airports
+  const hubCatalog = new Map()
+  const upsertHub = ({ code, iataCode, name, city, coords, isGateway = false }) => {
+    const key = String(iataCode || code || '').toUpperCase().trim()
+    if (!key) return
+    if (key === originRail || key === destRail) return
+    const railCode = code || AIRPORT_TO_RAIL_HINTS[key] || (isHubTrainStation(key)?.code || '')
+    const apCode = iataCode || RAIL_TO_AIRPORT_HINTS[railCode] || (isHubAirport(key)?.iataCode || '')
+    const hubCoords = coords || isHubTrainStation(railCode)?.coords || isHubAirport(apCode)?.coords
+    if (!hubCoords) return
+
+    // Corridor geometry check (blocks Pune on Delhi->Chennai, allows end-cap gateways <=240km when local airport absent)
+    if (oCoords && dCoords) {
+      const geo = validateCorridorHub({
+        originCoords: oCoords,
+        hubCoords,
+        destCoords: dCoords,
+        originCode: originRail,
+        hubCode: railCode || key,
+        destCode: destRail,
+        modePair: apCode ? 'train+flight' : 'train+train'
+      })
+      const distToOrigin = haversineKm(oCoords, hubCoords) ?? 9999
+      const distToDest = haversineKm(hubCoords, dCoords) ?? 9999
+      const isAllowedGateway = isGateway && (
+        (!originLocalAp && distToOrigin <= 240) ||
+        (!destLocalAp && distToDest <= 240)
+      ) && (((distToOrigin + distToDest) / Math.max(1, haversineKm(oCoords, dCoords))) <= 1.24)
+
+      if (!geo.valid && !isAllowedGateway) return
+    }
+
+    const normKey = railCode || key
+    const existing = hubCatalog.get(normKey)
+    const railSt = railCode ? isHubTrainStation(railCode) : null
+    const apObj = apCode ? isHubAirport(apCode) : null
+    const railName = existing?.railName || railSt?.name || (!/airport/i.test(String(name || '')) ? name : '') || city || railCode || key
+    const railCoords = existing?.railCoords || railSt?.coords || (!isGateway ? hubCoords : null) || hubCoords
+    const airportName = existing?.airportName || apObj?.name || (/airport/i.test(String(name || '')) ? name : '')
+    const airportCoords = existing?.airportCoords || apObj?.coords || (isGateway ? hubCoords : null)
+    const tier1AirBonus = (apCode && TIER1_AIRPORT_CODES.has(apCode)) ? 75 : 0
+    hubCatalog.set(normKey, {
+      code: railCode || key,
+      iataCode: apCode || existing?.iataCode || '',
+      name: railName || existing?.name || city || key,
+      railName,
+      railCoords,
+      airportName,
+      airportCoords,
+      city: existing?.city || city || railName || key,
+      coords: railCoords || hubCoords,
+      isGateway: Boolean(isGateway || existing?.isGateway),
+      score: (apCode ? 120 : 0) + tier1AirBonus + (railData?.leg1ByHub?.[railCode]?.length ? 40 : 0) + (railData?.leg2ByHub?.[railCode]?.length ? 40 : 0) + (isGateway ? 160 : 0)
+    })
+  }
+
+  for (const h of railData?.hubs || []) {
+    upsertHub({ code: h.code, name: h.name, city: h.city, coords: h.coords })
+  }
+  for (const hCode of Object.keys(railData?.leg1ByHub || {})) {
+    const st = isHubTrainStation(hCode)
+    const l1Sample = railData.leg1ByHub[hCode]?.[0]
+    upsertHub({ code: hCode, name: l1Sample?.toName || st?.name || hCode, city: st?.city || hCode, coords: l1Sample?.toCoords || st?.coords })
+  }
+  for (const hCode of Object.keys(railData?.leg2ByHub || {})) {
+    const st = isHubTrainStation(hCode)
+    const l2Sample = railData.leg2ByHub[hCode]?.[0]
+    upsertHub({ code: hCode, name: l2Sample?.fromName || st?.name || hCode, city: st?.city || hCode, coords: l2Sample?.fromCoords || st?.coords })
+  }
+  for (const gw of destAirports.filter((a) => !a.isLocalAirport).slice(0, 2)) {
+    upsertHub({ code: gw.railCode || gw.iataCode, iataCode: gw.iataCode, name: gw.name, city: gw.city, coords: gw.coords, isGateway: true })
+  }
+  for (const gw of originAirports.filter((a) => !a.isLocalAirport).slice(0, 2)) {
+    upsertHub({ code: gw.railCode || gw.iataCode, iataCode: gw.iataCode, name: gw.name, city: gw.city, coords: gw.coords, isGateway: true })
+  }
+  for (const code of MAJOR_MULTIMODAL_HUBS) {
+    const st = isHubTrainStation(code)
+    if (st) upsertHub({ code: st.code, name: st.name, city: st.city, coords: st.coords })
+  }
+
+  // Pick bounded top hubs to query Flights / GTFS Buses without API bloat
+  const sortedHubs = [...hubCatalog.values()].sort((a, b) => b.score - a.score)
+  const gatewayAirportHubs = sortedHubs.filter((h) => h.iataCode && h.isGateway)
+  const majorCorridorAirportHubs = sortedHubs.filter((h) => h.iataCode && !h.isGateway)
+  const topAirportHubs = [
+    ...gatewayAirportHubs.slice(0, 2),
+    ...majorCorridorAirportHubs.slice(0, 3)
+  ].slice(0, 4)
+  const railBusHubs = sortedHubs.filter((h) => railData?.leg1ByHub?.[h.code]?.length || railData?.leg2ByHub?.[h.code]?.length)
+  const topBusHubs = [...new Map([...railBusHubs.slice(0, 5), ...sortedHubs].map((h) => [h.code, h])).values()].slice(0, 7)
+
+  // Build unique flight segment tasks (bounded to <= 6 pairs!)
+  const flightQueries = new Map()
+  const addFlightPair = (dIata, aIata, role, hubKey) => {
+    if (!dIata || !aIata || dIata === aIata) return
+    const k = `${dIata}->${aIata}`
+    if (!flightQueries.has(k)) flightQueries.set(k, { depIata: dIata, arrIata: aIata, targets: [] })
+    flightQueries.get(k).targets.push({ role, hubKey })
+  }
+
+  const destGatewayIatas = [...new Set([destLocalAp?.iataCode, ...destAirports.slice(0, 2).map((a) => a.iataCode)].filter(Boolean))]
+  const origGatewayIatas = [...new Set([originLocalAp?.iataCode, ...originAirports.slice(0, 2).map((a) => a.iataCode)].filter(Boolean))]
+
+  if (originLocalAp && destLocalAp && originLocalAp.iataCode !== destLocalAp.iataCode) {
+    addFlightPair(originLocalAp.iataCode, destLocalAp.iataCode, 'direct', null)
+  }
+  for (const h of topAirportHubs) {
+    if (origGatewayIatas[0]) addFlightPair(origGatewayIatas[0], h.iataCode, 'leg1', h.code)
+    for (const dIata of destGatewayIatas.slice(0, 1)) {
+      addFlightPair(h.iataCode, dIata, 'leg2', h.code)
+    }
+    if (flightQueries.size >= 6) break
+  }
+
+  // Query flights + distance-reasonable GTFS buses in parallel
+  const flightTasks = [...flightQueries.entries()].slice(0, 6).map(async ([k, q]) => {
+    const res = await providers.getFlightLegs({ depIata: q.depIata, arrIata: q.arrIata, date: travelDate })
+    return { key: k, targets: q.targets, routes: res?.ok && Array.isArray(res.routes) ? res.routes : [] }
+  })
+
+  const busPairWithinRange = (c1, c2) => {
+    if (!c1 || !c2) return true
+    const dist = haversineKm(c1, c2)
+    return dist === null || dist <= 750
+  }
+
+  const busTasks = []
+  if (busPairWithinRange(oCoords, dCoords)) {
+    busTasks.push(providers.getBusLegs({ from, to, date: travelDate }).then((r) => ({ role: 'direct', hubKey: null, routes: r?.ok ? r.routes : [] })))
+  }
+  for (const h of topBusHubs) {
+    const hubQueryLabel = (h.city && h.code && h.city !== h.code) ? `${h.city} (${h.code})` : (h.city || h.name || h.code)
+    if (busPairWithinRange(oCoords, h.coords)) {
+      busTasks.push(providers.getBusLegs({ from, to: hubQueryLabel, date: travelDate }).then((r) => ({ role: 'leg1', hubKey: h.code, queryDate: travelDate, routes: r?.ok ? r.routes : [] })))
+    }
+    if (busPairWithinRange(h.coords, dCoords)) {
+      const leg1ArrDates = new Set([travelDate])
+      for (const l1 of (railData?.leg1ByHub?.[h.code] || [])) {
+        if (l1.arrivalDate) leg1ArrDates.add(l1.arrivalDate)
+      }
+      for (const qDate of [...leg1ArrDates].sort().slice(0, 2)) {
+        busTasks.push(providers.getBusLegs({ from: hubQueryLabel, to, date: qDate }).then((r) => ({ role: 'leg2', hubKey: h.code, queryDate: qDate, routes: r?.ok ? r.routes : [] })))
+      }
+    }
+  }
+
+  const [flightResults, busResults] = await Promise.all([
+    Promise.all(flightTasks),
+    Promise.all(busTasks)
+  ])
+
+  // Index leg1 and leg2 pools by hubCode across Train, Flight, Bus
+  const hubPools = new Map()
+  const ensureHubPool = (hubInfo) => {
+    if (!hubPools.has(hubInfo.code)) {
+      hubPools.set(hubInfo.code, { hubInfo, leg1: [], leg2: [] })
+    }
+    return hubPools.get(hubInfo.code)
+  }
+
+  for (const h of sortedHubs) {
+    const pool = ensureHubPool(h)
+    const rLeg1 = railData?.leg1ByHub?.[h.code] || railData?.leg1ByHub?.[h.iataCode] || []
+    const rLeg2 = railData?.leg2ByHub?.[h.code] || railData?.leg2ByHub?.[h.iataCode] || []
+    for (const r of rLeg1.slice(0, 6)) {
+      pool.leg1.push(normalizeLeg({ ...r, mode: 'Train', toCoords: r.toCoords || h.coords }, 1, { preferredTrainClass: classCode, travelDate: r.departureDate || travelDate, includeEstimatedFares }))
+    }
+    for (const r of rLeg2.slice(0, 8)) {
+      pool.leg2.push(normalizeLeg({ ...r, mode: 'Train', fromCoords: r.fromCoords || h.coords }, 2, { preferredTrainClass: classCode, travelDate: r.departureDate || travelDate, includeEstimatedFares }))
+    }
+  }
+
+  const directFlights = []
+  for (const fRes of flightResults) {
+    for (const row of fRes.routes.slice(0, 4)) {
+      const durMin = Number(row.durationMinutes) || null
+      const arrTime = row.arrival && !/see airline|check airline/i.test(row.arrival)
+        ? row.arrival
+        : (parseHm(row.departure) !== null && durMin ? formatHm(parseHm(row.departure) + durMin) : null)
+
+      for (const tgt of fRes.targets) {
+        if (tgt.role === 'direct') {
+          const normDirect = normalizeLeg({
+            ...row,
+            mode: 'Flight',
+            arrival: arrTime,
+            durationMin: durMin,
+            fromCode: originLocalAp?.iataCode,
+            toCode: destLocalAp?.iataCode
+          }, 1, { travelDate })
+          directFlights.push(normDirect)
+        } else if (tgt.hubKey && hubCatalog.has(tgt.hubKey)) {
+          const hubInfo = hubCatalog.get(tgt.hubKey)
+          const pool = ensureHubPool(hubInfo)
+          const apCoords = isHubAirport(hubInfo.iataCode)?.coords || hubInfo.coords
+          const normFlight = normalizeLeg({
+            ...row,
+            mode: 'Flight',
+            arrival: arrTime,
+            durationMin: durMin,
+            selectedClass: flightCabin,
+            ...(tgt.role === 'leg1' ? { toCoords: apCoords, toCode: hubInfo.iataCode } : { fromCoords: apCoords, fromCode: hubInfo.iataCode })
+          }, tgt.role === 'leg1' ? 1 : 2, { travelDate })
+          if (tgt.role === 'leg1') pool.leg1.push(normFlight)
+          else pool.leg2.push(normFlight)
+        }
+      }
+    }
+  }
+
+  const directBuses = []
+  for (const bRes of busResults) {
+    const bDate = bRes.queryDate || travelDate
+    for (const row of bRes.routes.slice(0, 20)) {
+      if (bRes.role === 'direct') {
+        directBuses.push(normalizeLeg({ ...row, mode: 'Bus' }, 1, { travelDate: bDate, includeEstimatedFares }))
+      } else if (bRes.hubKey && hubCatalog.has(bRes.hubKey)) {
+        const hubInfo = hubCatalog.get(bRes.hubKey)
+        const pool = ensureHubPool(hubInfo)
+        const normBus = normalizeLeg({
+          ...row,
+          mode: 'Bus',
+          departureDate: row.departureDate || bDate,
+          ...(bRes.role === 'leg1' ? { toCoords: hubInfo.coords } : { fromCoords: hubInfo.coords })
+        }, bRes.role === 'leg1' ? 1 : 2, { travelDate: bDate, includeEstimatedFares })
+        if (bRes.role === 'leg1') pool.leg1.push(normBus)
+        else pool.leg2.push(normBus)
+      }
+    }
+  }
+
+  const assembled = []
+  const seenKeys = new Set()
+
+  // 1. Add already-discovered valid Train+Train split & destination-feeder routes from RAPTOR
+  const combinedRailSplits = [
+    ...(railData?.splitRoutes || []).slice(0, 10),
+    ...(railData?.feederSplits || []).slice(0, 10)
+  ]
+  for (const s of combinedRailSplits) {
+    const norm = normalizeRecoveryItinerary(s, { passengers: pax, preferredTrainClass: classCode, travelDate, includeEstimatedFares })
+    if (norm) {
+      if (s.feederDistanceKm) norm.feederDistanceKm = s.feederDistanceKm
+      if (s.cascadeTier) norm.cascadeTier = s.cascadeTier
+      const k = `train+train:${norm.leg1?.vehicleNumber}:${norm.hubCode}:${norm.leg2?.vehicleNumber}:${norm.leg2?.departureDate || ''}`
+      if (!seenKeys.has(k)) {
+        seenKeys.add(k)
+        assembled.push(norm)
+      }
+    }
+  }
+
+  // 2. Assemble feasible cross-modal & single-mode 2-leg routes across hubPools
+  // Cap per mode-pair to avoid combinatorial memory/latency bloat on dense hubs while keeping full pair diversity
+  const pairCounts = new Map()
+  const MAX_PER_PAIR = 14
+  for (const { hubInfo, leg1, leg2 } of hubPools.values()) {
+    if (!leg1.length || !leg2.length) continue
+    for (const l1 of leg1) {
+      for (const l2 of leg2) {
+        if (l1.mode === 'Train' && l2.mode === 'Train' && l1.trainNumber && l1.trainNumber === l2.trainNumber) continue
+        const pair = `${l1.mode.toLowerCase()}+${l2.mode.toLowerCase()}`
+        if ((pairCounts.get(pair) || 0) >= MAX_PER_PAIR) continue
+
+        const transfer = buildTransferAssessment({ leg1: l1, leg2: l2, hubInfo, travelDate, includeHighRisk })
+        if (!transfer) continue
+        const k = `${pair}:${l1.vehicleNumber || l1.service}:${hubInfo.code}:${l2.vehicleNumber || l2.service}:${transfer.departureDate || ''}`
+        if (seenKeys.has(k)) continue
+
+        seenKeys.add(k)
+        const totalDurationMin = (Number(l1.durationMin) || 0) + transfer.waitingMinutes + (Number(l2.durationMin) || 0)
+        const worstProv = worstProvenance([l1, l2])
+        const l1Stamped = { ...l1, legIndex: 1, departureDate: l1.departureDate || travelDate, arrivalDate: transfer.arrivalDate || l1.arrivalDate }
+        const l2Stamped = { ...l2, legIndex: 2, departureDate: transfer.departureDate || l2.departureDate, arrivalDate: transfer.leg2ArrDate || l2.arrivalDate }
+        const norm = normalizeRecoveryItinerary({
+          id: `mm_${pair.replace('+', '_')}_${hubInfo.code}_${assembled.length + 1}`,
+          type: 'multimodal',
+          combinationPair: pair,
+          hubCode: hubInfo.code,
+          hubCity: hubInfo.city || hubInfo.name,
+          hubName: hubInfo.name,
+          legs: [l1Stamped, l2Stamped],
+          transfer,
+          slackMinutes: transfer.waitingMinutes,
+          totalDurationMin: totalDurationMin > 0 ? totalDurationMin : null,
+          worstProvenance: worstProv,
+          provenance: worstProv,
+          whyPicked: `${l1.mode} + ${l2.mode} via ${hubInfo.city || hubInfo.name} (${hubInfo.code}) · ${transfer.explanation}`,
+          legalNotice: 'Multi-modal split itinerary involves independent operators and separate bookings; missed connections are not auto-protected across carriers.'
+        }, { passengers: pax, preferredTrainClass: classCode, travelDate, includeEstimatedFares })
+
+        if (norm) {
+          assembled.push(norm)
+          pairCounts.set(pair, (pairCounts.get(pair) || 0) + 1)
+        }
+      }
+    }
+  }
+
+  // 3. Add Direct options (Train / Flight / Bus) if supported by real data
+  const directItems = [
+    ...(railData?.directRoutes || []).slice(0, 6).map((d) => normalizeLeg({ ...d, mode: 'Train' }, 1, { preferredTrainClass: classCode, travelDate, includeEstimatedFares })),
+    ...directFlights.slice(0, 4),
+    ...directBuses.slice(0, 4)
+  ].map((leg, i) => normalizeRecoveryItinerary({
+    id: `direct_${leg.mode.toLowerCase()}_${leg.vehicleNumber || i}_${leg.fromCode}_${leg.toCode}`,
+    type: 'direct',
+    combinationPair: `${leg.mode.toLowerCase()}+only`,
+    legs: [leg],
+    totalDurationMin: leg.durationMin,
+    worstProvenance: leg.provenance,
+    provenance: leg.provenance,
+    whyPicked: `Direct ${leg.mode.toLowerCase()} option from ${leg.fromCode || from} to ${leg.toCode || to} (0 transfers)`
+  }, { passengers: pax, preferredTrainClass: classCode, travelDate, includeEstimatedFares })).filter(Boolean)
+
+  // Separate transfer combinations & direct routes, and rank with mode diversity + cascade confirmation!
+  const stampedAssembled = assembled.map((it) => ({ ...it, ...classifyItineraryConfirmation(it) }))
+  const stampedDirects = directItems.map((it) => ({ ...it, ...classifyItineraryConfirmation(it) }))
+
+  const allSorted = (sortBy === 'fastest' || sortBy === 'cheapest') && String(urgency || 'Normal').toLowerCase() === 'normal'
+    ? sortItineraries([...stampedAssembled, ...stampedDirects], sortBy, { preferredMode })
+    : rankCascadeItineraries([...stampedAssembled, ...stampedDirects], { urgency, maxBudget })
+
+  // Build diverse `rankedTiers`: pick top representatives across DISTINCT mode combinations first (no Train+Train lock-in!)
+  const rankedTiers = []
+  const pickedIds = new Set()
+  const pickedPairs = new Set()
+
+  const tierLabels = ['Paisa Vasool (Best Value)', 'Emergency Express (Fastest)', 'Smart Balanced']
+
+  // Pass 1: diversify across available combinationPairs (prioritizing Flight+Train, Train+Flight, Train+Bus, Bus+Train, etc. + Train+Train)
+  const priorityByFastest = sortItineraries(stampedAssembled, 'fastest')
+  const priorityByCheapest = sortItineraries(stampedAssembled, 'cheapest')
+  const priorityByBest = rankCascadeItineraries(stampedAssembled, { urgency, maxBudget })
+
+  const pickNext = (pool, label, tierKey, allowSamePair = false) => {
+    const found = pool.find((x) => !pickedIds.has(x.id) && (allowSamePair || !pickedPairs.has(x.combinationPair)))
+      || pool.find((x) => !pickedIds.has(x.id))
+    if (!found) return
+    pickedIds.add(found.id)
+    pickedPairs.add(found.combinationPair)
+    rankedTiers.push({
+      ...found,
+      tier: tierKey,
+      tierLabel: label
+    })
+  }
+
+  // Ensure diverse non-rail multimodal options appear prominently whenever real Flight/Bus legs exist
+  const nonTrainOnlyPool = priorityByBest.filter((x) => x.combinationPair !== 'train+train')
+  pickNext(priorityByCheapest, tierLabels[0], 'paisa-vasool')
+  pickNext(nonTrainOnlyPool.length ? nonTrainOnlyPool : priorityByFastest, tierLabels[1], 'emergency-express')
+  pickNext(priorityByFastest, tierLabels[2], 'smart-balanced')
+  for (const extra of [...nonTrainOnlyPool, ...stampedDirects.filter((d) => d.combinationPair !== 'train+only'), ...priorityByBest]) {
+    if (rankedTiers.length >= 6) break
+    if (!pickedIds.has(extra.id) && !pickedPairs.has(extra.combinationPair)) {
+      pickedIds.add(extra.id)
+      pickedPairs.add(extra.combinationPair)
+      rankedTiers.push({
+        ...extra,
+        tier: extra.combinationPair === 'flight+only' ? 'emergency-express' : 'smart-balanced',
+        tierLabel: extra.combinationLabel
+      })
+    }
+  }
+
+  const availableCombinationPairs = [...new Set(allSorted.map((x) => x.combinationPair))]
+
+  return {
+    ok: true,
+    originCode: originRail,
+    destCode: destRail,
+    originAirport: originLocalAp?.iataCode || originAirports[0]?.iataCode || null,
+    destAirport: destLocalAp?.iataCode || destAirports[0]?.iataCode || null,
+    travelDate,
+    passengers: pax,
+    urgency,
+    availableCombinationPairs,
+    directRoutes: railData?.directRoutes || [],
+    directCount: (railData?.directRoutes || []).length,
+    directFlightsCount: directFlights.length,
+    directBusesCount: directBuses.length,
+    allSplitRoutes: railData?.splitRoutes || [],
+    feederSplitsCount: (railData?.feederSplits || []).length,
+    splitRoutesCount: (railData?.splitRoutes || []).length,
+    combinations: allSorted,
+    rankedTiers
+  }
+}

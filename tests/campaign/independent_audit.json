@@ -1,0 +1,8 @@
+{
+  "auditedAt": "2026-12-08T18:24:56.022Z",
+  "blindScenariosEvaluated": 107,
+  "passed": 107,
+  "failed": 0,
+  "elapsedMs": 3328.4,
+  "failures": []
+}

@@ -1,0 +1,193 @@
+{
+  "version": "1.0.0",
+  "generatedAt": "2026-12-08T17:15:00+05:30",
+  "cases": [
+    {
+      "id": "G01_SCREENSHOT_KYJ_RJY",
+      "category": "Screenshot Regression",
+      "query": { "from": "India (KYJ)", "to": "Rajahmundry (RJY)", "date": "2027-01-08", "class": "General / Unreserved", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "expectedPrimaryFrom": "KYJ",
+      "expectedPrimaryTo": "RJY",
+      "expectedNormalizedClass": "GN",
+      "minTrains": 1,
+      "mustContainTrain": "18568",
+      "expectedFirstStopOrigin": "QLN",
+      "expectedLastStopDest": "VSKP",
+      "expectedArrRelativeOffset": 1
+    },
+    {
+      "id": "G02_JUNCTION_BZA_HWH",
+      "category": "Major Junctions",
+      "query": { "from": "BZA", "to": "HWH", "date": "2026-12-12", "class": "3A", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "expectedPrimaryFrom": "BZA",
+      "expectedPrimaryTo": "HWH",
+      "mustContainTrain": "12664"
+    },
+    {
+      "id": "G03_PASSING_OFFSET_BPL_NDLS",
+      "category": "Midnight Offset Boarding",
+      "query": { "from": "BPL", "to": "NDLS", "date": "2026-12-10", "class": "3A", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "mustContainTrain": "12629",
+      "expectedBoardingDisplay": "00:10"
+    },
+    {
+      "id": "G04_MIDSIZE_GNT_SC",
+      "category": "Mid-Size Corridor",
+      "query": { "from": "GNT", "to": "SC", "date": "2026-12-11", "class": "SL", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "minTrains": 5
+    },
+    {
+      "id": "G05_SR_KTYM_MAS",
+      "category": "Southern Railway",
+      "query": { "from": "KTYM", "to": "MAS", "date": "2026-12-14", "class": "3A", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "mustContainTrain": "22648"
+    },
+    {
+      "id": "G06_HALT_NDD_RJY",
+      "category": "Small Halt",
+      "query": { "from": "NDD", "to": "RJY", "date": "2026-12-10", "class": "SL", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "minTrains": 10
+    },
+    {
+      "id": "G07_HALT_CLX_BZA",
+      "category": "Small Halt Corridor",
+      "query": { "from": "CLX", "to": "BZA", "date": "2026-12-10", "class": "2S", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "minTrains": 10
+    },
+    {
+      "id": "G08_MULTI_CITY_DELHI_MUMBAI",
+      "category": "Multi-Station City (2-6 char bug)",
+      "query": { "from": "Delhi", "to": "Mumbai", "date": "2026-12-10", "class": "3A", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "expectedPrimaryFrom": "NDLS",
+      "expectedPrimaryTo": "CSMT",
+      "minTrains": 4
+    },
+    {
+      "id": "G09_MULTI_CITY_HYD_BLR",
+      "category": "Multi-Station City",
+      "query": { "from": "Hyderabad", "to": "Bengaluru", "date": "2026-12-10", "class": "3A", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "expectedPrimaryFrom": "SC",
+      "expectedPrimaryTo": "SBC",
+      "minTrains": 1
+    },
+    {
+      "id": "G10_MULTI_CITY_CCU_MAA",
+      "category": "Multi-Station City",
+      "query": { "from": "Kolkata", "to": "Chennai", "date": "2026-12-10", "class": "3A", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "expectedPrimaryFrom": "HWH",
+      "expectedPrimaryTo": "MAS",
+      "minTrains": 1
+    },
+    {
+      "id": "G11_RENAMED_MGS_NDLS",
+      "category": "Renamed Station Alias",
+      "query": { "from": "MGS", "to": "NDLS", "date": "2026-12-10", "class": "3A", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "expectedPrimaryFrom": "DDU",
+      "minTrains": 10
+    },
+    {
+      "id": "G12_RENAMED_ALD_LTT",
+      "category": "Renamed Station Alias",
+      "query": { "from": "ALD", "to": "LTT", "date": "2026-12-10", "class": "SL", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "expectedPrimaryFrom": "PRYJ",
+      "minTrains": 3
+    },
+    {
+      "id": "G13_SINGLE_CHAR_R_TIG",
+      "category": "1-Letter Junction (S1 Fix)",
+      "query": { "from": "R", "to": "TIG", "date": "2026-12-09", "class": "SL", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "expectedPrimaryFrom": "R",
+      "mustContainTrain": "58218"
+    },
+    {
+      "id": "G14_SINGLE_CHAR_MIDNIGHT_J_HSR",
+      "category": "1-Letter Station + Overnight Offset (S1 Fix)",
+      "query": { "from": "J", "to": "HSR", "date": "2026-12-13", "class": "3A", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "expectedPrimaryFrom": "J",
+      "mustContainTrain": "17020"
+    },
+    {
+      "id": "G15_NE_ZONE_GHY_HWH",
+      "category": "Cross-Zone NFR->ER",
+      "query": { "from": "GHY", "to": "HWH", "date": "2026-12-10", "class": "3A", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "mustContainTrain": "15960"
+    },
+    {
+      "id": "G16_LONG_WR_SWR_ADI_SBC",
+      "category": "Multi-Day >24h",
+      "query": { "from": "ADI", "to": "SBC", "date": "2026-12-12", "class": "2A", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "mustContainTrain": "20693"
+    },
+    {
+      "id": "G17_TATKAL_QUOTA_TQ",
+      "category": "Tatkal Quota",
+      "query": { "from": "NDLS", "to": "CNB", "date": "2026-12-10", "class": "3A", "quota": "TQ" },
+      "expectedHttp": 200,
+      "expectedOutcome": "RESULTS",
+      "expectedQuota": "TQ"
+    },
+    {
+      "id": "G18_PAST_DATE_REJECT",
+      "category": "Past Date Guard",
+      "query": { "from": "NDLS", "to": "CNB", "date": "2025-01-10", "class": "3A", "quota": "GN" },
+      "expectedHttp": 400,
+      "expectedOutcome": "INVALID_INPUT",
+      "expectedErrorClass": "PAST_DATE"
+    },
+    {
+      "id": "G19_ARP_EXCEEDED_FUTURE",
+      "category": "60-Day ARP Exceeded",
+      "query": { "from": "SC", "to": "VSKP", "date": "2027-06-15", "class": "3A", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedArpExceeded": true
+    },
+    {
+      "id": "G20_VALID_EMPTY_ZERO_TRAINS",
+      "category": "Valid Empty Separation",
+      "query": { "from": "RJT", "to": "GHY", "date": "2026-12-28", "class": "3A", "quota": "GN" },
+      "expectedHttp": 200,
+      "expectedOutcome": "EMPTY_VALID",
+      "expectedCount": 0
+    },
+    {
+      "id": "G21_INVALID_STATION",
+      "category": "Unresolved Station Input",
+      "query": { "from": "", "to": "NDLS", "date": "2026-12-10", "class": "3A", "quota": "GN" },
+      "expectedHttp": 400,
+      "expectedOutcome": "INVALID_INPUT",
+      "expectedErrorClass": "INVALID_INPUT"
+    }
+  ]
+}

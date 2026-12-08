@@ -22,7 +22,7 @@ import {
   Shield
 } from 'lucide-react'
 import { tatkalRules } from '../data/journeyData'
-import { localDateIso } from '../utils/date'
+import { localDateIso, getISTClockParts } from '../utils/date'
 import { getCabinOptions, getRouteInputLabels, servicesForMode, transportPlaces } from '../data/transportData'
 import TatkalEmergencyTimer from '../components/TatkalEmergencyTimer'
 import SeatAvailabilityChecker from './SeatAvailabilityChecker'
@@ -46,8 +46,8 @@ function trainClassOptions() {
 }
 
 function isTatkalWindowOpen(classType = '') {
-  const now = new Date()
-  const currentMinutes = now.getHours() * 60 + now.getMinutes()
+  const ist = getISTClockParts()
+  const currentMinutes = ist.totalMinutes
   const isAc = /(ac|cc|ec|1a|2a|3a|3e)/i.test(classType)
   const start = isAc ? 10 * 60 : 11 * 60
   const end = start + 60

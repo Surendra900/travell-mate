@@ -33,7 +33,7 @@ This brief outlines the exact 7-slide presentation structure for the **BuildX 20
 - **Track:** Open Innovation / Civictech
 - **Live URL:** `https://travelmate-ai-flowzint.vercel.app`
 - **Video Pitch (Google Drive):** `https://drive.google.com/file/d/1TWO1Db1cw3mIHdOxiTsa2AfpixrPiexH/view?usp=sharing`
-- **Team:** Surendra G (Team Lead & Full-Stack Architect) & Rishitha (Co-Developer & Frontend / UI-UX Lead)
+- **Founder:** Surendra G (Founder & Full-Stack Architect)
 - **Speaker Notes:** "Good morning judges. We are presenting TravelMate, India's first multimodal transit disruption and route recovery engine, built to ensure no Indian traveler is stranded when direct train tickets sell out."
 
 ### Slide 2: The Problem

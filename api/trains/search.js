@@ -1,324 +1,405 @@
-import { prepareApiRequest, providerStatus, publicProviderError, sanitizeInput } from '../_security.js'
-import { callRapidRail, dataRows, extractStationCode, getRapidConfig, stationCodes } from './_rapidapiRail.js'
-import { findDirectTrainRoutes } from '../../server/services/routeEngine.js'
-import { NEARBY_RADIUS_KM, MAX_NEARBY_NODES } from '../../src/config/routingConfig.js'
-import { withCache, gracefulError, withTimeout } from '../_resilience.js'
-import { CACHE_TTL } from '../_cache.js'
-
 /**
- * Nearest-station fallback: searches nearby station codes when no direct result found.
- * Returns labelled results with nearbyNote for UI display.
- * Agent 12: Train Search Specialist — W2-01
+ * Unified Train Search API Handler (T1–T6, K4, U2, U3)
+ * Ordered live failover: RailCore -> irctc-pnr-status -> RailRadar,
+ * backed cleanly by local India_GTFS SQLite (`findDirectGtfsTrips`) explicitly labelled `SCHEDULED`.
+ * Never conceals upstream failures as "no trains", never fills missing fares with slab guesses,
+ * enforces strict boarding-relative dates, quota-partitioned cache keys, and canonical train-number fusion.
  */
-async function searchNearbyStationFallback(fromCodes, toCodes, date, isNewTrainApi) {
-  // Build candidate nearby station codes from the shared/data stations index
-  // We use the server-side routeEngine's cached station data via findDirectTrainRoutes
-  // For now we expand using known multi-code city groups from _rapidapiRail stationAliases
-  // A full geoUtils integration requires the stationsData on the server side
-  const nearbyResults = []
-  const tried = new Set(fromCodes.flatMap(f => toCodes.map(t => `${f}-${t}`)))
+import crypto from 'node:crypto'
+import { prepareApiRequest, sanitizeInput } from '../_security.js'
+import { withCache, CACHE_TTL } from '../_cache.js'
+import { searchTrainsViaAdapter } from '../../server/adapters/railAdapter.js'
+import { findDirectGtfsTrips, findAlternateGtfsDates } from '../../server/services/gtfsService.js'
+import { stationCodes } from './_rapidapiRail.js'
+import { PROVENANCE } from '../../server/adapters/types.js'
+import { todayInIndia, resolveTravelDate } from '../../server/services/routeEngine.js'
+import {
+  getAvailableTrainClasses,
+  inferTrainOperator,
+  normalizeTrainClassCode,
+  pickDefaultClassForTrain
+} from '../../server/services/trainClassCatalog.js'
 
-  // Try expanding fromCodes × toCodes with extra codes from city resolution
-  // (stationCodes() already returns multi-code groups e.g. ['NDLS','DLI','NZM','ANVT'])
-  // If fromCodes already has multiple, also try offline timetable for each pair
-  for (const fromCode of fromCodes.slice(0, MAX_NEARBY_NODES)) {
-    for (const toCode of toCodes.slice(0, MAX_NEARBY_NODES)) {
-      if (fromCode === toCode) continue
-      const pairKey = `${fromCode}-${toCode}`
-      if (tried.has(pairKey)) continue
-      tried.add(pairKey)
+const IRCTC_ARP_DAYS = 60
 
-      const offlineResults = findDirectTrainRoutes(fromCode, toCode, date)
-      for (const t of offlineResults.slice(0, 5)) {
-        nearbyResults.push({
-          id: `${t.trainNumber}-nearby-${fromCode}-${toCode}`,
-          type: 'train',
-          serviceName: `${t.trainName} (${t.trainNumber})`,
-          service: `${t.trainName} (${t.trainNumber})`,
-          code: String(t.trainNumber),
-          fromStationCode: fromCode,
-          toStationCode: toCode,
-          from: fromCode,
-          to: toCode,
-          departure: t.departTime,
-          depart: t.departTime,
-          arrival: t.arriveTime,
-          arrive: t.arriveTime,
-          duration: t.durationFormatted,
-          runningDays: 'Running days unknown. Check before you travel',
-          price: t.estimatedFare,
-          currency: 'INR',
-          cabins: ['SL', '3A', '2A', '1A'],
-          provider: 'Datameet Railway Timetable (CC0, circa 2016)',
-          sourceBadge: 'TIMETABLE (circa 2016)',
-          provenance: 'TIMETABLE',
-          nearbyNote: `Alternate station pair: ${fromCode} → ${toCode}`,
-          verification: 'Offline timetable (community snapshot circa 2016). Running days unknown. Verify before travel.'
-        })
-      }
-    }
-  }
-
-  return nearbyResults
+function normalizeTrainNumber(no = '') {
+  const digits = String(no || '').replace(/\D/g, '')
+  if (digits.length === 5) return digits
+  return String(no || '').trim().toUpperCase()
 }
 
-function normalizeTrainRow(row, index, from, to, date) {
-  const trainNo = row.trainNumber || row.train_number || row.trainNo || row.train_no || row.number || row.code || row.train_num || 'N/A'
-  const trainName = row.trainName || row.train_name || row.name || row.train || 'Train option'
-  const depart = row.schedule?.departureTime || row.from_std || row.departure_time || row.departure || row.dep_time || row.start_time || row.std || 'Check provider'
-  const arrive = row.schedule?.arrivalTime || row.to_sta || row.arrival_time || row.arrival || row.arr_time || row.end_time || row.sta || 'Check provider'
-  
-  const originExtracted = row.schedule?.origin?.code ? extractStationCode(row.schedule.origin.code) : ''
-  const destExtracted = row.schedule?.destination?.code ? extractStationCode(row.schedule.destination.code) : ''
-  const fromStationCode = originExtracted || row.from_station_code || row.fromStationCode || row.from_stn_code || row.source_code || row.src || from
-  const toStationCode = destExtracted || row.to_station_code || row.toStationCode || row.to_stn_code || row.destination_code || row.dstn || to
+function addDaysToIso(isoDate, deltaDays) {
+  const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!m) return null
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + (Number(deltaDays) || 0)))
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`
+}
 
-  const hasSchedule = Boolean(depart && arrive && depart !== 'Check provider' && arrive !== 'Check provider')
-  const hasFareOrAvailability = Boolean(row.fare || row.price || row.classes || row.available_classes || row.inventory?.length)
-  let status = 'PROVIDER_VERIFICATION_REQUIRED'
-  if (hasSchedule && hasFareOrAvailability) {
-    status = 'LIVE_PROVIDER_DATA'
-  } else if (hasSchedule) {
-    status = 'LIVE_SCHEDULE_ONLY'
-  }
+function daysBetweenIso(fromIso, toIso) {
+  const f = Date.parse(`${fromIso}T00:00:00Z`)
+  const t = Date.parse(`${toIso}T00:00:00Z`)
+  if (!Number.isFinite(f) || !Number.isFinite(t)) return null
+  return Math.round((t - f) / 86400000)
+}
 
-  let runningDays = row.run_days || row.running_days || row.days || row.train_runs_on || ''
-  if (!runningDays && row.schedule?.runningDays) {
-    runningDays = Object.entries(row.schedule.runningDays).filter(([_, active]) => active).map(([day]) => day).join(', ')
-  }
+function mapNormalizedTrain(t = {}, preferredClass = '3A', travelDate = '', quota = 'GN', fallbackProvenance = null) {
+  const trainNumber = String(t.trainNumber || '').trim()
+  const trainName = String(t.trainName || '').trim()
+  const rawClasses = Array.isArray(t.classes) ? t.classes : []
+  const availabilitySummary = Array.isArray(t.availabilitySummary) ? t.availabilitySummary : []
+
+  // Rule 4 & T4: NEVER fill missing direct-search train fares with distance-slab guesses.
+  const availableClasses = getAvailableTrainClasses({
+    trainNumber,
+    trainName,
+    trainType: t.trainType || '',
+    distKm: t.distanceKm ?? null,
+    liveClasses: rawClasses,
+    availabilitySummary,
+    includeEstimatedFares: false
+  })
+  const selectedClass = pickDefaultClassForTrain(availableClasses.map((c) => c.code), preferredClass)
+  const matchedClass = availableClasses.find((c) => c.code === selectedClass) || availableClasses[0] || null
+
+  const fareBandWarnings = availableClasses
+    .filter((c) => c.fareValidation && c.fareValidation.inRange === false)
+    .map((c) => c.fareValidation.warning)
+
+  const arrRelOffset = Number.isFinite(Number(t.arrRelativeDayOffset))
+    ? Math.max(0, Number(t.arrRelativeDayOffset))
+    : (() => {
+        const durMin = Number(t.durationMinutes)
+        const depHm = String(t.departureTime || '').match(/^(\d{1,2}):(\d{2})/)
+        if (!Number.isFinite(durMin) || !depHm) return 0
+        return Math.max(0, Math.floor((Number(depHm[1]) * 60 + Number(depHm[2]) + durMin) / 1440))
+      })()
+
+  const depDate = t.depDate || travelDate || t.travelDate || null
+  const arrDate = t.arrDate || (depDate ? addDaysToIso(depDate, arrRelOffset) : null)
+  const depDisp = t.departureDisplay || t.departureTime || '--:--'
+  const arrDisp = t.arrivalDisplay || (arrRelOffset > 0 && t.arrivalTime ? `${t.arrivalTime} (+${arrRelOffset}d)` : (t.arrivalTime || '--:--'))
 
   return {
-    id: `${trainNo}-${index}`,
-    type: 'train',
-    serviceName: `${trainName} ${trainNo !== 'N/A' ? `(${trainNo})` : ''}`,
-    service: `${trainName} ${trainNo !== 'N/A' ? `(${trainNo})` : ''}`,
-    code: String(trainNo),
-    fromStationCode: String(fromStationCode || '').toUpperCase(),
-    toStationCode: String(toStationCode || '').toUpperCase(),
-    from: row.from_station_name || row.from || row.source || row.src_name || row.from_stn_name || fromStationCode || from,
-    to: row.to_station_name || row.to || row.destination || row.dstn_name || row.to_stn_name || toStationCode || to,
-    departure: depart,
-    depart,
-    arrival: arrive,
-    arrive,
-    duration: row.schedule?.duration || row.duration || row.travel_time || row.travelTime || 'Check provider',
-    runningDays,
-    price: row.fare || row.price || null,
-    currency: 'INR',
-    cabins: row.class_type || row.classes || row.available_classes || ['SL', '3A', '2A'],
-    provider: 'RapidAPI IRCTC',
-    sourceBadge: status,
-    provenance: status,
-    verification: `Live route-train response${date ? ` for ${date}` : ''}. This does not confirm Tatkal quota seats; run the separate TQ seat-availability check and verify booking with an authorized provider.`
+    trainNumber,
+    vehicleNumber: trainNumber,
+    trainName: trainName || `Train ${trainNumber}`,
+    extendedTrainName: t.extendedTrainName || null,
+    vehicleName: trainName || `Train ${trainNumber}`,
+    serviceName: `${trainName || `Train ${trainNumber}`} (${trainNumber})`.trim(),
+    trainType: t.trainType || null,
+    operator: t.operator || inferTrainOperator({ trainNumber, trainName }),
+    trainOrigin: t.trainOrigin || null,
+    trainDestination: t.trainDestination || null,
+    stopsBetween: Array.isArray(t.stopsBetween) ? t.stopsBetween : [],
+    fromStationCode: String(t.fromStationCode || '').toUpperCase(),
+    toStationCode: String(t.toStationCode || '').toUpperCase(),
+    fromName: t.fromName || t.fromStationCode,
+    toName: t.toName || t.toStationCode,
+    departureTime: t.departureTime || '--:--',
+    arrivalTime: t.arrivalTime || '--:--',
+    depDate,
+    arrDate,
+    arrRelativeDayOffset: arrRelOffset,
+    departureDisplay: depDisp,
+    arrivalDisplay: arrDisp,
+    durationMinutes: t.durationMinutes ?? null,
+    duration: t.duration || 'Not available from our sources',
+    distanceKm: t.distanceKm ?? null,
+    classes: rawClasses.length ? rawClasses : availableClasses.map((c) => c.code),
+    availableClasses,
+    selectedClass,
+    quota,
+    fare: matchedClass?.fare ?? null,
+    estimatedFare: matchedClass?.fare ?? null,
+    fareSource: matchedClass?.fareSource || 'UNAVAILABLE',
+    fareBasis: matchedClass?.fareBasis || 'Not available from our sources',
+    fareUpdatedAt: matchedClass?.lastUpdatedAt || t.provenance?.fetched_at || null,
+    fareBandWarnings,
+    runDays: t.runDays || {},
+    runsOn: t.runsOn || 'Not available from our sources',
+    availabilitySummary,
+    availabilityStatus: matchedClass?.availabilityStatus || 'UNAVAILABLE',
+    availabilityText: matchedClass?.availabilityText || 'Not available from our sources',
+    availabilityNote: t.availabilityNote || 'Live search reflects provider response; verify confirmation prior to boarding.',
+    source: t.source || 'API',
+    sourceBadge: t.sourceBadge || PROVENANCE.LIVE,
+    reconciledSources: Array.isArray(t.reconciledSources) ? t.reconciledSources : [t.source || 'API'],
+    requiresLiveConfirmation: Boolean(t.requiresLiveConfirmation),
+    provider: t.provider || fallbackProvenance?.provider || 'Rail Provider',
+    provenance: t.provenance || fallbackProvenance || null
   }
 }
 
-function candidatePairs(fromCodes, toCodes) {
-  const pairs = []
-  for (const from of fromCodes) {
-    for (const to of toCodes) {
-      if (from !== to) pairs.push([from, to])
+function fuseLiveAndGtfsTrains(liveRoutes = [], gtfsRoutes = []) {
+  const byNumber = new Map()
+  for (const lr of liveRoutes) {
+    const key = normalizeTrainNumber(lr.trainNumber)
+    if (!key) continue
+    byNumber.set(key, {
+      ...lr,
+      reconciledSources: [lr.provider || 'LIVE_API']
+    })
+  }
+
+  for (const gr of gtfsRoutes) {
+    const key = normalizeTrainNumber(gr.trainNumber)
+    if (!key) continue
+    const existing = byNumber.get(key)
+    if (existing) {
+      // Enrich live result with missing GTFS route metadata without overwriting live times/fares
+      byNumber.set(key, {
+        ...existing,
+        trainOrigin: existing.trainOrigin || gr.trainOrigin || null,
+        trainDestination: existing.trainDestination || gr.trainDestination || null,
+        stopsBetween: (existing.stopsBetween && existing.stopsBetween.length) ? existing.stopsBetween : (gr.stopsBetween || []),
+        runsOn: (existing.runsOn && existing.runsOn !== 'Not available from our sources' && existing.runsOn !== 'Check schedule')
+          ? existing.runsOn
+          : (gr.runsOn || existing.runsOn),
+        runDays: Object.values(existing.runDays || {}).some(Boolean) ? existing.runDays : (gr.runDays || existing.runDays),
+        reconciledSources: [...new Set([...(existing.reconciledSources || []), gr.provenance?.provider || 'India_GTFS'])]
+      })
+    } else {
+      byNumber.set(key, {
+        ...gr,
+        reconciledSources: [gr.provenance?.provider || 'India_GTFS']
+      })
     }
   }
-  return pairs.slice(0, 4)
+
+  return [...byNumber.values()]
 }
 
 export default async function handler(req, res) {
-  if (!await prepareApiRequest(req, res, { rateLimit: 18 })) return
-  const fromRaw = sanitizeInput(req.query.fromStationCode || req.query.from, 80)
-  const toRaw = sanitizeInput(req.query.toStationCode || req.query.to, 80)
-  const fromCodes = stationCodes(fromRaw)
-  const toCodes = stationCodes(toRaw)
-  const searchText = sanitizeInput(req.query.query || req.query.trainNumber || req.query.train, 80)
-  const { date = '' } = req.query
-  const from = fromRaw
-  const to = toRaw
+  if (!await prepareApiRequest(req, res, { rateLimit: 25 })) return
 
-  if (date && !/^\d{4}-\d{2}-\d{2}$/.test(String(date))) {
-    return res.status(400).json({ ok: false, mode: 'invalid', message: 'Date must use YYYY-MM-DD format.', results: [] })
-  }
-  if (fromCodes.length && toCodes.length && fromCodes.some((code) => toCodes.includes(code))) {
-    return res.status(400).json({ ok: false, mode: 'invalid', message: 'Origin and destination stations must be different.', results: [] })
-  }
+  const requestId = req.requestId || `tr_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`
+  const rawFrom = sanitizeInput(req.query.from || req.query.origin || '', 80)
+  const rawTo = sanitizeInput(req.query.to || req.query.destination || '', 80)
+  const rawDate = sanitizeInput(req.query.date || '', 20)
+  const date = resolveTravelDate(rawDate)
+  const rawClass = sanitizeInput(req.query.classType || req.query.class || '3A', 30)
+  const preferredClass = normalizeTrainClassCode(rawClass)
+  const quota = sanitizeInput(req.query.quota || 'GN', 8).toUpperCase() || 'GN'
+  const preferGtfs = req.query.source === 'gtfs'
 
-  // W4-01: Check cache before making live API call
-  const cacheParams = { from: fromCodes[0] || from, to: toCodes[0] || to, date, q: searchText }
-  const { data: cachedResponse, fromCache } = await withCache('trains', cacheParams, async () => null, CACHE_TTL.TRAINS)
-  if (cachedResponse && fromCache) {
-    res.setHeader('X-Cache', 'HIT')
-    return res.status(200).json({ ...cachedResponse, fromCache: true })
-  }
-
-  if ((from || to) && (!fromCodes.length || !toCodes.length)) {
+  const today = todayInIndia()
+  if (rawDate && /^\d{4}-\d{2}-\d{2}$/.test(rawDate) && date < today) {
     return res.status(400).json({
       ok: false,
-      mode: 'invalid',
-      sourceBadge: 'Input required',
-      message: 'Could not resolve one or both railway stations. Enter an exact station code or use station search.',
+      outcome: 'INVALID_INPUT',
+      mode: 'invalid-date',
+      errorClass: 'PAST_DATE',
+      requestId,
+      message: `Travel date ${date} is in the past (today in India is ${today}). Please choose today or a future date.`,
+      routes: [],
       results: []
     })
   }
-  if (!fromCodes.length && !toCodes.length && !searchText) {
-    return res.status(400).json({ ok: false, mode: 'invalid', message: 'Enter From/To stations or a train number/name.', results: [] })
+
+  const daysAhead = daysBetweenIso(today, date)
+  const arpWindowExceeded = Number.isFinite(daysAhead) && daysAhead > IRCTC_ARP_DAYS
+  const arpNotice = arpWindowExceeded
+    ? `Selected date (${date}, ${daysAhead} days ahead) is beyond IRCTC's ${IRCTC_ARP_DAYS}-day Advance Reservation Period (ARP); live booking availability is not open yet.`
+    : null
+
+  const fromCodes = stationCodes(rawFrom)
+  const toCodes = stationCodes(rawTo)
+  const primaryFrom = fromCodes[0] || ''
+  const primaryTo = toCodes[0] || ''
+
+  if (!primaryFrom || !primaryTo) {
+    return res.status(400).json({
+      ok: false,
+      outcome: 'INVALID_INPUT',
+      mode: 'invalid',
+      errorClass: 'INVALID_INPUT',
+      requestId,
+      message: `Unable to resolve station code for "${!primaryFrom ? rawFrom : rawTo}".`,
+      routes: [],
+      results: []
+    })
   }
 
+  const isExplicitFromStation = /\([A-Z0-9]{1,6}\)/i.test(rawFrom) || /^[A-Z0-9]{1,6}$/.test(rawFrom.trim())
+  const isExplicitToStation = /\([A-Z0-9]{1,6}\)/i.test(rawTo) || /^[A-Z0-9]{1,6}$/.test(rawTo.trim())
+  const hasCityExpansion = (!isExplicitFromStation && fromCodes.length > 1) || (!isExplicitToStation && toCodes.length > 1)
+
   try {
-    let rows = []
-    let selectedPair = null
-    const { host } = getRapidConfig()
-    const isNewTrainApi = host.includes('irctc-train-api')
+    const cached = await withCache(
+      'trains_search_v5',
+      { from: primaryFrom, to: primaryTo, date, classCode: preferredClass, quota, preferGtfs, cityExpand: hasCityExpansion },
+      CACHE_TTL.TRAINS_SEARCH,
+      async () => {
+        const gtfsOut = findDirectGtfsTrips({ from: rawFrom, to: rawTo, date, mode: 'rail', limit: 40 })
 
-    if (fromCodes.length && toCodes.length) {
-      for (const [fromStationCode, toStationCode] of candidatePairs(fromCodes, toCodes)) {
-        let payload
-        if (isNewTrainApi) {
-          const defaultDate = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
-          const parts = (date || defaultDate).split('-')
-          const formattedDate = `${parts[2]}-${parts[1]}-${parts[0]}`
-          payload = await callRapidRail('/api/v1/trains-between-stations', {
-            startStationCode: fromStationCode,
-            endStationCode: toStationCode,
-            date: formattedDate
-          })
-        } else {
-          payload = await callRapidRail('/api/v3/trainBetweenStations', { fromStationCode, toStationCode, dateOfJourney: date })
+        let liveOut = preferGtfs
+          ? { ok: false, errorClass: 'BYPASSED', message: 'GTFS-only mode requested', routes: [], attempts: [] }
+          : await searchTrainsViaAdapter({ from: primaryFrom, to: primaryTo, date })
+
+        // Expand top secondary terminal pair when user searched a multi-station city without picking one code
+        const allLiveRaw = Array.isArray(liveOut?.routes) ? [...liveOut.routes] : []
+        if (!preferGtfs && liveOut?.ok && hasCityExpansion) {
+          const extraPairs = []
+          for (const fc of fromCodes.slice(0, 2)) {
+            for (const tc of toCodes.slice(0, 2)) {
+              if (fc === primaryFrom && tc === primaryTo) continue
+              extraPairs.push([fc, tc])
+            }
+          }
+          for (const [fc, tc] of extraPairs.slice(0, 2)) {
+            const sub = await searchTrainsViaAdapter({ from: fc, to: tc, date })
+            if (sub?.ok && Array.isArray(sub.routes)) {
+              allLiveRaw.push(...sub.routes)
+            }
+          }
         }
-        rows = dataRows(payload)
-        selectedPair = [fromStationCode, toStationCode]
-        if (rows.length) break
+
+        const liveRoutes = (liveOut?.ok && allLiveRaw.length > 0)
+          ? allLiveRaw.map((r) => mapNormalizedTrain(r, preferredClass, date, quota, liveOut?.provenance || null))
+          : []
+        const gtfsRoutes = (gtfsOut.ok && Array.isArray(gtfsOut.results))
+          ? gtfsOut.results.map((r) => mapNormalizedTrain(r, preferredClass, date, quota, r.provenance || null))
+          : []
+
+        const mergedRoutes = fuseLiveAndGtfsTrains(liveRoutes, gtfsRoutes)
+        const alternateDates = mergedRoutes.length === 0
+          ? findAlternateGtfsDates({ from: rawFrom, to: rawTo, date, mode: 'rail' })
+          : []
+
+        // Never cache upstream errors so transient 500s are not served later as HTTP 200
+        const shouldSkipCache = !preferGtfs && !liveOut?.ok
+
+        return {
+          _skipCache: shouldSkipCache,
+          liveOut: { ...liveOut, routes: liveRoutes },
+          gtfsAvailable: gtfsOut.available,
+          liveRoutes,
+          gtfsRoutes,
+          mergedRoutes,
+          alternateDates
+        }
       }
-    } else {
-      const searchEndpoint = isNewTrainApi ? '/api/v1/search-train' : '/api/v1/searchTrain'
-      rows = dataRows(await callRapidRail(searchEndpoint, { query: searchText }))
+    )
+
+    const data = cached.data
+    const liveOk = Boolean(data.liveOut?.ok)
+    const routes = data.mergedRoutes || []
+
+    // Strict 3-State Separation (T6 & Rule 3): Failure must NEVER look like empty
+    if (!liveOk && routes.length === 0) {
+      return res.status(502).json({
+        ok: false,
+        outcome: 'PROVIDER_ERROR',
+        mode: 'provider-error',
+        errorClass: data.liveOut?.errorClass || 'UPSTREAM_5XX',
+        requestId,
+        message: data.liveOut?.message || `Unable to retrieve trains between ${primaryFrom} and ${primaryTo}.`,
+        attempts: data.liveOut?.attempts || [],
+        arpWindowExceeded,
+        arpNotice,
+        routes: [],
+        results: []
+      })
     }
 
-    if (!rows.length && fromCodes.length && toCodes.length) {
-      const offlineDirect = findDirectTrainRoutes(fromCodes[0], toCodes[0], date)
-      if (offlineDirect.length) {
-        const offlineResults = offlineDirect.slice(0, 30).map((t, index) => ({
-          id: `${t.trainNumber}-${index}`,
-          type: 'train',
-          serviceName: `${t.trainName} (${t.trainNumber})`,
-          service: `${t.trainName} (${t.trainNumber})`,
-          code: String(t.trainNumber),
-          fromStationCode: t.originCode,
-          toStationCode: t.destCode,
-          from: t.originCode,
-          to: t.destCode,
-          departure: t.departTime,
-          depart: t.departTime,
-          arrival: t.arriveTime,
-          arrive: t.arriveTime,
-          duration: t.durationFormatted,
-          runningDays: 'Running days unknown. Check before you travel',
-          price: t.estimatedFare,
-          currency: 'INR',
-          cabins: ['SL', '3A', '2A', '1A'],
-          provider: 'Datameet Railway Timetable (CC0, circa 2016)',
-          sourceBadge: 'TIMETABLE (circa 2016)',
-          provenance: 'TIMETABLE',
-          verification: 'Offline timetable schedule (community snapshot, circa 2016). Running days unknown. Check before you travel.'
-        }))
-        return res.status(200).json({
-          ok: true,
-          mode: 'timetable',
-          provider: 'Datameet Railway Timetable (CC0, circa 2016)',
-          sourceBadge: 'TIMETABLE (circa 2016)',
-          message: `Timetable schedule loaded (${offlineResults.length} direct trains). Community snapshot circa 2016.`,
-          count: offlineResults.length,
-          results: offlineResults,
-          searchedStationPair: `${fromCodes[0]}-${toCodes[0]}`
-        })
-      }
+    const fetchedAt = data.liveOut?.fetched_at || routes[0]?.provenance?.fetched_at || cached.cachedAt || new Date().toISOString()
 
-      // W2-01: Nearest-station fallback — try alternate station codes for the same cities
-      const nearbyResults = await searchNearbyStationFallback(fromCodes, toCodes, date, isNewTrainApi)
-      if (nearbyResults.length) {
-        return res.status(200).json({
-          ok: true,
-          mode: 'timetable-nearby',
-          provider: 'Datameet Railway Timetable (CC0, circa 2016)',
-          sourceBadge: 'TIMETABLE (circa 2016) — Nearby Stations',
-          message: `No direct trains found for ${fromCodes[0]}→${toCodes[0]}. Showing results via alternate station codes for the same city. Verify schedules before travel.`,
-          count: nearbyResults.length,
-          results: nearbyResults,
-          nearbyFallback: true,
-          radiusKm: NEARBY_RADIUS_KM.TRAIN,
-          searchedStationPair: `${fromCodes[0]}-${toCodes[0]}`
-        })
-      }
+    // Case 2: Valid Empty (live provider confirmed 0 direct trains AND GTFS confirmed 0)
+    if (liveOk && routes.length === 0) {
+      const altList = data.alternateDates || []
+      const altHint = altList.length
+        ? ` Next active scheduled train dates: ${altList.map((a) => `${a.date} (${a.sampleTrain})`).join('; ')}.`
+        : ''
+      return res.status(200).json({
+        ok: true,
+        outcome: 'EMPTY_VALID',
+        mode: 'empty-valid',
+        requestId,
+        provider: data.liveOut?.provider || 'Live Rail Provider',
+        providerId: data.liveOut?.providerId || null,
+        source: 'API',
+        sourceBadge: PROVENANCE.LIVE,
+        fetched_at: fetchedAt,
+        dataAgeMs: Math.max(0, Date.now() - Date.parse(fetchedAt)),
+        fromStationCode: primaryFrom,
+        toStationCode: primaryTo,
+        fromCodes,
+        toCodes,
+        travelDate: date,
+        quota,
+        selectedClass: preferredClass,
+        arpWindowExceeded,
+        arpNotice,
+        alternateDates: altList,
+        message: `No direct trains run between ${primaryFrom} and ${primaryTo} on ${date}.${altHint}`,
+        count: 0,
+        routes: [],
+        results: []
+      })
     }
 
-    const fromLabel = selectedPair?.[0] || from || ''
-    const toLabel = selectedPair?.[1] || to || ''
-    const results = rows.slice(0, 30).map((row, index) => normalizeTrainRow(row, index, fromLabel, toLabel, date))
-    const responseBody = {
+    const hasLiveRows = data.liveRoutes.length > 0
+    const isScheduledOnly = !liveOk || !hasLiveRows
+    const isReconciled = hasLiveRows && data.gtfsRoutes.length > 0
+    const outcome = !liveOk ? 'RESULTS_DEGRADED_TIMETABLE' : 'RESULTS'
+    const mode = isScheduledOnly ? 'scheduled-gtfs' : (isReconciled ? 'reconciled' : 'live')
+    const providerLabel = isScheduledOnly
+      ? 'India_GTFS Local Timetable'
+      : (data.liveOut?.provider || 'Live Rail Provider')
+
+    let message = `${routes.length} trains loaded from ${providerLabel} for ${primaryFrom} -> ${primaryTo} (${preferredClass}, ${quota}). Does not confirm Tatkal quota seats unless availability reports live CNF.`
+    if (!liveOk && data.liveOut?.message) {
+      message = `Live rail API error (${data.liveOut.errorClass || 'UPSTREAM_ERROR'}): ${data.liveOut.message}. Showing ${routes.length} scheduled trains from India_GTFS (does not confirm Tatkal quota seats; verify live seats on IRCTC).`
+    }
+
+    return res.status(200).json({
       ok: true,
-      mode: 'live',
-      provider: 'RapidAPI IRCTC',
-      sourceBadge: 'Live API result',
-      message: results.length ? `Live train results loaded${selectedPair ? ` for ${selectedPair[0]} → ${selectedPair[1]}` : ''}.` : 'The provider returned no matching trains.',
-      count: results.length,
-      results,
-      searchedStationPair: selectedPair ? `${selectedPair[0]}-${selectedPair[1]}` : null
-    }
-    // W4-01: Store successful live result in cache
-    if (results.length) {
-      const key = { from: fromCodes[0] || from, to: toCodes[0] || to, date, q: searchText }
-      await withCache('trains', key, async () => responseBody, CACHE_TTL.TRAINS)
-    }
-    res.setHeader('X-Cache', 'MISS')
-    return res.status(200).json(responseBody)
-  } catch (error) {
-    if (fromCodes.length && toCodes.length) {
-      try {
-        const offlineDirect = findDirectTrainRoutes(fromCodes[0], toCodes[0], date)
-        if (offlineDirect.length) {
-          const offlineResults = offlineDirect.slice(0, 30).map((t, index) => ({
-            id: `${t.trainNumber}-${index}`,
-            type: 'train',
-            serviceName: `${t.trainName} (${t.trainNumber})`,
-            service: `${t.trainName} (${t.trainNumber})`,
-            code: String(t.trainNumber),
-            fromStationCode: t.originCode,
-            toStationCode: t.destCode,
-            from: t.originCode,
-            to: t.destCode,
-            departure: t.departTime,
-            depart: t.departTime,
-            arrival: t.arriveTime,
-            arrive: t.arriveTime,
-            duration: t.durationFormatted,
-            runningDays: 'Running days unknown. Check before you travel',
-            price: t.estimatedFare,
-            currency: 'INR',
-            cabins: ['SL', '3A', '2A', '1A'],
-            provider: 'Datameet Railway Timetable (CC0, circa 2016)',
-            sourceBadge: 'TIMETABLE (circa 2016)',
-            provenance: 'TIMETABLE',
-            verification: 'Offline timetable schedule (community snapshot, circa 2016). Running days unknown. Check before you travel.'
-          }))
-          return res.status(200).json({
-            ok: true,
-            mode: 'timetable',
-            provider: 'Datameet Railway Timetable (CC0, circa 2016)',
-            sourceBadge: 'TIMETABLE (circa 2016)',
-            message: `Timetable schedule loaded (${offlineResults.length} direct trains). Community snapshot circa 2016.`,
-            count: offlineResults.length,
-            results: offlineResults,
-            searchedStationPair: `${fromCodes[0]}-${toCodes[0]}`
-          })
-        }
-      } catch (_) {}
-    }
-    const safe = publicProviderError(error, 'Railway provider request failed.')
-    return res.status(providerStatus(error)).json({
+      outcome,
+      mode,
+      requestId,
+      provider: providerLabel,
+      providerId: isScheduledOnly ? 'india-gtfs' : (data.liveOut?.providerId || 'india-gtfs'),
+      source: isScheduledOnly ? 'GTFS_STATIC' : 'API',
+      sourceBadge: isScheduledOnly ? 'SCHEDULED' : PROVENANCE.LIVE,
+      keyLabel: isScheduledOnly ? 'local_gtfs_sqlite' : (data.liveOut?.keyLabel || null),
+      fetched_at: fetchedAt,
+      dataAgeMs: Math.max(0, Date.now() - Date.parse(fetchedAt)),
+      confidence: isScheduledOnly ? 0.85 : (data.liveOut?.confidence ?? 0.94),
+      provenance: data.liveOut?.provenance || routes[0]?.provenance || null,
+      liveProviderFailed: !liveOk,
+      liveProviderError: !liveOk ? {
+        errorClass: data.liveOut?.errorClass,
+        message: data.liveOut?.message,
+        requestId,
+        attempts: data.liveOut?.attempts || []
+      } : null,
+      arpWindowExceeded,
+      arpNotice,
+      fromStationCode: primaryFrom,
+      toStationCode: primaryTo,
+      fromCodes,
+      toCodes,
+      travelDate: date,
+      quota,
+      selectedClass: preferredClass,
+      fromCache: Boolean(cached.fromCache),
+      stale: Boolean(cached.stale),
+      coalesced: Boolean(cached.coalesced),
+      lastUpdated: fetchedAt,
+      message,
+      count: routes.length,
+      routes,
+      results: routes
+    })
+  } catch (err) {
+    return res.status(502).json({
       ok: false,
-      mode: error.code === 'MISSING_RAPIDAPI_KEY' ? 'provider-unconfigured' : 'provider-error',
-      provider: 'RapidAPI IRCTC / irctc1',
-      sourceBadge: 'PROVIDER_VERIFICATION_REQUIRED',
-      message: `${safe.message} No synthetic train result was generated.`,
-      error: safe.error,
+      outcome: 'PROVIDER_ERROR',
+      mode: 'provider-error',
+      errorClass: 'UPSTREAM_5XX',
+      requestId,
+      message: err.message || 'Train search request failed.',
+      routes: [],
       results: []
     })
   }

@@ -5,9 +5,8 @@
 **Video Pitch (Google Drive):** [https://drive.google.com/file/d/1TWO1Db1cw3mIHdOxiTsa2AfpixrPiexH/view?usp=sharing](https://drive.google.com/file/d/1TWO1Db1cw3mIHdOxiTsa2AfpixrPiexH/view?usp=sharing)  
 **GitHub Repository:** [https://github.com/Surendra900/travell-mate](https://github.com/Surendra900/travell-mate)  
 **Target Duration:** Exactly 4 minutes 50 seconds (with a 10-second safety margin to stay strictly under the 5:00 limit)  
-**Presenters:** 
-- **Surendra G** (Team Lead & Full-Stack Architect)
-- **Rishitha** (Co-Developer & Frontend / UI-UX Lead)
+**Presenter:** 
+- **Surendra G** (Founder & Full-Stack Architect)
 
 ---
 
@@ -16,10 +15,10 @@
 | Timestamp | Duration | Section | Key Feature Covered | Lead Speaker |
 | :--- | :---: | :--- | :--- | :--- |
 | **0:00 – 0:35** | 35s | **Team & The Problem Hook** | 25M cancelled waitlists, isolated transit silos | Surendra G |
-| **0:35 – 1:20** | 45s | **Website Walkthrough & UI Tour** | Clerk Auth, 14 Indic languages, autocomplete, corridor chips | Rishitha |
+| **0:35 – 1:20** | 45s | **Website Walkthrough & UI Tour** | Clerk Auth, 14 Indic languages, autocomplete, corridor chips | Surendra G |
 | **1:20 – 2:45** | 85s | **Hero Feature: Multimodal Engine** | Train + Flight, 3-hour transfer buffer, Leaflet map, risk meter | Surendra G |
-| **2:45 – 3:35** | 50s | **Waitlist-Bypass & Station Hopper** | Quota optimization, split berths, delay contingency simulator | Rishitha |
-| **3:35 – 4:20** | 45s | **Emergency Tatkal & Safety Hub** | Millisecond Tatkal timers, offline QR pass, SOS 139/112, DPDP Act | Rishitha |
+| **2:45 – 3:35** | 50s | **Waitlist-Bypass & Station Hopper** | Quota optimization, split berths, delay contingency simulator | Surendra G |
+| **3:35 – 4:20** | 45s | **Emergency Tatkal & Safety Hub** | Millisecond Tatkal timers, offline QR pass, SOS 139/112, DPDP Act | Surendra G |
 | **4:20 – 4:50** | 30s | **Architecture, 459 Tests & Closing** | API fusion, Upstash caching, 459 tests passing, production call | Surendra G |
 
 ---
@@ -31,11 +30,11 @@
 ### ACT 1: Team Introduction & The Transit Crisis (0:00 – 0:35)
 
 **On Screen (Visual):**  
-- `0:00 – 0:12`: Split camera showing Surendra G and Rishitha, or camera switching to the Title Slide showing project name **TravelMate AI**, team names, BuildX 2026 track, and the live URL badge.
+- `0:00 – 0:12`: Opening camera showing Surendra G, or switching to the Title Slide showing project name **TravelMate AI**, founder name, BuildX 2026 track, and the live URL badge.
 - `0:12 – 0:35`: Cut to screen recording of the live web application ([https://travelmate-ai-flowzint.vercel.app/](https://travelmate-ai-flowzint.vercel.app/)). Slow scroll over the header and hero banner: *"Find a way forward when direct trains are waitlisted"*.
 
 **Speaker: Surendra G (Team Lead & Full-Stack Architect)**  
-> *"Hello judges and the BuildX 2026 evaluation panel. We are Team TravelMate. My name is Surendra G, team lead and full-stack architect, and with me is Rishitha, co-developer and frontend lead.*
+> *"Hello judges and the BuildX 2026 evaluation panel. My name is Surendra G, founder and full-stack architect of TravelMate AI.*
 >
 > *Every single month across India, over 25 million waitlisted train tickets are automatically cancelled. Over 24 million passengers rely on Indian Railways every day, but track saturation on high-density corridors leaves millions stranded.*
 >
@@ -52,7 +51,7 @@
 - `0:48 – 0:58`: Cursor highlights the **Clerk Authentication** user profile menu in the navbar (`AccountMenu.jsx`), showing seamless user profile state without collecting invasive PII. Point out the **PWA offline status badge** confirming local service-worker readiness.
 - `0:58 – 1:20`: Move down to the central search bar. Cursor types `"Delhi (NDLS)"` into the *From* field — show the instantaneous autocomplete combobox with railway station codes, city names, and airport IATA tags. Type `"Patna (PNBE)"` into the *To* field. Click on the Quick Corridor chip `"Delhi → Patna"`. Show the departure date picker enforcing IST constraints (`min={today}`).
 
-**Speaker: Rishitha (Co-Developer & Frontend / UI-UX Lead)**  
+**Speaker: Surendra G**  
 > *"Let's explore the live application at `travelmate-ai-flowzint.vercel.app`.*
 >
 > *Notice our global accessibility and localization layer: with one click, our language engine renders the full interface across **14 Indic languages**, ensuring seamless usability for tier-2 and tier-3 travelers. The UI is built to strict **WCAG 2.1 AA standards**, with zero color-contrast violations and a responsive, high-density layout designed for low-bandwidth mobile connections.*
@@ -101,7 +100,7 @@
   - Show the Connection Risk Meter dynamically change in real time from **SAFE (Green)** to **MODERATE (Amber)** to **CRITICAL (Red)**, automatically calculating alternative feeder bus departures if the flight window becomes compromised.
 - `3:20 – 3:35`: Show the **Natural Language Query Input** (`NaturalLanguageQueryInput.jsx`) at the top of the planner. Type: *"Need fastest connection to Patna tomorrow under 5000"* and show the results instantly filter to the cheapest compliant intermodal route.
 
-**Speaker: Rishitha (Co-Developer & Frontend / UI-UX Lead)**  
+**Speaker: Surendra G**  
 > *"Beyond multimodal transit, TravelMate features intelligent **Waitlist-Bypass & Station-Hopper heuristics**.*
 >
 > *Indian Railways allocates ticket quotas on a station-by-station basis. When direct berths from Delhi are exhausted, our engine scans upstream and downstream stops. As demonstrated here, booking from the preceding junction unlocks a **confirmed berth** under the remote location quota on the exact same train.*
@@ -126,7 +125,7 @@
   - Point to 1-tap SOS emergency buttons for **Railway Protection Force (139)** and **National Emergency (112)**.
   - Click the **"Erase All Local Data"** button under privacy settings, demonstrating instant client-side deletion under India’s **DPDP Act 2023**.
 
-**Speaker: Rishitha (Co-Developer & Frontend / UI-UX Lead)**  
+**Speaker: Surendra G**  
 > *"For urgent travel on the day of departure, our **Emergency Tatkal Desk** provides millisecond-calibrated countdown timers synchronized to IRCTC’s 10:00 AM AC and 11:00 AM Sleeper quotas, complete with pre-filled passenger autofill to beat the high-speed booking rush.*
 >
 > *And when travelers are stranded in low-connectivity rural stations, our **Passes & Safety Hub** generates a standalone **Offline Traveler Pass**.*

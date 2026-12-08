@@ -32,6 +32,7 @@ const TermsOfService = lazy(() => import('./pages/TermsOfService'))
 const LegalDisclaimer = lazy(() => import('./pages/LegalDisclaimer'))
 const CookiePolicy = lazy(() => import('./pages/CookiePolicy'))
 const NotFound = lazy(() => import('./pages/NotFound'))
+const AdminProviders = lazy(() => import('./pages/AdminProviders'))
 
 export default function App({ authEnabled = false }) {
   const navigate = useNavigate()
@@ -173,7 +174,8 @@ export default function App({ authEnabled = false }) {
                 <Route path="/terms" element={<TermsOfService />} />
                 <Route path="/disclaimer" element={<LegalDisclaimer />} />
                 <Route path="/cookies" element={<CookiePolicy toast={toast} />} />
-                <Route path="*" element={<NotFound />} />
+                <Route path="/admin/providers" element={<AdminProviders />} />
+            <Route path="*" element={<NotFound />} />
                 </Routes>
               </Suspense>
             </PageErrorBoundary>

@@ -1,28 +1,32 @@
-import { prepareApiRequest, setApiHeaders } from './_security.js'
+/**
+ * Unified System & Provider Health Endpoint (/api/health -> /api/assistant?action=health)
+ * Reports feature flags, adapter configuration, circuit states, and cache backend without leaking secrets.
+ */
+import { getProviderHealthSummary } from '../server/adapters/providerRegistry.js'
+import { handleProvidersDiagnostics } from './_providers.js'
 
 export default async function handler(req, res) {
-  setApiHeaders(res)
-  if (!await prepareApiRequest(req, res, { methods: ['GET'], rateLimit: 60, useGlobalAuth: false })) return
+  if (req.query?.action === 'providers' || req.query?.view === 'providers') {
+    return handleProvidersDiagnostics(req, res)
+  }
+  res.setHeader('Cache-Control', 'no-store, max-age=0')
+  res.setHeader('Content-Type', 'application/json')
 
-  const hasRailKey = Boolean(process.env.RAPIDAPI_KEY && !process.env.RAPIDAPI_KEY.startsWith('['))
-  const hasFlightKey = Boolean(process.env.RAPIDAPI_FLIGHT_KEY || process.env.RAPIDAPI_KEY)
-  const hasBusKey = Boolean(process.env.BUS_API_KEY && process.env.BUS_API_URL)
-  const hasRedis = Boolean(process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN)
+  const summary = getProviderHealthSummary()
+  const { rail, flight, bus } = summary.providers
 
-  const payload = {
+  return res.status(200).json({
     ok: true,
     status: 'healthy',
-    service: 'TravelMate AI API Gateway',
     version: '2.5.1',
-    timestamp: new Date().toISOString(),
-    uptimeSec: Math.floor(process.uptime()),
+    timestamp: summary.timestamp,
+    cache: summary.cache,
     providers: {
-      rail: hasRailKey ? 'configured' : 'offline-timetable-only',
-      flights: hasFlightKey ? 'configured' : 'unconfigured',
-      buses: hasBusKey ? 'configured' : 'unconfigured',
-      cache: hasRedis ? 'upstash-redis' : 'in-memory-fallback'
+      rail: rail.configured,
+      flights: flight.configured,
+      buses: bus.configured,
+      cache: summary.cache.distributed,
+      details: summary.providers
     }
-  }
-
-  return res.status(200).json(payload)
+  })
 }
