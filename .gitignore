@@ -30,7 +30,7 @@ Thumbs.db
 GSD-STYLE.md
 PROJECT_RULES.md
 VERSION
-adapters/
+/adapters/
 model_capabilities.yaml
 scripts/search_repo.*
 scripts/setup_search.*
