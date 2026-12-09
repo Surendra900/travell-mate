@@ -1,0 +1,423 @@
+/**
+ * Production Error Firewall & Telemetry Engine (CHG-03 / Design D1 & D2)
+ * Extends pure D1 predicates (`shared/utils/itineraryFirewall.js`) with local GTFS
+ * commercial halt & origin-date verification, corridor cross-track geometry,
+ * endpoint cluster checks, Shadow Mode comparison, and per-error-code telemetry.
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { openGtfsDb } from './gtfsService.js'
+import { getFeatureFlags } from '../config/featureFlags.js'
+import { haversineKm, crossTrackKm } from './corridorGeometry.js'
+import {
+  assembleStrictPricing,
+  evaluatePureItineraryFirewall,
+  buildDecision,
+  todayIstYmd
+} from '../../shared/utils/itineraryFirewall.js'
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const SHARED_DATA = path.resolve(__dirname, '../../shared/data')
+const WEEKDAY_COLS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+
+let cachedGeo = null
+function loadFirewallGeo() {
+  if (cachedGeo) return cachedGeo
+  const stations = new Map()
+  const airports = new Map()
+  const aliases = new Map()
+  const clusters = new Map()
+
+  try {
+    const rawSt = JSON.parse(fs.readFileSync(path.join(SHARED_DATA, 'stations.json'), 'utf8'))
+    for (const s of rawSt) {
+      const code = String(s.code || '').toUpperCase().trim()
+      const lat = Number(s.latitude ?? s.lat)
+      const lng = Number(s.longitude ?? s.lon)
+      if (code && Number.isFinite(lat) && Number.isFinite(lng) && !(lat === 0 && lng === 0)) {
+        stations.set(code, { code, lat, lng, city: s.city || s.name || code, cityCluster: s.cityCluster || null })
+      }
+    }
+  } catch {}
+
+  try {
+    const rawAp = JSON.parse(fs.readFileSync(path.join(SHARED_DATA, 'airports.json'), 'utf8'))
+    for (const a of rawAp) {
+      const iata = String(a.iataCode || '').toUpperCase().trim()
+      const lat = Number(a.latitude ?? a.lat)
+      const lng = Number(a.longitude ?? a.lon)
+      if (iata && Number.isFinite(lat) && Number.isFinite(lng)) {
+        airports.set(iata, { code: iata, lat, lng, city: a.city || a.name || iata, cityCluster: a.cityCluster || null })
+      }
+    }
+  } catch {}
+
+  try {
+    const rawAl = JSON.parse(fs.readFileSync(path.join(SHARED_DATA, 'station_aliases.json'), 'utf8'))
+    for (const a of rawAl) {
+      const oldC = String(a.oldCode || a.old || '').toUpperCase().trim()
+      const curC = String(a.currentCode || a.current || '').toUpperCase().trim()
+      if (oldC && curC && oldC !== curC) aliases.set(oldC, curC)
+    }
+  } catch {}
+
+  try {
+    const rawCg = JSON.parse(fs.readFileSync(path.join(SHARED_DATA, 'city_groups.json'), 'utf8'))
+    for (const g of rawCg) {
+      const codes = Array.isArray(g.railCodes) ? g.railCodes.map((c) => String(c).toUpperCase().trim()).filter(Boolean) : []
+      if (!codes.length) continue
+      const set = new Set(codes)
+      for (const c of codes) clusters.set(c, set)
+    }
+  } catch {}
+
+  cachedGeo = { stations, airports, aliases, clusters }
+  return cachedGeo
+}
+
+function addDaysYmd(ymd, delta) {
+  const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  if (!m) return ''
+  const dt = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]) + Number(delta || 0)))
+  return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`
+}
+
+export function verifyGtfsRailLegTruth(trainNoRaw, fromRaw, toRaw, depDate) {
+  const db = openGtfsDb()
+  if (!db) return { known: false }
+
+  const geo = loadFirewallGeo()
+  const tn = String(trainNoRaw || '').replace(/\D/g, '').padStart(5, '0').slice(-5)
+  const fCode = geo.aliases.get(String(fromRaw || '').toUpperCase()) || String(fromRaw || '').toUpperCase()
+  const tCode = geo.aliases.get(String(toRaw || '').toUpperCase()) || String(toRaw || '').toUpperCase()
+  if (!tn || tn === '00000' || !fCode || !tCode) return { known: false }
+
+  const routes = db.prepare("SELECT route_id FROM routes WHERE feed_id='indian-railways' AND route_short_name=?").all(tn)
+  if (!routes.length) return { known: false }
+
+  let foundPair = false
+  let foundCommercial = false
+  let foundRunningOnDate = false
+  let gtfsCalendarActive = false
+
+  for (const rt of routes) {
+    const trips = db.prepare("SELECT trip_id, service_id FROM trips WHERE feed_id='indian-railways' AND route_id=?").all(rt.route_id)
+    for (const tr of trips) {
+      const fRow = db.prepare("SELECT stop_sequence, departure_sec, arrival_sec, day_offset, COALESCE(pickup_type,0) AS ptype FROM stop_times WHERE feed_id='indian-railways' AND trip_id=? AND (master_code=? OR stop_id=?) LIMIT 1").get(tr.trip_id, fCode, fCode)
+      const tRow = db.prepare("SELECT stop_sequence, arrival_sec, departure_sec, day_offset, COALESCE(drop_off_type,0) AS dtype FROM stop_times WHERE feed_id='indian-railways' AND trip_id=? AND (master_code=? OR stop_id=?) LIMIT 1").get(tr.trip_id, tCode, tCode)
+      if (!fRow || !tRow || fRow.stop_sequence >= tRow.stop_sequence) continue
+      foundPair = true
+      if (Number(fRow.ptype) !== 1 && Number(tRow.dtype) !== 1) foundCommercial = true
+
+      if (/^\d{4}-\d{2}-\d{2}$/.test(String(depDate || ''))) {
+        const depSec = fRow.departure_sec ?? fRow.arrival_sec
+        const dayOff = Number.isFinite(fRow.day_offset) ? Number(fRow.day_offset) : Math.floor((depSec || 0) / 86400)
+        const originYmd = addDaysYmd(depDate, -dayOff)
+        const ymdComp = originYmd.replace(/-/g, '')
+        const cal = db.prepare("SELECT * FROM calendar WHERE feed_id='indian-railways' AND service_id=?").get(tr.service_id)
+        if (cal) {
+          const dt = new Date(`${originYmd}T00:00:00Z`)
+          const wd = cal[WEEKDAY_COLS[dt.getUTCDay()]] === 1
+          const inWindow = ymdComp >= cal.start_date && ymdComp <= cal.end_date
+          if (inWindow) gtfsCalendarActive = true
+          if (wd) foundRunningOnDate = true
+        }
+      }
+    }
+  }
+
+  return { known: true, foundPair, foundCommercial, foundRunningOnDate, gtfsCalendarActive }
+}
+
+function getNodeCoords(code, modeHint, geo) {
+  const c = String(code || '').toUpperCase().trim()
+  if (!c) return null
+  const canon = geo.aliases.get(c) || c
+  if (String(modeHint || '').toLowerCase() === 'flight') {
+    return geo.airports.get(c) || geo.stations.get(canon) || null
+  }
+  return geo.stations.get(canon) || geo.airports.get(c) || null
+}
+
+function sameCityOrCluster(codeA, modeA, codeB, modeB, geo) {
+  const a = String(codeA || '').toUpperCase().trim()
+  const b = String(codeB || '').toUpperCase().trim()
+  if (!a || !b) return true
+  const ca = geo.aliases.get(a) || a
+  const cb = geo.aliases.get(b) || b
+  if (ca === cb) return true
+  const setA = geo.clusters.get(ca)
+  if (setA && setA.has(cb)) return true
+  const coordA = getNodeCoords(a, modeA, geo)
+  const coordB = getNodeCoords(b, modeB, geo)
+  if (coordA && coordB) {
+    if (coordA.cityCluster && coordB.cityCluster && coordA.cityCluster.toLowerCase() === coordB.cityCluster.toLowerCase()) {
+      return true
+    }
+    const maxRadius = (String(modeA).toLowerCase() === 'flight' || String(modeB).toLowerCase() === 'flight') ? 55 : 35
+    const dKm = haversineKm(coordA, coordB)
+    if (dKm !== null && dKm <= maxRadius) return true
+  }
+  return false
+}
+
+// In-memory counters for `/api/providers` & Shadow Mode observability
+const TELEMETRY = {
+  totalEvaluated: 0,
+  totalPassed: 0,
+  totalLabeled: 0,
+  totalDropped: 0,
+  dropsByCode: Object.create(null),
+  labelsByCode: Object.create(null),
+  byModePair: Object.create(null),
+  shadowDiffs: { runs: 0, oldOnlyCount: 0, newOnlyCount: 0, lastDiffAt: null }
+}
+
+export function recordFirewallTelemetry({ decision, findings = [], modePair = 'unknown' }) {
+  TELEMETRY.totalEvaluated += 1
+  if (decision === 'DROP') TELEMETRY.totalDropped += 1
+  else if (decision === 'LABEL') TELEMETRY.totalLabeled += 1
+  else TELEMETRY.totalPassed += 1
+
+  const pairKey = String(modePair || 'unknown').toLowerCase()
+  if (!TELEMETRY.byModePair[pairKey]) {
+    TELEMETRY.byModePair[pairKey] = { evaluated: 0, passed: 0, labeled: 0, dropped: 0 }
+  }
+  TELEMETRY.byModePair[pairKey].evaluated += 1
+  if (decision === 'DROP') TELEMETRY.byModePair[pairKey].dropped += 1
+  else if (decision === 'LABEL') TELEMETRY.byModePair[pairKey].labeled += 1
+  else TELEMETRY.byModePair[pairKey].passed += 1
+
+  for (const f of findings) {
+    if (f.severity === 'HARD') {
+      TELEMETRY.dropsByCode[f.code] = (TELEMETRY.dropsByCode[f.code] || 0) + 1
+    } else {
+      TELEMETRY.labelsByCode[f.code] = (TELEMETRY.labelsByCode[f.code] || 0) + 1
+    }
+  }
+}
+
+export function recordShadowModeDiff({ oldCount = 0, newCount = 0, oldIds = [], newIds = [] } = {}) {
+  const oldSet = new Set(oldIds)
+  const newSet = new Set(newIds)
+  const oldOnly = [...oldSet].filter((id) => !newSet.has(id)).length
+  const newOnly = [...newSet].filter((id) => !oldSet.has(id)).length
+  TELEMETRY.shadowDiffs.runs += 1
+  TELEMETRY.shadowDiffs.oldOnlyCount += oldOnly || Math.max(0, oldCount - newCount)
+  TELEMETRY.shadowDiffs.newOnlyCount += newOnly || Math.max(0, newCount - oldCount)
+  TELEMETRY.shadowDiffs.lastDiffAt = new Date().toISOString()
+}
+
+export function getFirewallTelemetrySnapshot() {
+  return {
+    totalEvaluated: TELEMETRY.totalEvaluated,
+    totalPassed: TELEMETRY.totalPassed,
+    totalLabeled: TELEMETRY.totalLabeled,
+    totalDropped: TELEMETRY.totalDropped,
+    dropsByCode: { ...TELEMETRY.dropsByCode },
+    labelsByCode: { ...TELEMETRY.labelsByCode },
+    byModePair: JSON.parse(JSON.stringify(TELEMETRY.byModePair)),
+    shadowDiffs: { ...TELEMETRY.shadowDiffs }
+  }
+}
+
+export function resetFirewallTelemetryForTests() {
+  TELEMETRY.totalEvaluated = 0
+  TELEMETRY.totalPassed = 0
+  TELEMETRY.totalLabeled = 0
+  TELEMETRY.totalDropped = 0
+  TELEMETRY.dropsByCode = Object.create(null)
+  TELEMETRY.labelsByCode = Object.create(null)
+  TELEMETRY.byModePair = Object.create(null)
+  TELEMETRY.shadowDiffs = { runs: 0, oldOnlyCount: 0, newOnlyCount: 0, lastDiffAt: null }
+}
+
+/**
+ * Evaluates a single itinerary through ALL pure + GTFS + Geometric Error Firewall checks.
+ */
+export function evaluateServerItineraryFirewall(itinerary, {
+  requestedOrigin = '',
+  requestedDest = '',
+  requestedMode = 'All',
+  todayYmd = todayIstYmd(),
+  isProd = false,
+  seenSignatures = null,
+  includeEstimatedFares = false,
+  allowLegacyTimetableFallback = true,
+  allowUnpricedSoftLabels = true
+} = {}) {
+  const pure = evaluatePureItineraryFirewall(itinerary, {
+    requestedMode,
+    todayYmd,
+    isProd,
+    seenSignatures,
+    includeEstimatedFares
+  })
+  const findings = [...pure.findings]
+  const push = (code, severity, action, detail) => findings.push({ code, severity, action, detail })
+  const geo = loadFirewallGeo()
+
+  const legs = Array.isArray(itinerary?.legs) && itinerary.legs.length
+    ? itinerary.legs
+    : [itinerary?.leg1, itinerary?.leg2].filter(Boolean)
+
+  for (let i = 0; i < legs.length; i++) {
+    const l = legs[i]
+    const mode = String(l.mode || l.type || '').trim().toLowerCase()
+    const vNum = String(l.vehicleNumber || l.trainNumber || l.code || l.service || '').trim()
+    const fCode = String(l.fromCode || l.fromStationCode || '').toUpperCase().trim()
+    const tCode = String(l.toCode || l.toStationCode || '').toUpperCase().trim()
+    const depDate = String(l.departureDate || l.depDate || '').slice(0, 10)
+    const provStr = String(typeof l.provenance === 'object' ? (l.provenance?.source || l.source || '') : (l.provenance || l.source || '')).toUpperCase()
+
+    if (mode === 'train' && vNum && fCode && tCode) {
+      if (!allowLegacyTimetableFallback && provStr === 'TIMETABLE') {
+        push('EF-PR-001', 'HARD', 'DROP', `Legacy TIMETABLE blocked by config on train ${vNum}`)
+      }
+      const gt = verifyGtfsRailLegTruth(vNum, fCode, tCode, depDate)
+      if (gt.known) {
+        if (!gt.foundPair || !gt.foundCommercial) {
+          if (provStr === 'TIMETABLE' || provStr === 'GTFS_STATIC') {
+            push('EF-TR-002', 'HARD', 'DROP', `Train ${vNum} stop pair ${fCode}->${tCode} has no commercial halt in GTFS`)
+          } else {
+            push('EF-TR-002', 'SOFT', 'LABEL', `API train ${vNum} ${fCode}->${tCode} commercial halt unconfirmed in local GTFS`)
+          }
+        } else if (depDate && !gt.foundRunningOnDate) {
+          if (provStr === 'TIMETABLE' || provStr === 'GTFS_STATIC') {
+            push('EF-TR-003', 'HARD', 'DROP', `Train ${vNum} does not operate on origin-shifted date for ${depDate}`)
+          } else {
+            push('EF-TR-003', 'SOFT', 'LABEL', `API train ${vNum} weekday pattern differs from static GTFS on ${depDate}`)
+          }
+        } else if (!gt.gtfsCalendarActive && (provStr === 'GTFS_STATIC' || provStr === 'TIMETABLE')) {
+          push('EF-PR-002', 'SOFT', 'LABEL', `Train ${vNum} uses weekday schedule pattern beyond GTFS end_date — verify IRCTC running status`)
+        }
+      }
+    }
+
+    if (!allowUnpricedSoftLabels && (l.fare === null || l.fare === undefined || Number(l.fare) <= 0)) {
+      push('EF-FR-002', 'HARD', 'DROP', `Unpriced leg dropped per strict policy (${vNum})`)
+    }
+  }
+
+  // EF-GE-001 Corridor Detour & Cross-Track bound on multi-leg journeys
+  if (requestedOrigin && requestedDest && legs.length >= 2) {
+    const firstMode = String(legs[0]?.mode || '').toLowerCase()
+    const lastMode = String(legs[legs.length - 1]?.mode || '').toLowerCase()
+    const oC = getNodeCoords(requestedOrigin, firstMode, geo)
+    const dC = getNodeCoords(requestedDest, lastMode, geo)
+    const hCode = String(itinerary.hubCode || legs[0]?.toCode || '').toUpperCase().trim()
+    const hC = getNodeCoords(hCode, firstMode === 'flight' || lastMode === 'flight' ? 'flight' : 'train', geo)
+    if (oC && dC && hC) {
+      const dOD = haversineKm(oC, dC)
+      const d1 = haversineKm(oC, hC)
+      const d2 = haversineKm(hC, dC)
+      if (dOD > 100 && d1 && d2) {
+        const ratio = (d1 + d2) / dOD
+        const xtdKm = crossTrackKm(oC, hC, dC)
+        if (ratio > 1.28 || (dOD > 250 && xtdKm > Math.max(120, 0.22 * dOD))) {
+          push('EF-GE-001', 'HARD', 'DROP', `Absurd detour via ${hCode}: ratio=${ratio.toFixed(2)}, crossTrack=${Math.round(xtdKm)}km`)
+        }
+      }
+    }
+  }
+
+  // EF-GE-003 Endpoint swap / Quota extension integrity
+  if (requestedOrigin && requestedDest && legs.length >= 1) {
+    const firstLeg = legs[0]
+    const lastLeg = legs[legs.length - 1]
+    const firstFrom = String(firstLeg?.fromCode || firstLeg?.fromStationCode || '').toUpperCase().trim()
+    const lastTo = String(lastLeg?.toCode || lastLeg?.toStationCode || '').toUpperCase().trim()
+    const isQuotaExt = itinerary.type === 'quota-extension'
+    const oMatch = sameCityOrCluster(requestedOrigin, 'train', firstFrom, firstLeg?.mode || 'train', geo)
+    const dMatch = sameCityOrCluster(requestedDest, 'train', lastTo, lastLeg?.mode || 'train', geo)
+    if (!oMatch || !dMatch) {
+      if (!isQuotaExt) {
+        push('EF-GE-003', 'HARD', 'DROP', `Unlabelled endpoint mismatch (${firstFrom}..${lastTo} vs ${requestedOrigin}..${requestedDest})`)
+      } else {
+        push('EF-GE-003', 'SOFT', 'LABEL', `Quota-extension endpoint shifted (${firstFrom}..${lastTo}); update boarding point >=24h prior`)
+      }
+    } else if ((firstFrom && firstFrom !== String(requestedOrigin).toUpperCase()) || (lastTo && lastTo !== String(requestedDest).toUpperCase())) {
+      push('EF-GE-003', 'SOFT', 'LABEL', `Cluster terminal (${firstFrom} -> ${lastTo}) near requested (${requestedOrigin} -> ${requestedDest})`)
+    }
+  }
+
+  return buildDecision(findings)
+}
+
+/**
+ * Runs Stage 7 Final Error Firewall over an array of itineraries cleanly.
+ * Supports `enforce` (default), `shadow` (logs only, passes items), or `off`.
+ */
+export function runFinalErrorFirewall(itineraries = [], ctx = {}) {
+  const flags = getFeatureFlags(ctx.envOverride)
+  const mode = flags.errorFirewallMode
+
+  if (mode === 'off') {
+    return {
+      mode: 'off',
+      passed: Array.isArray(itineraries) ? itineraries : [],
+      dropped: [],
+      stats: { evaluated: (itineraries || []).length, passed: (itineraries || []).length, labeled: 0, dropped: 0, dropsByCode: {}, labelsByCode: {} }
+    }
+  }
+
+  const seenSignatures = new Set()
+  const passed = []
+  const dropped = []
+  const dropsByCode = {}
+  const labelsByCode = {}
+  let labeledCount = 0
+
+  for (const rawItem of itineraries || []) {
+    const repaired = assembleStrictPricing(rawItem, ctx.passengers)
+    const res = evaluateServerItineraryFirewall(repaired, {
+      ...ctx,
+      seenSignatures,
+      allowLegacyTimetableFallback: flags.allowLegacyTimetableFallback,
+      allowUnpricedSoftLabels: flags.allowUnpricedSoftLabels
+    })
+
+    const modePair = repaired.combinationPair || 'unknown'
+    recordFirewallTelemetry({ decision: res.decision, findings: res.findings, modePair })
+
+    for (const f of res.findings) {
+      if (f.severity === 'HARD') dropsByCode[f.code] = (dropsByCode[f.code] || 0) + 1
+      else labelsByCode[f.code] = (labelsByCode[f.code] || 0) + 1
+    }
+
+    if (res.decision === 'DROP') {
+      dropped.push({ id: repaired.id, combinationPair: modePair, findings: res.hardFindings })
+      if (mode === 'shadow') {
+        passed.push({
+          ...repaired,
+          firewallStatus: 'SHADOW_WOULD_DROP',
+          firewallShadowDrops: res.hardFindings,
+          firewallLabels: res.softFindings.map((f) => ({ code: f.code, detail: f.detail }))
+        })
+      }
+      continue
+    }
+
+    if (res.decision === 'LABEL') labeledCount += 1
+    passed.push({
+      ...repaired,
+      firewallStatus: res.decision,
+      firewallLabels: res.softFindings.map((f) => ({ code: f.code, detail: f.detail }))
+    })
+  }
+
+  return {
+    mode,
+    passed,
+    dropped,
+    stats: {
+      evaluated: (itineraries || []).length,
+      passed: passed.length - (mode === 'shadow' ? dropped.length : 0),
+      labeled: labeledCount,
+      dropped: dropped.length,
+      dropsByCode,
+      labelsByCode
+    }
+  }
+}

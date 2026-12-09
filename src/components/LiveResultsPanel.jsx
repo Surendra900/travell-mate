@@ -45,6 +45,7 @@ import {
   sortItineraries,
   filterItineraries
 } from '../utils/itineraryNormalizer'
+import { filterItinerariesClientFirewall } from '../../shared/utils/itineraryFirewall'
 import { normalizeTrainClassCode } from '../../server/services/trainClassCatalog'
 
 const RouteMap = lazy(() => import('./RouteMap'))
@@ -367,7 +368,12 @@ export default function LiveResultsPanel({
               includeEstimatedFares: false
             }))
             .filter(Boolean)
-          setRecoveryRoutes(normalized)
+          const fwFiltered = filterItinerariesClientFirewall(normalized, {
+            requestedMode: plan?.transportMode || 'All',
+            passengers: pax,
+            includeEstimatedFares: false
+          }).passed
+          setRecoveryRoutes(fwFiltered)
           setRecoveryMeta({
             availableCombinationPairs: payload.availableCombinationPairs || [],
             originAirport: payload.originAirport || null,

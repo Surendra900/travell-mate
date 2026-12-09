@@ -16,6 +16,8 @@ import { getAvailableTrainClasses, inferTrainOperator } from '../server/services
 import { getMinimumConnectionTime } from '../server/config/connectionTimes.js'
 import { calculateTransferMissRisk, haversineKm } from '../server/services/corridorGeometry.js'
 import { isHubTrainStation } from '../server/config/hubCatalog.js'
+import { getServerConfig } from '../server/config/envConfig.js'
+import { runFinalErrorFirewall } from '../server/services/errorFirewall.js'
 import { normalizeRecoveryItinerary, sortItineraries } from '../src/utils/itineraryNormalizer.js'
 
 function parseHmMin(t) {
@@ -573,26 +575,48 @@ export default async function handler(req, res) {
         : rawStampedCombos
       ).map((c) => ({ ...c, ...classifyItineraryConfirmation(c) }))
 
-      const mergedCombos = (sortBy === 'fastest' || sortBy === 'cheapest') && String(urgency || 'Normal').toLowerCase() === 'normal'
+      const rankedCombos = (sortBy === 'fastest' || sortBy === 'cheapest') && String(urgency || 'Normal').toLowerCase() === 'normal'
         ? sortItineraries(stampedCombos, sortBy, { preferredMode })
         : rankCascadeItineraries(stampedCombos, { urgency, maxBudget })
+
+      // Stage 7 Barrier: Production Error Firewall (DROP any HARD D1 failure, LABEL unconfirmed items)
+      const cfg = getServerConfig()
+      const fwCombos = runFinalErrorFirewall(rankedCombos, {
+        requestedOrigin: originCode,
+        requestedDest: destCode,
+        requestedMode: preferredMode,
+        passengers,
+        isProd: cfg.isVercelProd,
+        includeEstimatedFares: false
+      })
+      const mergedCombos = fwCombos.passed
+      const droppedIds = new Set(fwCombos.dropped.map((d) => d.id).filter(Boolean))
 
       const baseSplitFallback = (wantsRail && !strictMode)
         ? (mmResult?.rankedTiers?.length ? mmResult.rankedTiers : (recoveryBase.rankedTiers || []))
         : (strictMode ? [] : (mmResult?.rankedTiers?.length ? mmResult.rankedTiers : (recoveryBase.rankedTiers || [])))
+      const safeFallbackTiers = runFinalErrorFirewall(baseSplitFallback, {
+        requestedOrigin: originCode,
+        requestedDest: destCode,
+        requestedMode: preferredMode,
+        passengers,
+        isProd: cfg.isVercelProd,
+        includeEstimatedFares: false
+      }).passed
 
+      const verifiedLiveSplits = (liveHydration.hydratedSplits || []).filter((s) => !droppedIds.has(s.id))
       const rankedTiers = mergedCombos.length > 0
         ? [
-            ...(liveHydration.hydratedSplits.length ? [{ ...liveHydration.hydratedSplits[0], ...classifyItineraryConfirmation(liveHydration.hydratedSplits[0]), tier: 'smart-balanced', tierLabel: 'Smart Balanced (Live Verified)' }] : []),
-            ...mergedCombos.filter((c) => c.id !== liveHydration.hydratedSplits[0]?.id).slice(0, 5)
+            ...(verifiedLiveSplits.length ? [{ ...verifiedLiveSplits[0], ...classifyItineraryConfirmation(verifiedLiveSplits[0]), tier: 'smart-balanced', tierLabel: 'Smart Balanced (Live Verified)' }] : []),
+            ...mergedCombos.filter((c) => c.id !== verifiedLiveSplits[0]?.id).slice(0, 5)
           ].slice(0, 6)
-        : baseSplitFallback
+        : safeFallbackTiers
 
       const allSplitRoutes = wantsRail
         ? [
-            ...liveHydration.hydratedSplits,
+            ...verifiedLiveSplits,
             ...(mmResult?.allSplitRoutes || recoveryBase.allSplitRoutes || [])
-              .filter((s) => !liveHydration.hydratedHubCodes.has(String(s.hubCode || '').toUpperCase()))
+              .filter((s) => !liveHydration.hydratedHubCodes.has(String(s.hubCode || '').toUpperCase()) && !droppedIds.has(s.id))
           ]
         : []
 
@@ -613,6 +637,8 @@ export default async function handler(req, res) {
         rankedTiers,
         combinations: mergedCombos,
         tieredRoutes: rankedTiers,
+        firewallReport: fwCombos.stats,
+        firewallMode: fwCombos.mode,
         fetched_at: nowIso,
         gtfsUsed: gtfsAdded.length > 0,
         liveRailUsed: liveHydration.liveUsed

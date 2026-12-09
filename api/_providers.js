@@ -6,6 +6,7 @@
 import { prepareApiRequest } from './_security.js'
 import { getServerConfig } from '../server/config/envConfig.js'
 import { getProviderHealthSummary } from '../server/adapters/providerRegistry.js'
+import { getFirewallTelemetrySnapshot } from '../server/services/errorFirewall.js'
 
 function isLocalDevelopment(req, cfg) {
   const host = String(req.headers?.host || '').toLowerCase()
@@ -42,6 +43,7 @@ export async function handleProvidersDiagnostics(req, res) {
     capabilitiesFreshness: summary.diagnostics.capabilitiesFreshness,
     featureFlags: cfg.diagnostics.featureFlags,
     snapshotCapabilities: cfg.diagnostics.snapshotCapabilities,
+    firewallTelemetry: getFirewallTelemetrySnapshot(),
     configDiagnostics: summary.diagnostics.configDiagnostics
   })
 }
