@@ -33,17 +33,17 @@ export function getFeatureFlags(envOverride = null) {
     ? (VALID_FIREWALL_MODES.has(rawFwMode) ? rawFwMode : 'enforce')
     : 'off'
 
-  const rawThreeLeg = String(env.ENABLE_3LEG_MLCSP || 'off').trim().toLowerCase()
+  const rawThreeLeg = String(env.ENABLE_3LEG_MLCSP || 'cascade_only').trim().toLowerCase()
   const threeLegMode = VALID_3LEG_MODES.has(rawThreeLeg)
     ? rawThreeLeg
     : (parseBoolEnv(env.ENABLE_3LEG_MLCSP, false) ? 'cascade_only' : 'off')
 
-  // Mode Pairs #1-#4 enabled after 50-seed gates + golden verification;
-  // override via ROUTING_V3_MODES='train+only,train+train,train+bus,bus+train,bus+bus' for instant rollback to Mode Pair #3.
+  // Mode Pairs #1-#5 enabled after 50-seed gates + golden verification;
+  // override via ROUTING_V3_MODES='...' or ENABLE_3LEG_MLCSP='off' for instant rollback.
   const enabledModePairs = parseModeSet(
     env.ROUTING_V3_MODES !== undefined
       ? env.ROUTING_V3_MODES
-      : 'train+only,train+train,train+bus,bus+train,bus+bus,flight+only,train+flight,flight+train,bus+flight,flight+bus,flight+flight'
+      : 'train+only,train+train,train+bus,bus+train,bus+bus,flight+only,train+flight,flight+train,bus+flight,flight+bus,flight+flight,3+legs'
   )
 
   return {

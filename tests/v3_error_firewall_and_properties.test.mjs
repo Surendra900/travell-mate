@@ -958,3 +958,204 @@ test('Mode Pair #4 Gate (flight+only / air+surface / flight+flight): Golden Corr
     else process.env.ROUTING_V3_MODES = prevModes
   }
 })
+
+test('Mode Pair #5 Gate (3+ legs bounded ML-CSP): Golden CAPE->SML, Cycle/Detour Mutants & 50 Fresh-Seed Runs', { skip: !HAS_GTFS_DB }, async () => {
+  const { discoverMultimodalJourneys } = await import('../server/services/multimodalEngine.js')
+  const prevModes = process.env.ROUTING_V3_MODES
+  const prev3Leg = process.env.ENABLE_3LEG_MLCSP
+  process.env.ROUTING_V3_MODES = 'train+only,train+train,train+bus,bus+train,bus+bus,flight+only,train+flight,flight+train,bus+flight,flight+bus,flight+flight,3+legs'
+  process.env.ENABLE_3LEG_MLCSP = 'always'
+  resetFirewallTelemetryForTests()
+
+  const mkFlight = (dep, arr, hm, dur, fare, date = '2026-12-31', idx = 1) => {
+    const [h, m] = hm.split(':').map(Number)
+    const tot = h * 60 + m + dur
+    const arrHm = `${String(Math.floor((tot % 1440) / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`
+    return {
+      id: `mlf-${dep}-${arr}-${idx}-${date}`,
+      mode: 'Flight',
+      serviceName: `IndiGo 6E-${600 + idx}`,
+      operator: 'IndiGo',
+      code: `6E-${600 + idx}`,
+      from: dep,
+      to: arr,
+      fromCode: dep,
+      toCode: arr,
+      departure: hm,
+      arrival: arrHm,
+      departureDate: date,
+      durationMinutes: dur,
+      price: fare,
+      fareSource: 'CACHED_AFFILIATE',
+      provenance: 'CACHED_AFFILIATE'
+    }
+  }
+
+  const BRIDGE_AIR = {
+    'TRV->DEL': [mkFlight('TRV', 'DEL', '10:00', 195, 6200), mkFlight('TRV', 'DEL', '14:00', 195, 6400)],
+    'DEL->IXC': [mkFlight('DEL', 'IXC', '15:30', 65, 2900), mkFlight('DEL', 'IXC', '19:30', 65, 3100)],
+    'COK->HYD': [mkFlight('COK', 'HYD', '12:30', 100, 3600)],
+    'HYD->VTZ': [mkFlight('HYD', 'VTZ', '16:15', 75, 3100)],
+    'MAA->DEL': [mkFlight('MAA', 'DEL', '06:15', 170, 4850)],
+    'DEL->IXJ': [mkFlight('DEL', 'IXJ', '11:20', 95, 3900)],
+    'BOM->DEL': [mkFlight('BOM', 'DEL', '10:30', 130, 4500)],
+    'BLR->DEL': [mkFlight('BLR', 'DEL', '07:15', 165, 4900)],
+    'DEL->LKO': [mkFlight('DEL', 'LKO', '14:00', 70, 2800)],
+    'HYD->DEL': [mkFlight('HYD', 'DEL', '09:00', 135, 4200)]
+  }
+
+  const mlProviders = {
+    getFlightLegs: async ({ depIata, arrIata, date }) => ({
+      ok: true,
+      routes: (BRIDGE_AIR[`${depIata}->${arrIata}`] || []).map((r, i) => ({ ...r, id: `${r.id}-${date}-${i}`, departureDate: date }))
+    }),
+    getBusLegs: async () => ({ ok: false, routes: [] })
+  }
+
+  try {
+    // 1. Golden 3+ leg corridors (including Kanyakumari -> Shimla Train+Flight+Flight!)
+    const golden3Cases = [
+      ['CAPE', 'SML', '2026-12-31'],
+      ['KYJ', 'VSKP', '2026-12-31'],
+      ['MAS', 'JAT', '2026-12-31'],
+      ['SBC', 'CNB', '2026-12-31']
+    ]
+    let golden3Total = 0
+    let golden3Drops = 0
+    let capeSmlPassed = 0
+    for (const [from, to, date] of golden3Cases) {
+      const mm = await discoverMultimodalJourneys({
+        from,
+        to,
+        date,
+        maxTransfers: 2,
+        includeEstimatedFares: false,
+        providers: mlProviders
+      })
+      const leg3s = (mm.combinations || []).filter((c) => (c.legs || []).length >= 3)
+      golden3Total += leg3s.length
+      const fw = runFinalErrorFirewall(leg3s, {
+        requestedOrigin: from,
+        requestedDest: to,
+        requestedMode: 'All',
+        todayYmd: '2026-12-10',
+        includeEstimatedFares: false,
+        allowUnpricedSoftLabels: true,
+        allowLegacyTimetableFallback: true
+      })
+      golden3Drops += fw.dropped.length
+      assert.equal(fw.dropped.length, 0, `Golden 3-leg ${from}->${to} must produce 0 drops, got ${JSON.stringify(fw.stats.dropsByCode)}`)
+      if (from === 'CAPE' && to === 'SML') {
+        capeSmlPassed = fw.passed.filter((it) => it.combinationPair === 'train+flight+flight').length
+      }
+    }
+    assert.ok(capeSmlPassed >= 1, 'CAPE -> SML must produce verified 3-leg train+flight+flight journey via TVC/TRV & DEL')
+    assert.ok(golden3Total >= 8, `Expected >=8 golden 3-leg journeys, got ${golden3Total}`)
+
+    // 2. Adversarial 3-leg Defect Mutants (Cycle, Absurd Backtrack, Transfer #2 MCT breach) MUST be DROPPED
+    const cycleMutant = {
+      id: 'bad_3leg_cycle',
+      combinationPair: 'train+train+train',
+      transfer: { sameTerminal: true, groundTransferKm: 0, mctMinutes: 60 },
+      transfers: [{ sameTerminal: true, groundTransferKm: 0, mctMinutes: 60 }, { sameTerminal: true, groundTransferKm: 0, mctMinutes: 60 }],
+      legs: [
+        { mode: 'Train', vehicleNumber: '12625', trainNumber: '12625', fromCode: 'NDLS', toCode: 'BPL', depart: '06:00', arrive: '14:00', departureDate: '2026-12-21', arrivalDate: '2026-12-21', durationMin: 480, provenance: 'TIMETABLE' },
+        { mode: 'Train', vehicleNumber: '12002', trainNumber: '12002', fromCode: 'BPL', toCode: 'NDLS', depart: '16:00', arrive: '23:55', departureDate: '2026-12-21', arrivalDate: '2026-12-21', durationMin: 475, provenance: 'TIMETABLE' },
+        { mode: 'Train', vehicleNumber: '12419', trainNumber: '12419', fromCode: 'NDLS', toCode: 'MAS', depart: '06:00', arrive: '12:00', departureDate: '2026-12-22', arrivalDate: '2026-12-23', durationMin: 1800, provenance: 'TIMETABLE' }
+      ]
+    }
+    const cRes = evaluatePureItineraryFirewall(cycleMutant, { todayYmd: '2026-12-10', requestedOrigin: 'NDLS', requestedDest: 'MAS' })
+    assert.equal(cRes.decision, 'DROP', 'Cycle A->B->A->C MUST be dropped by Error Firewall')
+    assert.ok(cRes.hardFindings.some((f) => f.code === 'EF-GE-001'))
+
+    const tightTransfer2Mutant = {
+      id: 'bad_3leg_t2_mct',
+      combinationPair: 'train+flight+flight',
+      transfer: { sameTerminal: false, groundTransferKm: 8, mctMinutes: 180 },
+      transfers: [
+        { sameTerminal: false, groundTransferKm: 8, mctMinutes: 180 },
+        { sameTerminal: true, groundTransferKm: 0, mctMinutes: 90 }
+      ],
+      legs: [
+        { mode: 'Train', vehicleNumber: '16650', trainNumber: '16650', fromCode: 'CAPE', toCode: 'TVC', depart: '03:45', arrive: '06:10', departureDate: '2026-12-21', arrivalDate: '2026-12-21', durationMin: 145, distanceKm: 85, provenance: 'GTFS_STATIC' },
+        { mode: 'Flight', vehicleNumber: '6E-1', fromCode: 'TRV', toCode: 'DEL', depart: '10:00', arrive: '13:15', departureDate: '2026-12-21', arrivalDate: '2026-12-21', durationMin: 195, price: 6200, fare: 6200, fareSource: 'CACHED_AFFILIATE', provenance: 'CACHED_AFFILIATE' },
+        { mode: 'Flight', vehicleNumber: '6E-2', fromCode: 'DEL', toCode: 'IXC', depart: '14:00', arrive: '15:05', departureDate: '2026-12-21', arrivalDate: '2026-12-21', durationMin: 65, price: 2900, fare: 2900, fareSource: 'CACHED_AFFILIATE', provenance: 'CACHED_AFFILIATE' }
+      ]
+    }
+    const t2Res = evaluatePureItineraryFirewall(tightTransfer2Mutant, { todayYmd: '2026-12-10' })
+    assert.equal(t2Res.decision, 'DROP', 'Transfer #2 wait 45m < 90m MCT MUST be dropped on 3-leg flight+flight')
+    assert.ok(t2Res.hardFindings.some((f) => f.code === 'EF-TM-002'))
+
+    // 3. 50 Consecutive Fresh-Seed Runs across long-distance Indian corridors (seeds 401..450)
+    const LONG_CORRIDOR_PAIRS = [
+      ['CAPE', 'SML'], ['MAS', 'JAT'], ['KYJ', 'VSKP'], ['SC', 'JAT'], ['SBC', 'CNB'],
+      ['SBC', 'LKO'], ['MAS', 'LKO'], ['ERS', 'CNB'], ['HWH', 'PUNE'], ['ADI', 'PNBE']
+    ]
+    const DATES = ['2026-12-21', '2026-12-24', '2026-12-31', '2027-01-05', '2027-01-08']
+    let cleanSeeds = 0
+    let total3LegItems = 0
+    let seed3Drops = 0
+    let leakedHardCount = 0
+
+    for (let seed = 401; seed <= 450; seed++) {
+      const rand = mulberry32(seed * 7919)
+      const [f, t] = LONG_CORRIDOR_PAIRS[Math.floor(rand() * LONG_CORRIDOR_PAIRS.length)]
+      const date = DATES[Math.floor(rand() * DATES.length)]
+
+      const mm = await discoverMultimodalJourneys({
+        from: f,
+        to: t,
+        date,
+        maxTransfers: 2,
+        includeEstimatedFares: false,
+        providers: mlProviders
+      })
+
+      const leg3s = (mm.combinations || []).filter((c) => (c.legs || []).length >= 3)
+      total3LegItems += leg3s.length
+
+      const fw = runFinalErrorFirewall(leg3s, {
+        requestedOrigin: f,
+        requestedDest: t,
+        requestedMode: 'All',
+        todayYmd: '2026-12-10',
+        includeEstimatedFares: false,
+        allowUnpricedSoftLabels: true,
+        allowLegacyTimetableFallback: true
+      })
+      seed3Drops += fw.dropped.length
+
+      for (const safeIt of fw.passed) {
+        const rec = evaluateServerItineraryFirewall(safeIt, {
+          requestedOrigin: f,
+          requestedDest: t,
+          requestedMode: 'All',
+          todayYmd: '2026-12-10',
+          includeEstimatedFares: false,
+          allowUnpricedSoftLabels: true,
+          allowLegacyTimetableFallback: true
+        })
+        if (rec.decision === 'DROP') leakedHardCount++
+        assert.equal(safeIt.transferCount, 2, '3-leg itinerary must carry transferCount === 2')
+        assert.equal(safeIt.transfers?.length, 2, '3-leg itinerary must carry 2 transfer assessments')
+      }
+
+      recordShadowModeDiff({ oldIds: leg3s.map((x) => x.id), newIds: fw.passed.map((x) => x.id) })
+      cleanSeeds++
+    }
+
+    const snap = getFirewallTelemetrySnapshot()
+    console.log(`[Mode Pair #5 3+legs 50-Seed Gate] golden3=${golden3Total} golden3Drops=${golden3Drops} capeSml=${capeSmlPassed} seeds=${cleanSeeds} seed3LegItems=${total3LegItems} seed3Drops=${seed3Drops} leakedHard=${leakedHardCount} fwEval=${snap.totalEvaluated}`)
+
+    assert.equal(cleanSeeds, 50, 'Must complete all 50 consecutive fresh-seed Mode Pair #5 runs')
+    assert.ok(total3LegItems >= 60, `Expected >=60 verified 3-leg itineraries across 50 seeds, got ${total3LegItems}`)
+    assert.equal(golden3Drops, 0, 'Golden 3-leg journeys must emit 0 drops')
+    assert.equal(seed3Drops, 0, '3-leg ML-CSP must emit 0 Error Firewall HARD drops across 50 seeds')
+    assert.equal(leakedHardCount, 0, 'Zero HARD predicate violations may pass Stage 7 Firewall')
+  } finally {
+    if (prevModes === undefined) delete process.env.ROUTING_V3_MODES
+    else process.env.ROUTING_V3_MODES = prevModes
+    if (prev3Leg === undefined) delete process.env.ENABLE_3LEG_MLCSP
+    else process.env.ENABLE_3LEG_MLCSP = prev3Leg
+  }
+})
