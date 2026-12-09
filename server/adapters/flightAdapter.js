@@ -105,6 +105,8 @@ function normalizeSkyscannerRows(payload, dep, arr) {
       code: flightCode,
       from: `${leg.from || dep} (${leg.from || dep})`,
       to: `${leg.to || arr} (${leg.to || arr})`,
+      fromCode: leg.from || dep,
+      toCode: leg.to || arr,
       departure: depTime,
       arrival: arrTime,
       duration: durMin ? `${hours ? `${hours}h ` : ''}${mins}m` : 'Direct',
@@ -148,6 +150,8 @@ function normalizeTravelpayoutsRows(payload, dep, arr, date) {
       code,
       from: `${item.origin || dep} (${item.origin || dep})`,
       to: `${item.destination || arr} (${item.destination || arr})`,
+      fromCode: item.origin || dep,
+      toCode: item.destination || arr,
       departure: depStr,
       arrival: computedArr || 'See airline schedule',
       arrivalEstimatedFromDuration: Boolean(computedArr),
@@ -168,27 +172,50 @@ function normalizeTravelpayoutsRows(payload, dep, arr, date) {
   })
 }
 
+function formatIsoToIstHmAndDate(isoStr) {
+  const ms = Date.parse(String(isoStr || ''))
+  if (!Number.isFinite(ms)) return null
+  const ist = new Date(ms + 19800000)
+  return {
+    hm: `${String(ist.getUTCHours()).padStart(2, '0')}:${String(ist.getUTCMinutes()).padStart(2, '0')}`,
+    ymd: `${ist.getUTCFullYear()}-${String(ist.getUTCMonth() + 1).padStart(2, '0')}-${String(ist.getUTCDate()).padStart(2, '0')}`,
+    ms
+  }
+}
+
 function normalizeAviationstackRows(payload, dep, arr) {
   const rows = Array.isArray(payload?.data) ? payload.data : []
-  return rows.map((item, index) => ({
-    id: item.flight?.iata || item.flight?.number || `aviationstack-${index}`,
-    type: 'flight',
-    serviceName: `${item.airline?.name || 'Airline'} ${item.flight?.iata || item.flight?.number || ''}`.trim(),
-    code: item.flight?.iata || item.flight?.icao || item.flight?.number || 'N/A',
-    from: `${item.departure?.airport || dep} (${item.departure?.iata || dep})`,
-    to: `${item.arrival?.airport || arr} (${item.arrival?.iata || arr})`,
-    departure: item.departure?.scheduled || item.departure?.estimated || 'Check airline',
-    arrival: item.arrival?.scheduled || item.arrival?.estimated || 'Check airline',
-    duration: 'Not supplied by status provider',
-    stops: item.flight_status || 'Status unavailable',
-    price: null,
-    currency: 'INR',
-    cabins: ['Economy'],
-    provider: 'Aviationstack',
-    sourceBadge: PROVENANCE.TIMETABLE,
-    provenance: PROVENANCE.TIMETABLE,
-    verification: 'Schedule/status feed only. Fare and live booking require Skyscanner or airline portal.'
-  }))
+  return rows.map((item, index) => {
+    const depIst = formatIsoToIstHmAndDate(item.departure?.scheduled || item.departure?.estimated)
+    const arrIst = formatIsoToIstHmAndDate(item.arrival?.scheduled || item.arrival?.estimated)
+    const durMin = (depIst && arrIst && arrIst.ms > depIst.ms) ? Math.round((arrIst.ms - depIst.ms) / 60000) : null
+    const dIata = item.departure?.iata || dep
+    const aIata = item.arrival?.iata || arr
+    return {
+      id: item.flight?.iata || item.flight?.number || `aviationstack-${index}`,
+      type: 'flight',
+      serviceName: `${item.airline?.name || 'Airline'} ${item.flight?.iata || item.flight?.number || ''}`.trim(),
+      code: item.flight?.iata || item.flight?.icao || item.flight?.number || 'N/A',
+      from: `${item.departure?.airport || dIata} (${dIata})`,
+      to: `${item.arrival?.airport || aIata} (${aIata})`,
+      fromCode: dIata,
+      toCode: aIata,
+      departure: depIst?.hm || 'Check airline',
+      arrival: arrIst?.hm || 'Check airline',
+      departureDate: depIst?.ymd || null,
+      arrivalDate: arrIst?.ymd || null,
+      durationMinutes: durMin,
+      duration: durMin ? `${Math.floor(durMin / 60) ? `${Math.floor(durMin / 60)}h ` : ''}${durMin % 60}m` : 'Not supplied by status provider',
+      stops: item.flight_status || 'Status unavailable',
+      price: null,
+      currency: 'INR',
+      cabins: ['Economy'],
+      provider: 'Aviationstack',
+      sourceBadge: PROVENANCE.TIMETABLE,
+      provenance: PROVENANCE.TIMETABLE,
+      verification: 'Schedule/status feed only. Fare and live booking require Skyscanner or airline portal.'
+    }
+  })
 }
 
 export async function searchFlightsViaAdapter({ depIata, arrIata, date = '', airline = 'All', isBackgroundPoll = false, preferCachedAffiliate = false, skipCache = false }) {

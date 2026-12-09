@@ -179,7 +179,7 @@ function sameCityOrCluster(codeA, modeA, codeB, modeB, geo, fallbackCoordA = nul
     }
     const mA = String(modeA || '').toLowerCase()
     const mB = String(modeB || '').toLowerCase()
-    const maxRadius = (mA === 'flight' || mB === 'flight') ? 55 : ((mA === 'bus' || mB === 'bus') ? 40 : 35)
+    const maxRadius = (mA === 'flight' || mB === 'flight') ? 65 : ((mA === 'bus' || mB === 'bus') ? 40 : 35)
     const dKm = haversineKm(coordA, coordB)
     if (dKm !== null && dKm <= maxRadius) return true
   }
@@ -337,9 +337,11 @@ export function evaluateServerItineraryFirewall(itinerary, {
       const d1 = haversineKm(oC, hC)
       const d2 = haversineKm(hC, dC)
       if (dOD > 100 && d1 && d2) {
+        const isFlightMix = firstMode === 'flight' || lastMode === 'flight'
         const ratio = (d1 + d2) / dOD
         const xtdKm = crossTrackKm(oC, hC, dC)
-        if (ratio > 1.28 || (dOD > 250 && xtdKm > Math.max(120, 0.22 * dOD))) {
+        const maxXtd = Math.max(120, (isFlightMix ? 0.29 : 0.22) * dOD)
+        if (ratio > 1.28 || (dOD > 250 && xtdKm > maxXtd)) {
           push('EF-GE-001', 'HARD', 'DROP', `Absurd detour via ${hCode}: ratio=${ratio.toFixed(2)}, crossTrack=${Math.round(xtdKm)}km`)
         }
       }

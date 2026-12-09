@@ -99,7 +99,9 @@ const RAIL_TO_AIRPORT_HINTS = {
   INDB: 'IDR', BBS: 'BBI', CBE: 'CJB', MDU: 'IXM',
   TVC: 'TRV', CAPE: 'TRV', MAQ: 'IXE', MAO: 'GOI', ERS: 'COK', ERN: 'COK',
   RNC: 'IXR', GKP: 'GOP', ST: 'STV', NGP: 'NAG', BZA: 'VGA', TPTY: 'TIR',
-  CDG: 'IXC', ASR: 'ATQ', GWL: 'GWL', JHS: 'GWL'
+  CDG: 'IXC', ASR: 'ATQ', GWL: 'GWL', JHS: 'GWL',
+  JAT: 'IXJ', SML: 'IXC', KLK: 'IXC', WL: 'HYD', KYJ: 'COK',
+  ERN: 'COK', SMVB: 'BLR', KJM: 'BLR', RKMP: 'BPL', MYS: 'MYQ', KPD: 'MAA'
 }
 
 const AIRPORT_TO_RAIL_HINTS = {
@@ -109,17 +111,22 @@ const AIRPORT_TO_RAIL_HINTS = {
   IDR: 'INDB', BBI: 'BBS', CJB: 'CBE', IXM: 'MDU', TRV: 'TVC',
   IXE: 'MAQ', GOI: 'MAO', COK: 'ERS', IXR: 'RNC', GOP: 'GKP',
   STV: 'ST', NAG: 'NGP', VGA: 'BZA', TIR: 'TPTY', IXC: 'CDG',
-  ATQ: 'ASR', GWL: 'GWL', RJA: 'RJY'
+  ATQ: 'ASR', GWL: 'GWL', RJA: 'RJY', IXJ: 'JAT', IXP: 'PTKC'
 }
+
+// Known closed / non-scheduled commercial airfields in India (avoid blocking active metro hubs like HYD/WL)
+const NON_COMMERCIAL_AIRFIELDS = new Set(['BPM', 'WGC', 'NMI'])
+
+const MEGA_AVIATION_HUBS = new Set(['DEL', 'BOM', 'BLR', 'HYD', 'MAA', 'CCU'])
 
 const TIER1_AIRPORT_CODES = new Set([
   'DEL', 'BOM', 'BLR', 'HYD', 'MAA', 'CCU', 'AMD', 'PNQ', 'GOI', 'COK', 'TRV', 'JAI', 'LKO', 'PAT', 'NAG', 'VGA', 'VTZ'
 ])
 
 const MAJOR_MULTIMODAL_HUBS = [
-  'BPL', 'HBJ', 'NGP', 'SC', 'HYB', 'BZA', 'MAS', 'SBC', 'YPR',
-  'PUNE', 'CSMT', 'ADI', 'JP', 'LKO', 'PRYJ', 'BSB', 'PNBE',
-  'VSKP', 'TPTY', 'ERS', 'TVC', 'MDU', 'CBE', 'RNC', 'BBS', 'INDB'
+  'NDLS', 'CSMT', 'MAS', 'HWH', 'SBC', 'SC', 'BPL', 'HBJ', 'NGP', 'HYB',
+  'BZA', 'YPR', 'PUNE', 'ADI', 'JP', 'LKO', 'PRYJ', 'BSB', 'PNBE',
+  'VSKP', 'TPTY', 'ERS', 'TVC', 'MDU', 'CBE', 'RNC', 'BBS', 'INDB', 'GHY', 'CDG'
 ]
 
 function resolvePlaceCoords(query = '', railCode = '') {
@@ -141,8 +148,8 @@ export function resolveNearestAirportsForPlace(query = '', railCode = '', maxKm 
   const candidates = []
   const seen = new Set()
 
-  const pushAirport = (ap, distKm, isLocal) => {
-    if (!ap || seen.has(ap.iataCode)) return
+  const pushAirport = (ap, distKm, isLocal, isHinted = false) => {
+    if (!ap || NON_COMMERCIAL_AIRFIELDS.has(ap.iataCode) || seen.has(ap.iataCode)) return
     seen.add(ap.iataCode)
     candidates.push({
       iataCode: ap.iataCode,
@@ -151,41 +158,50 @@ export function resolveNearestAirportsForPlace(query = '', railCode = '', maxKm 
       coords: ap.coords,
       distKm: Math.round(distKm),
       isLocalAirport: isLocal,
+      isHintedCommercial: Boolean(isHinted),
       railCode: AIRPORT_TO_RAIL_HINTS[ap.iataCode] || ''
     })
   }
 
   if (bracketIata && airports.byIata.has(bracketIata)) {
-    pushAirport(airports.byIata.get(bracketIata), 0, true)
+    pushAirport(airports.byIata.get(bracketIata), 0, true, true)
   }
   const cleanUpper = String(query || '').trim().toUpperCase()
   if (/^[A-Z]{3}$/.test(cleanUpper) && airports.byIata.has(cleanUpper)) {
-    pushAirport(airports.byIata.get(cleanUpper), 0, true)
+    pushAirport(airports.byIata.get(cleanUpper), 0, true, true)
   }
   if (clean && airports.byCityLower.has(clean)) {
     const ap = airports.byCityLower.get(clean)
     const d = coords ? haversineKm(coords, ap.coords) : 15
-    pushAirport(ap, d ?? 15, (d ?? 15) <= 65)
+    pushAirport(ap, d ?? 15, (d ?? 15) <= 65, true)
   }
   if (railCode && RAIL_TO_AIRPORT_HINTS[railCode] && airports.byIata.has(RAIL_TO_AIRPORT_HINTS[railCode])) {
     const ap = airports.byIata.get(RAIL_TO_AIRPORT_HINTS[railCode])
     const d = coords ? haversineKm(coords, ap.coords) : 25
     if (d === null || d <= maxKm) {
-      pushAirport(ap, d ?? 25, (d ?? 25) <= 65)
+      pushAirport(ap, d ?? 25, (d ?? 25) <= 65, true)
     }
   }
 
   if (coords) {
     const nearby = airports.list
       .map((ap) => ({ ap, distKm: haversineKm(coords, ap.coords) }))
-      .filter((x) => Number.isFinite(x.distKm) && x.distKm <= maxKm)
+      .filter((x) => !NON_COMMERCIAL_AIRFIELDS.has(x.ap.iataCode) && Number.isFinite(x.distKm) && x.distKm <= maxKm)
       .sort((a, b) => a.distKm - b.distKm)
     for (const item of nearby.slice(0, 4)) {
-      pushAirport(item.ap, item.distKm, item.distKm <= 65)
+      pushAirport(item.ap, item.distKm, item.distKm <= 65, false)
     }
   }
 
-  return candidates.sort((a, b) => a.distKm - b.distKm)
+  return candidates.sort((a, b) => {
+    // Prefer active local commercial/hinted hub (e.g. IXC over SLV, DEL over HDO, HYD over BPM) when both are local
+    if (a.isLocalAirport !== b.isLocalAirport) return a.isLocalAirport ? -1 : 1
+    if (a.isLocalAirport && a.isHintedCommercial !== b.isHintedCommercial) return a.isHintedCommercial ? -1 : 1
+    if (TIER1_AIRPORT_CODES.has(a.iataCode) !== TIER1_AIRPORT_CODES.has(b.iataCode) && Math.abs(a.distKm - b.distKm) <= 45) {
+      return TIER1_AIRPORT_CODES.has(a.iataCode) ? -1 : 1
+    }
+    return a.distKm - b.distKm
+  })
 }
 
 function addIsoDays(isoDate, deltaDays = 0) {
@@ -811,44 +827,80 @@ export async function discoverMultimodalJourneys({
   }
 
   // Pick bounded top hubs to query Flights / GTFS Buses without API bloat
+  // Reserve Tier B Aviation Hub Pool (CHG-07) ranked by mega-aviation connectivity + low flight-corridor detour
   const sortedHubs = [...hubCatalog.values()].sort((a, b) => b.score - a.score)
-  const gatewayAirportHubs = sortedHubs.filter((h) => h.iataCode && h.isGateway)
-  const majorCorridorAirportHubs = sortedHubs.filter((h) => h.iataCode && !h.isGateway)
+  const preferredOrigAir = originLocalAp?.iataCode || null
+  const preferredDestAir = destLocalAp?.iataCode || null
+  const prefOrigApC = preferredOrigAir ? isHubAirport(preferredOrigAir)?.coords : null
+  const prefDestApC = preferredDestAir ? isHubAirport(preferredDestAir)?.coords : null
+
+  const gatewayAirportHubs = sortedHubs.filter((h) => {
+    if (!h.iataCode || !h.isGateway) return false
+    if (h.iataCode === preferredOrigAir || h.iataCode === preferredDestAir) return false
+    const hApC = h.airportCoords || h.coords
+    const nearLocalO = Boolean(prefOrigApC && hApC && haversineKm(prefOrigApC, hApC) < 140)
+    const nearLocalD = Boolean(prefDestApC && hApC && haversineKm(prefDestApC, hApC) < 140)
+    return !nearLocalO && !nearLocalD
+  })
+  const airDetourScore = (h) => {
+    const apC = h.airportCoords || h.coords
+    if (!oCoords || !dCoords || !apC) return h.score
+    const dOD = haversineKm(oCoords, dCoords) || 1
+    const d1 = haversineKm(oCoords, apC) || dOD
+    const d2 = haversineKm(apC, dCoords) || dOD
+    const detour = (d1 + d2) / dOD
+    const megaBonus = MEGA_AVIATION_HUBS.has(h.iataCode) ? 500 : (TIER1_AIRPORT_CODES.has(h.iataCode) ? 180 : 0)
+    return megaBonus + (railData?.leg1ByHub?.[h.code]?.length ? 25 : 0) + (railData?.leg2ByHub?.[h.code]?.length ? 25 : 0) - Math.round((detour - 1) * 450)
+  }
+  const majorCorridorAirportHubs = sortedHubs
+    .filter((h) => h.iataCode && !h.isGateway && h.iataCode !== preferredOrigAir && h.iataCode !== preferredDestAir)
+    .sort((a, b) => airDetourScore(b) - airDetourScore(a))
   const topAirportHubs = [
     ...gatewayAirportHubs.slice(0, 2),
-    ...majorCorridorAirportHubs.slice(0, 3)
-  ].slice(0, 4)
+    ...majorCorridorAirportHubs.slice(0, 4)
+  ].slice(0, 5)
   const railBusHubs = sortedHubs.filter((h) => railData?.leg1ByHub?.[h.code]?.length || railData?.leg2ByHub?.[h.code]?.length)
   const topBusHubs = [...new Map([...railBusHubs.slice(0, 5), ...sortedHubs].map((h) => [h.code, h])).values()].slice(0, 7)
 
-  // Build unique flight segment tasks (bounded to <= 6 pairs!)
+  // Build unique symmetric flight segment tasks (always keep leg1 + leg2 together per hub so flight+flight never starves!)
   const flightQueries = new Map()
-  const addFlightPair = (dIata, aIata, role, hubKey) => {
+  const addFlightPair = (dIata, aIata, role, hubKey, qDate = travelDate) => {
     if (!dIata || !aIata || dIata === aIata) return
-    const k = `${dIata}->${aIata}`
-    if (!flightQueries.has(k)) flightQueries.set(k, { depIata: dIata, arrIata: aIata, targets: [] })
+    const k = `${dIata}->${aIata}@${qDate}`
+    if (!flightQueries.has(k)) flightQueries.set(k, { depIata: dIata, arrIata: aIata, date: qDate, targets: [] })
     flightQueries.get(k).targets.push({ role, hubKey })
   }
 
-  const destGatewayIatas = [...new Set([destLocalAp?.iataCode, ...destAirports.slice(0, 2).map((a) => a.iataCode)].filter(Boolean))]
-  const origGatewayIatas = [...new Set([originLocalAp?.iataCode, ...originAirports.slice(0, 2).map((a) => a.iataCode)].filter(Boolean))]
-
   if (originLocalAp && destLocalAp && originLocalAp.iataCode !== destLocalAp.iataCode) {
-    addFlightPair(originLocalAp.iataCode, destLocalAp.iataCode, 'direct', null)
+    addFlightPair(originLocalAp.iataCode, destLocalAp.iataCode, 'direct', null, travelDate)
   }
+  const nextDayLeg2Pairs = []
   for (const h of topAirportHubs) {
-    if (origGatewayIatas[0]) addFlightPair(origGatewayIatas[0], h.iataCode, 'leg1', h.code)
-    for (const dIata of destGatewayIatas.slice(0, 1)) {
-      addFlightPair(h.iataCode, dIata, 'leg2', h.code)
+    if (preferredOrigAir) addFlightPair(preferredOrigAir, h.iataCode, 'leg1', h.code, travelDate)
+    if (preferredDestAir) {
+      addFlightPair(h.iataCode, preferredDestAir, 'leg2', h.code, travelDate)
+      const hasNextDayRail = (railData?.leg1ByHub?.[h.code] || []).some((l1) => l1.arrivalDate && l1.arrivalDate > travelDate)
+      if (hasNextDayRail) {
+        nextDayLeg2Pairs.push([h.iataCode, preferredDestAir, h.code, addIsoDays(travelDate, 1)])
+      }
     }
-    if (flightQueries.size >= 6) break
+  }
+  for (const [dIata, aIata, hubCode, qDate] of nextDayLeg2Pairs.slice(0, 2)) {
+    addFlightPair(dIata, aIata, 'leg2', hubCode, qDate)
   }
 
   // Query flights + distance-reasonable GTFS buses in parallel (strictly skipped when excluded by preferredMode)
   const flightTasks = allowFlight
-    ? [...flightQueries.entries()].slice(0, 6).map(async ([k, q]) => {
-        const res = await providers.getFlightLegs({ depIata: q.depIata, arrIata: q.arrIata, date: travelDate })
-        return { key: k, targets: q.targets, routes: res?.ok && Array.isArray(res.routes) ? res.routes : [] }
+    ? [...flightQueries.entries()].slice(0, 11).map(async ([k, q]) => {
+        const res = await providers.getFlightLegs({ depIata: q.depIata, arrIata: q.arrIata, date: q.date })
+        return {
+          key: k,
+          depIata: q.depIata,
+          arrIata: q.arrIata,
+          queryDate: q.date,
+          targets: q.targets,
+          routes: res?.ok && Array.isArray(res.routes) ? res.routes : []
+        }
       })
     : []
 
@@ -908,11 +960,22 @@ export async function discoverMultimodalJourneys({
 
   const directFlights = []
   for (const fRes of flightResults) {
+    const fDate = fRes.queryDate || travelDate
+    const depApCoords = isHubAirport(fRes.depIata)?.coords || null
+    const arrApCoords = isHubAirport(fRes.arrIata)?.coords || null
     for (const row of fRes.routes.slice(0, 4)) {
+      const provBadge = String(row.provenance?.source || row.provenance || row.sourceBadge || '').toUpperCase()
+      if (provBadge === 'SANDBOX_TEST') continue
+
       const durMin = Number(row.durationMinutes) || null
       const arrTime = row.arrival && !/see airline|check airline/i.test(row.arrival)
         ? row.arrival
         : (parseHm(row.departure) !== null && durMin ? formatHm(parseHm(row.departure) + durMin) : null)
+      if (parseHm(row.departure) === null || !arrTime || !durMin || durMin <= 0) continue
+
+      const rowDepDate = /^\d{4}-\d{2}-\d{2}/.test(String(row.departureDate || ''))
+        ? String(row.departureDate).slice(0, 10)
+        : fDate
 
       for (const tgt of fRes.targets) {
         if (tgt.role === 'direct') {
@@ -921,22 +984,31 @@ export async function discoverMultimodalJourneys({
             mode: 'Flight',
             arrival: arrTime,
             durationMin: durMin,
-            fromCode: originLocalAp?.iataCode,
-            toCode: destLocalAp?.iataCode
-          }, 1, { travelDate })
+            selectedClass: flightCabin,
+            departureDate: rowDepDate,
+            fromCode: fRes.depIata || originLocalAp?.iataCode,
+            toCode: fRes.arrIata || destLocalAp?.iataCode,
+            fromCoords: depApCoords,
+            toCoords: arrApCoords
+          }, 1, { travelDate: rowDepDate })
           directFlights.push(normDirect)
         } else if (tgt.hubKey && hubCatalog.has(tgt.hubKey)) {
           const hubInfo = hubCatalog.get(tgt.hubKey)
           const pool = ensureHubPool(hubInfo)
-          const apCoords = isHubAirport(hubInfo.iataCode)?.coords || hubInfo.coords
+          const apCoords = isHubAirport(hubInfo.iataCode)?.coords || hubInfo.airportCoords || hubInfo.coords
           const normFlight = normalizeLeg({
             ...row,
             mode: 'Flight',
             arrival: arrTime,
             durationMin: durMin,
             selectedClass: flightCabin,
+            departureDate: rowDepDate,
+            fromCode: fRes.depIata,
+            toCode: fRes.arrIata,
+            fromCoords: depApCoords,
+            toCoords: arrApCoords,
             ...(tgt.role === 'leg1' ? { toCoords: apCoords, toCode: hubInfo.iataCode } : { fromCoords: apCoords, fromCode: hubInfo.iataCode })
-          }, tgt.role === 'leg1' ? 1 : 2, { travelDate })
+          }, tgt.role === 'leg1' ? 1 : 2, { travelDate: rowDepDate })
           if (tgt.role === 'leg1') pool.leg1.push(normFlight)
           else pool.leg2.push(normFlight)
         }
