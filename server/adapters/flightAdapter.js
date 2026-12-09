@@ -9,7 +9,7 @@
  */
 import { getServerConfig } from '../config/envConfig.js'
 import { getFeatureFlags } from '../config/featureFlags.js'
-import { executeWithFailover, ERROR_CLASS } from './failoverManager.js'
+import { executeWithFailover, ERROR_CLASS, getTestFetchTag } from './failoverManager.js'
 import { PROVENANCE } from './types.js'
 import { withCache, CACHE_TTL } from '../../api/_cache.js'
 
@@ -371,7 +371,7 @@ export async function searchFlightsViaAdapter({ depIata, arrIata, date = '', air
   if (flags.enableInnerAdapterCache && !skipCache) {
     const cached = await withCache(
       'flight_search_v1',
-      { dep, arr, date: cleanDate, airline: String(airline || 'All').toLowerCase(), preferCachedAffiliate: String(Boolean(preferCachedAffiliate)) },
+      { dep, arr, date: cleanDate, airline: String(airline || 'All').toLowerCase(), preferCachedAffiliate: String(Boolean(preferCachedAffiliate)), ft: getTestFetchTag() },
       CACHE_TTL.FLIGHTS_SEARCH,
       runLiveFlights
     )

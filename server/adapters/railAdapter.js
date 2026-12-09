@@ -10,7 +10,7 @@
  */
 import { getServerConfig } from '../config/envConfig.js'
 import { getFeatureFlags } from '../config/featureFlags.js'
-import { executeWithFailover, ERROR_CLASS } from './failoverManager.js'
+import { executeWithFailover, ERROR_CLASS, getTestFetchTag } from './failoverManager.js'
 import { PROVENANCE } from './types.js'
 import { withCache, CACHE_TTL } from '../../api/_cache.js'
 
@@ -424,7 +424,7 @@ export async function searchTrainsViaAdapter({ from, to, date, isBackgroundPoll 
   if (flags.enableInnerAdapterCache && !skipCache) {
     const cached = await withCache(
       'rail_search_v1',
-      { from: fromCode, to: toCode, date: isoDate },
+      { from: fromCode, to: toCode, date: isoDate, ft: getTestFetchTag() },
       CACHE_TTL.TRAINS_SEARCH,
       runLiveLookup
     )
@@ -532,7 +532,7 @@ export async function fetchTrainFareViaAdapter({ from, to, trainNo = '', classCo
   if (flags.enableInnerAdapterCache && !skipCache) {
     const cached = await withCache(
       'rail_avail_v1',
-      { trainNo, from: fromCode, to: toCode, date: isoDate, classCode: String(classCode || '3A').toUpperCase(), quota: String(quota || 'GN').toUpperCase(), adults, children },
+      { trainNo, from: fromCode, to: toCode, date: isoDate, classCode: String(classCode || '3A').toUpperCase(), quota: String(quota || 'GN').toUpperCase(), adults, children, ft: getTestFetchTag() },
       CACHE_TTL.SEAT_AVAILABILITY,
       runLiveAvail
     )

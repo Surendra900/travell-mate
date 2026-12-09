@@ -493,3 +493,16 @@ export function resetFailoverStateForTests() {
   inFlightCoalesce.clear()
   resetCacheForTests()
 }
+
+export function getTestFetchTag() {
+  if (!process.env.NODE_TEST_CONTEXT) return 'live'
+  if (!globalThis.__tmAdapterFetchIds) globalThis.__tmAdapterFetchIds = new WeakMap()
+  if (!globalThis.__tmAdapterFetchSeq) globalThis.__tmAdapterFetchSeq = 0
+  if (typeof globalThis.fetch === 'function') {
+    if (!globalThis.__tmAdapterFetchIds.has(globalThis.fetch)) {
+      globalThis.__tmAdapterFetchIds.set(globalThis.fetch, ++globalThis.__tmAdapterFetchSeq)
+    }
+    return `tf_${globalThis.__tmAdapterFetchIds.get(globalThis.fetch)}`
+  }
+  return 'tf_0'
+}
