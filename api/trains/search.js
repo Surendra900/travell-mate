@@ -366,7 +366,7 @@ export default async function handler(req, res) {
 
     let message = `${routes.length} trains loaded from ${providerLabel} for ${primaryFrom} -> ${primaryTo} (${preferredClass}, ${quota}). Does not confirm Tatkal quota seats unless availability reports live CNF.`
     if (!liveOk && data.liveOut?.message) {
-      message = `Live rail API error (${data.liveOut.errorClass || 'UPSTREAM_ERROR'}): ${data.liveOut.message}. Showing ${routes.length} scheduled trains from India_GTFS${isPatternOnly ? ' (weekday pattern beyond feed end date)' : ''} — confirm live running status & seats on IRCTC.`
+      message = `Live rail API error (${data.liveOut.errorClass || 'UPSTREAM_ERROR'}): ${data.liveOut.message}. Showing ${routes.length} scheduled trains from India_GTFS${isPatternOnly ? ' (weekday pattern beyond feed end date)' : ''} — does not confirm Tatkal quota seats; confirm live running status & seats on IRCTC.`
     }
 
     return res.status(200).json({

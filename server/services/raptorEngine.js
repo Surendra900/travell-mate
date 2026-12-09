@@ -524,7 +524,7 @@ export function findDirectTimetableRoutes({
           fareFormatted: estFare !== null ? `₹${estFare}` : null,
           fareBasis: estFare !== null ? `Estimated distance slab (${segDistKm} km, ${classCode})` : 'Live fare unavailable from static timetable',
           fareSource: estFare !== null ? 'ESTIMATE' : 'UNAVAILABLE',
-          provenance: 'GTFS_STATIC',
+          provenance: 'TIMETABLE',
           patternOnly: Boolean(gr.patternOnly),
           calendarExpired: Boolean(gr.calendarExpired),
           sourceBadge: gr.sourceBadge || 'SCHEDULED',

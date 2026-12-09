@@ -229,8 +229,8 @@ function isHubTrainStation(code) {
 
 function defaultProviders() {
   return {
-    getTrainRoutes: ({ from, to, date, classCode, extraHubCodes }) =>
-      collectCorridorRailLegs({ from, to, date, classCode, extraHubCodes }),
+    getTrainRoutes: ({ from, to, date, classCode, extraHubCodes, includeEstimatedFares = true }) =>
+      collectCorridorRailLegs({ from, to, date, classCode, extraHubCodes, includeEstimatedFares }),
     getFlightLegs: async ({ depIata, arrIata, date, airline = 'All' }) => {
       if (!depIata || !arrIata || depIata === arrIata) return { ok: false, routes: [] }
       let res = await searchFlightsViaAdapter({
