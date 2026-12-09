@@ -357,10 +357,31 @@ export function normalizeRecoveryItinerary(raw, { passengers = 1, preferredTrain
 
   const transferCount = Math.max(0, legs.length - 1)
   const legDurationSum = legs.reduce((acc, l) => acc + (Number(l.durationMin) || 0), 0)
-  const waitMin = Number(raw.transfer?.waitingMinutes ?? raw.slackMinutes ?? 0)
+  const transfersList = Array.isArray(raw.transfers) && raw.transfers.length > 0 ? raw.transfers : null
+  const waitMin = transfersList
+    ? transfersList.reduce((acc, t) => acc + (Number(t?.waitingMinutes ?? t?.slackMinutes) || 0), 0)
+    : Number(raw.transfer?.waitingMinutes ?? raw.slackMinutes ?? 0)
   const totalDurationMin = Number(raw.totalDurationMin) || (legDurationSum + waitMin) || null
 
   const pricing = summarizeItineraryTotals(legs, { passengers, transfer: raw.transfer })
+  const primaryTransfer = transferCount > 0
+    ? {
+        location: raw.transfer?.location || raw.hubCity || raw.hubName || legs[0]?.to || '',
+        waitingMinutes: raw.transfer?.waitingMinutes ?? raw.slackMinutes ?? null,
+        mctMinutes: raw.transfer?.mctMinutes ?? raw.transfer?.mct ?? 60,
+        feasible: raw.transfer?.feasible !== false,
+        riskLevel: raw.transfer?.riskLevel || raw.riskLevel || 'MEDIUM',
+        groundTransferKm: raw.transfer?.groundTransferKm ?? 0,
+        groundTransferMin: raw.transfer?.groundTransferMin ?? 0,
+        sameTerminal: Boolean(
+          raw.transfer?.sameTerminal !== undefined
+            ? raw.transfer.sameTerminal
+            : (legs[0]?.toCode && legs[1]?.fromCode && legs[0].toCode === legs[1].fromCode && raw.transfer?.groundTransferKm !== undefined && Number(raw.transfer.groundTransferKm) < 1.5)
+        ),
+        explanation: raw.transfer?.explanation || raw.transferBuffer || 'Separate-ticket hub transfer validated against MCT.',
+        ...raw.transfer
+      }
+    : null
 
   return {
     ...raw,
@@ -377,24 +398,8 @@ export function normalizeRecoveryItinerary(raw, { passengers = 1, preferredTrain
     leg3: legs[2] || null,
     hubCity: raw.hubCity || raw.hubName || legs[0]?.to || '',
     hubCode: raw.hubCode || legs[0]?.toCode || '',
-    transfer: transferCount > 0
-      ? {
-          location: raw.transfer?.location || raw.hubCity || raw.hubName || legs[0]?.to || '',
-          waitingMinutes: raw.transfer?.waitingMinutes ?? raw.slackMinutes ?? null,
-          mctMinutes: raw.transfer?.mctMinutes ?? raw.transfer?.mct ?? 60,
-          feasible: raw.transfer?.feasible !== false,
-          riskLevel: raw.transfer?.riskLevel || raw.riskLevel || 'MEDIUM',
-          groundTransferKm: raw.transfer?.groundTransferKm ?? 0,
-          groundTransferMin: raw.transfer?.groundTransferMin ?? 0,
-          sameTerminal: Boolean(
-            raw.transfer?.sameTerminal !== undefined
-              ? raw.transfer.sameTerminal
-              : (legs[0]?.toCode && legs[1]?.fromCode && legs[0].toCode === legs[1].fromCode && raw.transfer?.groundTransferKm !== undefined && Number(raw.transfer.groundTransferKm) < 1.5)
-          ),
-          explanation: raw.transfer?.explanation || raw.transferBuffer || 'Separate-ticket hub transfer validated against MCT.',
-          ...raw.transfer
-        }
-      : null,
+    transfer: primaryTransfer,
+    transfers: transfersList || (primaryTransfer ? [primaryTransfer] : []),
     totalDurationMin,
     totalDuration: raw.totalDuration || raw.totalDurationFormatted || fmtDuration(totalDurationMin),
     ...pricing,

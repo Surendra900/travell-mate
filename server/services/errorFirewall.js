@@ -9,7 +9,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { openGtfsDb } from './gtfsService.js'
 import { getFeatureFlags } from '../config/featureFlags.js'
-import { haversineKm, crossTrackKm } from './corridorGeometry.js'
+import { haversineKm, crossTrackKm, alongTrackFraction } from './corridorGeometry.js'
 import {
   assembleStrictPricing,
   evaluatePureItineraryFirewall,
@@ -324,25 +324,58 @@ export function evaluateServerItineraryFirewall(itinerary, {
     }
   }
 
-  // EF-GE-001 Corridor Detour & Cross-Track bound on multi-leg journeys
+  // EF-GE-001 Corridor Detour, Cumulative Path, Monotonicity & Cycle bounds on multi-leg (2-leg & 3+ leg) journeys
   if (requestedOrigin && requestedDest && legs.length >= 2) {
     const firstMode = String(legs[0]?.mode || '').toLowerCase()
     const lastMode = String(legs[legs.length - 1]?.mode || '').toLowerCase()
+    const hasFlightLeg = legs.some((l) => String(l?.mode || '').toLowerCase() === 'flight')
     const oC = getNodeCoords(requestedOrigin, firstMode, geo)
     const dC = getNodeCoords(requestedDest, lastMode, geo)
-    const hCode = String(itinerary.hubCode || legs[0]?.toCode || '').toUpperCase().trim()
-    const hC = getNodeCoords(hCode, firstMode === 'flight' || lastMode === 'flight' ? 'flight' : 'train', geo) || legs[0]?.toCoords || legs[1]?.fromCoords
-    if (oC && dC && hC) {
+    if (oC && dC) {
       const dOD = haversineKm(oC, dC)
-      const d1 = haversineKm(oC, hC)
-      const d2 = haversineKm(hC, dC)
-      if (dOD > 100 && d1 && d2) {
-        const isFlightMix = firstMode === 'flight' || lastMode === 'flight'
-        const ratio = (d1 + d2) / dOD
-        const xtdKm = crossTrackKm(oC, hC, dC)
-        const maxXtd = Math.max(120, (isFlightMix ? 0.29 : 0.22) * dOD)
-        if (ratio > 1.28 || (dOD > 250 && xtdKm > maxXtd)) {
-          push('EF-GE-001', 'HARD', 'DROP', `Absurd detour via ${hCode}: ratio=${ratio.toFixed(2)}, crossTrack=${Math.round(xtdKm)}km`)
+      if (dOD > 100) {
+        let prevCoord = oC
+        let prevProj = -0.15
+        let cumulativeKm = 0
+        const maxHubDetour = legs.length >= 3 ? 1.32 : 1.28
+        const maxHubXtdFactor = hasFlightLeg ? 0.29 : (legs.length >= 3 ? 0.24 : 0.22)
+
+        for (let hi = 0; hi < legs.length - 1; hi++) {
+          const hCode = String((legs.length === 2 && itinerary.hubCode) || legs[hi]?.toCode || '').toUpperCase().trim()
+          const hMode = (String(legs[hi]?.mode || '').toLowerCase() === 'flight' || String(legs[hi + 1]?.mode || '').toLowerCase() === 'flight')
+            ? 'flight'
+            : 'train'
+          const hC = getNodeCoords(hCode, hMode, geo) || legs[hi]?.toCoords || legs[hi + 1]?.fromCoords
+          if (!hC) continue
+
+          const d1 = haversineKm(oC, hC)
+          const d2 = haversineKm(hC, dC)
+          const hopKm = haversineKm(prevCoord, hC) || 0
+          cumulativeKm += hopKm
+          prevCoord = hC
+
+          if (d1 && d2) {
+            const ratio = (d1 + d2) / dOD
+            const xtdKm = crossTrackKm(oC, hC, dC)
+            const maxXtd = Math.max(legs.length >= 3 ? 140 : 120, maxHubXtdFactor * dOD)
+            if (ratio > maxHubDetour || (dOD > 250 && xtdKm > maxXtd)) {
+              push('EF-GE-001', 'HARD', 'DROP', `Absurd detour via ${hCode}: ratio=${ratio.toFixed(2)}, crossTrack=${Math.round(xtdKm)}km`)
+            }
+          }
+          if (legs.length >= 3) {
+            const proj = alongTrackFraction(oC, hC, dC, dOD)
+            if (proj < prevProj - 0.05 || proj < -0.05 || proj > 1.05) {
+              push('EF-GE-001', 'HARD', 'DROP', `Non-monotonic/backtracking hub ${hCode} (proj=${proj.toFixed(2)} vs prev=${prevProj.toFixed(2)})`)
+            }
+            prevProj = Math.max(prevProj, proj)
+          }
+        }
+        if (legs.length >= 3) {
+          cumulativeKm += (haversineKm(prevCoord, dC) || 0)
+          const cumRatio = cumulativeKm / dOD
+          if (dOD > 150 && cumRatio > 1.35) {
+            push('EF-GE-001', 'HARD', 'DROP', `Cumulative 3-leg detour ratio=${cumRatio.toFixed(2)} exceeds 1.35`)
+          }
         }
       }
     }

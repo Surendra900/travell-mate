@@ -16,8 +16,8 @@ import {
   normalizeRecoveryItinerary,
   sortItineraries
 } from '../../src/utils/itineraryNormalizer.js'
-import { collectCorridorRailLegs, resolveStationCode, resolveTravelDate } from './raptorEngine.js'
-import { haversineKm, validateCorridorHub, calculateTransferMissRisk } from './corridorGeometry.js'
+import { collectCorridorRailLegs, findDirectTimetableRoutes, resolveStationCode, resolveTravelDate } from './raptorEngine.js'
+import { haversineKm, validateCorridorHub, calculateTransferMissRisk, alongTrackFraction, crossTrackKm } from './corridorGeometry.js'
 import { findDirectGtfsTrips } from './gtfsService.js'
 import { searchFlightsViaAdapter } from '../adapters/flightAdapter.js'
 import { getBusConfig, searchBusesViaAdapter } from '../adapters/busAdapter.js'
@@ -682,6 +682,7 @@ export async function discoverMultimodalJourneys({
   sortBy = 'best',
   urgency = 'Normal',
   maxBudget = null,
+  maxTransfers = null,
   includeHighRisk = false,
   includeEstimatedFares = true,
   providers: customProviders = null
@@ -689,13 +690,18 @@ export async function discoverMultimodalJourneys({
   const travelDate = resolveTravelDate(date)
   const pax = Math.max(1, Number(passengers) || 1)
   const providers = { ...defaultProviders(), ...(customProviders || {}) }
-  const strictMode = getFeatureFlags().strictModeFilter
+  const flags = getFeatureFlags()
+  const strictMode = flags.strictModeFilter
   const reqModeNorm = String(preferredMode || 'All').trim().toLowerCase()
   const canonicalMode = reqModeNorm === 'rail' ? 'train' : (reqModeNorm === 'air' ? 'flight' : reqModeNorm)
   const isSingleModeFilter = strictMode && ['train', 'bus', 'flight'].includes(canonicalMode)
   const allowRail = !isSingleModeFilter || canonicalMode === 'train'
   const allowFlight = !isSingleModeFilter || canonicalMode === 'flight'
   const allowBus = !isSingleModeFilter || canonicalMode === 'bus'
+  const threeLegFlag = flags.enable3LegMlCsp
+  const allow3LegMlCsp = maxTransfers !== null
+    ? Number(maxTransfers) >= 2
+    : (threeLegFlag === 'always' || (threeLegFlag === 'cascade_only' && !isSingleModeFilter))
 
   const originRail = resolveStationCode(from) || String(from || '').trim().toUpperCase().slice(0, 5)
   const destRail = resolveStationCode(to) || String(to || '').trim().toUpperCase().slice(0, 5)
@@ -840,13 +846,17 @@ export async function discoverMultimodalJourneys({
   const prefOrigApC = preferredOrigAir ? isHubAirport(preferredOrigAir)?.coords : null
   const prefDestApC = preferredDestAir ? isHubAirport(preferredDestAir)?.coords : null
 
+  const seenAirportIatas = new Set()
   const gatewayAirportHubs = sortedHubs.filter((h) => {
     if (!h.iataCode || !h.isGateway) return false
     if (h.iataCode === preferredOrigAir || h.iataCode === preferredDestAir) return false
     const hApC = h.airportCoords || h.coords
     const nearLocalO = Boolean(prefOrigApC && hApC && haversineKm(prefOrigApC, hApC) < 140)
     const nearLocalD = Boolean(prefDestApC && hApC && haversineKm(prefDestApC, hApC) < 140)
-    return !nearLocalO && !nearLocalD
+    if (nearLocalO || nearLocalD) return false
+    if (seenAirportIatas.has(h.iataCode)) return false
+    seenAirportIatas.add(h.iataCode)
+    return true
   })
   const airDetourScore = (h) => {
     const apC = h.airportCoords || h.coords
@@ -858,11 +868,17 @@ export async function discoverMultimodalJourneys({
     const megaBonus = MEGA_AVIATION_HUBS.has(h.iataCode) ? 500 : (TIER1_AIRPORT_CODES.has(h.iataCode) ? 180 : 0)
     return megaBonus + (railData?.leg1ByHub?.[h.code]?.length ? 25 : 0) + (railData?.leg2ByHub?.[h.code]?.length ? 25 : 0) - Math.round((detour - 1) * 450)
   }
-  const majorCorridorAirportHubs = sortedHubs
-    .filter((h) => h.iataCode && !h.isGateway && h.iataCode !== preferredOrigAir && h.iataCode !== preferredDestAir)
-    .sort((a, b) => airDetourScore(b) - airDetourScore(a))
+  const majorCorridorAirportHubs = []
+  for (const h of sortedHubs
+    .filter((x) => x.iataCode && !x.isGateway && x.iataCode !== preferredOrigAir && x.iataCode !== preferredDestAir)
+    .sort((a, b) => airDetourScore(b) - airDetourScore(a))) {
+    if (seenAirportIatas.has(h.iataCode)) continue
+    seenAirportIatas.add(h.iataCode)
+    majorCorridorAirportHubs.push(h)
+  }
+  const gwCap = (!originLocalAp && !destLocalAp) ? 2 : 1
   const topAirportHubs = [
-    ...gatewayAirportHubs.slice(0, 2),
+    ...gatewayAirportHubs.slice(0, gwCap),
     ...majorCorridorAirportHubs.slice(0, 4)
   ].slice(0, 5)
   const railBusHubs = sortedHubs.filter((h) => railData?.leg1ByHub?.[h.code]?.length || railData?.leg2ByHub?.[h.code]?.length)
@@ -895,9 +911,25 @@ export async function discoverMultimodalJourneys({
     addFlightPair(dIata, aIata, 'leg2', hubCode, qDate)
   }
 
+  // CHG-09 Bounded Gateway-to-MegaHub flight bridge queries for 3-leg chains (e.g. CAPE->TVC -> TRV->DEL -> DEL->IXC)
+  if (allowFlight && allow3LegMlCsp) {
+    if (!originLocalAp && gatewayAirportHubs.length > 0 && majorCorridorAirportHubs.length > 0) {
+      const origGw = gatewayAirportHubs.find((g) => g.iataCode && !prefOrigApC) || gatewayAirportHubs[0]
+      for (const mh of majorCorridorAirportHubs.filter((m) => m.iataCode !== origGw?.iataCode).slice(0, 3)) {
+        addFlightPair(origGw.iataCode, mh.iataCode, 'bridge', `${origGw.code}->${mh.code}`, travelDate)
+      }
+    }
+    if (!destLocalAp && gatewayAirportHubs.length > 0 && majorCorridorAirportHubs.length > 0) {
+      const destGw = gatewayAirportHubs.slice().reverse().find((g) => g.iataCode && g.iataCode !== gatewayAirportHubs[0]?.iataCode)
+      if (destGw && majorCorridorAirportHubs[0]?.iataCode && majorCorridorAirportHubs[0].iataCode !== destGw.iataCode) {
+        addFlightPair(majorCorridorAirportHubs[0].iataCode, destGw.iataCode, 'bridge', `${majorCorridorAirportHubs[0].code}->${destGw.code}`, travelDate)
+      }
+    }
+  }
+
   // Query flights + distance-reasonable GTFS buses in parallel (strictly skipped when excluded by preferredMode)
   const flightTasks = allowFlight
-    ? [...flightQueries.entries()].slice(0, 11).map(async ([k, q]) => {
+    ? [...flightQueries.entries()].slice(0, 14).map(async ([k, q]) => {
         const res = await providers.getFlightLegs({ depIata: q.depIata, arrIata: q.arrIata, date: q.date })
         return {
           key: k,
@@ -965,6 +997,7 @@ export async function discoverMultimodalJourneys({
   }
 
   const directFlights = []
+  const bridgeFlightsByPair = new Map()
   for (const fRes of flightResults) {
     const fDate = fRes.queryDate || travelDate
     const depApCoords = isHubAirport(fRes.depIata)?.coords || null
@@ -983,6 +1016,23 @@ export async function discoverMultimodalJourneys({
         ? String(row.departureDate).slice(0, 10)
         : fDate
 
+      const bKeyAny = `${fRes.depIata}->${fRes.arrIata}@${rowDepDate}`
+      if (!bridgeFlightsByPair.has(bKeyAny)) {
+        bridgeFlightsByPair.set(bKeyAny, [])
+      }
+      bridgeFlightsByPair.get(bKeyAny).push(normalizeLeg({
+        ...row,
+        mode: 'Flight',
+        arrival: arrTime,
+        durationMin: durMin,
+        selectedClass: flightCabin,
+        departureDate: rowDepDate,
+        fromCode: fRes.depIata,
+        toCode: fRes.arrIata,
+        fromCoords: depApCoords,
+        toCoords: arrApCoords
+      }, 2, { travelDate: rowDepDate }))
+
       for (const tgt of fRes.targets) {
         if (tgt.role === 'direct') {
           const normDirect = normalizeLeg({
@@ -998,6 +1048,8 @@ export async function discoverMultimodalJourneys({
             toCoords: arrApCoords
           }, 1, { travelDate: rowDepDate })
           directFlights.push(normDirect)
+        } else if (tgt.role === 'bridge') {
+          // Already indexed in bridgeFlightsByPair above
         } else if (tgt.hubKey && hubCatalog.has(tgt.hubKey)) {
           const hubInfo = hubCatalog.get(tgt.hubKey)
           const pool = ensureHubPool(hubInfo)
@@ -1112,6 +1164,177 @@ export async function discoverMultimodalJourneys({
           pairCounts.set(pair, (pairCounts.get(pair) || 0) + 1)
         }
       }
+    }
+  }
+
+  // 2.5 Bounded Hub-Indexed ML-CSP for 3+ Legs (CHG-09: acyclicity, monotonic forward progress, cumulative detour <=1.32, compound risk)
+  const shouldRunMlCsp = allow3LegMlCsp && (
+    threeLegFlag === 'always' ||
+    Number(maxTransfers) >= 2 ||
+    String(urgency || '').toLowerCase() === 'urgent' ||
+    (railData?.directRoutes || []).length === 0 ||
+    assembled.filter((x) => x.combinationPair !== 'train+train').length < 4
+  )
+  if (shouldRunMlCsp && hubPools.size >= 2 && oCoords && dCoords) {
+    const dOD3 = haversineKm(oCoords, dCoords) || 0
+    if (dOD3 >= 140) {
+      const mlHubNodes = [...hubPools.values()]
+        .filter((p) => p.hubInfo?.coords && (p.leg1.length > 0 || p.leg2.length > 0))
+        .slice(0, 10)
+      const bridgeRailMemo = new Map()
+      const destRailMemo = new Map()
+      const getRailBridge = (fromC, toC, dtStr) => {
+        const mk = `${fromC}|${toC}|${dtStr}`
+        if (!bridgeRailMemo.has(mk)) {
+          const rows = allowRail
+            ? findDirectTimetableRoutes({ from: fromC, to: toC, date: dtStr, classCode, includeEstimatedFares, limit: 4 })
+                .map((r) => normalizeLeg({ ...r, mode: 'Train' }, 2, { preferredTrainClass: classCode, travelDate: dtStr, includeEstimatedFares }))
+            : []
+          bridgeRailMemo.set(mk, rows)
+        }
+        return bridgeRailMemo.get(mk)
+      }
+      const getRailTail = (fromC, dtStr) => {
+        const mk = `${fromC}|${destRail}|${dtStr}`
+        if (!destRailMemo.has(mk)) {
+          const rows = allowRail
+            ? findDirectTimetableRoutes({ from: fromC, to: destRail, date: dtStr, classCode, includeEstimatedFares, limit: 4 })
+                .map((r) => normalizeLeg({ ...r, mode: 'Train' }, 3, { preferredTrainClass: classCode, travelDate: dtStr, includeEstimatedFares }))
+            : []
+          destRailMemo.set(mk, rows)
+        }
+        return destRailMemo.get(mk)
+      }
+
+      const threeLegCandidates = []
+      const pairCap3 = new Map()
+      let inspectedBridgePairs = 0
+
+      for (const n1 of mlHubNodes) {
+        if (!n1.leg1.length || threeLegCandidates.length >= 24) break
+        const h1 = n1.hubInfo
+        const p1 = alongTrackFraction(oCoords, h1.coords, dCoords, dOD3)
+        if (p1 < 0.01 || p1 > 0.85) continue
+
+        for (const n2 of mlHubNodes) {
+          if (n1 === n2 || !n2.leg2.length || inspectedBridgePairs >= 16) continue
+          const h2 = n2.hubInfo
+          if (!h1.code || !h2.code || h1.code === h2.code) continue
+          const hop12Km = haversineKm(h1.coords, h2.coords) || 0
+          if (hop12Km < 35) continue
+
+          const p2 = alongTrackFraction(oCoords, h2.coords, dCoords, dOD3)
+          if (p2 <= p1 + 0.05 || p2 > 0.99) continue
+
+          const d1Km = haversineKm(oCoords, h1.coords) || 0
+          const d3Km = haversineKm(h2.coords, dCoords) || 0
+          if (d1Km < 15 || d3Km < 15 || (d1Km + hop12Km + d3Km) / dOD3 > 1.32) continue
+          const x1 = crossTrackKm(oCoords, h1.coords, dCoords)
+          const x2 = crossTrackKm(oCoords, h2.coords, dCoords)
+          const hasAirHub = Boolean(h1.iataCode || h2.iataCode) && allowFlight
+          if (x1 > Math.max(140, dOD3 * (hasAirHub ? 0.29 : 0.22)) || x2 > Math.max(140, dOD3 * (hasAirHub ? 0.29 : 0.22))) continue
+
+          inspectedBridgePairs++
+          for (const l1 of n1.leg1.slice(0, 3)) {
+            const l1ArrDt = l1.arrivalDate || addIsoDays(travelDate, l1.dayOffset || 0)
+            const l1DepCode = String(l1.fromCode || originRail).toUpperCase().trim()
+            const l1ArrCode = String(l1.toCode || h1.code).toUpperCase().trim()
+
+            // Collect middle bridge legs H1 -> H2 (Flight bridge from Map + fast local Rail bridge)
+            const bridgeCandidates = []
+            if (allowFlight && h1.iataCode && h2.iataCode) {
+              for (const bDate of [l1ArrDt, addIsoDays(l1ArrDt, 1)]) {
+                const fltRows = bridgeFlightsByPair.get(`${h1.iataCode}->${h2.iataCode}@${bDate}`) || []
+                for (const fr of fltRows.slice(0, 2)) bridgeCandidates.push(fr)
+              }
+            }
+            if (allowRail && h1.railCorridorValid !== false && h2.railCorridorValid !== false && !h1.gatewayOnly && !h2.gatewayOnly) {
+              for (const rb of getRailBridge(h1.code, h2.code, l1ArrDt).slice(0, 2)) bridgeCandidates.push(rb)
+            }
+
+            for (const l2 of bridgeCandidates) {
+              if (l1.mode === 'Train' && l2.mode === 'Train' && l1.trainNumber && l1.trainNumber === l2.trainNumber) continue
+              const t1 = buildTransferAssessment({ leg1: l1, leg2: l2, hubInfo: h1, travelDate, includeHighRisk })
+              if (!t1) continue
+
+              const l1Stamped = { ...l1, legIndex: 1, departureDate: l1.departureDate || travelDate, arrivalDate: t1.arrivalDate || l1ArrDt }
+              const l2Stamped = { ...l2, legIndex: 2, departureDate: t1.departureDate || l2.departureDate, arrivalDate: t1.leg2ArrDate || l2.arrivalDate }
+              const l2ArrDt = l2Stamped.arrivalDate || t1.departureDate
+
+              // Match L3 legs H2 -> dest ensuring exact active running dates for Train legs
+              const candidateL3Pool = []
+              for (const baseL3 of n2.leg2.slice(0, 4)) {
+                if (baseL3.mode === 'Train' && baseL3.departureDate && baseL3.departureDate !== l2ArrDt) {
+                  for (const refreshed of getRailTail(h2.code, l2ArrDt).slice(0, 2)) candidateL3Pool.push(refreshed)
+                  continue
+                }
+                if (baseL3.mode === 'Flight' && baseL3.departureDate && baseL3.departureDate !== l2ArrDt) continue
+                candidateL3Pool.push(baseL3)
+              }
+
+              for (const l3 of candidateL3Pool.slice(0, 4)) {
+                if (l2.mode === 'Train' && l3.mode === 'Train' && l2.trainNumber && l2.trainNumber === l3.trainNumber) continue
+                const pair3 = `${l1.mode.toLowerCase()}+${l2.mode.toLowerCase()}+${l3.mode.toLowerCase()}`
+                if (!pair3.includes('flight') && (!h1.railCorridorValid || !h2.railCorridorValid || h1.gatewayOnly || h2.gatewayOnly)) continue
+                if (l1.mode !== 'Flight' && l2.mode !== 'Flight' && (h1.gatewayOnly || !h1.railCorridorValid)) continue
+                if (l2.mode !== 'Flight' && l3.mode !== 'Flight' && (h2.gatewayOnly || !h2.railCorridorValid)) continue
+
+                const t2 = buildTransferAssessment({ leg1: l2Stamped, leg2: l3, hubInfo: h2, travelDate: l2ArrDt, includeHighRisk })
+                if (!t2) continue
+                if ((t1.waitingMinutes + t2.waitingMinutes) > 960) continue
+
+                const l3Stamped = { ...l3, legIndex: 3, departureDate: t2.departureDate || l3.departureDate, arrivalDate: t2.leg2ArrDate || l3.arrivalDate }
+                const l2FromC = String(l2Stamped.fromCode || h1.code).toUpperCase().trim()
+                const l2ToC = String(l2Stamped.toCode || h2.code).toUpperCase().trim()
+                const l3FromC = String(l3Stamped.fromCode || h2.code).toUpperCase().trim()
+                const l3ToC = String(l3Stamped.toCode || destRail).toUpperCase().trim()
+
+                // Strictly forbid cycles / repeated terminals beyond transfer edges
+                const distinctCheck = [l1DepCode, l1ArrCode, l2ToC, l3ToC]
+                if (new Set(distinctCheck).size !== distinctCheck.length || l1DepCode === l2FromC && l1.mode !== l2.mode || l2FromC === l3FromC || l2ToC === l3ToC) continue
+
+                const totalDur3 = (Number(l1.durationMin) || 0) + t1.waitingMinutes + (Number(l2.durationMin) || 0) + t2.waitingMinutes + (Number(l3.durationMin) || 0)
+                if (totalDur3 <= 0) continue
+
+                const worstProv3 = worstProvenance([l1Stamped, l2Stamped, l3Stamped])
+                const compoundMissProb = Math.round((1 - (1 - (Number(t1.missProbability) || 0.08)) * (1 - (Number(t2.missProbability) || 0.08))) * 100) / 100
+                const primaryT = (t1.mctMinutes >= t2.mctMinutes ? t1 : t2)
+                const norm3 = normalizeRecoveryItinerary({
+                  id: `mlcsp3_${pair3.replace(/\+/g, '_')}_${h1.code}_${h2.code}_${threeLegCandidates.length + 1}`,
+                  type: 'multimodal-3leg',
+                  combinationPair: pair3,
+                  hubCode: h1.code,
+                  hubCity: `${h1.city || h1.code} & ${h2.city || h2.code}`,
+                  hubName: `${t1.hubName || h1.code} · ${t2.hubName || h2.code}`,
+                  legs: [l1Stamped, l2Stamped, l3Stamped],
+                  transfer: primaryT,
+                  transfers: [t1, t2],
+                  slackMinutes: t1.waitingMinutes + t2.waitingMinutes,
+                  riskScore: compoundMissProb,
+                  totalDurationMin: totalDur3,
+                  worstProvenance: worstProv3,
+                  provenance: worstProv3,
+                  whyPicked: `3-leg ${l1.mode} + ${l2.mode} + ${l3.mode} via ${h1.code} -> ${h2.code} (ML-CSP bounded detour)`,
+                  legalNotice: '3-leg multimodal itinerary involves separate carrier bookings; missed transfers across independent tickets are not auto-protected.'
+                }, { passengers: pax, preferredTrainClass: classCode, travelDate, includeEstimatedFares })
+
+                if (norm3) {
+                  const sig3 = buildItinerarySignature(norm3)
+                  if (seenKeys.has(sig3) || (pairCap3.get(pair3) || 0) >= 3) continue
+                  seenKeys.add(sig3)
+                  pairCap3.set(pair3, (pairCap3.get(pair3) || 0) + 1)
+                  threeLegCandidates.push(norm3)
+                }
+              }
+            }
+          }
+        }
+      }
+
+      threeLegCandidates
+        .sort((a, b) => ((a.totalDurationMin || 99999) + (a.riskScore || 0) * 180) - ((b.totalDurationMin || 99999) + (b.riskScore || 0) * 180))
+        .slice(0, 8)
+        .forEach((c) => assembled.push(c))
     }
   }
 

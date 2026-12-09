@@ -340,6 +340,7 @@ export default async function handler(req, res) {
           sortBy,
           urgency,
           maxBudget,
+          maxTransfers: maxTransferCount,
           includeEstimatedFares: false
         }),
         Promise.resolve(searchRecoveryRoutes({

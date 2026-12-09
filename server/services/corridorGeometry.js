@@ -112,8 +112,9 @@ export function validateCorridorHub({
     return { valid: false, reason: `detour_ratio_${detourRatio.toFixed(3)}_exceeds_${maxDetour}`, detourRatio }
   }
 
-  // Strictly block backward overshoot legs (either leg >= 90% of total when total is already detoured)
-  if (d1 >= dOD * 0.92 || d2 >= dOD * 0.92) {
+  // Strictly block backward overshoot legs while permitting gateway air hubs like DEL on CAPE->SML (0.92-0.94)
+  const maxLegFrac = isFlightMix ? 0.95 : 0.92
+  if (d1 >= dOD * maxLegFrac || d2 >= dOD * maxLegFrac) {
     return { valid: false, reason: 'no_meaningful_forward_progress', detourRatio }
   }
 
@@ -125,7 +126,9 @@ export function validateCorridorHub({
   }
 
   const proj = alongTrackFraction(originCoords, hubCoords, destCoords, dOD)
-  if (proj < 0.06 || proj > 0.94) {
+  const minProj = isFlightMix ? 0.04 : 0.06
+  const maxProj = isFlightMix ? 0.96 : 0.94
+  if (proj < minProj || proj > maxProj) {
     return { valid: false, reason: `out_of_corridor_projection_${proj.toFixed(2)}`, detourRatio, xtdKm, proj }
   }
 

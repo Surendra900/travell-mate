@@ -211,7 +211,8 @@ export function evaluatePureItineraryFirewall(itinerary, {
       const prevLeg = legs[i - 1]
       const prevTo = String(prevLeg.toCode || prevLeg.toStationCode || prevLeg.destCode || '').toUpperCase().trim()
       const prevNum = String(prevLeg.vehicleNumber || prevLeg.trainNumber || prevLeg.code || '').trim()
-      const sameTerm = Boolean(prevTo && fCode && prevTo === fCode && itinerary.transfer?.sameTerminal === true)
+      const transferObj = (Array.isArray(itinerary.transfers) ? itinerary.transfers[i - 1] : null) || (i === 1 ? itinerary.transfer : null)
+      const sameTerm = Boolean(prevTo && fCode && prevTo === fCode && (transferObj ? transferObj.sameTerminal === true : itinerary.transfer?.sameTerminal === true))
       const isSameTrainSplit = (itinerary.type === 'same-train-split' || itinerary.type === 'same-train-2pnr') &&
         mode === 'train' && String(prevLeg.mode || prevLeg.type || '').toLowerCase() === 'train' &&
         prevNum && prevNum === vNum && prevTo === fCode
@@ -224,7 +225,7 @@ export function evaluatePureItineraryFirewall(itinerary, {
           push('EF-TM-002', 'HARD', 'DROP', `Transfer wait ${waitMin}m < MCT ${reqMct}m (${prevLeg.mode}->${mode}, sameTerminal=${sameTerm})`)
         }
         if (String(prevLeg.mode || '').toLowerCase() === 'train' && mode === 'flight' && (Number(prevLeg.distanceKm) || 350) > 300) {
-          if (itinerary.transfer?.delayFinancialRisk !== 'HIGH') {
+          if ((transferObj?.delayFinancialRisk ?? itinerary.transfer?.delayFinancialRisk) !== 'HIGH') {
             push('EF-TM-003', 'SOFT', 'LABEL', 'Long-distance Train-to-Flight transfer requires HIGH delay risk notice')
           }
         }
@@ -283,21 +284,44 @@ export function evaluatePureItineraryFirewall(itinerary, {
     push('EF-FR-001', 'HARD', 'DROP', `Partial numeric totalFare ₹${itinerary.totalFare} shown while a leg lacks fare`)
   }
 
-  // EF-GE-002 & EF-GE-001 transfer sanity
-  if (legs.length >= 2 && itinerary.transfer) {
-    const l1 = legs[0]
-    const l2 = legs[1]
-    const hubName = String(itinerary.transfer.hubName || itinerary.hubName || '')
-    if (String(l1.mode || '').toLowerCase() === 'train' && String(l2.mode || '').toLowerCase() === 'train') {
-      if (/airport/i.test(hubName)) {
-        push('EF-GE-002', 'HARD', 'DROP', `Rail+Rail transfer wrongly labeled "${hubName}"`)
+  // EF-GE-002 & EF-GE-001 transfer sanity + cycle prevention across all transfer boundaries (2-leg & 3+ leg)
+  if (legs.length >= 2) {
+    const visitedNodes = new Set()
+    const firstFrom = String(legs[0]?.fromCode || legs[0]?.fromStationCode || '').toUpperCase().trim()
+    if (firstFrom) visitedNodes.add(firstFrom)
+    for (let i = 0; i < legs.length; i++) {
+      const fC = String(legs[i]?.fromCode || legs[i]?.fromStationCode || '').toUpperCase().trim()
+      const tC = String(legs[i]?.toCode || legs[i]?.toStationCode || '').toUpperCase().trim()
+      if (fC && tC && fC === tC) {
+        push('EF-GE-001', 'HARD', 'DROP', `Self-loop leg at ${fC}`)
+        break
       }
-      if (itinerary.transfer.sameTerminal === true && l1.toCode && l2.fromCode && String(l1.toCode).toUpperCase() !== String(l2.fromCode).toUpperCase()) {
-        push('EF-GE-002', 'HARD', 'DROP', `sameTerminal=true despite ${l1.toCode} !== ${l2.fromCode}`)
+      if (tC) {
+        if (visitedNodes.has(tC)) {
+          push('EF-GE-001', 'HARD', 'DROP', `Cycle/repeated station ${tC} in multi-leg itinerary`)
+          break
+        }
+        visitedNodes.add(tC)
       }
-    }
-    if (Number(itinerary.transfer.groundTransferKm) > 45) {
-      push('EF-GE-001', 'HARD', 'DROP', `Ground transfer ${itinerary.transfer.groundTransferKm}km > 45km limit`)
+      if (i > 0) {
+        const l1 = legs[i - 1]
+        const l2 = legs[i]
+        const tObj = (Array.isArray(itinerary.transfers) ? itinerary.transfers[i - 1] : null) || (i === 1 ? itinerary.transfer : null)
+        if (tObj) {
+          const hubName = String(tObj.hubName || (i === 1 ? itinerary.hubName : '') || '')
+          if (String(l1.mode || '').toLowerCase() === 'train' && String(l2.mode || '').toLowerCase() === 'train') {
+            if (/airport/i.test(hubName)) {
+              push('EF-GE-002', 'HARD', 'DROP', `Rail+Rail transfer wrongly labeled "${hubName}"`)
+            }
+            if (tObj.sameTerminal === true && l1.toCode && l2.fromCode && String(l1.toCode).toUpperCase() !== String(l2.fromCode).toUpperCase()) {
+              push('EF-GE-002', 'HARD', 'DROP', `sameTerminal=true despite ${l1.toCode} !== ${l2.fromCode}`)
+            }
+          }
+          if (Number(tObj.groundTransferKm) > 45) {
+            push('EF-GE-001', 'HARD', 'DROP', `Ground transfer ${tObj.groundTransferKm}km > 45km limit`)
+          }
+        }
+      }
     }
   }
 
