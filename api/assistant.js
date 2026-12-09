@@ -438,6 +438,10 @@ Rules: Never invent train/flight numbers, seat counts, or keys. Always distingui
   let reply = ''
   let mode = aiResponse ? 'ai' : 'grounded'
 
+  const liveLookupNote = grounding.errors.length
+    ? ` Live lookup note: ${grounding.errors.map((e) => `${e.capability} [${e.errorClass}]: ${e.message}`).join('; ')}.`
+    : ''
+
   if (kb.matched) {
     reply = kb.reply
     mode = aiResponse ? 'ai' : 'knowledge-base'
@@ -452,13 +456,10 @@ Rules: Never invent train/flight numbers, seat counts, or keys. Always distingui
       const badge = x.sourceBadge ? `[${x.sourceBadge}]` : ''
       return `${id} (${dep}${arr ? ` -> ${arr}` : ''}) ${badge}`.trim()
     })
-    reply = `Found ${first.items?.length || first.trains?.length || 0} options from ${first.provider} (${first.fetched_at}): ${sampleLines.join('; ')}.`
+    reply = `Found ${first.items?.length || first.trains?.length || 0} options from ${first.provider} (${first.fetched_at}): ${sampleLines.join('; ')}.${liveLookupNote}`
     mode = 'grounded-live'
   } else if (routeIntent.routeDetected) {
-    reply = `Updated planner for ${finalPatch.from} to ${finalPatch.to}${finalPatch.transportMode ? ` (${finalPatch.transportMode})` : ''}.`
-    if (grounding.errors.length) {
-      reply += ` Live lookup note: ${grounding.errors.map((e) => `${e.capability} [${e.errorClass}]: ${e.message}`).join('; ')}.`
-    }
+    reply = `Updated planner for ${finalPatch.from} to ${finalPatch.to}${finalPatch.transportMode ? ` (${finalPatch.transportMode})` : ''}.${liveLookupNote}`
     mode = 'deterministic-route'
   } else {
     // ZERO KB, ZERO grounded data, ZERO route intent, AND AI providers failed -> NEVER hide inside fake HTTP 200 smart-copilot!
