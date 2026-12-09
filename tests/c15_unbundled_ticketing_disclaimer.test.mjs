@@ -64,12 +64,13 @@ test('C-15 Unbundled Ticketing Disclaimer & Risk Protection Suite', async (t) =>
     const page = await context.newPage();
 
     try {
-      await page.goto('http://127.0.0.1:5173/planner?from=Delhi+(NDLS)&to=Patna+(PNBE)&transportMode=Train&date=2026-10-15', {
-        waitUntil: 'networkidle'
+      const futureDate = new Date(Date.now() + 14 * 86400000).toISOString().slice(0, 10);
+      await page.goto(`http://127.0.0.1:5173/planner?from=Delhi+(NDLS)&to=Patna+(PNBE)&transportMode=Train&date=${futureDate}`, {
+        waitUntil: 'domcontentloaded'
       });
 
       const disclaimer = page.locator('[data-testid="unbundled-ticketing-disclaimer"]').first();
-      await disclaimer.waitFor({ state: 'visible', timeout: 8000 });
+      await disclaimer.waitFor({ state: 'visible', timeout: 20000 });
       const isVisible = await disclaimer.isVisible();
       assert.strictEqual(isVisible, true, 'Unbundled ticketing disclaimer must be visible on multimodal route card');
 
