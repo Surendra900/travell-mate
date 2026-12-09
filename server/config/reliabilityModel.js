@@ -116,9 +116,12 @@ export function evaluateConnectionReliability({
   mode1 = 'train',
   mode2 = 'train',
   sameStation = true,
-  leg1VehicleName = ''
+  leg1VehicleName = '',
+  mctOverride = null
 } = {}) {
-  const mct = getMinimumConnectionTime(mode1, mode2, sameStation);
+  const mct = (Number.isFinite(Number(mctOverride)) && Number(mctOverride) > 0)
+    ? Number(mctOverride)
+    : getMinimumConnectionTime(mode1, mode2, sameStation);
   const riskLevel = classifySlackRisk(slackMinutes, mct);
   const maxDelayBeforeBreak = Math.max(0, slackMinutes - mct);
 

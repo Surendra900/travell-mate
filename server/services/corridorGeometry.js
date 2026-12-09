@@ -119,7 +119,7 @@ export function validateCorridorHub({
 
   // Rule G3: Cross-track perpendicular distance + forward projection bounds
   const xtdKm = crossTrackKm(originCoords, hubCoords, destCoords)
-  const maxXtdKm = Math.max(120, dOD * (isFlightMix ? 0.30 : 0.24))
+  const maxXtdKm = Math.max(120, dOD * (isFlightMix ? 0.28 : 0.21))
   if (xtdKm > maxXtdKm) {
     return { valid: false, reason: `cross_track_${Math.round(xtdKm)}km_exceeds_${Math.round(maxXtdKm)}km`, detourRatio, xtdKm }
   }

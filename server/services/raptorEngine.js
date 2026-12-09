@@ -808,7 +808,10 @@ export function findConnectingRaptorRoutes({
         const l1ToCode = String(l1.toCode || hCode).toUpperCase().trim()
         const l2FromCode = String(l2.fromCode || hCode).toUpperCase().trim()
         const sameStationFlag = Boolean(l1ToCode && l2FromCode && l1ToCode === l2FromCode)
-        const pairMct = getMinimumConnectionTime('train', 'train', sameStationFlag)
+        const basePairMct = getMinimumConnectionTime('train', 'train', sameStationFlag)
+        const pairMct = isModePairEnabled('train+train')
+          ? Math.max(sameStationFlag ? 60 : 120, basePairMct)
+          : basePairMct
         if (slack < pairMct || slack > maxWaitMinutes) continue
 
         const l1EndCoords = g.stationCoords.get(l1ToCode) || hCoords
@@ -823,7 +826,8 @@ export function findConnectingRaptorRoutes({
           mode1: 'train',
           mode2: 'train',
           sameStation: resolvedSameTerminal,
-          leg1VehicleName: l1.trainName
+          leg1VehicleName: l1.trainName,
+          mctOverride: pairMct
         })
         if (!includeHighRisk && (reliability.isViolatingMct || reliability.riskLevel === RISK_LEVELS.BROKEN || reliability.riskLevel === RISK_LEVELS.TIGHT)) {
           continue
@@ -1166,8 +1170,9 @@ export function findDestinationFeederSplits({
     qualifiedFeeders.push({ ...f, coords: fCoords, detour, xtd, proj })
   }
 
-  const mctSame = getMinimumConnectionTime('train', 'train', true)
-  const mctCross = getMinimumConnectionTime('train', 'train', false)
+  const v3TrainTrain = isModePairEnabled('train+train')
+  const mctSame = Math.max(v3TrainTrain ? 60 : 45, getMinimumConnectionTime('train', 'train', true))
+  const mctCross = Math.max(v3TrainTrain ? 120 : 90, getMinimumConnectionTime('train', 'train', false))
   const splits = []
   const seenIds = new Set()
 
@@ -1222,7 +1227,8 @@ export function findDestinationFeederSplits({
             mode1: 'train',
             mode2: 'train',
             sameStation: sameSt,
-            leg1VehicleName: l1.trainName
+            leg1VehicleName: l1.trainName,
+            mctOverride: effMct
           })
           if (!includeHighRisk && (reliability.isViolatingMct || reliability.riskLevel === RISK_LEVELS.BROKEN || reliability.riskLevel === RISK_LEVELS.TIGHT)) {
             continue

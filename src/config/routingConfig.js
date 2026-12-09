@@ -33,14 +33,25 @@ export const MCT = Object.freeze({
 })
 
 /**
- * Returns the MCT in minutes for a given mode pair.
+ * Returns the MCT in minutes for a given mode pair and terminal sameness.
+ * Aligned strictly with Design D1 / Error Firewall EF-TM-002.
  * @param {'Train'|'Bus'|'Flight'} fromMode
  * @param {'Train'|'Bus'|'Flight'} toMode
+ * @param {boolean} sameTerminal
  * @returns {number}
  */
-export function getMCT(fromMode, toMode) {
-  const key = `${fromMode.toUpperCase()}_TO_${toMode.toUpperCase()}`
-  return MCT[key] ?? 90 // safe default
+export function getMCT(fromMode, toMode, sameTerminal = true) {
+  const m1 = String(fromMode || '').toLowerCase()
+  const m2 = String(toMode || '').toLowerCase()
+  if (m1 === 'flight' && m2 === 'flight') return sameTerminal ? 90 : 180
+  if (m1 === 'flight' || m2 === 'flight') {
+    if (m1 === 'train' && m2 === 'flight') return 180
+    if (m1 === 'bus' && m2 === 'flight') return 180
+    return sameTerminal ? 90 : 120
+  }
+  if (m1 === 'train' && m2 === 'train') return sameTerminal ? 60 : 120
+  if (m1 === 'bus' && m2 === 'bus') return sameTerminal ? 30 : 60
+  return sameTerminal ? 60 : 90
 }
 
 // ---------------------------------------------------------------------------

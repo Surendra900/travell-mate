@@ -22,6 +22,7 @@ import { findDirectGtfsTrips } from './gtfsService.js'
 import { searchFlightsViaAdapter } from '../adapters/flightAdapter.js'
 import { getBusConfig, searchBusesViaAdapter } from '../adapters/busAdapter.js'
 import { getFeatureFlags } from '../config/featureFlags.js'
+import { buildItinerarySignature } from '../../shared/utils/itineraryFirewall.js'
 
 export function matchesRequestedMode(itinerary, preferredMode = 'All') {
   const req = String(preferredMode || 'All').trim().toLowerCase()
@@ -713,17 +714,30 @@ export async function discoverMultimodalJourneys({
     const hubCoords = coords || isHubTrainStation(railCode)?.coords || isHubAirport(apCode)?.coords
     if (!hubCoords) return
 
-    // Corridor geometry check (blocks Pune on Delhi->Chennai, allows end-cap gateways <=240km when local airport absent)
+    // Corridor geometry check: validate rail (0.21*dOD) independently from flight (0.30*dOD) so airport-tagged hubs cannot leak wide flight detours into train+train.
+    let railGeoValid = true
     if (oCoords && dCoords) {
-      const geo = validateCorridorHub({
+      const railGeo = validateCorridorHub({
         originCoords: oCoords,
         hubCoords,
         destCoords: dCoords,
         originCode: originRail,
         hubCode: railCode || key,
         destCode: destRail,
-        modePair: apCode ? 'train+flight' : 'train+train'
+        modePair: 'train+train'
       })
+      railGeoValid = railGeo.valid
+      const flightGeo = apCode
+        ? validateCorridorHub({
+            originCoords: oCoords,
+            hubCoords,
+            destCoords: dCoords,
+            originCode: originRail,
+            hubCode: railCode || key,
+            destCode: destRail,
+            modePair: 'train+flight'
+          })
+        : railGeo
       const distToOrigin = haversineKm(oCoords, hubCoords) ?? 9999
       const distToDest = haversineKm(hubCoords, dCoords) ?? 9999
       const isAllowedGateway = isGateway && (
@@ -731,7 +745,7 @@ export async function discoverMultimodalJourneys({
         (!destLocalAp && distToDest <= 240)
       ) && (((distToOrigin + distToDest) / Math.max(1, haversineKm(oCoords, dCoords))) <= 1.24)
 
-      if (!geo.valid && !isAllowedGateway) return
+      if (!railGeo.valid && !(apCode && flightGeo.valid) && !isAllowedGateway) return
     }
 
     const normKey = railCode || key
@@ -743,6 +757,9 @@ export async function discoverMultimodalJourneys({
     const airportName = existing?.airportName || apObj?.name || (/airport/i.test(String(name || '')) ? name : '')
     const airportCoords = existing?.airportCoords || apObj?.coords || (isGateway ? hubCoords : null)
     const tier1AirBonus = (apCode && TIER1_AIRPORT_CODES.has(apCode)) ? 75 : 0
+    const nextRailCorridorValid = existing
+      ? Boolean(existing.railCorridorValid || (!isGateway && railGeoValid))
+      : Boolean(!isGateway && railGeoValid)
     hubCatalog.set(normKey, {
       code: railCode || key,
       iataCode: apCode || existing?.iataCode || '',
@@ -754,6 +771,10 @@ export async function discoverMultimodalJourneys({
       city: existing?.city || city || railName || key,
       coords: railCoords || hubCoords,
       isGateway: Boolean(isGateway || existing?.isGateway),
+      railCorridorValid: nextRailCorridorValid,
+      gatewayOnly: existing
+        ? Boolean(existing.gatewayOnly && !(!isGateway && railGeoValid))
+        : Boolean(isGateway || !railGeoValid),
       score: (apCode ? 120 : 0) + tier1AirBonus + (railData?.leg1ByHub?.[railCode]?.length ? 40 : 0) + (railData?.leg2ByHub?.[railCode]?.length ? 40 : 0) + (isGateway ? 160 : 0)
     })
   }
@@ -950,9 +971,9 @@ export async function discoverMultimodalJourneys({
     if (norm) {
       if (s.feederDistanceKm) norm.feederDistanceKm = s.feederDistanceKm
       if (s.cascadeTier) norm.cascadeTier = s.cascadeTier
-      const k = `train+train:${norm.leg1?.vehicleNumber}:${norm.hubCode}:${norm.leg2?.vehicleNumber}:${norm.leg2?.departureDate || ''}`
-      if (!seenKeys.has(k)) {
-        seenKeys.add(k)
+      const sig = buildItinerarySignature(norm)
+      if (!seenKeys.has(sig)) {
+        seenKeys.add(sig)
         assembled.push(norm)
       }
     }
@@ -968,18 +989,18 @@ export async function discoverMultimodalJourneys({
       for (const l2 of leg2) {
         if (l1.mode === 'Train' && l2.mode === 'Train' && l1.trainNumber && l1.trainNumber === l2.trainNumber) continue
         const pair = `${l1.mode.toLowerCase()}+${l2.mode.toLowerCase()}`
+        if ((hubInfo.gatewayOnly || hubInfo.railCorridorValid === false) && !pair.includes('flight')) continue
         if ((pairCounts.get(pair) || 0) >= MAX_PER_PAIR) continue
 
         const transfer = buildTransferAssessment({ leg1: l1, leg2: l2, hubInfo, travelDate, includeHighRisk })
         if (!transfer) continue
-        const k = `${pair}:${l1.vehicleNumber || l1.service}:${hubInfo.code}:${l2.vehicleNumber || l2.service}:${transfer.departureDate || ''}`
-        if (seenKeys.has(k)) continue
-
-        seenKeys.add(k)
-        const totalDurationMin = (Number(l1.durationMin) || 0) + transfer.waitingMinutes + (Number(l2.durationMin) || 0)
-        const worstProv = worstProvenance([l1, l2])
         const l1Stamped = { ...l1, legIndex: 1, departureDate: l1.departureDate || travelDate, arrivalDate: transfer.arrivalDate || l1.arrivalDate }
         const l2Stamped = { ...l2, legIndex: 2, departureDate: transfer.departureDate || l2.departureDate, arrivalDate: transfer.leg2ArrDate || l2.arrivalDate }
+        const sig = buildItinerarySignature({ combinationPair: pair, legs: [l1Stamped, l2Stamped] })
+        if (seenKeys.has(sig)) continue
+
+        const totalDurationMin = (Number(l1.durationMin) || 0) + transfer.waitingMinutes + (Number(l2.durationMin) || 0)
+        const worstProv = worstProvenance([l1, l2])
         const norm = normalizeRecoveryItinerary({
           id: `mm_${pair.replace('+', '_')}_${hubInfo.code}_${assembled.length + 1}`,
           type: 'multimodal',
@@ -998,6 +1019,10 @@ export async function discoverMultimodalJourneys({
         }, { passengers: pax, preferredTrainClass: classCode, travelDate, includeEstimatedFares })
 
         if (norm) {
+          const normSig = buildItinerarySignature(norm)
+          if (seenKeys.has(sig) || seenKeys.has(normSig)) continue
+          seenKeys.add(sig)
+          seenKeys.add(normSig)
           assembled.push(norm)
           pairCounts.set(pair, (pairCounts.get(pair) || 0) + 1)
         }
