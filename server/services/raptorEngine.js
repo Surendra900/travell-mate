@@ -780,13 +780,24 @@ export function findConnectingRaptorRoutes({
         const leg2ArrDate = addIsoDays(leg2DepDate, v2.dayOffset)
 
         if (!allowOvernight && depMod < arrMod) continue
-        if (slack < mct || slack > maxWaitMinutes) continue
+        const l1ToCode = String(l1.toCode || hCode).toUpperCase().trim()
+        const l2FromCode = String(l2.fromCode || hCode).toUpperCase().trim()
+        const sameStationFlag = Boolean(l1ToCode && l2FromCode && l1ToCode === l2FromCode)
+        const pairMct = getMinimumConnectionTime('train', 'train', sameStationFlag)
+        if (slack < pairMct || slack > maxWaitMinutes) continue
+
+        const l1EndCoords = g.stationCoords.get(l1ToCode) || hCoords
+        const l2StartCoords = g.stationCoords.get(l2FromCode) || hCoords
+        const rawGroundKm = (!sameStationFlag && l1EndCoords && l2StartCoords) ? haversineKm(l1EndCoords, l2StartCoords) : 0
+        const groundTransferKm = Number.isFinite(rawGroundKm) ? Math.round(rawGroundKm * 10) / 10 : (sameStationFlag ? 0 : 4.5)
+        const resolvedSameTerminal = sameStationFlag && groundTransferKm < 1.5
+        const groundTransferMin = resolvedSameTerminal ? 15 : Math.round(18 + groundTransferKm * 2.2)
 
         const reliability = evaluateConnectionReliability({
           slackMinutes: slack,
           mode1: 'train',
           mode2: 'train',
-          sameStation: true,
+          sameStation: resolvedSameTerminal,
           leg1VehicleName: l1.trainName
         })
         if (!includeHighRisk && (reliability.isViolatingMct || reliability.riskLevel === RISK_LEVELS.BROKEN || reliability.riskLevel === RISK_LEVELS.TIGHT)) {
@@ -797,7 +808,7 @@ export function findConnectingRaptorRoutes({
         const leg2Dist = estimateSegmentRailDistanceKm(hCoords, dCoords, l2.totalDist)
         const risk = calculateTransferMissRisk({
           slackMinutes: slack,
-          mctMinutes: mct,
+          mctMinutes: pairMct,
           leg1DistanceKm: leg1Dist,
           trainType: l1.trainType
         })
@@ -808,11 +819,12 @@ export function findConnectingRaptorRoutes({
         const totalDurationMin = l1.durMin + slack + v2.durMin
 
         const leg1Url = deepLinkFn
-          ? deepLinkFn('train', { fromCode: l1.fromCode, toCode: hCode, date: travelDate })
-          : `https://www.confirmtkt.com/rbooking/trains-between-stations?fromStationCode=${l1.fromCode}&toStationCode=${hCode}&date=${travelDate}`
+          ? deepLinkFn('train', { fromCode: l1.fromCode, toCode: l1ToCode, date: travelDate })
+          : `https://www.confirmtkt.com/rbooking/trains-between-stations?fromStationCode=${l1.fromCode}&toStationCode=${l1ToCode}&date=${travelDate}`
         const leg2Url = deepLinkFn
-          ? deepLinkFn('train', { fromCode: hCode, toCode: l2.toCode, date: leg2DepDate })
-          : `https://www.confirmtkt.com/rbooking/trains-between-stations?fromStationCode=${hCode}&toStationCode=${l2.toCode}&date=${leg2DepDate}`
+          ? deepLinkFn('train', { fromCode: l2FromCode, toCode: l2.toCode, date: leg2DepDate })
+          : `https://www.confirmtkt.com/rbooking/trains-between-stations?fromStationCode=${l2FromCode}&toStationCode=${l2.toCode}&date=${leg2DepDate}`
+        const safeRailHubName = !/airport/i.test(String(hName || '')) ? hName : (hCity || hCode)
 
         rawConnections.push({
           id: `split_${l1.trainNumber}_${hCode}_${l2.trainNumber}`,
@@ -820,7 +832,7 @@ export function findConnectingRaptorRoutes({
           mode: 'train+train',
           combinationPair: 'train+train',
           hubCode: hCode,
-          hubName: hName,
+          hubName: safeRailHubName,
           hubCity: hCity,
           originCode: l1.fromCode,
           destCode: l2.toCode,
@@ -838,12 +850,12 @@ export function findConnectingRaptorRoutes({
           reliability,
           transfer: {
             hubCode: hCode,
-            hubName: hName,
+            hubName: resolvedSameTerminal ? safeRailHubName : `${l1ToCode} → ${l2FromCode} (${hCity || hCode})`,
             arrivalTime: formatMinutesToTime(l1.arrAbs),
             arrivalDate: l1.arrivalDate,
             departureTime: formatMinutesToTime(v2.depAbs),
             departureDate: leg2DepDate,
-            mctMinutes: mct,
+            mctMinutes: pairMct,
             slackMinutes: slack,
             waitingMinutes: slack,
             bufferMinutes: risk.bufferMinutes,
@@ -851,10 +863,12 @@ export function findConnectingRaptorRoutes({
             confidencePercent: risk.confidencePercent,
             riskLevel: risk.riskLevel,
             feasible: !reliability.isViolatingMct,
-            sameTerminal: true,
-            groundTransferKm: 0,
-            groundTransferMin: 15,
-            explanation: risk.explanation
+            sameTerminal: resolvedSameTerminal,
+            groundTransferKm,
+            groundTransferMin,
+            explanation: resolvedSameTerminal
+              ? risk.explanation
+              : `${groundTransferKm} km inter-station transfer (${l1ToCode} → ${l2FromCode}, ~${groundTransferMin}m road + ${slack}m total wait vs ${pairMct}m MCT)`
           },
           leg1: {
             mode: 'train',

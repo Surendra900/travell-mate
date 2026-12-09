@@ -327,3 +327,19 @@ test('KYJ -> VSKP multimodal separates ERS/ERN rail interchange from COK airport
     `Expected real Flight or Bus multimodal alternatives on KYJ -> VSKP, got pairs: ${(mm.availableCombinationPairs || []).join(', ')}`
   )
 })
+
+test('CHG-04: normalizeRecoveryItinerary never copies Airport onto Rail+Rail nor marks ERS!=ERN sameTerminal', async () => {
+  const { normalizeRecoveryItinerary } = await import('../src/utils/itineraryNormalizer.js')
+  const norm = normalizeRecoveryItinerary({
+    combinationPair: 'train+train',
+    hubCode: 'ERS',
+    hubName: 'Ernakulam Junction (ERS) → Ernakulam Town (ERN)',
+    hubCity: 'Kochi',
+    transfer: { waitingMinutes: 150, mctMinutes: 120, sameTerminal: false, groundTransferKm: 3.5 },
+    leg1: { mode: 'Train', trainNumber: '16316', fromCode: 'KYJ', toCode: 'ERS', depart: '18:24', arrive: '20:30', durationMin: 126 },
+    leg2: { mode: 'Train', trainNumber: '18568', fromCode: 'ERN', toCode: 'DVD', depart: '23:00', arrive: '22:48', durationMin: 1428 }
+  }, { includeEstimatedFares: false })
+  assert.equal(/airport/i.test(norm.transfer.hubName), false)
+  assert.equal(norm.transfer.sameTerminal, false)
+  assert.equal(norm.transfer.mctMinutes, 120)
+})

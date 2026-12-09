@@ -384,11 +384,19 @@ function buildTransferAssessment({ leg1, leg2, hubInfo, travelDate = '', include
     ? 'High delay/financial risk: Long-distance train (>300 km) connecting to a flight — train delays can forfeit flight fare. Ensure 4h+ buffer or fly directly.'
     : null
 
-  const hubDisplayName = (leg1.mode === 'Flight' || leg2.mode === 'Flight')
+  const isFlightTransfer = leg1.mode === 'Flight' || leg2.mode === 'Flight'
+  let hubDisplayName = isFlightTransfer
     ? (hubInfo.airportName || hubInfo.name || hubInfo.city || hubInfo.code)
     : (sameTerminal
-        ? (leg1RailSt?.name || hubInfo.railName || hubInfo.name || hubInfo.city || hubInfo.code)
-        : (leg1RailSt?.name && leg2RailSt?.name ? `${leg1RailSt.name} (${leg1ToCode}) → ${leg2RailSt.name} (${leg2FromCode})` : (hubInfo.railName || hubInfo.name)))
+        ? (leg1RailSt?.name || hubInfo.railName || (!/airport/i.test(String(hubInfo.name || '')) ? hubInfo.name : '') || hubInfo.city || hubInfo.code)
+        : (leg1RailSt?.name && leg2RailSt?.name
+            ? `${leg1RailSt.name} (${leg1ToCode}) → ${leg2RailSt.name} (${leg2FromCode})`
+            : (!sameCode && leg1ToCode && leg2FromCode
+                ? `${leg1.to || leg1ToCode} (${leg1ToCode}) → ${leg2.from || leg2FromCode} (${leg2FromCode})`
+                : (hubInfo.railName || hubInfo.city || hubInfo.code))))
+  if (!isFlightTransfer && /airport/i.test(String(hubDisplayName || ''))) {
+    hubDisplayName = leg1RailSt?.name || hubInfo.railName || hubInfo.city || hubInfo.code
+  }
 
   const explanation = sameTerminal
     ? `Same station platform interchange at ${hubDisplayName} (${waitingMinutes}m wait vs ${effectiveMct}m MCT · ~${groundTransferMin}m platform walk)`
@@ -397,7 +405,7 @@ function buildTransferAssessment({ leg1, leg2, hubInfo, travelDate = '', include
   return {
     hubCode: hubInfo.code,
     hubName: hubDisplayName,
-    location: hubInfo.city || hubInfo.name || hubInfo.code,
+    location: hubDisplayName || hubInfo.city || hubInfo.code,
     arrivalTime: leg1.arrive,
     arrivalDate: leg1ArrDate || null,
     departureTime: leg2.depart,
@@ -944,8 +952,8 @@ export async function discoverMultimodalJourneys({
           type: 'multimodal',
           combinationPair: pair,
           hubCode: hubInfo.code,
-          hubCity: hubInfo.city || hubInfo.name,
-          hubName: hubInfo.name,
+          hubCity: hubInfo.city || transfer.hubName,
+          hubName: transfer.hubName || hubInfo.city || hubInfo.code,
           legs: [l1Stamped, l2Stamped],
           transfer,
           slackMinutes: transfer.waitingMinutes,

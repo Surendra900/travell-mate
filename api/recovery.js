@@ -13,7 +13,8 @@ import { discoverMultimodalJourneys, classifyItineraryConfirmation, rankCascadeI
 import { searchTrainsViaAdapter } from '../server/adapters/railAdapter.js'
 import { getAvailableTrainClasses, inferTrainOperator } from '../server/services/trainClassCatalog.js'
 import { getMinimumConnectionTime } from '../server/config/connectionTimes.js'
-import { calculateTransferMissRisk } from '../server/services/corridorGeometry.js'
+import { calculateTransferMissRisk, haversineKm } from '../server/services/corridorGeometry.js'
+import { isHubTrainStation } from '../server/config/hubCatalog.js'
 import { normalizeRecoveryItinerary, sortItineraries } from '../src/utils/itineraryNormalizer.js'
 
 function parseHmMin(t) {
@@ -141,20 +142,31 @@ async function hydrateMultimodalWithLiveRail({
 
       for (const l2 of allLeg2) {
         if (String(l1.trainNumber) === String(l2.trainNumber)) continue
+        const l1ToCode = String(l1.toStationCode || hp.hubCode).toUpperCase().trim()
+        const l2FromCode = String(l2.fromStationCode || hp.hubCode).toUpperCase().trim()
+        const st1 = isHubTrainStation(l1ToCode)
+        const st2 = isHubTrainStation(l2FromCode)
+        const sameCode = l1ToCode === l2FromCode
+        const interStnKm = (!sameCode && st1?.coords && st2?.coords)
+          ? Math.round((haversineKm(st1.coords, st2.coords) || 0) * 10) / 10
+          : (sameCode ? 0 : 4.5)
+        const sameTerminal = sameCode && interStnKm < 1.5
+        const pairMct = getMinimumConnectionTime('train', 'train', sameTerminal)
+
         const l2DepDate = l2.depDate || l2.queryDate || travelDate
         const depMin = parseHmMin(l2.departureTime)
         if (depMin === null) continue
         const dayGap = diffDaysYmd(l2DepDate, l1ArrDate)
         const waitMin = dayGap * 1440 + (depMin - arrMin)
-        if (waitMin < mct || waitMin > 720) continue
+        if (waitMin < pairMct || waitMin > 720) continue
 
-        const pk = `${l1.trainNumber}:${hp.hubCode}:${l2.trainNumber}:${l2DepDate}`
+        const pk = `${l1.trainNumber}:${l1ToCode}->${l2FromCode}:${l2.trainNumber}:${l2DepDate}`
         if (seenPair.has(pk)) continue
         seenPair.add(pk)
 
         const risk = calculateTransferMissRisk({
           slackMinutes: waitMin,
-          mctMinutes: mct,
+          mctMinutes: pairMct,
           leg1DistanceKm: Number(l1.distanceKm) || 600,
           trainType: l1.trainType || 'SF'
         })
@@ -162,15 +174,20 @@ async function hydrateMultimodalWithLiveRail({
         const l2Dur = Number(l2.durationMinutes) || 0
         const l2ArrDate = l2.arrDate || addDaysYmd(l2DepDate, l2.arrRelativeDayOffset || 0)
         const totalDurationMin = l1Dur + waitMin + l2Dur
+        const groundTransferMin = sameTerminal ? 15 : Math.round(18 + interStnKm * 2.2)
+        const cleanHubName = (() => {
+          const base = st1?.name || (!/airport/i.test(String(hp.hubName || '')) ? hp.hubName : '') || hp.hubCity || hp.hubCode
+          return sameTerminal ? base : `${st1?.name || l1ToCode} (${l1ToCode}) → ${st2?.name || l2FromCode} (${l2FromCode})`
+        })()
 
         const norm = normalizeRecoveryItinerary({
-          id: `live_split_${l1.trainNumber}_${hp.hubCode}_${l2.trainNumber}_${l2DepDate}`,
+          id: `live_split_${l1.trainNumber}_${l1ToCode}_${l2FromCode}_${l2.trainNumber}_${l2DepDate}`,
           type: hp.feederDistanceKm ? 'feeder-split' : 'split',
           cascadeTier: hp.feederDistanceKm ? 'split-rail-feeder' : 'split-rail-corridor',
           feederDistanceKm: hp.feederDistanceKm || null,
           combinationPair: 'train+train',
           hubCode: hp.hubCode,
-          hubName: hp.hubName,
+          hubName: cleanHubName,
           hubCity: hp.hubCity,
           originCode,
           destCode,
@@ -180,13 +197,13 @@ async function hydrateMultimodalWithLiveRail({
           riskLevel: risk.riskLevel,
           transfer: {
             hubCode: hp.hubCode,
-            hubName: hp.hubName,
-            location: hp.hubCity,
+            hubName: cleanHubName,
+            location: cleanHubName,
             arrivalTime: l1.arrivalTime,
             arrivalDate: l1ArrDate,
             departureTime: l2.departureTime,
             departureDate: l2DepDate,
-            mctMinutes: mct,
+            mctMinutes: pairMct,
             waitingMinutes: waitMin,
             slackMinutes: waitMin,
             bufferMinutes: risk.bufferMinutes,
@@ -194,10 +211,12 @@ async function hydrateMultimodalWithLiveRail({
             confidencePercent: risk.confidencePercent,
             riskLevel: risk.riskLevel,
             feasible: true,
-            sameTerminal: true,
-            groundTransferKm: 0,
-            groundTransferMin: 15,
-            explanation: risk.explanation
+            sameTerminal,
+            groundTransferKm: interStnKm,
+            groundTransferMin,
+            explanation: sameTerminal
+              ? risk.explanation
+              : `${interStnKm} km inter-station transfer (${l1ToCode} → ${l2FromCode}, ~${groundTransferMin}m road + ${waitMin}m total wait vs ${pairMct}m MCT)`
           },
           leg1: {
             ...l1,
