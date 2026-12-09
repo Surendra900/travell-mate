@@ -335,17 +335,24 @@ export default async function handler(req, res) {
       const destCode = mmResult?.destCode || recoveryBase?.destCode
       const effectiveDate = mmResult?.travelDate || recoveryBase?.travelDate || date
 
-      const liveHydration = await hydrateMultimodalWithLiveRail({
-        originCode,
-        destCode,
-        travelDate: effectiveDate,
-        classCode,
-        passengers,
-        mmResult,
-        recoveryBase
-      })
+      const reqModeNorm = String(preferredMode || 'All').toLowerCase()
+      const wantsRail = ['all', 'multimodal', 'train'].includes(reqModeNorm)
 
-      const gtfsSupplement = findDirectGtfsTrips({ from, to, date, mode: 'rail', limit: 15 })
+      const liveHydration = wantsRail
+        ? await hydrateMultimodalWithLiveRail({
+            originCode,
+            destCode,
+            travelDate: effectiveDate,
+            classCode,
+            passengers,
+            mmResult,
+            recoveryBase
+          })
+        : { hydratedCombos: [], directLive: [], liveUsed: false, skippedNonRail: true }
+
+      const gtfsSupplement = wantsRail
+        ? findDirectGtfsTrips({ from, to, date, mode: 'rail', limit: 15 })
+        : { ok: false, results: [] }
       const baseDirect = mmResult?.directRoutes?.length ? mmResult.directRoutes : (recoveryBase.directRoutes || [])
       const liveDirectMap = new Map(liveHydration.directLive.map((t) => [String(t.trainNumber), t]))
       const hydratedBaseDirect = baseDirect.map((d) => {

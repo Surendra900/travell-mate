@@ -8,8 +8,10 @@
  * Status/delay only: AeroDataBox (`***e15f` isolated from Skyscanner `***602a`).
  */
 import { getServerConfig } from '../config/envConfig.js'
+import { getFeatureFlags } from '../config/featureFlags.js'
 import { executeWithFailover, ERROR_CLASS } from './failoverManager.js'
 import { PROVENANCE } from './types.js'
+import { withCache, CACHE_TTL } from '../../api/_cache.js'
 
 const airlineAliases = {
   indigo: '6E', '6e': '6E',
@@ -189,8 +191,9 @@ function normalizeAviationstackRows(payload, dep, arr) {
   }))
 }
 
-export async function searchFlightsViaAdapter({ depIata, arrIata, date = '', airline = 'All', isBackgroundPoll = false, preferCachedAffiliate = false }) {
+export async function searchFlightsViaAdapter({ depIata, arrIata, date = '', airline = 'All', isBackgroundPoll = false, preferCachedAffiliate = false, skipCache = false }) {
   const cfg = getServerConfig()
+  const flags = getFeatureFlags()
   const dep = String(depIata || '').trim().toUpperCase()
   const arr = String(arrIata || '').trim().toUpperCase()
   const cleanDate = date || new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
@@ -237,7 +240,8 @@ export async function searchFlightsViaAdapter({ depIata, arrIata, date = '', air
     }
   }
 
-  return executeWithFailover({
+  const runLiveFlights = async () => {
+    const out = await executeWithFailover({
     capability: 'flight_search',
     coalesceKey: `flight_search:${dep}:${arr}:${cleanDate}:${airline.toLowerCase()}`,
     candidates,
@@ -358,6 +362,25 @@ export async function searchFlightsViaAdapter({ depIata, arrIata, date = '', air
       return { ok: false, httpStatus: 500, errorMessage: `Unsupported flight provider ${cand.providerId}` }
     }
   })
+    return {
+      ...out,
+      _skipCache: !out?.ok || out?.provenance?.source === 'SANDBOX_TEST'
+    }
+  }
+
+  if (flags.enableInnerAdapterCache && !skipCache) {
+    const cached = await withCache(
+      'flight_search_v1',
+      { dep, arr, date: cleanDate, airline: String(airline || 'All').toLowerCase(), preferCachedAffiliate: String(Boolean(preferCachedAffiliate)) },
+      CACHE_TTL.FLIGHTS_SEARCH,
+      runLiveFlights
+    )
+    const { _skipCache, ...clean } = cached?.data || {}
+    return { ...clean, fromInnerCache: Boolean(cached?.fromCache) }
+  }
+  const fresh = await runLiveFlights()
+  const { _skipCache, ...clean } = fresh
+  return clean
 }
 
 export async function fetchFlightStatusViaAdapter({ flightIata, date = '' }) {

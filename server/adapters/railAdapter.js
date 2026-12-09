@@ -9,8 +9,10 @@
  * Never parallelizes redundant paid calls across providers; max 3 upstream attempts per request.
  */
 import { getServerConfig } from '../config/envConfig.js'
+import { getFeatureFlags } from '../config/featureFlags.js'
 import { executeWithFailover, ERROR_CLASS } from './failoverManager.js'
 import { PROVENANCE } from './types.js'
+import { withCache, CACHE_TTL } from '../../api/_cache.js'
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const DAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -318,8 +320,9 @@ function buildRailSearchCandidates(cfg) {
   return [...groups.railcore, ...groups['irctc-pnr-status'], ...groups.railradar]
 }
 
-export async function searchTrainsViaAdapter({ from, to, date, isBackgroundPoll = false }) {
+export async function searchTrainsViaAdapter({ from, to, date, isBackgroundPoll = false, skipCache = false }) {
   const cfg = getServerConfig()
+  const flags = getFeatureFlags()
   const fromCode = String(from || '').trim().toUpperCase()
   const toCode = String(to || '').trim().toUpperCase()
   const isoDate = toIsoDate(date)
@@ -336,7 +339,8 @@ export async function searchTrainsViaAdapter({ from, to, date, isBackgroundPoll 
     }
   }
 
-  const outcome = await executeWithFailover({
+  const runLiveLookup = async () => {
+    const outcome = await executeWithFailover({
     capability: 'rail_search',
     coalesceKey: `rail_search:${fromCode}:${toCode}:${isoDate}`,
     candidates,
@@ -387,37 +391,56 @@ export async function searchTrainsViaAdapter({ from, to, date, isBackgroundPoll 
     }
   })
 
-  if (!outcome.ok) {
+    if (!outcome.ok) {
+      return {
+        ok: false,
+        _skipCache: true,
+        errorClass: outcome.errorClass,
+        message: outcome.message,
+        routes: [],
+        attempts: outcome.attempts,
+        provenance: null
+      }
+    }
+
     return {
-      ok: false,
-      errorClass: outcome.errorClass,
+      ok: true,
+      isEmptyValid: outcome.isEmptyValid,
+      routes: Array.isArray(outcome.data) ? outcome.data : [],
+      provider: outcome.provenance.provider,
+      providerId: outcome.provenance.providerId,
+      keyLabel: outcome.provenance.keyLabel,
+      source: outcome.provenance.source,
+      fetched_at: outcome.provenance.fetched_at,
+      dataAgeMs: outcome.provenance.dataAgeMs,
+      confidence: outcome.provenance.confidence,
+      provenance: outcome.provenance,
+      lastUpdated: outcome.provenance.fetched_at,
       message: outcome.message,
-      routes: [],
-      attempts: outcome.attempts,
-      provenance: null
+      attempts: outcome.attempts
     }
   }
 
-  return {
-    ok: true,
-    isEmptyValid: outcome.isEmptyValid,
-    routes: Array.isArray(outcome.data) ? outcome.data : [],
-    provider: outcome.provenance.provider,
-    providerId: outcome.provenance.providerId,
-    keyLabel: outcome.provenance.keyLabel,
-    source: outcome.provenance.source,
-    fetched_at: outcome.provenance.fetched_at,
-    dataAgeMs: outcome.provenance.dataAgeMs,
-    confidence: outcome.provenance.confidence,
-    provenance: outcome.provenance,
-    lastUpdated: outcome.provenance.fetched_at,
-    message: outcome.message,
-    attempts: outcome.attempts
+  if (flags.enableInnerAdapterCache && !skipCache) {
+    const cached = await withCache(
+      'rail_search_v1',
+      { from: fromCode, to: toCode, date: isoDate },
+      CACHE_TTL.TRAINS_SEARCH,
+      runLiveLookup
+    )
+    const payload = cached?.data || {}
+    const { _skipCache, ...clean } = payload
+    return { ...clean, fromInnerCache: Boolean(cached?.fromCache) }
   }
+
+  const fresh = await runLiveLookup()
+  const { _skipCache, ...clean } = fresh
+  return clean
 }
 
-export async function fetchTrainFareViaAdapter({ from, to, trainNo = '', classCode = '3A', quota = 'GN', adults = 1, children = 0, date = '' }) {
+export async function fetchTrainFareViaAdapter({ from, to, trainNo = '', classCode = '3A', quota = 'GN', adults = 1, children = 0, date = '', skipCache = false }) {
   const cfg = getServerConfig()
+  const flags = getFeatureFlags()
   const fromCode = String(from || '').trim().toUpperCase()
   const toCode = String(to || '').trim().toUpperCase()
   const isoDate = date ? toIsoDate(date) : toIsoDate()
@@ -432,7 +455,8 @@ export async function fetchTrainFareViaAdapter({ from, to, trainNo = '', classCo
     return { ok: false, errorClass: ERROR_CLASS.INVALID_KEY, message: 'No seat availability or fare provider configured.', attempts: [] }
   }
 
-  return executeWithFailover({
+  const runLiveAvail = async () => {
+    const out = await executeWithFailover({
     capability: 'rail_availability',
     coalesceKey: `rail_avail:${trainNo}:${fromCode}:${toCode}:${isoDate}:${classCode}:${quota}`,
     candidates,
@@ -502,6 +526,22 @@ export async function fetchTrainFareViaAdapter({ from, to, trainNo = '', classCo
       return { ok: false, httpStatus: 500, errorMessage: `Unsupported availability provider ${cand.providerId}` }
     }
   })
+    return out?.ok ? out : { ...out, _skipCache: true }
+  }
+
+  if (flags.enableInnerAdapterCache && !skipCache) {
+    const cached = await withCache(
+      'rail_avail_v1',
+      { trainNo, from: fromCode, to: toCode, date: isoDate, classCode: String(classCode || '3A').toUpperCase(), quota: String(quota || 'GN').toUpperCase(), adults, children },
+      CACHE_TTL.SEAT_AVAILABILITY,
+      runLiveAvail
+    )
+    const { _skipCache, ...clean } = cached?.data || {}
+    return { ...clean, fromInnerCache: Boolean(cached?.fromCache) }
+  }
+  const fresh = await runLiveAvail()
+  const { _skipCache, ...clean } = fresh
+  return clean
 }
 
 export async function fetchLiveStationBoardViaAdapter({ stationCode, windowHours = 4 }) {

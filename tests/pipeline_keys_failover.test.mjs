@@ -261,3 +261,66 @@ test('CHG-01: Feature flags and env clash quarantine default safely for zero-cos
   assert.ok(cfg.diagnostics.quarantinedProviders.includes('irctc1'))
   assert.equal(cfg.diagnostics.snapshotCapabilities.hostingBudgetUsd, 0)
 })
+
+test('CHG-02: HTTP 400 INVALID_QUERY does not trip circuit breaker & inner adapter cache prevents duplicate upstream calls', async () => {
+  resetFailoverStateForTests()
+
+  // 1. 400 Bad Query must classify as INVALID_QUERY and never increment failure counter or open circuit
+  for (let i = 0; i < 5; i++) {
+    const cls = classifyUpstreamOutcome({ httpStatus: 400, payload: { message: 'Unknown IATA code XXX' } })
+    assert.equal(cls.errorClass, ERROR_CLASS.INVALID_QUERY)
+    recordAttemptOutcome({ keyLabel: 'tp_400/k1', providerId: 'travelpayouts', ok: false, errorClass: cls.errorClass, message: cls.message })
+  }
+  const availAfter400s = isKeyAvailable('tp_400/k1', 'travelpayouts')
+  assert.equal(availAfter400s.allowed, true, '400 INVALID_QUERY must never trip provider circuit breaker')
+
+  // 2. Repeated searchTrainsViaAdapter + searchFlightsViaAdapter must hit inner cache cleanly
+  const origFetch = globalThis.fetch
+  const origRc = process.env.PROVIDER_RAILCORE_KEY_1
+  const origTp = process.env.PROVIDER_TRAVELPAYOUTS_KEY_1
+  let railCalls = 0
+  let tpCalls = 0
+  try {
+    process.env.PROVIDER_RAILCORE_KEY_1 = 'rc_cache_test_991'
+    process.env.PROVIDER_TRAVELPAYOUTS_KEY_1 = 'tp_cache_test_992'
+    globalThis.fetch = async (url) => {
+      const u = String(url)
+      if (u.includes('railcore')) {
+        railCalls += 1
+        return new Response(JSON.stringify({
+          success: true,
+          data: { trains: [{ train_number: '12622', train_name: 'Tamil Nadu Exp', from_station_code: 'NDLS', to_station_code: 'MAS', departure_time: '21:05', arrival_time: '06:15', duration_minutes: 1990 }] }
+        }), { status: 200 })
+      }
+      if (u.includes('travelpayouts')) {
+        tpCalls += 1
+        return new Response(JSON.stringify({
+          success: true,
+          currency: 'inr',
+          data: [{ airline: '6E', flight_number: '2114', origin: 'DEL', destination: 'BOM', departure_at: '2026-12-12T10:00:00Z', price: 4200, duration: 130, transfers: 0 }]
+        }), { status: 200 })
+      }
+      return new Response('{}', { status: 404 })
+    }
+
+    const r1 = await searchTrainsViaAdapter({ from: 'NDLS', to: 'MAS', date: '2026-12-12' })
+    const r2 = await searchTrainsViaAdapter({ from: 'NDLS', to: 'MAS', date: '2026-12-12' })
+    assert.equal(r1.ok, true)
+    assert.equal(r2.ok, true)
+    assert.equal(r2.fromInnerCache, true)
+    assert.equal(railCalls, 1, 'Second identical rail search must hit inner cache (1 upstream call total)')
+
+    const f1 = await searchFlightsViaAdapter({ depIata: 'DEL', arrIata: 'BOM', date: '2026-12-12', preferCachedAffiliate: true })
+    const f2 = await searchFlightsViaAdapter({ depIata: 'DEL', arrIata: 'BOM', date: '2026-12-12', preferCachedAffiliate: true })
+    assert.equal(f1.ok, true)
+    assert.equal(f2.ok, true)
+    assert.equal(f2.fromInnerCache, true)
+    assert.equal(tpCalls, 1, 'Second identical flight search must hit inner cache (1 upstream call total)')
+  } finally {
+    globalThis.fetch = origFetch
+    if (origRc === undefined) delete process.env.PROVIDER_RAILCORE_KEY_1
+    else process.env.PROVIDER_RAILCORE_KEY_1 = origRc
+    if (origTp === undefined) delete process.env.PROVIDER_TRAVELPAYOUTS_KEY_1
+    else process.env.PROVIDER_TRAVELPAYOUTS_KEY_1 = origTp
+  }
+})

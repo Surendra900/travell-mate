@@ -7,6 +7,7 @@
  */
 import { performance } from 'node:perf_hooks'
 import { getServerConfig } from '../config/envConfig.js'
+import { resetCacheForTests } from '../../api/_cache.js'
 
 export const ERROR_CLASS = Object.freeze({
   NONE: 'NONE',
@@ -18,6 +19,7 @@ export const ERROR_CLASS = Object.freeze({
   TIMEOUT: 'TIMEOUT',
   NETWORK_ERROR: 'NETWORK_ERROR',
   MALFORMED_RESPONSE: 'MALFORMED_RESPONSE',
+  INVALID_QUERY: 'INVALID_QUERY',
   EMPTY_VALID: 'EMPTY_VALID',
   BUDGET_RESERVED: 'BUDGET_RESERVED'
 })
@@ -183,7 +185,8 @@ export function classifyUpstreamOutcome({ httpStatus, error, payload, text, head
     return { errorClass: ERROR_CLASS.UPSTREAM_5XX, retryable: true, message: msg || `Provider server error (HTTP ${httpStatus})` }
   }
   if (httpStatus >= 400) {
-    return { errorClass: ERROR_CLASS.MALFORMED_RESPONSE, retryable: false, message: msg || `Unexpected client/path status HTTP ${httpStatus}` }
+    // 4xx input/path errors (e.g. bad IATA code) must NEVER blame provider health or trip circuit breaker
+    return { errorClass: ERROR_CLASS.INVALID_QUERY, retryable: false, message: msg || `Rejected query / bad parameter HTTP ${httpStatus}` }
   }
   return { errorClass: ERROR_CLASS.NONE, retryable: false, message: 'OK' }
 }
@@ -256,6 +259,9 @@ export function recordAttemptOutcome({
   st.lastErrorClass = errorClass
   st.lastErrorAt = new Date(now).toISOString()
   st.lastErrorMessage = String(message || errorClass).slice(0, 220)
+  if (errorClass === ERROR_CLASS.INVALID_QUERY) {
+    return
+  }
   st.consecutiveFailures += 1
 
   if (errorClass === ERROR_CLASS.INVALID_KEY) {
@@ -485,4 +491,5 @@ export function resetFailoverStateForTests() {
   providerStates.clear()
   capabilityTimestamps.clear()
   inFlightCoalesce.clear()
+  resetCacheForTests()
 }
