@@ -51,11 +51,19 @@ function haversineKm(lat1, lon1, lat2, lon2) {
 
 function lookupExpectedPlaceCoords(queryText = '') {
   const map = loadPlaceCoordsMap()
-  const bracket = String(queryText || '').toUpperCase().match(/\(([A-Z0-9]{2,6})\)/)?.[1]
+  const rawStr = String(queryText || '').trim()
+  const bracket = rawStr.toUpperCase().match(/\(([A-Z0-9]{2,6})\)/)?.[1]
+    || rawStr.match(/^.+\s+([A-Z]{2,5})\s*$/)?.[1]?.toUpperCase()
   if (bracket && map.has(bracket)) return map.get(bracket)
-  const upper = String(queryText || '').trim().toUpperCase()
+  const upper = rawStr.toUpperCase()
   if (/^[A-Z0-9]{2,6}$/.test(upper) && map.has(upper)) return map.get(upper)
-  const clean = String(queryText || '').toLowerCase().replace(/\([^)]*\)/g, '').replace(/\b(junction|jn|central|terminus|terminal|cantt|city)\b/g, ' ').replace(/\s+/g, ' ').trim()
+  const clean = rawStr
+    .replace(/\([^)]*\)/g, '')
+    .replace(/\s+[A-Z]{2,5}\s*$/, '')
+    .toLowerCase()
+    .replace(/\b(junction|jn|central|terminus|terminal|cantt|city)\b/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
   return map.get(clean) || null
 }
 
@@ -195,6 +203,8 @@ export function formatGtfsSeconds(sec) {
 
 function resolveStopCodesInDb(db, queryText, { feedFilter = null, mode = null } = {}) {
   const codes = new Set()
+  const spatialTerminalCodes = []
+  const textMatchCodes = []
   const expectedCoords = lookupExpectedPlaceCoords(queryText)
   const maxCityRadiusKm = 45
   const railFeedPh = RAIL_FEED_IDS.map(() => '?').join(',')
@@ -214,41 +224,17 @@ function resolveStopCodesInDb(db, queryText, { feedFilter = null, mode = null } 
     }
   }
 
-  const rawNorm = String(queryText || '')
-    .replace(/\([^)]*\)/g, '')
-    .toLowerCase()
-    .replace(/\b(junction|jn|central|terminus|terminal|cantt|bus stand|isbt|station|railway)\b/g, ' ')
-    .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
-  if (rawNorm) {
-    const feedSql = feedFilter
-      ? 'AND feed_id = ?'
-      : (mode === 'rail' ? `AND feed_id IN (${railFeedPh})` : '')
-    const feedArgs = feedFilter ? [feedFilter] : (mode === 'rail' ? RAIL_FEED_IDS : [])
-    const rows = db.prepare(`SELECT DISTINCT master_code, stop_lat, stop_lon, stop_name_norm FROM stops WHERE (stop_name_norm = ? OR stop_name_norm LIKE ?) ${feedSql} LIMIT 120`)
-      .all(rawNorm, `%${rawNorm}%`, ...feedArgs)
-    for (const r of rows) {
-      // Prevent inner-city streets/buildings named after distant cities (e.g., "Jaipur House" in Delhi when target is Jaipur)
-      if (expectedCoords && Number.isFinite(r.stop_lat) && Number.isFinite(r.stop_lon)) {
-        const distKm = haversineKm(expectedCoords.lat, expectedCoords.lon, r.stop_lat, r.stop_lon)
-        if (distKm > maxCityRadiusKm) continue
-      }
-      codes.add(r.master_code)
-    }
-  }
-
-  // If city-name match is sparse or mode === 'bus' (e.g. "Hyderabad" terminals named MGBS / JBS / Uppal), resolve central city hubs by coordinates (<= 12 km).
-  // Never run this spatial bus-stop fallback for mode === 'rail' (causes APSRTC/TGSRTC bus IDs and adjacent halts to pollute rail station searches).
-  if (mode !== 'rail' && (codes.size < 15 || mode === 'bus') && expectedCoords) {
-    const latDelta = 0.1
-    const lonDelta = 0.1
+  // For bus or sparse cities, prioritize major spatial bus hubs FIRST (e.g. MGBS, JBS, CMBT, ISBT, Majestic)
+  if (mode !== 'rail' && expectedCoords) {
+    const latDelta = 0.14
+    const lonDelta = 0.14
     const nearRows = db.prepare(`
-      SELECT DISTINCT master_code, feed_id, stop_name_norm, stop_lat, stop_lon
+      SELECT DISTINCT master_code, feed_id, stop_name, stop_name_norm, stop_lat, stop_lon
       FROM stops
       WHERE stop_lat BETWEEN ? AND ?
         AND stop_lon BETWEEN ? AND ?
       ORDER BY CASE
-        WHEN stop_name_norm IN ('mgbs', 'mgbs bs', 'jbs', 'jubilee bus', 'jubilee', 'isbt', 'cmbt', 'koyambedu', 'majestic', 'kempegowda', 'pnbs', 'cbs', 'central bus') OR stop_name_norm LIKE '%bus station%' OR stop_name_norm LIKE '%bus stand%' THEN 0
+        WHEN stop_name_norm IN ('mgbs', 'mgbs bs', 'jbs', 'jubilee bus', 'jubilee', 'isbt', 'cmbt', 'koyambedu', 'majestic', 'kempegowda', 'pnbs', 'cbs', 'central bus') OR stop_name LIKE '%Bus Station%' OR stop_name LIKE '%Bus Stand%' OR stop_name LIKE '%ISBT%' THEN 0
         WHEN feed_id IN ('apsrtc', 'tgsrtc') AND (stop_name_norm LIKE '%mgbs%' OR stop_name_norm LIKE '%jbs%' OR stop_name_norm LIKE '%isbt%' OR stop_name_norm LIKE '%bus%') THEN 1
         WHEN feed_id IN ('apsrtc', 'tgsrtc') THEN 2
         ELSE 3
@@ -264,17 +250,55 @@ function resolveStopCodesInDb(db, queryText, { feedFilter = null, mode = null } 
       .map((r) => {
         const distKm = haversineKm(expectedCoords.lat, expectedCoords.lon, r.stop_lat, r.stop_lon)
         const isIntercityFeed = (r.feed_id === 'apsrtc' || r.feed_id === 'tgsrtc') ? 1 : 0
-        const isTerminal = /\b(mgbs|jbs|jubilee|isbt|cmbt|koyambedu|majestic|kempegowda|pnbs|cbs)\b/i.test(r.stop_name_norm || '') ? 2 : (/\b(bus station|bus stand|central|terminus|railway)\b/i.test(r.stop_name_norm || '') ? 1 : 0)
+        const combinedName = `${r.stop_name || ''} ${r.stop_name_norm || ''}`
+        const isTerminal = /\b(mgbs|jbs|jubilee|isbt|cmbt|koyambedu|majestic|kempegowda|pnbs|cbs)\b/i.test(combinedName) ? 2 : (/\b(bus station|bus stand|bus depot|bus|central|terminus)\b/i.test(combinedName) ? 1 : 0)
         return { code: r.master_code, distKm, priority: isTerminal * 2 + isIntercityFeed }
       })
-      .filter((x) => x.distKm <= 12)
+      .filter((x) => x.distKm <= 15)
       .sort((a, b) => (b.priority - a.priority) || (a.distKm - b.distKm))
-    for (const item of rankedNear.slice(0, 45)) {
-      codes.add(item.code)
+    for (const item of rankedNear.slice(0, mode === 'bus' ? 25 : 30)) {
+      spatialTerminalCodes.push(item.code)
     }
   }
 
-  return [...codes].slice(0, 60)
+  const rawNorm = String(queryText || '')
+    .replace(/\([^)]*\)/g, '')
+    .replace(/\s+[A-Z]{2,5}\s*$/, '')
+    .toLowerCase()
+    .replace(/\b(junction|jn|central|terminus|terminal|cantt|bus stand|isbt|station|railway)\b/g, ' ')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+  if (rawNorm) {
+    const feedSql = feedFilter
+      ? 'AND feed_id = ?'
+      : (mode === 'rail' ? `AND feed_id IN (${railFeedPh})` : (mode === 'bus' ? `AND feed_id NOT IN (${railFeedPh})` : ''))
+    const feedArgs = feedFilter ? [feedFilter] : ((mode === 'rail' || mode === 'bus') ? RAIL_FEED_IDS : [])
+    const rows = db.prepare(`
+      SELECT DISTINCT master_code, feed_id, stop_lat, stop_lon, stop_name_norm
+      FROM stops
+      WHERE (stop_name_norm = ? OR stop_name_norm LIKE ?) ${feedSql}
+      ORDER BY CASE
+        WHEN stop_name_norm = ? THEN 0
+        WHEN stop_name_norm LIKE '%bus%' OR stop_name_norm LIKE '%bs%' OR stop_name_norm LIKE '%isbt%' OR stop_name_norm LIKE '%mgbs%' OR stop_name_norm LIKE '%jbs%' THEN 1
+        ELSE 2
+      END
+      LIMIT 120
+    `).all(rawNorm, `%${rawNorm}%`, ...feedArgs, rawNorm)
+    for (const r of rows) {
+      // Prevent inner-city streets/buildings named after distant cities (e.g., "Jaipur House" in Delhi when target is Jaipur)
+      if (expectedCoords && Number.isFinite(r.stop_lat) && Number.isFinite(r.stop_lon)) {
+        const distKm = haversineKm(expectedCoords.lat, expectedCoords.lon, r.stop_lat, r.stop_lon)
+        if (distKm > maxCityRadiusKm) continue
+      }
+      textMatchCodes.push(r.master_code)
+    }
+  }
+
+  // Merge exact terminal/spatial hubs ahead of generic substring matches so MGBS/JBS/bus stations are never bumped
+  for (const c of spatialTerminalCodes) codes.add(c)
+  for (const c of textMatchCodes) codes.add(c)
+
+  return [...codes].slice(0, mode === 'bus' ? 35 : 45)
 }
 
 export function findDirectGtfsTrips({ from, to, date = '', feedIds = null, mode = null, limit = 40, dbPath = DEFAULT_DB_PATH } = {}) {

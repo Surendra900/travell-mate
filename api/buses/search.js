@@ -3,7 +3,7 @@
  * Uses Commercial B2B Bus API when configured, or verified India_GTFS + live GTFS-RT where covered.
  * Returns honest 503 unavailable when neither B2B nor GTFS covers the route (never invents buses).
  */
-import { prepareApiRequest, sanitizeInput } from '../_security.js'
+import { prepareApiRequest, sanitizeInput, sanitizeLocationInput } from '../_security.js'
 import { withCache, CACHE_TTL } from '../_cache.js'
 import { searchBusesViaAdapter } from '../../server/adapters/busAdapter.js'
 import { PROVENANCE } from '../../server/adapters/types.js'
@@ -12,8 +12,8 @@ import { resolveTravelDate } from '../../server/services/routeEngine.js'
 export default async function handler(req, res) {
   if (!await prepareApiRequest(req, res, { methods: ['GET'], rateLimit: 30, useGlobalAuth: false })) return
 
-  const from = sanitizeInput(req.query.from || req.query.origin || '', 80)
-  const to = sanitizeInput(req.query.to || req.query.destination || '', 80)
+  const from = sanitizeLocationInput(req.query.from || req.query.origin || '', 80)
+  const to = sanitizeLocationInput(req.query.to || req.query.destination || '', 80)
   const date = resolveTravelDate(sanitizeInput(req.query.date || '', 20))
 
   if (!from || !to) {

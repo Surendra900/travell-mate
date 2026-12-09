@@ -22,6 +22,19 @@ export function sanitizeInput(value = '', maxLength = 100) {
     .trim()
 }
 
+export function sanitizeLocationInput(value = '', maxLength = 100) {
+  if (value === null || value === undefined) return ''
+  const raw = String(value).slice(0, maxLength)
+  // Strip XSS / SQL meta characters while preserving safe single-level station code parens e.g. "Hyderabad (SC)"
+  return raw
+    .replace(/javascript\s*:/gi, '')
+    .replace(/on\w+\s*=/gi, '')
+    .replace(/[<>'"`;\\]/g, '')
+    .replace(/[^\p{L}\p{N}\s().,&/-]/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
 export function setApiHeaders(res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0, must-revalidate')
   res.setHeader('Pragma', 'no-cache')

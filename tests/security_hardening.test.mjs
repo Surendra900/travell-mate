@@ -439,5 +439,12 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       assert.ok(appCode.includes("location.pathname.includes('\\\\')"), 'Must guard against backslash path navigation')
       assert.ok(appCode.includes("replace(/\\\\+/g, '/')"), 'Must normalize backslashes to forward slashes')
     })
+
+    it('CHG-13 sanitizeLocationInput preserves safe city (CODE) parens while stripping XSS payloads', async () => {
+      const { sanitizeLocationInput } = await import('../api/_security.js')
+      assert.strictEqual(sanitizeLocationInput('Hyderabad (SC)'), 'Hyderabad (SC)')
+      assert.strictEqual(sanitizeLocationInput('Warangal (WL) <script>javascript:alert(1)</script>'), 'Warangal (WL) scriptalert(1)/script')
+      assert.ok(!sanitizeLocationInput('Test onerror=alert(1)').includes('onerror='))
+    })
   })
 })

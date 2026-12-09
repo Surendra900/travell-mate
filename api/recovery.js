@@ -3,7 +3,7 @@
  * Delegates `?action=stream` to `api/_stream.js`, `?action=providers` to `api/_providers.js`,
  * and normal GET requests to CSR RAPTOR + Multi-Modal Combination Engine (Train/Flight/Bus) + India_GTFS SQLite.
  */
-import { prepareApiRequest, sanitizeInput } from './_security.js'
+import { prepareApiRequest, sanitizeInput, sanitizeLocationInput } from './_security.js'
 import { withCache, CACHE_TTL } from './_cache.js'
 import { handleLiveStream } from './_stream.js'
 import { handleProvidersDiagnostics } from './_providers.js'
@@ -268,8 +268,8 @@ export default async function handler(req, res) {
 
   if (!await prepareApiRequest(req, res, { rateLimit: 30, useGlobalAuth: false })) return
 
-  const from = sanitizeInput(req.query.from || req.query.origin || '', 80)
-  const to = sanitizeInput(req.query.to || req.query.destination || '', 80)
+  const from = sanitizeLocationInput(req.query.from || req.query.origin || '', 80)
+  const to = sanitizeLocationInput(req.query.to || req.query.destination || '', 80)
   const date = sanitizeInput(req.query.date || '', 20)
   const classCode = sanitizeInput(req.query.classType || req.query.class || '3A', 8).toUpperCase()
   const flightCabin = sanitizeInput(req.query.flightCabin || 'Economy', 30)

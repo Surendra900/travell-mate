@@ -150,3 +150,18 @@ test('G2 Local gtfs.db empirical verification when ingested on disk', { skip: !f
   assert.ok(stats.feeds.length >= 1)
   assert.ok(!stats.feeds.some((f) => ['goa', 'davangere', 'delhi-metro'].includes(f.feed_id)), 'Expired feeds must remain quarantined')
 })
+
+test('CHG-13 Bus GTFS lookup resolves both Hyderabad (SC) and paren-stripped Hyderabad SC to TGSRTC buses', { skip: !fs.existsSync(path.resolve('data/gtfs/gtfs.db')) }, async () => {
+  const withParens = findDirectGtfsTrips({ from: 'Hyderabad (SC)', to: 'Warangal (WL)', date: '2026-12-10', mode: 'bus' })
+  const withoutParens = findDirectGtfsTrips({ from: 'Hyderabad SC', to: 'Warangal WL', date: '2026-12-10', mode: 'bus' })
+  assert.equal(withParens.ok, true)
+  assert.ok(withParens.results.length >= 1, 'Expected verified TGSRTC buses for Hyderabad (SC) -> Warangal (WL)')
+  assert.ok(withoutParens.results.length >= 1, 'Expected verified TGSRTC buses for paren-stripped Hyderabad SC -> Warangal WL')
+
+  const { airportCode } = await import('../api/flights/search.js')
+  assert.equal(airportCode('Hyderabad (SC)'), 'HYD')
+  assert.equal(airportCode('Hyderabad SC'), 'HYD')
+  assert.equal(airportCode('Jammu Tawi (JAT)'), 'IXJ')
+  assert.equal(airportCode('Kayankulam (KYJ)'), 'COK')
+  assert.equal(airportCode('Rajahmundry (RJY)'), 'RJA')
+})

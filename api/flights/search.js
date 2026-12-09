@@ -6,7 +6,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { prepareApiRequest, sanitizeInput } from '../_security.js'
+import { prepareApiRequest, sanitizeLocationInput } from '../_security.js'
 import { withCache, CACHE_TTL } from '../_cache.js'
 import { PROVENANCE } from '../../server/adapters/types.js'
 import { resolveStationAirportIata } from '../../server/services/routeEngine.js'
@@ -66,8 +66,11 @@ const railwayToAirportMap = {
   CBE: 'CJB', MDU: 'IXM', TVC: 'TRV', MAQ: 'IXE', MAO: 'GOI',
   ERS: 'COK', ERN: 'COK', NJP: 'IXB', SXV: 'SXV',
   RNC: 'IXR', GKP: 'GOP', SNSI: 'SAG', UDZ: 'UDR', AYC: 'AYJ', AY: 'AYJ',
-  ST: 'STV', NGP: 'NAG', BZA: 'VGA', TPTY: 'TIR', CDG: 'IXC', ASR: 'ATQ',
-  CNB: 'KNU', VGLJ: 'GWL', JHS: 'GWL', HBJ: 'BHO', FD: 'AYJ'
+  ST: 'STV', NGP: 'NAG', BZA: 'VGA', TPTY: 'TIR', RU: 'TIR', CDG: 'IXC', ASR: 'ATQ',
+  CNB: 'KNU', VGLJ: 'GWL', JHS: 'GWL', HBJ: 'BHO', FD: 'AYJ',
+  JAT: 'IXJ', SVDK: 'IXJ', MCTM: 'IXJ', KYJ: 'COK', KTYM: 'COK', TCR: 'COK',
+  QLN: 'TRV', CAPE: 'TRV', NCJ: 'TRV', RJY: 'RJA', SML: 'SLV', KLK: 'IXC',
+  WL: 'HYD', KMT: 'HYD', GNT: 'VGA', CLT: 'CCJ'
 }
 
 let CANONICAL_AIRPORTS = null
@@ -96,12 +99,12 @@ export function airportCode(value = '') {
   const master = loadAirportsMaster()
 
   const bracket = raw.toUpperCase().match(/\(([A-Z0-9]{2,6})\)/) ||
-    raw.match(/(?:^|\s)([A-Z]{3,5})\s*$/)
+    raw.match(/(?:^|\s)([A-Z]{2,5})\s*$/)
   if (bracket?.[1]) {
     const code = bracket[1]
     if (master.byIata.has(code)) return code
     if (railwayToAirportMap[code]) return railwayToAirportMap[code]
-    const cityPrefix = raw.replace(/\([^)]*\)|\s+[A-Z]{3,5}\s*$/, '').trim().toLowerCase()
+    const cityPrefix = raw.replace(/\([^)]*\)|\s+[A-Z]{2,5}\s*$/, '').trim().toLowerCase()
     if (airportAliases[cityPrefix]) return airportAliases[cityPrefix]
   }
 
@@ -140,8 +143,8 @@ export function isPlanRestriction(payload) {
 
 export default async function handler(req, res) {
   if (!await prepareApiRequest(req, res, { rateLimit: 20 })) return
-  const from = sanitizeInput(req.query.from || req.query.origin || '', 80)
-  const to = sanitizeInput(req.query.to || req.query.destination || '', 80)
+  const from = sanitizeLocationInput(req.query.from || req.query.origin || '', 80)
+  const to = sanitizeLocationInput(req.query.to || req.query.destination || '', 80)
   const date = String(req.query.date || '').trim()
   const requestedAirline = String(req.query.airline || 'All').trim() || 'All'
   const wantsAllAirlines = /^(all|all airlines|any|other)$/i.test(requestedAirline)

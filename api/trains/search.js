@@ -6,7 +6,7 @@
  * enforces strict boarding-relative dates, quota-partitioned cache keys, and canonical train-number fusion.
  */
 import crypto from 'node:crypto'
-import { prepareApiRequest, sanitizeInput } from '../_security.js'
+import { prepareApiRequest, sanitizeInput, sanitizeLocationInput } from '../_security.js'
 import { withCache, CACHE_TTL } from '../_cache.js'
 import { searchTrainsViaAdapter } from '../../server/adapters/railAdapter.js'
 import { findDirectGtfsTrips, findAlternateGtfsDates } from '../../server/services/gtfsService.js'
@@ -173,8 +173,8 @@ export default async function handler(req, res) {
   if (!await prepareApiRequest(req, res, { rateLimit: 25 })) return
 
   const requestId = req.requestId || `tr_${Date.now()}_${crypto.randomBytes(3).toString('hex')}`
-  const rawFrom = sanitizeInput(req.query.from || req.query.origin || '', 80)
-  const rawTo = sanitizeInput(req.query.to || req.query.destination || '', 80)
+  const rawFrom = sanitizeLocationInput(req.query.from || req.query.origin || '', 80)
+  const rawTo = sanitizeLocationInput(req.query.to || req.query.destination || '', 80)
   const rawDate = sanitizeInput(req.query.date || '', 20)
   const date = resolveTravelDate(rawDate)
   const rawClass = sanitizeInput(req.query.classType || req.query.class || '3A', 30)
@@ -220,8 +220,8 @@ export default async function handler(req, res) {
     })
   }
 
-  const isExplicitFromStation = /\([A-Z0-9]{1,6}\)/i.test(rawFrom) || /^[A-Z0-9]{1,6}$/.test(rawFrom.trim())
-  const isExplicitToStation = /\([A-Z0-9]{1,6}\)/i.test(rawTo) || /^[A-Z0-9]{1,6}$/.test(rawTo.trim())
+  const isExplicitFromStation = /\([A-Z0-9]{1,6}\)/i.test(rawFrom) || /^[A-Z0-9]{1,6}$/.test(rawFrom.trim()) || /\s+[A-Z]{2,5}$/.test(rawFrom.trim())
+  const isExplicitToStation = /\([A-Z0-9]{1,6}\)/i.test(rawTo) || /^[A-Z0-9]{1,6}$/.test(rawTo.trim()) || /\s+[A-Z]{2,5}$/.test(rawTo.trim())
   const hasCityExpansion = (!isExplicitFromStation && fromCodes.length > 1) || (!isExplicitToStation && toCodes.length > 1)
 
   try {
