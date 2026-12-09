@@ -28,6 +28,7 @@ function loadFirewallGeo() {
   const airports = new Map()
   const aliases = new Map()
   const clusters = new Map()
+  const airportToPrimaryRail = new Map()
 
   try {
     const rawSt = JSON.parse(fs.readFileSync(path.join(SHARED_DATA, 'stations.json'), 'utf8'))
@@ -65,14 +66,31 @@ function loadFirewallGeo() {
   try {
     const rawCg = JSON.parse(fs.readFileSync(path.join(SHARED_DATA, 'city_groups.json'), 'utf8'))
     for (const g of rawCg) {
-      const codes = Array.isArray(g.railCodes) ? g.railCodes.map((c) => String(c).toUpperCase().trim()).filter(Boolean) : []
-      if (!codes.length) continue
-      const set = new Set(codes)
-      for (const c of codes) clusters.set(c, set)
+      const primaryRail = String(g.primaryRail || g.railCodes?.[0] || '').toUpperCase().trim()
+      const railCodes = [
+        ...(Array.isArray(g.railCodes) ? g.railCodes : []),
+        ...(Array.isArray(g.secondaryRailCodes) ? g.secondaryRailCodes : [])
+      ].map((c) => String(c).toUpperCase().trim()).filter(Boolean)
+      if (!railCodes.length) continue
+      const set = new Set(railCodes)
+      const primaryCoord = stations.get(primaryRail)
+      for (const apRaw of (Array.isArray(g.airports) ? g.airports : [])) {
+        const ap = String(apRaw || '').toUpperCase().trim()
+        if (!ap) continue
+        const apCoord = airports.get(ap)
+        const stCoord = stations.get(ap)
+        const nearPrimary = Boolean(apCoord && primaryCoord && haversineKm(apCoord, primaryCoord) <= 55)
+        const stFarFromAp = Boolean(!stCoord || (apCoord && haversineKm(stCoord, apCoord) > 60))
+        if (nearPrimary && stFarFromAp && primaryRail) {
+          set.add(ap)
+          airportToPrimaryRail.set(ap, primaryRail)
+        }
+      }
+      for (const c of set) clusters.set(c, set)
     }
   } catch {}
 
-  cachedGeo = { stations, airports, aliases, clusters }
+  cachedGeo = { stations, airports, aliases, clusters, airportToPrimaryRail }
   return cachedGeo
 }
 
@@ -137,10 +155,14 @@ function getNodeCoords(code, modeHint, geo) {
   if (String(modeHint || '').toLowerCase() === 'flight') {
     return geo.airports.get(c) || geo.stations.get(canon) || null
   }
+  const railHint = geo.airportToPrimaryRail?.get(canon)
+  if (railHint && geo.stations.has(railHint)) {
+    return geo.stations.get(railHint)
+  }
   return geo.stations.get(canon) || geo.airports.get(c) || null
 }
 
-function sameCityOrCluster(codeA, modeA, codeB, modeB, geo) {
+function sameCityOrCluster(codeA, modeA, codeB, modeB, geo, fallbackCoordA = null, fallbackCoordB = null) {
   const a = String(codeA || '').toUpperCase().trim()
   const b = String(codeB || '').toUpperCase().trim()
   if (!a || !b) return true
@@ -149,13 +171,15 @@ function sameCityOrCluster(codeA, modeA, codeB, modeB, geo) {
   if (ca === cb) return true
   const setA = geo.clusters.get(ca)
   if (setA && setA.has(cb)) return true
-  const coordA = getNodeCoords(a, modeA, geo)
-  const coordB = getNodeCoords(b, modeB, geo)
+  const coordA = getNodeCoords(a, modeA, geo) || fallbackCoordA
+  const coordB = getNodeCoords(b, modeB, geo) || fallbackCoordB
   if (coordA && coordB) {
     if (coordA.cityCluster && coordB.cityCluster && coordA.cityCluster.toLowerCase() === coordB.cityCluster.toLowerCase()) {
       return true
     }
-    const maxRadius = (String(modeA).toLowerCase() === 'flight' || String(modeB).toLowerCase() === 'flight') ? 55 : 35
+    const mA = String(modeA || '').toLowerCase()
+    const mB = String(modeB || '').toLowerCase()
+    const maxRadius = (mA === 'flight' || mB === 'flight') ? 55 : ((mA === 'bus' || mB === 'bus') ? 40 : 35)
     const dKm = haversineKm(coordA, coordB)
     if (dKm !== null && dKm <= maxRadius) return true
   }
@@ -307,7 +331,7 @@ export function evaluateServerItineraryFirewall(itinerary, {
     const oC = getNodeCoords(requestedOrigin, firstMode, geo)
     const dC = getNodeCoords(requestedDest, lastMode, geo)
     const hCode = String(itinerary.hubCode || legs[0]?.toCode || '').toUpperCase().trim()
-    const hC = getNodeCoords(hCode, firstMode === 'flight' || lastMode === 'flight' ? 'flight' : 'train', geo)
+    const hC = getNodeCoords(hCode, firstMode === 'flight' || lastMode === 'flight' ? 'flight' : 'train', geo) || legs[0]?.toCoords || legs[1]?.fromCoords
     if (oC && dC && hC) {
       const dOD = haversineKm(oC, dC)
       const d1 = haversineKm(oC, hC)
@@ -329,8 +353,8 @@ export function evaluateServerItineraryFirewall(itinerary, {
     const firstFrom = String(firstLeg?.fromCode || firstLeg?.fromStationCode || '').toUpperCase().trim()
     const lastTo = String(lastLeg?.toCode || lastLeg?.toStationCode || '').toUpperCase().trim()
     const isQuotaExt = itinerary.type === 'quota-extension'
-    const oMatch = sameCityOrCluster(requestedOrigin, 'train', firstFrom, firstLeg?.mode || 'train', geo)
-    const dMatch = sameCityOrCluster(requestedDest, 'train', lastTo, lastLeg?.mode || 'train', geo)
+    const oMatch = sameCityOrCluster(requestedOrigin, 'train', firstFrom, firstLeg?.mode || 'train', geo, null, firstLeg?.fromCoords || null)
+    const dMatch = sameCityOrCluster(requestedDest, 'train', lastTo, lastLeg?.mode || 'train', geo, null, lastLeg?.toCoords || null)
     if (!oMatch || !dMatch) {
       if (!isQuotaExt) {
         push('EF-GE-003', 'HARD', 'DROP', `Unlabelled endpoint mismatch (${firstFrom}..${lastTo} vs ${requestedOrigin}..${requestedDest})`)

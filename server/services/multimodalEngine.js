@@ -299,10 +299,17 @@ function defaultProviders() {
           serviceName: r.trainName || r.feedName,
           operator: r.feedName,
           code: r.trainNumber,
-          from: `${r.fromName} (${r.fromStationCode})`,
-          to: `${r.toName} (${r.toStationCode})`,
+          from: r.fromName || `${r.fromName} (${r.fromStationCode})`,
+          to: r.toName || `${r.toName} (${r.toStationCode})`,
+          fromCode: r.fromStationCode || '',
+          toCode: r.toStationCode || '',
+          fromCoords: r.fromCoords || null,
+          toCoords: r.toCoords || null,
           departure: r.departureTime,
           arrival: r.arrivalTime,
+          departureDate: r.depDate || date,
+          arrivalDate: r.arrDate || null,
+          dayOffset: Number(r.arrRelativeDayOffset) || 0,
           duration: r.duration,
           durationMinutes: r.durationMinutes,
           price: null,
@@ -950,7 +957,7 @@ export async function discoverMultimodalJourneys({
           ...row,
           mode: 'Bus',
           departureDate: row.departureDate || bDate,
-          ...(bRes.role === 'leg1' ? { toCoords: hubInfo.coords } : { fromCoords: hubInfo.coords })
+          ...(bRes.role === 'leg1' ? { toCoords: row.toCoords || hubInfo.coords } : { fromCoords: row.fromCoords || hubInfo.coords })
         }, bRes.role === 'leg1' ? 1 : 2, { travelDate: bDate, includeEstimatedFares })
         if (bRes.role === 'leg1') pool.leg1.push(normBus)
         else pool.leg2.push(normBus)

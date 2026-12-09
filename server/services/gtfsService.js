@@ -535,6 +535,12 @@ export function findDirectGtfsTrips({ from, to, date = '', feedIds = null, mode 
       toStationCode: row.to_code,
       fromName: row.from_name,
       toName: row.to_name,
+      fromCoords: (Number.isFinite(row.from_lat) && Number.isFinite(row.from_lon))
+        ? { lat: row.from_lat, lng: row.from_lon }
+        : null,
+      toCoords: (Number.isFinite(row.to_lat) && Number.isFinite(row.to_lon))
+        ? { lat: row.to_lat, lng: row.to_lon }
+        : null,
       fromSeq: row.from_seq,
       toSeq: row.to_seq,
       departureTime: depFmt.hhmm,

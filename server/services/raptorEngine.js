@@ -257,16 +257,28 @@ const CITY_CANONICAL_RAIL = {
   kanpur: 'CNB'
 }
 
+// Metro city names and airport/city IATA codes (prevents bare 'DEL'/'BOM'/'MAA'/'BLR'/'PNQ' from resolving to distant rural halts)
+const METRO_IATA_TO_PRIMARY_RAIL = {
+  DEL: 'NDLS', BOM: 'CSMT', MAA: 'MAS', BLR: 'SBC', PNQ: 'PUNE',
+  HYD: 'SC', CCU: 'HWH', AMD: 'ADI', PAT: 'PNBE', COK: 'ERS',
+  VTZ: 'VSKP', VGA: 'BZA', NAG: 'NGP', IDR: 'INDB', DIB: 'DBRG',
+  KNU: 'CNB', GOX: 'MAO', GOP: 'GKP', VNS: 'BSB', BBI: 'BBS',
+  CJB: 'CBE', IXM: 'MDU', TRV: 'TVC', IXE: 'MAQ', IXD: 'PRYJ',
+  BHO: 'BPL', IXR: 'RNC', STV: 'ST', TIR: 'TPTY', IXC: 'CDG',
+  ATQ: 'ASR', GAU: 'GHY'
+}
+
 export function resolveStationCode(input = '') {
   if (!input) return null
   const trimmed = String(input).trim()
   if (!trimmed) return null
   const g = loadRaptorGraph()
   const upper = trimmed.toUpperCase()
-  // Ultra-fast O(1) exact station code shortcut before running fuzzy scoring
-  if (g.stationByCode.has(upper)) return upper
+  if (METRO_IATA_TO_PRIMARY_RAIL[upper]) return METRO_IATA_TO_PRIMARY_RAIL[upper]
   const lower = trimmed.toLowerCase()
   if (CITY_CANONICAL_RAIL[lower]) return CITY_CANONICAL_RAIL[lower]
+  // Ultra-fast O(1) exact station code shortcut before running fuzzy scoring
+  if (g.stationByCode.has(upper)) return upper
   const res = g.resolver.resolveStation(trimmed)
   return res?.code || upper
 }
