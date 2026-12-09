@@ -463,8 +463,10 @@ export function findDirectGtfsTrips({ from, to, date = '', feedIds = null, mode 
     const tripKey = `${row.feed_id}:${row.trip_id}`
     if (seenTrips.has(tripKey)) continue
 
-    // Account for overnight trip origin day when boarding after midnight (day_offset >= 1)
-    const depDayOffset = Number(row.dep_day_offset) || 0
+    // Account for overnight trip origin day when boarding after midnight (use departure_sec day, not halt-shifted day_offset)
+    const depFmt = formatGtfsSeconds(row.dep_sec)
+    const arrFmt = formatGtfsSeconds(row.arr_sec)
+    const depDayOffset = Number.isFinite(depFmt?.dayOffset) ? depFmt.dayOffset : (Number(row.dep_day_offset) || 0)
     const originYmd = addDaysYmd(isoDate, -depDayOffset)
     const svc = date ? evaluateServiceActiveOnYmd(db, row.feed_id, row.service_id, originYmd) : { active: true, patternMatch: true, calendarExpired: false, calEndDate: row.cal_end_date || null }
     const isPatternOnlyMatch = Boolean(allowExpiredPattern && mode === 'rail' && !svc.active && svc.calendarExpired && svc.patternMatch)
@@ -483,11 +485,9 @@ export function findDirectGtfsTrips({ from, to, date = '', feedIds = null, mode 
     }
 
     seenTrips.add(tripKey)
-    const depFmt = formatGtfsSeconds(row.dep_sec)
-    const arrFmt = formatGtfsSeconds(row.arr_sec)
-    const arrDayOffset = Number.isFinite(Number(row.arr_day_offset))
-      ? Number(row.arr_day_offset)
-      : arrFmt.dayOffset
+    const arrDayOffset = Number.isFinite(arrFmt?.dayOffset)
+      ? arrFmt.dayOffset
+      : (Number.isFinite(Number(row.arr_day_offset)) ? Number(row.arr_day_offset) : 0)
     // Relative to the USER'S boarding station/date (Rule T1 & T3)
     const arrRelativeDayOffset = Math.max(0, arrDayOffset - depDayOffset)
     const depDate = isoDate
@@ -795,8 +795,9 @@ export function verifyGtfsLeg({ trainNumber, fromCode, toCode, date = '', dbPath
     const arrFmt = formatGtfsSecToHhmm(toRow.arrival_sec ?? toRow.departure_sec)
     if (!depFmt || !arrFmt) continue
 
-    const originDayOffset = Number.isFinite(fromRow.day_offset) ? Number(fromRow.day_offset) : depFmt.dayOffset
-    const arrOriginDay = Number.isFinite(toRow.day_offset) ? Number(toRow.day_offset) : arrFmt.dayOffset
+    // Derive day offsets directly from monotonic GTFS boarding departure_sec & alighting arrival_sec (prevents 23:55 arr / 00:05 dep halt-midnight +1d skew)
+    const originDayOffset = Number.isFinite(depFmt.dayOffset) ? depFmt.dayOffset : (Number(fromRow.day_offset) || 0)
+    const arrOriginDay = Number.isFinite(arrFmt.dayOffset) ? arrFmt.dayOffset : (Number(toRow.day_offset) || 0)
     const relDayOffset = Math.max(0, arrOriginDay - originDayOffset)
     const durMin = Math.max(1, arrFmt.totalMin - depFmt.totalMin)
 
