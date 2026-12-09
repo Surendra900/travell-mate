@@ -268,15 +268,18 @@ export function recalculateLegClassFare(leg, selectedClassOrCabin, passengers = 
         classUnavailableMessage: `${targetCode} (${TRAIN_CLASS_METADATA[targetCode]?.fullName || targetCode}) is not offered on this train.`
       }
     }
+    const numericFare = (matched.fare !== null && matched.fare !== undefined && Number.isFinite(Number(matched.fare)) && Number(matched.fare) > 0)
+      ? Number(matched.fare)
+      : null
     return {
       ...leg,
       selectedClass: matched.code,
       selectedClassName: matched.fullName,
       classUnavailableMessage: null,
-      fare: matched.fare,
-      estimatedFare: matched.fare,
-      fareForAllPassengers: matched.fare * pax,
-      fareSource: matched.fareSource,
+      fare: numericFare,
+      estimatedFare: numericFare,
+      fareForAllPassengers: numericFare !== null ? numericFare * pax : null,
+      fareSource: numericFare !== null ? (matched.fareSource || leg.fareSource || 'UNAVAILABLE') : 'UNAVAILABLE',
       fareBasis: matched.fareBasis,
       availabilityNote: matched.availabilityStatus
     }
@@ -284,37 +287,45 @@ export function recalculateLegClassFare(leg, selectedClassOrCabin, passengers = 
 
   if (mode === 'Flight') {
     const cabin = String(selectedClassOrCabin || leg.selectedClass || 'Economy')
-    const baseEconomyFare = Number(leg.baseEconomyFare || leg.fare || leg.estimatedFare || 0)
-    const mult = FLIGHT_CABIN_MULTIPLIERS[cabin] ?? 1.0
-    const computedFare = baseEconomyFare > 0 ? Math.round(baseEconomyFare * mult) : null
-    const fareSource = cabin === 'Economy' ? (leg.fareSource || (leg.provenance === 'LIVE_PROVIDER_DATA' ? 'LIVE_API' : 'CACHED_AFFILIATE')) : 'ESTIMATE'
+    const available = Array.isArray(leg.availableClasses) ? leg.availableClasses : []
+    const matched = available.find((c) => c.code === cabin)
+    const isEconomy = cabin.toLowerCase() === 'economy'
+    const baseEconomyFare = Number(leg.baseEconomyFare || (isEconomy ? (leg.fare || leg.estimatedFare) : 0) || 0)
+    const liveMatchedFare = (matched && matched.fareSource !== 'ESTIMATE' && Number(matched.fare) > 0)
+      ? Number(matched.fare)
+      : (isEconomy && baseEconomyFare > 0 ? baseEconomyFare : null)
+    const fareSource = liveMatchedFare !== null
+      ? (matched?.fareSource || (leg.fareSource && leg.fareSource !== 'ESTIMATE' ? leg.fareSource : (leg.provenance === 'LIVE_PROVIDER_DATA' ? 'LIVE_API' : 'CACHED_AFFILIATE')))
+      : 'UNAVAILABLE'
     return {
       ...leg,
       selectedClass: cabin,
       selectedClassName: cabin,
       baseEconomyFare: baseEconomyFare || null,
-      fare: computedFare,
-      estimatedFare: computedFare,
-      fareForAllPassengers: computedFare ? computedFare * pax : null,
+      fare: liveMatchedFare,
+      estimatedFare: liveMatchedFare,
+      fareForAllPassengers: liveMatchedFare !== null ? liveMatchedFare * pax : null,
       fareSource,
-      fareBasis: cabin === 'Economy' ? (leg.fareBasis || 'Carrier Economy fare') : `Estimated ${cabin} cabin (${mult}x Economy)`
+      fareBasis: liveMatchedFare !== null ? (leg.fareBasis || `Verified ${cabin} carrier fare`) : `No live quote available for ${cabin} cabin — verify on airline portal`
     }
   }
 
   if (mode === 'Bus') {
     const busType = String(selectedClassOrCabin || leg.selectedClass || 'STU Scheduled Bus')
-    const baseBusFare = Number(leg.baseBusFare || leg.fare || leg.estimatedFare || 0)
-    const mult = BUS_TYPE_MULTIPLIERS[busType] ?? 1.0
-    const computedFare = baseBusFare > 0 ? Math.round(baseBusFare * mult) : null
+    const available = Array.isArray(leg.availableClasses) ? leg.availableClasses : []
+    const matched = available.find((c) => c.code === busType)
+    const liveMatchedFare = (matched && matched.fareSource !== 'ESTIMATE' && Number(matched.fare) > 0)
+      ? Number(matched.fare)
+      : (busType === (leg.baseBusType || available[0]?.code) && Number(leg.baseBusFare) > 0 ? Number(leg.baseBusFare) : null)
     return {
       ...leg,
       selectedClass: busType,
       selectedClassName: busType,
-      fare: computedFare,
-      estimatedFare: computedFare,
-      fareForAllPassengers: computedFare ? computedFare * pax : null,
-      fareSource: computedFare ? (leg.fareSource || 'ESTIMATE') : 'UNAVAILABLE',
-      fareBasis: computedFare ? `Bus ${busType}` : 'Verify fare on RTC / bus operator portal'
+      fare: liveMatchedFare,
+      estimatedFare: liveMatchedFare,
+      fareForAllPassengers: liveMatchedFare !== null ? liveMatchedFare * pax : null,
+      fareSource: liveMatchedFare !== null ? (matched?.fareSource || leg.fareSource || 'LIVE_API') : 'UNAVAILABLE',
+      fareBasis: liveMatchedFare !== null ? `Bus ${busType}` : 'Verify fare on RTC / bus operator portal'
     }
   }
 

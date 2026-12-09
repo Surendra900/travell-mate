@@ -9,7 +9,6 @@ import {
   pickDefaultClassForTrain,
   recalculateLegClassFare,
   FLIGHT_CABIN_MULTIPLIERS,
-  BUS_TYPE_MULTIPLIERS,
   TRAIN_CLASS_METADATA
 } from '../../server/services/trainClassCatalog.js'
 
@@ -127,15 +126,22 @@ export function normalizeLeg(rawLeg, legIndex = 1, { preferredTrainClass = '3A',
 
   const rawPriceOrLiveFare = Number(rawLeg.fare ?? rawLeg.price)
   const rawEstimatedFare = Number(rawLeg.estimatedFare)
+  const isCachedAffiliate = rawLeg.fareSource === 'CACHED_AFFILIATE' ||
+    rawLeg.source === 'CACHED_AFFILIATE' ||
+    rawLeg.sourceBadge === 'CACHED_AFFILIATE' ||
+    rawLeg.provenance === 'CACHED_AFFILIATE' ||
+    rawLeg.provenance?.source === 'CACHED_AFFILIATE'
   const hasLiveSource = rawLeg.fareSource === 'LIVE_API' ||
+    isCachedAffiliate ||
     rawLeg.source === 'API' ||
     rawLeg.provenance === 'LIVE_PROVIDER_DATA' ||
+    rawLeg.provenance?.source === 'LIVE_PROVIDER_DATA' ||
     (Array.isArray(rawLeg.availabilitySummary) && rawLeg.availabilitySummary.some((a) => Number(a?.fare) > 0))
   let fare = (Number.isFinite(rawPriceOrLiveFare) && rawPriceOrLiveFare > 0 && (includeEstimatedFares || hasLiveSource || rawLeg.fareSource !== 'ESTIMATE'))
     ? rawPriceOrLiveFare
     : (includeEstimatedFares && Number.isFinite(rawEstimatedFare) && rawEstimatedFare > 0 ? rawEstimatedFare : null)
   let availabilityText = rawLeg.availabilityText || null
-  let resolvedFareSource = rawLeg.fareSource || null
+  let resolvedFareSource = rawLeg.fareSource || (isCachedAffiliate ? 'CACHED_AFFILIATE' : null)
 
   if (mode === 'Train') {
     if (!availableClasses || availableClasses.length === 0) {
@@ -171,29 +177,34 @@ export function normalizeLeg(rawLeg, legIndex = 1, { preferredTrainClass = '3A',
   } else if (mode === 'Flight') {
     if (!availableClasses || availableClasses.length === 0) {
       const base = fare || null
-      availableClasses = Object.entries(FLIGHT_CABIN_MULTIPLIERS).map(([cabin, mult]) => ({
+      const economySource = isCachedAffiliate
+        ? 'CACHED_AFFILIATE'
+        : (hasLiveSource ? 'LIVE_API' : (base && includeEstimatedFares ? 'ESTIMATE' : 'UNAVAILABLE'))
+      availableClasses = Object.keys(FLIGHT_CABIN_MULTIPLIERS).map((cabin) => ({
         code: cabin,
         fullName: cabin,
         name: cabin,
-        fare: base ? Math.round(base * mult) : null,
-        fareSource: cabin === 'Economy' ? (rawLeg.provenance === 'LIVE_PROVIDER_DATA' ? 'LIVE_API' : 'CACHED_AFFILIATE') : 'ESTIMATE',
-        availabilityStatus: cabin === 'Economy' ? (rawLeg.provenance === 'LIVE_PROVIDER_DATA' ? 'Live quote available' : 'Cached affiliate quote') : 'Estimated multiplier; verify on airline',
-        fareConditions: cabin === 'Economy' ? 'Standard cabin baggage rules apply' : 'Cabin upgrade subject to carrier inventory'
+        fare: cabin === 'Economy' ? base : null,
+        fareSource: cabin === 'Economy' && base ? economySource : 'UNAVAILABLE',
+        availabilityStatus: cabin === 'Economy' && base
+          ? (isCachedAffiliate ? 'Cached affiliate quote' : 'Live quote available')
+          : 'Live cabin fare not supplied — verify on airline portal',
+        fareConditions: cabin === 'Economy' ? 'Standard cabin baggage rules apply' : 'Cabin upgrade quote unavailable from this provider'
       }))
     }
     selectedClass = selectedClass || 'Economy'
   } else if (mode === 'Bus') {
     if (!availableClasses || availableClasses.length === 0) {
       const busLabel = Array.isArray(rawLeg.cabins) && rawLeg.cabins[0] ? rawLeg.cabins[0] : 'STU Scheduled Bus'
-      availableClasses = fare
-        ? Object.entries(BUS_TYPE_MULTIPLIERS).map(([bType, mult]) => ({
-            code: bType,
-            fullName: bType,
-            name: bType,
-            fare: Math.round(fare * mult),
-            fareSource: 'ESTIMATE',
+      availableClasses = fare && hasLiveSource
+        ? [{
+            code: busLabel,
+            fullName: busLabel,
+            name: busLabel,
+            fare,
+            fareSource: resolvedFareSource || 'LIVE_API',
             availabilityStatus: 'Verify live seats on RTC / operator portal'
-          }))
+          }]
         : [{
             code: busLabel,
             fullName: busLabel,
@@ -262,7 +273,7 @@ export function normalizeLeg(rawLeg, legIndex = 1, { preferredTrainClass = '3A',
     estimatedFare: fare,
     baseEconomyFare: mode === 'Flight' ? (Number(rawLeg.baseEconomyFare) || fare || null) : null,
     baseBusFare: mode === 'Bus' ? (Number(rawLeg.baseBusFare) || fare || null) : null,
-    fareSource: resolvedFareSource || (fare === null ? 'UNAVAILABLE' : (hasLiveSource ? 'LIVE_API' : 'ESTIMATE')),
+    fareSource: resolvedFareSource || (fare === null ? 'UNAVAILABLE' : (isCachedAffiliate ? 'CACHED_AFFILIATE' : (hasLiveSource ? 'LIVE_API' : 'ESTIMATE'))),
     availabilityText,
     selectedClass,
     selectedClassName: TRAIN_CLASS_METADATA[selectedClass]?.fullName || selectedClass,
@@ -363,6 +374,7 @@ export function normalizeRecoveryItinerary(raw, { passengers = 1, preferredTrain
     legs,
     leg1: legs[0] || null,
     leg2: legs[1] || null,
+    leg3: legs[2] || null,
     hubCity: raw.hubCity || raw.hubName || legs[0]?.to || '',
     hubCode: raw.hubCode || legs[0]?.toCode || '',
     transfer: transferCount > 0
@@ -374,7 +386,11 @@ export function normalizeRecoveryItinerary(raw, { passengers = 1, preferredTrain
           riskLevel: raw.transfer?.riskLevel || raw.riskLevel || 'MEDIUM',
           groundTransferKm: raw.transfer?.groundTransferKm ?? 0,
           groundTransferMin: raw.transfer?.groundTransferMin ?? 0,
-          sameTerminal: Boolean(raw.transfer?.sameTerminal ?? ((raw.transfer?.groundTransferKm ?? 0) < 1)),
+          sameTerminal: Boolean(
+            raw.transfer?.sameTerminal !== undefined
+              ? raw.transfer.sameTerminal
+              : (legs[0]?.toCode && legs[1]?.fromCode && legs[0].toCode === legs[1].fromCode && raw.transfer?.groundTransferKm !== undefined && Number(raw.transfer.groundTransferKm) < 1.5)
+          ),
           explanation: raw.transfer?.explanation || raw.transferBuffer || 'Separate-ticket hub transfer validated against MCT.',
           ...raw.transfer
         }
@@ -398,6 +414,7 @@ export function recalculateItineraryForSelections(itinerary, legSelections = {},
     legs,
     leg1: legs[0] || null,
     leg2: legs[1] || null,
+    leg3: legs[2] || null,
     ...pricing
   }
 }

@@ -409,3 +409,66 @@ test('TDD-5: Multi-criteria sorting and filtering (cheapest, fastest, fewest_tra
   const slCapable = filterItineraries(itineraries, { trainClass: 'SL' })
   assert.equal(slCapable.length, 2, 'Only itineraries where EVERY train leg supports SL should match SL filter')
 })
+
+test('CHG-14: Normalizer preserves CACHED_AFFILIATE flight fares, prevents null*pax=0, bans synthetic multiplier guesses & supports 3 legs', () => {
+  // 1. Travelpayouts CACHED_AFFILIATE flight fare must NEVER be mis-stamped 'ESTIMATE' even with includeEstimatedFares=false
+  const rawFlight = {
+    id: 'tp-del-bom-1',
+    legs: [{
+      mode: 'Flight',
+      from: 'DEL',
+      to: 'BOM',
+      fromCode: 'DEL',
+      toCode: 'BOM',
+      depart: '08:00',
+      arrive: '10:15',
+      durationMin: 135,
+      fare: 6953,
+      provenance: 'CACHED_AFFILIATE',
+      fareSource: 'CACHED_AFFILIATE',
+      sourceBadge: 'CACHED_AFFILIATE'
+    }]
+  }
+  const normFlight = normalizeRecoveryItinerary(rawFlight, { passengers: 1, includeEstimatedFares: false })
+  assert.equal(normFlight.leg1.fare, 6953)
+  assert.equal(normFlight.leg1.fareSource, 'CACHED_AFFILIATE')
+
+  // Switching to unquoted Business cabin must return null/UNAVAILABLE rather than fabricated multiplier ESTIMATE
+  const biz = recalculateLegClassFare(normFlight.leg1, 'Business', 2)
+  assert.equal(biz.fare, null)
+  assert.equal(biz.fareForAllPassengers, null)
+  assert.equal(biz.fareSource, 'UNAVAILABLE')
+
+  // 2. Null train fare * 2 passengers must stay null (NEVER 0)
+  const rawUnpricedTrain = {
+    legs: [{
+      mode: 'Train',
+      trainNumber: '16031',
+      trainName: 'ANDAMAN EXP',
+      fromCode: 'MAS',
+      toCode: 'JAT',
+      depart: '05:15',
+      arrive: '12:55',
+      durationMin: 3340,
+      provenance: 'TIMETABLE'
+    }]
+  }
+  const normUnpriced = normalizeRecoveryItinerary(rawUnpricedTrain, { passengers: 2, includeEstimatedFares: false })
+  const slUnpriced = recalculateLegClassFare(normUnpriced.leg1, 'SL', 2)
+  assert.equal(slUnpriced.fare, null)
+  assert.equal(slUnpriced.fareForAllPassengers, null, 'null * 2 must NEVER evaluate to 0')
+
+  // 3. 3-leg recalculation preserves and updates leg3
+  const raw3 = {
+    legs: [
+      { mode: 'Train', trainNumber: '16316', fromCode: 'KYJ', toCode: 'ERS', depart: '06:00', arrive: '08:30', durationMin: 150, estimatedFare: 200 },
+      { mode: 'Flight', fromCode: 'COK', toCode: 'DEL', depart: '11:30', arrive: '14:30', durationMin: 180, fare: 5500, provenance: 'CACHED_AFFILIATE', fareSource: 'CACHED_AFFILIATE' },
+      { mode: 'Train', trainNumber: '12057', fromCode: 'NDLS', toCode: 'KLK', depart: '17:15', arrive: '21:15', durationMin: 240, estimatedFare: 600 }
+    ]
+  }
+  const norm3 = normalizeRecoveryItinerary(raw3, { passengers: 1, includeEstimatedFares: true })
+  assert.equal(norm3.legs.length, 3)
+  assert.ok(norm3.leg3 && norm3.leg3.fromCode === 'NDLS')
+  const updated3 = recalculateItineraryForSelections(norm3, { 2: 'CC' }, { passengers: 2 })
+  assert.ok(updated3.leg3 !== null && updated3.legs.length === 3)
+})
