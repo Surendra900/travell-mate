@@ -373,7 +373,7 @@ export default async function handler(req, res) {
         : { hydratedCombos: [], directLive: [], liveUsed: false, skippedNonRail: true }
 
       const gtfsSupplement = wantsRail
-        ? findDirectGtfsTrips({ from, to, date, mode: 'rail', limit: 15 })
+        ? findDirectGtfsTrips({ from, to, date, mode: 'rail', limit: 150 })
         : { ok: false, results: [] }
       const baseDirect = mmResult?.directRoutes?.length ? mmResult.directRoutes : (recoveryBase.directRoutes || [])
       const liveDirectMap = new Map(liveHydration.directLive.map((t) => [String(t.trainNumber), t]))

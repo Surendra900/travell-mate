@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url'
 import { createTransitResolver } from '../../shared/utils/stationResolver.js'
 import { getMinimumConnectionTime, isOvernightTime } from '../config/connectionTimes.js'
 import { evaluateConnectionReliability, RISK_LEVELS } from '../config/reliabilityModel.js'
+import { isModePairEnabled } from '../config/featureFlags.js'
 import {
   haversineKm,
   crossTrackKm,
@@ -460,9 +461,14 @@ export function findDirectTimetableRoutes({
     }
   }
 
-  // Merge modern post-2016 active India_GTFS trains (e.g. Vande Bharat, Humsafar) not present in static CSR
+  // Merge modern post-2016 active India_GTFS trains (e.g. Vande Bharat, Humsafar, 12972 ADI->BRC) without 40-row truncation
   try {
-    const gtfsDirect = findDirectGtfsTrips({ from: fromCode, to: toCode, date: travelDate, mode: 'rail', limit: 40 })
+    const v3TrainOnly = isModePairEnabled('train+only')
+    const gtfsLimit = v3TrainOnly ? 200 : 200
+    let gtfsDirect = findDirectGtfsTrips({ from: fromCode, to: toCode, date: travelDate, mode: 'rail', limit: gtfsLimit })
+    if ((!gtfsDirect?.ok || !gtfsDirect.results?.length) && results.length === 0 && v3TrainOnly) {
+      gtfsDirect = findDirectGtfsTrips({ from: fromCode, to: toCode, date: travelDate, mode: 'rail', limit: gtfsLimit, allowExpiredPattern: true })
+    }
     if (gtfsDirect?.ok && Array.isArray(gtfsDirect.results)) {
       const seenTrainNos = new Set(results.map((r) => String(r.trainNumber)))
       for (const gr of gtfsDirect.results) {
@@ -475,11 +481,13 @@ export function findDirectTimetableRoutes({
         const dC = g.stationCoords.get(gr.toStationCode) || g.stationCoords.get(toCode)
         const segDistKm = estimateSegmentRailDistanceKm(oC, dC, null)
         const estFare = includeEstimatedFares ? estimateRailFareInr(segDistKm, 'MAIL_EXPRESS', classCode) : null
+        const cFrom = canonicalRailCode(gr.fromStationCode)
+        const cTo = canonicalRailCode(gr.toStationCode)
         const bookingUrl = deepLinkFn
-          ? deepLinkFn('train', { fromCode: gr.fromStationCode, toCode: gr.toStationCode, date: travelDate })
-          : `https://www.confirmtkt.com/rbooking/trains-between-stations?fromStationCode=${gr.fromStationCode}&toStationCode=${gr.toStationCode}&date=${travelDate}`
+          ? deepLinkFn('train', { fromCode: cFrom, toCode: cTo, date: travelDate })
+          : `https://www.confirmtkt.com/rbooking/trains-between-stations?fromStationCode=${cFrom}&toStationCode=${cTo}&date=${travelDate}`
         results.push({
-          id: `direct_${tn}_${gr.fromStationCode}_${gr.toStationCode}`,
+          id: `direct_${tn}_${cFrom}_${cTo}`,
           type: 'direct',
           mode: 'train',
           trainNumber: tn,
@@ -492,10 +500,10 @@ export function findDirectTimetableRoutes({
           trainOrigin: gr.trainOrigin || null,
           trainDestination: gr.trainDestination || null,
           stopsBetween: gr.stopsBetween || [],
-          originCode: gr.fromStationCode,
-          destCode: gr.toStationCode,
-          fromCode: gr.fromStationCode,
-          toCode: gr.toStationCode,
+          originCode: cFrom,
+          destCode: cTo,
+          fromCode: cFrom,
+          toCode: cTo,
           depart: gr.departureTime,
           arrive: gr.arrivalTime,
           departureTime: gr.departureTime,
@@ -516,9 +524,14 @@ export function findDirectTimetableRoutes({
           fareFormatted: estFare !== null ? `₹${estFare}` : null,
           fareBasis: estFare !== null ? `Estimated distance slab (${segDistKm} km, ${classCode})` : 'Live fare unavailable from static timetable',
           fareSource: estFare !== null ? 'ESTIMATE' : 'UNAVAILABLE',
-          provenance: 'TIMETABLE',
+          provenance: 'GTFS_STATIC',
+          patternOnly: Boolean(gr.patternOnly),
+          calendarExpired: Boolean(gr.calendarExpired),
+          sourceBadge: gr.sourceBadge || 'SCHEDULED',
           scheduleSource: 'GTFS_STATIC',
-          provenanceNote: 'Scheduled via India_GTFS 2026 timetable. Confirm live seat availability on IRCTC.',
+          provenanceNote: gr.patternOnly
+            ? 'Weekday schedule pattern past GTFS end date. Confirm live IRCTC running status before booking.'
+            : 'Scheduled via India_GTFS 2026 timetable. Confirm live seat availability on IRCTC.',
           runningDays: gr.runsOn || 'Verified in India_GTFS',
           bookingUrl,
           bookingLink: bookingUrl

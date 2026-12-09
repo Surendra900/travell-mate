@@ -230,7 +230,7 @@ export default async function handler(req, res) {
       { from: primaryFrom, to: primaryTo, date, classCode: preferredClass, quota, preferGtfs, cityExpand: hasCityExpansion },
       CACHE_TTL.TRAINS_SEARCH,
       async () => {
-        const gtfsOut = findDirectGtfsTrips({ from: rawFrom, to: rawTo, date, mode: 'rail', limit: 40 })
+        const gtfsOut = findDirectGtfsTrips({ from: rawFrom, to: rawTo, date, mode: 'rail', limit: 200 })
 
         let liveOut = preferGtfs
           ? { ok: false, errorClass: 'BYPASSED', message: 'GTFS-only mode requested', routes: [], attempts: [] }
