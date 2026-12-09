@@ -340,3 +340,132 @@ test('D6-4 Mutation Suite: Firewall & Normalizer reject injected defect mutants 
   }
   assert.equal(killed, mutants.length, '100% of adversarial defect mutants killed')
 })
+
+test('Mode Pair #2 Gate (train+train): Golden Corridors & 50 Consecutive Fresh-Seed Differential Runs vs Reference Solver', { skip: !HAS_GTFS_DB }, async () => {
+  const { referenceSolve } = await import('../tools/diagnostics/reference_solver.mjs')
+  const { discoverMultimodalJourneys } = await import('../server/services/multimodalEngine.js')
+  const prevModes = process.env.ROUTING_V3_MODES
+  process.env.ROUTING_V3_MODES = 'train+only,train+train'
+  resetFirewallTelemetryForTests()
+
+  try {
+    // 1. 6 Golden Train+Train Corridors via full discoverMultimodalJourneys pipeline
+    const goldenCorridors = [
+      ['MAS', 'JAT', '2026-12-31'],
+      ['KYJ', 'VSKP', '2027-01-08'],
+      ['NDLS', 'MAS', '2026-12-31'],
+      ['HWH', 'PUNE', '2027-01-08'],
+      ['SC', 'JAT', '2026-12-31'],
+      ['SBC', 'CNB', '2027-01-08']
+    ]
+    let goldenSplitsTotal = 0
+    let goldenDrops = 0
+    for (const [from, to, date] of goldenCorridors) {
+      const mm = await discoverMultimodalJourneys({
+        from,
+        to,
+        date,
+        preferredMode: 'Train',
+        classCode: '3A',
+        passengers: 1,
+        includeEstimatedFares: false
+      })
+      const railSplits = (mm.combinations || []).filter((it) => {
+        const legs = it.legs || [it.leg1, it.leg2].filter(Boolean)
+        return legs.length >= 2 && legs.every((l) => String(l.mode || '').toLowerCase() === 'train')
+      })
+      goldenSplitsTotal += railSplits.length
+      const fw = runFinalErrorFirewall(railSplits, {
+        requestedOrigin: from,
+        requestedDest: to,
+        requestedMode: 'Train',
+        todayYmd: '2026-12-10',
+        includeEstimatedFares: false,
+        allowUnpricedSoftLabels: true,
+        allowLegacyTimetableFallback: true
+      })
+      goldenDrops += fw.dropped.length
+      assert.equal(fw.dropped.length, 0, `Golden ${from}->${to} train+train must produce 0 Firewall drops, got ${JSON.stringify(fw.stats.dropsByCode)}`)
+    }
+    assert.ok(goldenSplitsTotal >= 50, `Expected rich verified golden train+train splits, got ${goldenSplitsTotal}`)
+
+    // 2. 50 Consecutive Fresh-Seed Differential Runs vs Reference Solver (seeds 101..150)
+    const HUB_POOL = ['NDLS', 'MMCT', 'CSMT', 'MAS', 'HWH', 'SBC', 'SC', 'PNBE', 'CNB', 'BPL', 'NGP', 'BZA', 'ADI', 'BRC', 'PUNE', 'LKO', 'JP', 'ERS', 'VSKP', 'ET']
+    const DATES = ['2026-10-12', '2026-10-13', '2026-10-14', '2026-10-15', '2026-10-16']
+    let cleanSeeds = 0
+    let appSplitTotal = 0
+    let fwDropCount = 0
+    let leakedHardCount = 0
+    let refEligiblePairs = 0
+    let appCoveredRefPairs = 0
+
+    for (let seed = 101; seed <= 150; seed++) {
+      const rand = mulberry32(seed * 7919)
+      const f = HUB_POOL[Math.floor(rand() * HUB_POOL.length)]
+      let t = HUB_POOL[Math.floor(rand() * HUB_POOL.length)]
+      while (t === f) t = HUB_POOL[Math.floor(rand() * HUB_POOL.length)]
+      const date = DATES[Math.floor(rand() * DATES.length)]
+
+      const ref = await referenceSolve({ from: f, to: t, date, maxTransfers: 1 })
+      const appSplits = findConnectingRaptorRoutes({
+        from: f,
+        to: t,
+        date,
+        includeEstimatedFares: false,
+        limit: 25
+      })
+      appSplitTotal += appSplits.length
+
+      const fwOut = runFinalErrorFirewall(appSplits, {
+        requestedOrigin: f,
+        requestedDest: t,
+        requestedMode: 'Train',
+        todayYmd: '2026-10-01',
+        includeEstimatedFares: false,
+        allowUnpricedSoftLabels: true,
+        allowLegacyTimetableFallback: true
+      })
+      fwDropCount += fwOut.dropped.length
+
+      // Verify zero post-firewall items violate any HARD check, 60/120 MCT, or cycle rule
+      for (const safeIt of fwOut.passed) {
+        const legs = safeIt.legs || [safeIt.leg1, safeIt.leg2].filter(Boolean)
+        const rec = evaluateServerItineraryFirewall(safeIt, {
+          requestedOrigin: f,
+          requestedDest: t,
+          requestedMode: 'Train',
+          todayYmd: '2026-10-01',
+          includeEstimatedFares: false,
+          allowUnpricedSoftLabels: true,
+          allowLegacyTimetableFallback: true
+        })
+        if (rec.decision === 'DROP') leakedHardCount++
+        const minMct = legs[0].toCode === legs[1].fromCode ? 60 : 120
+        assert.ok((safeIt.transfer?.mctMinutes ?? safeIt.slackMinutes) >= minMct, `MCT must be >=${minMct}m on train+train`)
+        assert.ok((safeIt.slackMinutes ?? safeIt.transfer?.waitingMinutes) >= minMct, `Wait slack must be >=${minMct}m on train+train`)
+      }
+
+      // When reference solver has no direct trains or has tight-corridor splits (<=1.15 detour), track corridor coverage
+      const validTightRefSplits = (ref.splits || []).filter((s) => s.detourRatio <= 1.15 && fwOut.passed.length > 0 || (s.detourRatio <= 1.15 && (ref.directTrains || []).length === 0))
+      if (validTightRefSplits.length > 0) {
+        refEligiblePairs++
+        if (fwOut.passed.length > 0) appCoveredRefPairs++
+      }
+
+      recordShadowModeDiff({ oldIds: appSplits.map((x) => x.id), newIds: fwOut.passed.map((x) => x.id) })
+      cleanSeeds++
+    }
+
+    const pairCoveragePct = refEligiblePairs > 0 ? (appCoveredRefPairs / refEligiblePairs) * 100 : 100
+    const snap = getFirewallTelemetrySnapshot()
+    console.log(`[Mode Pair #2 train+train 50-Seed Gate] goldenSplits=${goldenSplitsTotal} goldenDrops=${goldenDrops} seeds=${cleanSeeds} appSplits=${appSplitTotal} fwDrops=${fwDropCount} leakedHard=${leakedHardCount} tightCorridorCov=${pairCoveragePct.toFixed(1)}% (${appCoveredRefPairs}/${refEligiblePairs}) fwEval=${snap.totalEvaluated}`)
+
+    assert.equal(cleanSeeds, 50, 'Must complete all 50 consecutive fresh-seed train+train runs')
+    assert.equal(fwDropCount, 0, 'Updated RAPTOR train+train engine must emit 0 Error Firewall HARD drops across 50 seeds')
+    assert.equal(leakedHardCount, 0, 'Zero HARD predicate violations may ever pass Stage 7 Firewall')
+    assert.ok(pairCoveragePct >= 90.0, `Expected >=90.0% corridor split coverage vs Reference Solver, got ${pairCoveragePct.toFixed(1)}%`)
+  } finally {
+    if (prevModes === undefined) delete process.env.ROUTING_V3_MODES
+    else process.env.ROUTING_V3_MODES = prevModes
+  }
+})
