@@ -733,11 +733,17 @@ export async function discoverMultimodalJourneys({
     if (!key) return
     if (key === originRail || key === destRail) return
     const railCode = code || AIRPORT_TO_RAIL_HINTS[key] || (isHubTrainStation(key)?.code || '')
-    const apCode = iataCode || RAIL_TO_AIRPORT_HINTS[railCode] || (isHubAirport(key)?.iataCode || '')
-    const hubCoords = coords || isHubTrainStation(railCode)?.coords || isHubAirport(apCode)?.coords
+    const hubCoords = coords || isHubTrainStation(railCode)?.coords || isHubAirport(iataCode || key)?.coords
     if (!hubCoords) return
 
-    // Corridor geometry check: validate rail (0.21*dOD) independently from flight (0.30*dOD) so airport-tagged hubs cannot leak wide flight detours into train+train.
+    let apCode = iataCode || RAIL_TO_AIRPORT_HINTS[railCode] || (isHubAirport(key)?.iataCode || '')
+    const apObjCheck = apCode ? isHubAirport(apCode) : null
+    if (apCode && (NON_COMMERCIAL_AIRFIELDS.has(apCode) || (!isGateway && apObjCheck?.coords && haversineKm(hubCoords, apObjCheck.coords) > 65))) {
+      apCode = ''
+    }
+    const apCoordsForFlight = (apCode && apObjCheck?.coords) ? apObjCheck.coords : hubCoords
+
+    // Corridor geometry check: validate rail (0.21*dOD) independently from flight (0.28*dOD on true airport coords) so unrelated IATA collisions (e.g. TIR Tirur vs TIR Tirupati) & wide flight detours cannot leak.
     let railGeoValid = true
     if (oCoords && dCoords) {
       const railGeo = validateCorridorHub({
@@ -753,10 +759,10 @@ export async function discoverMultimodalJourneys({
       const flightGeo = apCode
         ? validateCorridorHub({
             originCoords: oCoords,
-            hubCoords,
+            hubCoords: apCoordsForFlight,
             destCoords: dCoords,
             originCode: originRail,
-            hubCode: railCode || key,
+            hubCode: apCode,
             destCode: destRail,
             modePair: 'train+flight'
           })
