@@ -119,7 +119,7 @@
     {
       "id": "G13_SINGLE_CHAR_R_TIG",
       "category": "1-Letter Junction (S1 Fix)",
-      "query": { "from": "R", "to": "TIG", "date": "2026-12-09", "class": "SL", "quota": "GN" },
+      "query": { "from": "R", "to": "TIG", "date": "2026-12-16", "class": "SL", "quota": "GN" },
       "expectedHttp": 200,
       "expectedOutcome": "RESULTS",
       "expectedPrimaryFrom": "R",
