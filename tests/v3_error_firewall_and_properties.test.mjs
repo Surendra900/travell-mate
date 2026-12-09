@@ -1159,3 +1159,32 @@ test('Mode Pair #5 Gate (3+ legs bounded ML-CSP): Golden CAPE->SML, Cycle/Detour
     else process.env.ENABLE_3LEG_MLCSP = prev3Leg
   }
 })
+
+test('Live API Handler Integrity: All api/*.js load & /api/recovery preferredMode=Bus returns 200 without 502 hydratedSplits crash', { skip: !HAS_GTFS_DB }, async () => {
+  const apiDir = path.resolve('api')
+  for (const fname of fs.readdirSync(apiDir).filter((f) => f.endsWith('.js'))) {
+    await import(`../api/${fname}`)
+  }
+  const { default: recoveryHandler } = await import('../api/recovery.js')
+  let capturedStatus = 200
+  let capturedBody = null
+  const req = {
+    method: 'GET',
+    url: '/api/recovery?from=Hyderabad+%28SC%29&to=Warangal+%28WL%29&date=2026-12-31&passengers=1&preferredMode=Bus',
+    headers: {},
+    query: { from: 'Hyderabad (SC)', to: 'Warangal (WL)', date: '2026-12-31', passengers: '1', preferredMode: 'Bus' },
+    socket: {}
+  }
+  const res = {
+    status(c) { capturedStatus = c; return this },
+    setHeader() { return this },
+    json(b) { capturedBody = b },
+    send(b) { capturedBody = b }
+  }
+  await recoveryHandler(req, res)
+  assert.equal(capturedStatus, 200, `Expected HTTP 200 for /api/recovery preferredMode=Bus, got ${capturedStatus}: ${JSON.stringify(capturedBody)}`)
+  assert.equal(capturedBody?.ok, true)
+  const combos = capturedBody?.data?.combinations || []
+  assert.ok(combos.length >= 1, 'Expected at least 1 GTFS TGSRTC Bus itinerary on SC->WL preferredMode=Bus')
+  assert.ok(combos.every((c) => (c.legs || []).every((l) => l.mode === 'Bus')), 'Bus filter must return only Bus legs')
+})

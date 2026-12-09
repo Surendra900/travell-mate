@@ -370,7 +370,7 @@ export default async function handler(req, res) {
             mmResult,
             recoveryBase
           })
-        : { hydratedCombos: [], directLive: [], liveUsed: false, skippedNonRail: true }
+        : { hydratedSplits: [], hydratedHubCodes: new Set(), directLive: [], liveUsed: false, skippedNonRail: true }
 
       const gtfsSupplement = wantsRail
         ? findDirectGtfsTrips({ from, to, date, mode: 'rail', limit: 150 })
