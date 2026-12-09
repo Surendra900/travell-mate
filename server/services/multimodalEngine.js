@@ -240,7 +240,7 @@ function isHubAirport(iata) {
   return loadAirportMaster().byIata.get(String(iata || '').toUpperCase()) || null
 }
 
-function isHubTrainStation(code) {
+export function isHubTrainStation(code) {
   return loadStationCoords().byCode.get(String(code || '').toUpperCase()) || null
 }
 
