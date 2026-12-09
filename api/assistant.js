@@ -126,7 +126,14 @@ function matchTravelMateKnowledgeBase(message = '') {
   if (/tatkal|countdown/i.test(lower)) {
     return {
       matched: true,
-      reply: 'IRCTC **Tatkal** booking opens 1 day before departure (excluding journey date): **10:00 AM IST** for AC classes (`2A`, `3A`, `CC`, `EC`, `1A`) and **11:00 AM IST** for Non-AC (`SL`, `2S`). Use the live **Tatkal Desk** countdown in TravelMate Planner to check real-time train options and open TQ seat availability checks.'
+      reply: 'IRCTC **Tatkal** booking opens 1 day before departure (excluding journey date): **10:00 AM IST** for AC classes (`2A`, `3A`, `CC`, `EC`, `1A`) and **11:00 AM IST** for Non-AC (`SL`, `2S`), with mandatory **Aadhaar OTP**, 30m agent lock, max **4 pax/PNR**, and `0%` voluntary refund on confirmed Tatkal. Use the live **Tatkal Desk** countdown in TravelMate Planner to check real-time trains.'
+    }
+  }
+
+  if (/\b(?:vikalp|tdr|curr_?avbl|chart(?:ing)?|auto.?upgrad|boarding\s*point|60.?day|arp|cancellation\s*charge)\b/i.test(lower)) {
+    return {
+      matched: true,
+      reply: 'IRCTC Key Rules: **ARP** is **60 days**; **1st Chart** prepares **~8h prior** (or **9:00 PM** the evening before for `< 2 PM` trains), opening **CURR_AVBL** vacant seats; **Boarding Point Change** is allowed `>= 24h` prior (**blocked if Vikalp is opted**); **Auto Upgradation** is free (all-or-none PNR); **TDR** must be filed before actual departure (`>3h` delay), `20h` (`AC failure`), `2 days` (`lower class`), or `72h` (`partial travel`).'
     }
   }
 

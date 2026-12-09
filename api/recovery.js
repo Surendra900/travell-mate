@@ -8,7 +8,7 @@ import { withCache, CACHE_TTL } from './_cache.js'
 import { handleLiveStream } from './_stream.js'
 import { handleProvidersDiagnostics } from './_providers.js'
 import { searchRecoveryRoutes, getBookingDeepLink } from '../server/services/routeEngine.js'
-import { findDirectGtfsTrips, findSameTrainQuotaExtensions } from '../server/services/gtfsService.js'
+import { findDirectGtfsTrips, findSameTrainQuotaExtensions, findSameTrainIntermediateSplits } from '../server/services/gtfsService.js'
 import { discoverMultimodalJourneys, classifyItineraryConfirmation, rankCascadeItineraries } from '../server/services/multimodalEngine.js'
 import { searchTrainsViaAdapter } from '../server/adapters/railAdapter.js'
 import { getAvailableTrainClasses, inferTrainOperator } from '../server/services/trainClassCatalog.js'
@@ -277,6 +277,7 @@ export default async function handler(req, res) {
   const passengers = Math.min(9, Math.max(1, Number(req.query.passengers || 1) || 1))
   const maxTransferCount = Math.min(2, Math.max(1, Number(req.query.maxTransfers || 1) || 1))
   const sortBy = sanitizeInput(req.query.sortBy || 'best', 24)
+  const quota = sanitizeInput(req.query.quota || 'GN', 8).toUpperCase() || 'GN'
   const urgency = sanitizeInput(req.query.urgency || 'Normal', 24)
   const maxBudget = req.query.maxBudget ? Math.max(0, Number(req.query.maxBudget) || 0) : null
 
@@ -291,11 +292,12 @@ export default async function handler(req, res) {
   }
 
   try {
-    const cached = await withCache('recovery_v13', {
+    const cached = await withCache('recovery_v14', {
       from: from.toLowerCase(),
       to: to.toLowerCase(),
       date,
       classCode,
+      quota,
       flightCabin,
       preferredMode,
       passengers,
@@ -397,9 +399,11 @@ export default async function handler(req, res) {
       const directRoutes = [...hydratedBaseDirect, ...gtfsAdded]
       const nowIso = new Date().toISOString()
 
-      // Discover 0-transfer 1-PNR Same-Train Quota Hopper extensions on top direct trains
+      // Discover 0-transfer 1-PNR Same-Train Quota Hopper extensions + Same-Train 2-PNR Alternate Cuts on top direct trains
       const quotaExtensions = []
+      const sameTrainSplitsRaw = []
       const seenQuotaIds = new Set()
+      const seenCutIds = new Set()
       for (const dt of directRoutes.slice(0, 2)) {
         if (!dt?.trainNumber) continue
         const exts = findSameTrainQuotaExtensions({
@@ -414,7 +418,51 @@ export default async function handler(req, res) {
           seenQuotaIds.add(qId)
           quotaExtensions.push(ext)
         }
+
+        const cuts = findSameTrainIntermediateSplits({
+          trainNumber: dt.trainNumber,
+          fromCode: dt.originCode || dt.fromStationCode || originCode,
+          toCode: dt.destCode || dt.toStationCode || destCode,
+          date: effectiveDate,
+          limit: 2
+        })
+        for (const cut of cuts) {
+          if (seenCutIds.has(cut.id)) continue
+          seenCutIds.add(cut.id)
+          sameTrainSplitsRaw.push(cut)
+        }
       }
+
+      const sameTrainSplitItineraries = sameTrainSplitsRaw.slice(0, 3).map((cut) => normalizeRecoveryItinerary({
+        ...cut,
+        transfer: {
+          hubCode: cut.hubCode,
+          hubName: cut.hubName,
+          location: cut.hubCity,
+          arrivalTime: cut.leg1.arrive,
+          arrivalDate: cut.leg1.arrivalDate,
+          departureTime: cut.leg2.depart,
+          departureDate: cut.leg2.departureDate,
+          mctMinutes: 2,
+          waitingMinutes: cut.slackMinutes,
+          slackMinutes: cut.slackMinutes,
+          bufferMinutes: cut.slackMinutes,
+          feasible: true,
+          sameTerminal: true,
+          riskLevel: 'LOW',
+          explanation: `Same-Train 2-PNR Alternate at ${cut.hubName} (${cut.hubCode}) — 0 train change; remain onboard train ${cut.trainNumber} (check berth continuity at junction).`
+        },
+        leg1: {
+          ...cut.leg1,
+          bookingUrl: getBookingDeepLink('train', { fromCode: cut.leg1.fromCode, toCode: cut.leg1.toCode, date: cut.leg1.departureDate })
+        },
+        leg2: {
+          ...cut.leg2,
+          bookingUrl: getBookingDeepLink('train', { fromCode: cut.leg2.fromCode, toCode: cut.leg2.toCode, date: cut.leg2.departureDate })
+        },
+        whyPicked: cut.note,
+        legalNotice: '2 separate PNRs on the exact same train: confirm whether seat/berth numbers match across legs or move seats at the intermediate station.'
+      }, { passengers, preferredTrainClass: classCode, travelDate: effectiveDate, includeEstimatedFares: false })).filter(Boolean)
 
       const quotaHopperItineraries = quotaExtensions.slice(0, 4).map((ext) => normalizeRecoveryItinerary({
         id: `quota_ext_${ext.trainNumber}_${ext.extensionFromCode}_${ext.extensionToCode}_${ext.departureDate}`,
@@ -488,6 +536,7 @@ export default async function handler(req, res) {
         })
       const stampedCombos = [
         ...quotaHopperItineraries,
+        ...sameTrainSplitItineraries,
         ...liveHydration.hydratedSplits,
         ...staticCombos
       ].map((c) => ({ ...c, ...classifyItineraryConfirmation(c) }))
@@ -513,10 +562,12 @@ export default async function handler(req, res) {
         ...recoveryBase,
         ...mmResult,
         urgency,
+        quota,
         directRoutes,
         directCount: directRoutes.length,
         quotaExtensions,
         quotaExtensionsCount: quotaExtensions.length,
+        sameTrainSplitsCount: sameTrainSplitItineraries.length,
         allSplitRoutes,
         splitRoutesCount: allSplitRoutes.length,
         rankedTiers,

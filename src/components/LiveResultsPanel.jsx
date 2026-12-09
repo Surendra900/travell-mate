@@ -29,6 +29,7 @@ import SourceBadge from './SourceBadge'
 import ProvenanceBadge from './ProvenanceBadge'
 import NearbyNodeLabel from './NearbyNodeLabel'
 import { getProviderDeepLink } from '../data/transportData'
+import { getPreCheckoutPreferencesAdvice, calculateChartingSchedule } from '../utils/irctcLifecycleRules'
 import { speakRouteTier, stopSpeaking } from '../utils/voiceIntent'
 import MultimodalTimelineCard from './MultimodalTimelineCard'
 import StationHopperCard from './StationHopperCard'
@@ -309,6 +310,7 @@ export default function LiveResultsPanel({
   const [departureWindowFilter, setDepartureWindowFilter] = useState('all')
   const [maxTransfersFilter, setMaxTransfersFilter] = useState('')
   const [confirmedOnly, setConfirmedOnly] = useState(false)
+  const [showIrctcAdvisor, setShowIrctcAdvisor] = useState(false)
   const [visibleComboCount, setVisibleComboCount] = useState(8)
 
   const [showPnrModal, setShowPnrModal] = useState(false)
@@ -329,12 +331,17 @@ export default function LiveResultsPanel({
     setRecoveryLoading(true)
     const prefTrainClass = normalizeTrainClassCode(plan?.classType || '3A')
 
+    const normQuota = ['GN', 'SS', 'LD', 'TQ', 'PT'].includes(String(plan?.quota || '').toUpperCase())
+      ? String(plan.quota).toUpperCase()
+      : 'GN'
+
     const params = new URLSearchParams({
       from: plan.from,
       to: plan.to,
       date: plan.date || localDateIso(),
       passengers: String(Math.max(1, Number(plan?.passengers) || 1)),
       classType: prefTrainClass,
+      quota: normQuota,
       preferredMode: plan?.transportMode || 'All',
       urgency: plan?.urgency || 'Normal',
       sortBy
@@ -387,7 +394,7 @@ export default function LiveResultsPanel({
     return () => {
       isSubscribed = false
     }
-  }, [open, plan?.from, plan?.to, plan?.date, plan?.passengers, plan?.classType, plan?.transportMode, plan?.urgency, maxBudgetFilter])
+  }, [open, plan?.from, plan?.to, plan?.date, plan?.passengers, plan?.classType, plan?.quota, plan?.transportMode, plan?.urgency, maxBudgetFilter])
 
   const multimodalRoutes = Array.isArray(recoveryRoutes) ? recoveryRoutes : []
 
@@ -891,6 +898,59 @@ export default function LiveResultsPanel({
                     )}
                   </div>
                 )}
+
+                {/* Official IRCTC Pre-Checkout Preferences & Charting Guardrail Advisor */}
+                {(() => {
+                  const hasUpstreamShift = multimodalRoutes.some((r) => r.type === 'quota-extension' && String(r.whyPicked || '').includes('earlier stop'))
+                  const firstTrainDep = results.find((r) => r.departureTime)?.departureTime || multimodalRoutes[0]?.leg1?.depart || '18:00'
+                  const advice = getPreCheckoutPreferencesAdvice({
+                    urgency: plan?.urgency || 'Normal',
+                    travelDate: plan?.date || localDateIso(),
+                    departTime: firstTrainDep,
+                    quota: plan?.quota || 'GN',
+                    passengers: plan?.passengers || 1,
+                    bookingStrategy: hasUpstreamShift ? 'UPSTREAM_BOARDING_SHIFT' : null
+                  })
+                  const chartWin = calculateChartingSchedule({ travelDate: plan?.date || localDateIso(), departTime: firstTrainDep })
+                  return (
+                    <div data-testid="irctc-preference-advisor" className="mt-3 rounded-lg border border-slate-200 bg-slate-50/80 px-3.5 py-2.5 text-xs text-slate-800">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-slate-900">
+                          IRCTC Pre-Checkout Guide · 1st Chart ~{chartWin.firstChartTime} ({chartWin.firstChartDate}) · Auto-Upgrade: Recommended
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <a
+                            href={chartWin.onlineChartsUrl}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-[11px] font-semibold text-[#15803D] hover:underline inline-flex items-center gap-1"
+                          >
+                            <span>Chart Vacancy (CURR_AVBL)</span>
+                            <ExternalLink size={11} />
+                          </a>
+                          <button
+                            type="button"
+                            onClick={() => setShowIrctcAdvisor((v) => !v)}
+                            className="text-[11px] font-bold px-2 py-0.5 rounded border border-slate-300 bg-white hover:bg-slate-100 cursor-pointer"
+                          >
+                            {showIrctcAdvisor ? 'Hide Rules' : 'Checkout Rules'}
+                          </button>
+                        </div>
+                      </div>
+                      {showIrctcAdvisor && (
+                        <ul className="mt-2 pt-2 border-t border-slate-200 space-y-1 text-[11px] text-slate-700">
+                          <li>• <b>Auto Upgradation:</b> {advice.considerAutoUpgradation.note}</li>
+                          <li>• <b>Book Only If Confirmed:</b> {advice.bookOnlyIfConfirmed.note}</li>
+                          <li>• <b>Vikalp vs Boarding Change:</b> {advice.avoidVikalp.note}</li>
+                          <li>• <b>Boarding Cutoff (24h):</b> {advice.boardingCutoffGuard.cutoffNote}</li>
+                          {advice.quotaWarnings.map((w, idx) => (
+                            <li key={idx} className="text-amber-900 font-semibold">• {w}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )
+                })()}
 
                 {/* Customer Decision Triage Buckets (Train vs Confirmed Higher-Cost Flight vs RTC Bus) */}
                 {(modeTriageBuckets.flightCount > 0 || modeTriageBuckets.busCount > 0 || modeTriageBuckets.railTicketsLimited) && (

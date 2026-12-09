@@ -400,7 +400,9 @@ export default function Planner({ status, toast, language = 'en' }) {
             date: nextPlan.date,
             passengers: nextPlan.passengers || 1,
             classType: nextPlan.classType || '3A',
-            quota: String(nextPlan.quota || '').toLowerCase().includes('tatkal') ? 'TQ' : 'GN'
+            quota: ['GN', 'SS', 'LD', 'TQ', 'PT'].includes(String(nextPlan.quota || '').toUpperCase())
+              ? String(nextPlan.quota).toUpperCase()
+              : (String(nextPlan.quota || '').toLowerCase().includes('tatkal') ? 'TQ' : 'GN')
           }),
           searchLiveTransport({
             transport: 'Flight',
@@ -444,7 +446,9 @@ export default function Planner({ status, toast, language = 'en' }) {
           date: nextPlan.date,
           passengers: nextPlan.passengers || 1,
           classType: nextPlan.classType || '3A',
-          quota: String(nextPlan.quota || '').toLowerCase().includes('tatkal') ? 'TQ' : 'GN',
+          quota: ['GN', 'SS', 'LD', 'TQ', 'PT'].includes(String(nextPlan.quota || '').toUpperCase())
+            ? String(nextPlan.quota).toUpperCase()
+            : (String(nextPlan.quota || '').toLowerCase().includes('tatkal') ? 'TQ' : 'GN'),
           airline: nextPlan.airline || 'All'
         })
         results = Array.isArray(data.results) ? data.results : []

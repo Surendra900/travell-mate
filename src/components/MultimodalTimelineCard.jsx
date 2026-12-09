@@ -344,6 +344,11 @@ export default function MultimodalTimelineCard({ route, passengers = 1, onSave }
                   0-Transfer 1-PNR Quota Hopper
                 </span>
               )}
+              {(activeRoute.type === 'same-train-split' || activeRoute.sameTrainNoChange) && (
+                <span className="rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-bold text-emerald-800 border border-emerald-200">
+                  Same-Train Alternate (0 Train Change · 2 PNRs)
+                </span>
+              )}
               {activeRoute.feederDistanceKm && (
                 <span className="rounded-full bg-sky-50 px-2.5 py-0.5 text-xs font-bold text-sky-800 border border-sky-200">
                   Near-Dest Feeder ({activeRoute.feederDistanceKm} km)

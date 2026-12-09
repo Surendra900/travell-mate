@@ -28,6 +28,7 @@ import WaitlistBypassContrast from '../components/WaitlistBypassContrast'
 import DelayContingencySimulator from '../components/DelayContingencySimulator'
 const NaturalLanguageQueryInput = lazy(() => import('../components/NaturalLanguageQueryInput'))
 import { localDateIso } from '../utils/date'
+import { IRCTC_QUOTAS } from '../utils/irctcLifecycleRules'
 import {
   airlineOptions,
   getCabinOptions,
@@ -264,6 +265,21 @@ export default function NormalPlanner({
                 ))}
               </select>
             </Field>
+
+            {(plan.transportMode === 'Train' || plan.transportMode === 'Multimodal') && (
+              <Field label="IRCTC Quota">
+                <select
+                  data-testid="planner-quota-select"
+                  className="input"
+                  value={['GN', 'SS', 'LD', 'TQ', 'PT'].includes(String(plan.quota || '').toUpperCase()) ? String(plan.quota).toUpperCase() : 'GN'}
+                  onChange={(e) => update({ quota: e.target.value })}
+                >
+                  {IRCTC_QUOTAS.map((q) => (
+                    <option key={q.code} value={q.code}>{q.label}</option>
+                  ))}
+                </select>
+              </Field>
+            )}
 
             {plan.transportMode === 'Flight' && (
               <Field label="Airline Preference">

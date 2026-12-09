@@ -8,6 +8,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DatabaseSync } from 'node:sqlite'
+import { isBoardingPointChangeEligible } from '../../src/utils/irctcLifecycleRules.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.resolve(__dirname, '../..')
@@ -908,6 +909,7 @@ export function findSameTrainQuotaExtensions({
   fromCode,
   toCode,
   date = '',
+  nowMs = Date.now(),
   dbPath = DEFAULT_DB_PATH
 } = {}) {
   const trainNo = normalizeTrainNoForGtfs(trainNumber)
@@ -975,7 +977,7 @@ export function findSameTrainQuotaExtensions({
       })
     }
 
-    // Upstream extensions (book from stop -1/-2 before From, board at From with IRCTC boarding point change)
+    // Upstream extensions (book from stop -1/-2 before From, board at From with IRCTC boarding point change >=24h prior)
     for (let k = Math.max(0, fIdx - 2); k < fIdx; k++) {
       const extFrom = allStops[k]
       const extFromCode = String(extFrom.master_code || extFrom.stop_id || '').toUpperCase()
@@ -987,6 +989,12 @@ export function findSameTrainQuotaExtensions({
       const dayOff = Math.max(0, tOff - fOff)
       const shiftDays = (Number.isFinite(fRow.day_offset) ? Number(fRow.day_offset) : 0) - fOff
       const bookDepDate = addIsoDaysSimple(isoDate, -Math.max(0, shiftDays))
+      const bpEligible = isBoardingPointChangeEligible({
+        travelDate: bookDepDate,
+        departTime: depFmt.hhmm,
+        nowMs
+      })
+      if (!bpEligible.eligible) continue
       const nm = stopNameStmt.get(extFromCode, extFromCode)?.stop_name || extFromCode
       extensions.push({
         trainNumber: trainNo,
@@ -996,6 +1004,8 @@ export function findSameTrainQuotaExtensions({
         type: 'quota-hopper',
         cascadeTier: 'quota-hopper',
         strategy: 'UPSTREAM_BOARDING_SHIFT',
+        boardingChangeEligible: true,
+        hoursUntilDeparture: bpEligible.hoursUntilDeparture,
         fromCode: fUp,
         toCode: tUp,
         extensionFromCode: extFromCode,
@@ -1014,6 +1024,153 @@ export function findSameTrainQuotaExtensions({
   }
 
   return extensions
+}
+
+/**
+ * Discovers Same-Train Intermediate Split cuts (`From -> C` + `C -> To` on the exact same train)
+ * prioritized by high-traffic railway junctions (ConfirmTkt-style 0-train-change 2-PNR split).
+ */
+export function findSameTrainIntermediateSplits({
+  trainNumber,
+  fromCode,
+  toCode,
+  date = '',
+  limit = 4,
+  dbPath = DEFAULT_DB_PATH
+} = {}) {
+  const trainNo = normalizeTrainNoForGtfs(trainNumber)
+  const db = openGtfsDb(dbPath)
+  if (!db || !trainNo) return []
+
+  const routeIdx = getRailRouteIndex(db)
+  const matchingRoutes = routeIdx.get(trainNo) || []
+  if (!matchingRoutes.length) return []
+
+  const fUp = GTFS_RENAME_ALIASES[String(fromCode || '').toUpperCase().trim()] || String(fromCode || '').toUpperCase().trim()
+  const tUp = GTFS_RENAME_ALIASES[String(toCode || '').toUpperCase().trim()] || String(toCode || '').toUpperCase().trim()
+  if (!fUp || !tUp || fUp === tUp) return []
+
+  const isoDate = /^\d{4}-\d{2}-\d{2}$/.test(String(date || ''))
+    ? String(date)
+    : new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+
+  const tripBundles = getTrainVerifyBundle(db, trainNo, matchingRoutes)
+  const { stopsAll } = getVerifyStmts(db)
+  const tripCounts = getRailStopTripCounts(db)
+  const stopNameStmt = db.prepare(`SELECT stop_name FROM stops WHERE feed_id='indian-railways' AND (master_code=? OR stop_id=?) LIMIT 1`)
+
+  const cuts = []
+  for (const { rt, tr, byCode } of tripBundles) {
+    const fRow = byCode.get(fUp)
+    const tRow = byCode.get(tUp)
+    if (!fRow || !tRow || fRow.stop_sequence >= tRow.stop_sequence) continue
+
+    const allStops = stopsAll.all(tr.feed_id, tr.trip_id)
+    const fIdx = allStops.findIndex((s) => s.stop_sequence === fRow.stop_sequence)
+    const tIdx = allStops.findIndex((s) => s.stop_sequence === tRow.stop_sequence)
+    if (fIdx < 0 || tIdx - fIdx < 2) continue
+
+    const fDepFmt = formatGtfsSecToHhmm(fRow.departure_sec ?? fRow.arrival_sec)
+    const tArrFmt = formatGtfsSecToHhmm(tRow.arrival_sec ?? tRow.departure_sec)
+    if (!fDepFmt || !tArrFmt) continue
+
+    const fOff = Number.isFinite(fRow.day_offset) ? Number(fRow.day_offset) : fDepFmt.dayOffset
+    const tOff = Number.isFinite(tRow.day_offset) ? Number(tRow.day_offset) : tArrFmt.dayOffset
+    const fName = stopNameStmt.get(fUp, fUp)?.stop_name || fUp
+    const tName = stopNameStmt.get(tUp, tUp)?.stop_name || tUp
+
+    const candidates = []
+    for (let k = fIdx + 1; k < tIdx; k++) {
+      const mid = allStops[k]
+      const midCode = String(mid.master_code || mid.stop_id || '').toUpperCase().trim()
+      if (!midCode || midCode === fUp || midCode === tUp) continue
+      const mArrFmt = formatGtfsSecToHhmm(mid.arrival_sec ?? mid.departure_sec)
+      const mDepFmt = formatGtfsSecToHhmm(mid.departure_sec ?? mid.arrival_sec)
+      if (!mArrFmt || !mDepFmt) continue
+
+      const midArrOff = Number.isFinite(mid.day_offset) ? Number(mid.day_offset) : mArrFmt.dayOffset
+      const midDepOff = Number.isFinite(mid.day_offset) ? Number(mid.day_offset) : mDepFmt.dayOffset
+      const cnt = tripCounts.get(String(mid.stop_id || midCode).toUpperCase().trim()) || tripCounts.get(midCode) || 0
+      const spanFrac = (k - fIdx) / (tIdx - fIdx)
+      const centralityBonus = 1 - Math.abs(spanFrac - 0.5)
+      const score = cnt * 2 + centralityBonus * 25
+      candidates.push({ mid, midCode, mArrFmt, mDepFmt, midArrOff, midDepOff, score })
+    }
+
+    candidates.sort((a, b) => b.score - a.score)
+    for (const c of candidates.slice(0, limit)) {
+      const midName = stopNameStmt.get(c.midCode, c.midCode)?.stop_name || c.midCode
+      const leg1DayOff = Math.max(0, c.midArrOff - fOff)
+      const leg2DepRelOff = Math.max(0, c.midDepOff - fOff)
+      const leg2ArrRelOff = Math.max(0, tOff - fOff)
+      const leg1ArrDate = addIsoDaysSimple(isoDate, leg1DayOff)
+      const leg2DepDate = addIsoDaysSimple(isoDate, leg2DepRelOff)
+      const leg2ArrDate = addIsoDaysSimple(isoDate, leg2ArrRelOff)
+      const leg1Dur = Math.max(10, c.mArrFmt.totalMin - fDepFmt.totalMin)
+      const leg2Dur = Math.max(10, tArrFmt.totalMin - c.mDepFmt.totalMin)
+      const haltMin = Math.max(1, c.mDepFmt.totalMin - c.mArrFmt.totalMin)
+      const totalDur = Math.max(20, tArrFmt.totalMin - fDepFmt.totalMin)
+
+      cuts.push({
+        id: `same_train_${trainNo}_${fUp}_${c.midCode}_${tUp}_${isoDate}`,
+        type: 'same-train-split',
+        cascadeTier: '2-quota-hopper',
+        sameTrainNoChange: true,
+        transferCount: 0,
+        mode: 'train+train',
+        combinationPair: 'train+train',
+        trainNumber: trainNo,
+        trainName: rt.route_long_name || `Train ${trainNo}`,
+        hubCode: c.midCode,
+        hubName: midName,
+        hubCity: midName,
+        originCode: fUp,
+        destCode: tUp,
+        slackMinutes: haltMin,
+        totalDurationMin: totalDur,
+        leg1: {
+          mode: 'Train',
+          trainNumber: trainNo,
+          vehicleNumber: trainNo,
+          trainName: rt.route_long_name || `Train ${trainNo}`,
+          from: `${fName} (${fUp})`,
+          to: `${midName} (${c.midCode})`,
+          fromCode: fUp,
+          toCode: c.midCode,
+          depart: fDepFmt.hhmm,
+          arrive: c.mArrFmt.hhmm,
+          departureDate: isoDate,
+          arrivalDate: leg1ArrDate,
+          dayOffset: leg1DayOff,
+          durationMin: leg1Dur,
+          source: 'GTFS_STATIC',
+          provenance: 'GTFS_STATIC'
+        },
+        leg2: {
+          mode: 'Train',
+          trainNumber: trainNo,
+          vehicleNumber: trainNo,
+          trainName: rt.route_long_name || `Train ${trainNo}`,
+          from: `${midName} (${c.midCode})`,
+          to: `${tName} (${tUp})`,
+          fromCode: c.midCode,
+          toCode: tUp,
+          depart: c.mDepFmt.hhmm,
+          arrive: tArrFmt.hhmm,
+          departureDate: leg2DepDate,
+          arrivalDate: leg2ArrDate,
+          dayOffset: Math.max(0, leg2ArrRelOff - leg2DepRelOff),
+          durationMin: leg2Dur,
+          source: 'GTFS_STATIC',
+          provenance: 'GTFS_STATIC'
+        },
+        note: `Same-Train Alternate via ${midName} (${c.midCode}): book ${fUp} -> ${c.midCode} & ${c.midCode} -> ${tUp} on train ${trainNo} (2 PNRs, 0 train change; verify berth continuity or shift seat at ${c.midCode}).`
+      })
+    }
+    break
+  }
+
+  return cuts
 }
 
 export function getGtfsStatsSummary(dbPath = DEFAULT_DB_PATH) {

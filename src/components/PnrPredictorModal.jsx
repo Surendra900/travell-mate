@@ -22,6 +22,11 @@ import {
   predictWaitlistConfirmation,
   SAMPLE_PNR_PRESETS
 } from '../utils/pnrPredictor'
+import {
+  calculateChartingSchedule,
+  calculateCancellationEstimate,
+  getTdrFilingDeadlines
+} from '../utils/irctcLifecycleRules'
 import { getPNRStatus } from '../services/LiveTransportApi'
 import GlossaryTooltip from './GlossaryTooltip'
 import { useDialogFocus } from '../hooks/useDialogFocus.js'
@@ -37,6 +42,9 @@ export default function PnrPredictorModal({
   const [copied, setCopied] = useState(false)
   const [apiNotice, setApiNotice] = useState('')
   const [showHowWeEstimate, setShowHowWeEstimate] = useState(false)
+  const [showChartTdrGuide, setShowChartTdrGuide] = useState(false)
+  const [calcFare, setCalcFare] = useState(1600)
+  const [calcHoursLeft, setCalcHoursLeft] = useState(36)
   const dialogRef = useDialogFocus({ isOpen: open, onClose })
 
   useEffect(() => {
@@ -310,7 +318,7 @@ Verified on TravelMate: ${origin}/`
                     Our statistical model evaluates 4 verified parameters: (1) Quota type clearance velocity (GNWL clears significantly faster than PQWL/RLWL), (2) Coach class capacity multiplier (Sleeper absorbs higher cancellations than 2A/1A), (3) Days to departure (cancellations surge in the final 48 hours), and (4) Charting thresholds.
                   </p>
                   <p className="text-[11px] text-amber-800 font-medium pt-1 border-t border-gray-200">
-                    Statutory Disclaimer: Predictions are probabilistic estimates based on historical patterns, not guarantees. Actual berth allocation is executed solely by Indian Railways PRS when chart is prepared 4 hours prior to departure.
+                    Statutory Disclaimer: Predictions are probabilistic estimates based on historical patterns, not guarantees. Actual berth allocation is executed solely by Indian Railways PRS when 1st chart prepares ~8 hours prior (or 9:00 PM previous evening for &lt;2 PM departures).
                   </p>
                 </div>
               )}
@@ -390,11 +398,102 @@ Verified on TravelMate: ${origin}/`
               </div>
             </div>
 
+            {/* IRCTC Charting, CURR_AVBL, Refund & TDR Guide */}
+            {(() => {
+              const depMatch = String(activeData.journeyDate || '').match(/(\d{1,2}:\d{2})/)
+              const depHm = depMatch ? depMatch[1] : '18:00'
+              const todayIso = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' })
+              const chartInfo = calculateChartingSchedule({ travelDate: todayIso, departTime: depHm })
+              const topPsgStatus = activeData.passengers?.[0]?.currentStatus || activeData.currentStatus || 'CNF'
+              const refundEst = calculateCancellationEstimate({
+                classType: activeData.classType || '3A',
+                ticketStatus: topPsgStatus,
+                quota: activeData.quota === 'TQWL' ? 'TQ' : 'GN',
+                farePaid: calcFare,
+                hoursBeforeDeparture: calcHoursLeft,
+                chartPrepared: String(activeData.chartStatus || '').toLowerCase().includes('prepared')
+              })
+              const tdrRows = getTdrFilingDeadlines()
+
+              return (
+                <div data-testid="irctc-charting-tdr-guide" className="rounded-lg border border-gray-200 bg-white p-3.5 shadow-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h4 className="text-xs font-bold text-gray-900">IRCTC Charting, Cancellation &amp; TDR Calculator</h4>
+                      <p className="text-[11px] text-gray-600 mt-0.5">
+                        1st Chart: <b>{chartInfo.firstChartTime}</b> ({chartInfo.firstChartDate}) · Final: <b>{chartInfo.finalChartTime}</b>
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <a
+                        href={chartInfo.onlineChartsUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="rounded border border-[#C6E8D1] bg-[#EDF7F0] px-2.5 py-1 text-[11px] font-bold text-[#166534] hover:bg-[#DDF0E4]"
+                      >
+                        CURR_AVBL Charts ↗
+                      </a>
+                      <button
+                        type="button"
+                        onClick={() => setShowChartTdrGuide((v) => !v)}
+                        className="rounded border border-gray-300 bg-gray-50 px-2.5 py-1 text-[11px] font-semibold text-gray-800 hover:bg-gray-100 cursor-pointer"
+                      >
+                        {showChartTdrGuide ? 'Hide Calculator' : 'Open Refund / TDR'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {showChartTdrGuide && (
+                    <div className="mt-3 pt-3 border-t border-gray-200 space-y-2.5 text-[11px]">
+                      <div className="grid grid-cols-2 gap-2">
+                        <label className="text-gray-700 font-medium">
+                          Ticket Fare (₹)
+                          <input
+                            type="number"
+                            min={0}
+                            value={calcFare}
+                            onChange={(e) => setCalcFare(Math.max(0, Number(e.target.value) || 0))}
+                            className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-xs font-bold"
+                          />
+                        </label>
+                        <label className="text-gray-700 font-medium">
+                          Hours Before Departure
+                          <input
+                            type="number"
+                            min={0}
+                            max={1440}
+                            value={calcHoursLeft}
+                            onChange={(e) => setCalcHoursLeft(Math.max(0, Number(e.target.value) || 0))}
+                            className="mt-1 w-full rounded border border-gray-300 px-2 py-1 text-xs font-bold"
+                          />
+                        </label>
+                      </div>
+                      <div className="rounded bg-slate-50 border border-slate-200 p-2.5 text-slate-800">
+                        <div className="font-bold">
+                          Estimated Refund: ₹{refundEst.refundAmount.toLocaleString('en-IN')} (Deduction: ₹{refundEst.deduction.toLocaleString('en-IN')})
+                        </div>
+                        <p className="text-slate-600 mt-0.5">{refundEst.ruleSummary}</p>
+                      </div>
+                      <div className="space-y-1 text-gray-700">
+                        <div className="font-bold text-gray-900">Official TDR Filing Deadlines:</div>
+                        {tdrRows.map((row) => (
+                          <div key={row.scenario} className="flex justify-between gap-2 border-b border-gray-100 pb-1 last:border-b-0">
+                            <span className="font-semibold">{row.scenario}</span>
+                            <span className="text-gray-600 text-right">{row.window}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )
+            })()}
+
             {/* Action Buttons */}
             <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-gray-200">
               <span className="text-[11px] text-gray-500 flex items-center gap-1">
                 <Clock size={12} className="text-gray-400" />
-                IRCTC charts prepare 4 hours prior to train departure
+                IRCTC 1st chart prepares ~8h prior (or 9 PM previous night for &lt;2 PM trains)
               </span>
 
               <div className="flex flex-wrap items-center gap-1.5">

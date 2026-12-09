@@ -322,10 +322,21 @@ export function generateSmartAiReply({
 
 • **AC Classes (1A, 2A, 3A, CC, 3E)**: Opens at **10:00 AM IST** one day prior to departure.
 • **Non-AC Classes (Sleeper, 2S)**: Opens at **11:00 AM IST** one day prior to departure.
-• **Passenger Limit**: Maximum **4 passengers** per Tatkal booking/PNR.
-• **Cancellation Policy**: No refund is granted on cancellation of confirmed Tatkal tickets.
+• **Security & Limits**: Mandatory **Aadhaar OTP** verification, authorized agents blocked for the first **30 minutes**, Maximum **4 passengers** per Tatkal booking/PNR (2 Tatkal bookings/day).
+• **Cancellation Policy**: No refund is granted on cancellation of confirmed Tatkal tickets (only TDR if train >3h late or cancelled).
 
 On the Home page, open the **Tatkal Desk** to see live countdown timers and pre-save your passenger names for 1-click fast fill when the window opens!`
+  }
+
+  // 4B. IRCTC Rules: 60d ARP, Charting T-8h / 9 PM, Vikalp, Boarding Change, Auto-Upgrade & TDR
+  if (/\b(?:vikalp|tdr|curr_?avbl|chart(?:ing)?|auto.?upgrad|boarding\s*point|arp|advance\s*reservation|cancel(?:lation)?\s*(?:charge|fee|slab|refund))\b/i.test(text)) {
+    return `📋 **IRCTC Official Rules (2025–2026 Lifecycle):**
+
+• **Advance Reservation (ARP)**: **60 days** ahead of journey date (12/24 monthly tickets for normal/Aadhaar accounts).
+• **Chart Preparation**: First chart prepares **~8 hours prior** (or **9:00 PM** the night before for trains departing **before 2:00 PM**); final chart prepares **30m–5m** prior, opening **CURR_AVBL** confirmed vacant berths.
+• **Boarding Point Change vs Vikalp**: Boarding point changes are allowed online **>=24h** before departure, **unless** you opted into **Vikalp** (which locks Boarding Point changes).
+• **Auto Upgradation**: Always opt in — free higher-class upgrade at charting for all passengers together on the PNR; cancellation fees still stay on your original class.
+• **TDR Deadlines**: Train Cancelled (Auto Refund), **>3h Late** (file **before actual departure**), **AC Failure** (20h post-arrival), **Lower Class** (2 days), **Partial Travel** (72h).`
   }
 
   // 5. PNR Status & Predictor
