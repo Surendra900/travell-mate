@@ -38,9 +38,9 @@ export function getFeatureFlags(envOverride = null) {
     ? rawThreeLeg
     : (parseBoolEnv(env.ENABLE_3LEG_MLCSP, false) ? 'cascade_only' : 'off')
 
-  // Baseline Mode Pair #1 ('train+only') remains off until its 50-iteration gate passes,
-  // or can be switched on explicitly via ROUTING_V3_MODES=train+only
-  const enabledModePairs = parseModeSet(env.ROUTING_V3_MODES || '')
+  // Mode Pair #1 ('train+only') enabled after 50-seed gate + golden verification;
+  // override via ROUTING_V3_MODES='' for instant rollback to legacy path.
+  const enabledModePairs = parseModeSet(env.ROUTING_V3_MODES !== undefined ? env.ROUTING_V3_MODES : 'train+only')
 
   return {
     enableErrorFirewall: errorFirewallMode !== 'off',
