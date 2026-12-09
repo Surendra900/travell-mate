@@ -469,3 +469,222 @@ test('Mode Pair #2 Gate (train+train): Golden Corridors & 50 Consecutive Fresh-S
     else process.env.ROUTING_V3_MODES = prevModes
   }
 })
+
+test('Mode Pair #3 Gate (train+bus / bus+train / bus+bus): Golden Corridors & 50 Consecutive Fresh-Seed Runs', { skip: !HAS_GTFS_DB }, async () => {
+  const { discoverMultimodalJourneys } = await import('../server/services/multimodalEngine.js')
+  const { resolveStationCode } = await import('../server/services/raptorEngine.js')
+  const { findDirectGtfsTrips } = await import('../server/services/gtfsService.js')
+  const prevModes = process.env.ROUTING_V3_MODES
+  process.env.ROUTING_V3_MODES = 'train+only,train+train,train+bus,bus+train,bus+bus'
+  resetFirewallTelemetryForTests()
+
+  const offlineSurfaceProviders = {
+    getFlightLegs: async () => ({ ok: false, routes: [] })
+  }
+  const busLookupCache = new Map()
+  const memoizedSurfaceProviders = {
+    getFlightLegs: async () => ({ ok: false, routes: [] }),
+    getBusLegs: async ({ from, to, date }) => {
+      const k = `${from}|${to}|${date}`
+      if (!busLookupCache.has(k)) {
+        const gtfs = findDirectGtfsTrips({ from, to, date, mode: 'bus', limit: 120 })
+        if (!gtfs?.ok || !Array.isArray(gtfs.results) || !gtfs.results.length) {
+          busLookupCache.set(k, { ok: false, routes: [] })
+        } else {
+          const timed = gtfs.results.filter((r) => r.departureTime && !/--/.test(r.departureTime) && r.arrivalTime && !/--/.test(r.arrivalTime) && Number(r.durationMinutes) > 0)
+          const byHour = new Map()
+          for (const r of timed) {
+            const hr = Number(String(r.departureTime).slice(0, 2))
+            if (!byHour.has(hr)) byHour.set(hr, r)
+          }
+          const hourOrder = [6, 12, 18, 0, 8, 14, 20, 2, 10, 16, 22, 4, 7, 13, 19, 1, 9, 15, 21, 3, 11, 17, 23, 5]
+          const byHourBucket = hourOrder.map((h) => byHour.get(h)).filter(Boolean)
+          const selected = [...byHourBucket, ...timed.filter((r) => !byHourBucket.includes(r))].slice(0, 20)
+          busLookupCache.set(k, {
+            ok: selected.length > 0,
+            routes: selected.map((r, idx) => ({
+              id: `gtfs-bus-${r.feedId}-${r.tripId}-${idx}`,
+              type: 'bus',
+              mode: 'Bus',
+              serviceName: r.trainName || r.feedName,
+              operator: r.feedName,
+              code: r.trainNumber,
+              from: r.fromName || `${r.fromName} (${r.fromStationCode})`,
+              to: r.toName || `${r.toName} (${r.toStationCode})`,
+              fromCode: r.fromStationCode || '',
+              toCode: r.toStationCode || '',
+              fromCoords: r.fromCoords || null,
+              toCoords: r.toCoords || null,
+              departure: r.departureTime,
+              arrival: r.arrivalTime,
+              departureDate: r.depDate || date,
+              arrivalDate: r.arrDate || null,
+              dayOffset: Number(r.arrRelativeDayOffset) || 0,
+              duration: r.duration,
+              durationMinutes: r.durationMinutes,
+              price: null,
+              cabins: ['STU Scheduled Bus'],
+              provider: r.provenance?.provider || `India_GTFS (${r.feedId})`,
+              provenance: 'GTFS_STATIC'
+            }))
+          })
+        }
+      }
+      return busLookupCache.get(k)
+    }
+  }
+
+  try {
+    // 1. 9 Golden Bus & Bus+Rail Corridors (covering bus+only, bus+bus, bus+train, train+bus, metro IATA collisions)
+    const goldenBusCorridors = [
+      ['SC', 'WL', '2026-12-31', 'All'],
+      ['SC', 'WL', '2026-12-31', 'Bus'],
+      ['HYD', 'VSKP', '2026-12-31', 'All'],
+      ['MAS', 'BLR', '2026-12-31', 'All'],
+      ['SBC', 'MYS', '2026-12-31', 'All'],
+      ['BZA', 'VSKP', '2026-12-31', 'All'],
+      ['RJY', 'KYJ', '2027-01-08', 'All'],
+      ['KYJ', 'VSKP', '2027-01-08', 'All'],
+      ['TPTY', 'BLR', '2026-12-31', 'All']
+    ]
+
+    let goldenTotal = 0
+    let goldenDrops = 0
+    const seenPairs = new Set()
+    for (const [from, to, date, pref] of goldenBusCorridors) {
+      const mm = await discoverMultimodalJourneys({
+        from,
+        to,
+        date,
+        preferredMode: pref,
+        classCode: '3A',
+        passengers: 1,
+        includeEstimatedFares: false,
+        providers: offlineSurfaceProviders
+      })
+      if (to === 'BLR') {
+        assert.equal(resolveStationCode(to), 'SBC', 'Bare BLR must resolve to SBC Bengaluru, never Gadag halt')
+      }
+      const busItems = (mm.combinations || []).filter((it) => {
+        const legs = it.legs || [it.leg1, it.leg2].filter(Boolean)
+        return legs.length >= 1 && legs.some((l) => String(l.mode || '').toLowerCase() === 'bus')
+      })
+      goldenTotal += busItems.length
+      for (const it of busItems) seenPairs.add(it.combinationPair)
+
+      const fw = runFinalErrorFirewall(busItems, {
+        requestedOrigin: from,
+        requestedDest: to,
+        requestedMode: pref,
+        todayYmd: '2026-12-10',
+        includeEstimatedFares: false,
+        allowUnpricedSoftLabels: true,
+        allowLegacyTimetableFallback: true
+      })
+      goldenDrops += fw.dropped.length
+      assert.equal(fw.dropped.length, 0, `Golden ${from}->${to}[${pref}] must emit 0 drops, got ${JSON.stringify(fw.stats.dropsByCode)}`)
+    }
+
+    assert.ok(seenPairs.has('bus+only'), 'Golden suite must verify bus+only')
+    assert.ok(seenPairs.has('bus+bus'), 'Golden suite must verify bus+bus')
+    assert.ok(seenPairs.has('bus+train'), 'Golden suite must verify bus+train')
+    assert.ok(seenPairs.has('train+bus'), 'Golden suite must verify train+bus')
+    assert.ok(goldenTotal >= 150, `Expected >=150 verified golden surface bus/rail items, got ${goldenTotal}`)
+
+    // 2. 50 Consecutive Fresh-Seed Runs across active STU GTFS bus+rail hubs (seeds 201..250)
+    const SURFACE_HUBS = ['SC', 'WL', 'HYD', 'BZA', 'VSKP', 'RJY', 'TPTY', 'MAS', 'BLR', 'SBC', 'MYS', 'ZN', 'RU', 'NLR']
+    const DATES = ['2026-12-21', '2026-12-24', '2026-12-31', '2027-01-05', '2027-01-08']
+    let cleanSeeds = 0
+    let seedBusItems = 0
+    let seedFwDrops = 0
+    let leakedHardCount = 0
+    let directBusExpectedPairs = 0
+    let directBusMatchedPairs = 0
+
+    for (let seed = 201; seed <= 250; seed++) {
+      const rand = mulberry32(seed * 7919)
+      const f = SURFACE_HUBS[Math.floor(rand() * SURFACE_HUBS.length)]
+      let t = SURFACE_HUBS[Math.floor(rand() * SURFACE_HUBS.length)]
+      while (t === f) t = SURFACE_HUBS[Math.floor(rand() * SURFACE_HUBS.length)]
+      const date = DATES[Math.floor(rand() * DATES.length)]
+      const pref = seed % 2 === 0 ? 'Bus' : 'All'
+
+      const mm = await discoverMultimodalJourneys({
+        from: f,
+        to: t,
+        date,
+        preferredMode: pref,
+        classCode: '3A',
+        passengers: 1,
+        includeEstimatedFares: false,
+        providers: memoizedSurfaceProviders
+      })
+
+      const surfaceItems = (mm.combinations || []).filter((it) => {
+        const legs = it.legs || [it.leg1, it.leg2].filter(Boolean)
+        return legs.length >= 1 && legs.some((l) => String(l.mode || '').toLowerCase() === 'bus')
+      })
+      seedBusItems += surfaceItems.length
+
+      const fw = runFinalErrorFirewall(surfaceItems, {
+        requestedOrigin: f,
+        requestedDest: t,
+        requestedMode: pref,
+        todayYmd: '2026-12-10',
+        includeEstimatedFares: false,
+        allowUnpricedSoftLabels: true,
+        allowLegacyTimetableFallback: true
+      })
+      seedFwDrops += fw.dropped.length
+
+      for (const safeIt of fw.passed) {
+        const legs = safeIt.legs || [safeIt.leg1, safeIt.leg2].filter(Boolean)
+        const rec = evaluateServerItineraryFirewall(safeIt, {
+          requestedOrigin: f,
+          requestedDest: t,
+          requestedMode: pref,
+          todayYmd: '2026-12-10',
+          includeEstimatedFares: false,
+          allowUnpricedSoftLabels: true,
+          allowLegacyTimetableFallback: true
+        })
+        if (rec.decision === 'DROP') leakedHardCount++
+        if (pref === 'Bus') {
+          assert.ok(legs.every((l) => l.mode === 'Bus'), `Strict Bus filter leaked non-bus leg on ${f}->${t}`)
+        }
+        if (legs.length >= 2) {
+          const bothBus = legs[0].mode === 'Bus' && legs[1].mode === 'Bus'
+          const minMct = bothBus ? (safeIt.transfer?.sameTerminal ? 30 : 60) : (safeIt.transfer?.sameTerminal ? 60 : 90)
+          assert.ok((safeIt.transfer?.mctMinutes ?? 0) >= minMct, `MCT must be >=${minMct}m on ${safeIt.combinationPair}`)
+          assert.ok((safeIt.slackMinutes ?? safeIt.transfer?.waitingMinutes ?? 0) >= minMct, `Wait slack must be >=${minMct}m on ${safeIt.combinationPair}`)
+        }
+      }
+
+      // Verify direct STU GTFS bus recall matches timed GTFS direct buses cleanly
+      const gtfsDir = findDirectGtfsTrips({ from: f, to: t, date, mode: 'bus', limit: 20 })
+      const hasTimedGtfsBus = (gtfsDir.results || []).some((r) => r.departureTime && !/--/.test(r.departureTime) && r.arrivalTime && !/--/.test(r.arrivalTime) && Number(r.durationMinutes) > 0)
+      if (hasTimedGtfsBus) {
+        directBusExpectedPairs++
+        if (fw.passed.some((it) => it.combinationPair === 'bus+only')) directBusMatchedPairs++
+      }
+
+      recordShadowModeDiff({ oldIds: surfaceItems.map((x) => x.id), newIds: fw.passed.map((x) => x.id) })
+      cleanSeeds++
+    }
+
+    const busDirRecall = directBusExpectedPairs > 0 ? (directBusMatchedPairs / directBusExpectedPairs) * 100 : 100
+    const snap = getFirewallTelemetrySnapshot()
+    console.log(`[Mode Pair #3 bus 50-Seed Gate] goldenItems=${goldenTotal} goldenDrops=${goldenDrops} seeds=${cleanSeeds} seedBusItems=${seedBusItems} seedFwDrops=${seedFwDrops} leakedHard=${leakedHardCount} dirBusRecall=${busDirRecall.toFixed(1)}% (${directBusMatchedPairs}/${directBusExpectedPairs}) fwEval=${snap.totalEvaluated}`)
+
+    assert.equal(cleanSeeds, 50, 'Must complete all 50 consecutive fresh-seed Mode Pair #3 runs')
+    assert.ok(seedBusItems >= 150, `Expected >=150 active STU bus/rail items across 50 seeds, got ${seedBusItems}`)
+    assert.ok(directBusExpectedPairs >= 3, `Expected >=3 timed direct bus corridors in 50-seed campaign, got ${directBusExpectedPairs}`)
+    assert.equal(goldenDrops, 0, 'Golden surface/bus+rail corridors must produce 0 drops')
+    assert.equal(seedFwDrops, 0, 'Mode Pair #3 engine must produce 0 Error Firewall HARD drops across all 50 seeds')
+    assert.equal(leakedHardCount, 0, 'Zero HARD predicate violations may ever pass Stage 7 Firewall')
+    assert.ok(busDirRecall >= 95.0, `Expected >=95.0% timed direct bus recall, got ${busDirRecall.toFixed(1)}%`)
+  } finally {
+    if (prevModes === undefined) delete process.env.ROUTING_V3_MODES
+    else process.env.ROUTING_V3_MODES = prevModes
+  }
+})

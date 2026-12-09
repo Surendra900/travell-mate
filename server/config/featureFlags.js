@@ -38,9 +38,13 @@ export function getFeatureFlags(envOverride = null) {
     ? rawThreeLeg
     : (parseBoolEnv(env.ENABLE_3LEG_MLCSP, false) ? 'cascade_only' : 'off')
 
-  // Mode Pair #1 ('train+only') and #2 ('train+train') enabled after 50-seed gate + golden verification;
-  // override via ROUTING_V3_MODES='train+only' for instant rollback to Mode Pair #1.
-  const enabledModePairs = parseModeSet(env.ROUTING_V3_MODES !== undefined ? env.ROUTING_V3_MODES : 'train+only,train+train')
+  // Mode Pair #1 ('train+only'), #2 ('train+train'), and #3 ('train+bus','bus+train','bus+bus') enabled after 50-seed gates;
+  // override via ROUTING_V3_MODES='train+only,train+train' for instant rollback to Mode Pair #2.
+  const enabledModePairs = parseModeSet(
+    env.ROUTING_V3_MODES !== undefined
+      ? env.ROUTING_V3_MODES
+      : 'train+only,train+train,train+bus,bus+train,bus+bus'
+  )
 
   return {
     enableErrorFirewall: errorFirewallMode !== 'off',
