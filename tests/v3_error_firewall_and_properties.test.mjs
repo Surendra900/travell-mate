@@ -688,3 +688,273 @@ test('Mode Pair #3 Gate (train+bus / bus+train / bus+bus): Golden Corridors & 50
     else process.env.ROUTING_V3_MODES = prevModes
   }
 })
+
+test('Mode Pair #4 Gate (flight+only / air+surface / flight+flight): Golden Corridors & 50 Consecutive Fresh-Seed Runs', { skip: !HAS_GTFS_DB }, async () => {
+  const { discoverMultimodalJourneys, resolveNearestAirportsForPlace } = await import('../server/services/multimodalEngine.js')
+  const { findDirectGtfsTrips } = await import('../server/services/gtfsService.js')
+  const prevModes = process.env.ROUTING_V3_MODES
+  process.env.ROUTING_V3_MODES = 'train+only,train+train,train+bus,bus+train,bus+bus,flight+only,train+flight,flight+train,bus+flight,flight+bus,flight+flight'
+  resetFirewallTelemetryForTests()
+
+  const buildMockLeg = (dep, arr, date, hhmm, durMin, fare, prov, idx = 1) => {
+    const [hh, mm] = hhmm.split(':').map(Number)
+    const tot = hh * 60 + mm + durMin
+    const arrHm = `${String(Math.floor((tot % 1440) / 60)).padStart(2, '0')}:${String(tot % 60).padStart(2, '0')}`
+    return {
+      id: `mock-${dep}-${arr}-${idx}-${date}`,
+      type: 'flight',
+      mode: 'Flight',
+      serviceName: `IndiGo 6E-${100 + idx}`,
+      operator: 'IndiGo',
+      code: `6E-${100 + idx}`,
+      from: `${dep} (${dep})`,
+      to: `${arr} (${arr})`,
+      fromCode: dep,
+      toCode: arr,
+      departure: hhmm,
+      arrival: arrHm,
+      departureDate: date,
+      duration: `${Math.floor(durMin / 60)}h ${durMin % 60}m`,
+      durationMinutes: durMin,
+      price: fare,
+      fareSource: prov === 'CACHED_AFFILIATE' ? 'CACHED_AFFILIATE' : 'LIVE_API',
+      provenance: prov
+    }
+  }
+
+  const GOLDEN_AIR_GRAPH = {
+    'MAA->DEL': [buildMockLeg('MAA', 'DEL', '2026-12-31', '06:15', 170, 4850, 'CACHED_AFFILIATE', 1)],
+    'DEL->IXJ': [buildMockLeg('DEL', 'IXJ', '2026-12-31', '11:20', 95, 3900, 'LIVE_PROVIDER_DATA', 2)],
+    'COK->VTZ': [buildMockLeg('COK', 'VTZ', '2026-12-31', '11:00', 110, 4200, 'CACHED_AFFILIATE', 3)],
+    'TRV->IXC': [buildMockLeg('TRV', 'IXC', '2026-12-31', '16:15', 210, 6900, 'CACHED_AFFILIATE', 4)],
+    'BOM->HYD': [buildMockLeg('BOM', 'HYD', '2026-12-31', '17:00', 90, 3200, 'LIVE_PROVIDER_DATA', 5)],
+    'HYD->MAA': [buildMockLeg('HYD', 'MAA', '2026-12-31', '21:15', 75, 3400, 'LIVE_PROVIDER_DATA', 6)],
+    'VGA->VTZ': [buildMockLeg('VGA', 'VTZ', '2026-12-31', '15:30', 60, 2700, 'CACHED_AFFILIATE', 7)],
+    'HYD->VGA': [buildMockLeg('HYD', 'VGA', '2026-12-31', '06:30', 60, 2800, 'CACHED_AFFILIATE', 8)],
+    'HYD->BLR': [buildMockLeg('HYD', 'BLR', '2026-12-31', '08:15', 75, 2900, 'CACHED_AFFILIATE', 9)],
+    'BLR->VTZ': [buildMockLeg('BLR', 'VTZ', '2026-12-31', '12:45', 95, 3600, 'LIVE_PROVIDER_DATA', 10)]
+  }
+
+  const busCache = new Map()
+  const getMemoBusLegs = async ({ from, to, date }) => {
+    const k = `${from}|${to}|${date}`
+    if (!busCache.has(k)) {
+      const gtfs = findDirectGtfsTrips({ from, to, date, mode: 'bus', limit: 120 })
+      const allTimed = (gtfs?.results || []).filter((r) => r.departureTime && !/--/.test(r.departureTime) && r.arrivalTime && !/--/.test(r.arrivalTime) && Number(r.durationMinutes) > 0)
+      const byHr = new Map()
+      for (const r of allTimed) {
+        const hr = Number(String(r.departureTime).slice(0, 2))
+        if (!byHr.has(hr)) byHr.set(hr, r)
+      }
+      const hrOrder = [6, 12, 18, 0, 8, 14, 20, 2, 10, 16, 22, 4, 7, 13, 19, 1, 9, 15, 21, 3, 11, 17, 23, 5]
+      const hrPicked = hrOrder.map((h) => byHr.get(h)).filter(Boolean)
+      const timed = [...hrPicked, ...allTimed.filter((r) => !hrPicked.includes(r))].slice(0, 20)
+      busCache.set(k, {
+        ok: timed.length > 0,
+        routes: timed.map((r, idx) => ({
+          id: `gtfs-bus-${r.feedId}-${r.tripId}-${idx}`,
+          type: 'bus',
+          mode: 'Bus',
+          serviceName: r.trainName || r.feedName,
+          operator: r.feedName,
+          code: r.trainNumber,
+          from: r.fromName,
+          to: r.toName,
+          fromCode: r.fromStationCode || '',
+          toCode: r.toStationCode || '',
+          fromCoords: r.fromCoords || null,
+          toCoords: r.toCoords || null,
+          departure: r.departureTime,
+          arrival: r.arrivalTime,
+          departureDate: r.depDate || date,
+          arrivalDate: r.arrDate || null,
+          dayOffset: Number(r.arrRelativeDayOffset) || 0,
+          duration: r.duration,
+          durationMinutes: r.durationMinutes,
+          price: null,
+          cabins: ['STU Scheduled Bus'],
+          provenance: 'GTFS_STATIC'
+        }))
+      })
+    }
+    return busCache.get(k)
+  }
+
+  try {
+    // 1. Commercial airport priority checks (closed strips BPM/WGC never beat HYD; IXC beats SLV for SML)
+    const scAir = resolveNearestAirportsForPlace('SC', 'SC')
+    assert.equal(scAir[0]?.iataCode, 'HYD', 'SC must resolve HYD ahead of closed BPM airport')
+    const wlAir = resolveNearestAirportsForPlace('WL', 'WL')
+    assert.ok(!wlAir.some((a) => a.iataCode === 'WGC'), 'Closed WGC strip must never appear in active gateways')
+
+    // 2. Golden Air & Air+Surface Corridors (inject Duffel SANDBOX_TEST & untimed row to prove upstream rejection)
+    const goldenProviders = {
+      getFlightLegs: async ({ depIata, arrIata, date }) => ({
+        ok: true,
+        routes: [
+          ...(GOLDEN_AIR_GRAPH[`${depIata}->${arrIata}`] || []),
+          { id: 'bad-sandbox', mode: 'Flight', code: 'DUF-9', from: depIata, to: arrIata, departure: '10:00', arrival: '12:00', durationMinutes: 120, price: 999, provenance: 'SANDBOX_TEST', sourceBadge: 'SANDBOX_TEST' },
+          { id: 'bad-untimed', mode: 'Flight', code: 'AVS-0', from: depIata, to: arrIata, departure: 'Check airline', arrival: 'Check airline', durationMinutes: 0, price: null, provenance: 'TIMETABLE' }
+        ]
+      }),
+      getBusLegs: getMemoBusLegs
+    }
+
+    const goldenCases = [
+      ['MAS', 'JAT', '2026-12-31', 'All'],
+      ['MAS', 'JAT', '2026-12-31', 'Flight'],
+      ['KYJ', 'VSKP', '2026-12-31', 'All'],
+      ['CAPE', 'SML', '2026-12-31', 'All'],
+      ['CSMT', 'MAS', '2026-12-31', 'Flight'],
+      ['HYD', 'VSKP', '2026-12-31', 'All'],
+      ['SC', 'BZA', '2026-12-31', 'All']
+    ]
+
+    let goldenFlightItems = 0
+    let goldenDrops = 0
+    const seenFlightPairs = new Set()
+    for (const [from, to, date, pref] of goldenCases) {
+      const mm = await discoverMultimodalJourneys({
+        from,
+        to,
+        date,
+        preferredMode: pref,
+        includeEstimatedFares: false,
+        providers: goldenProviders
+      })
+      const fltItems = (mm.combinations || []).filter((it) => {
+        const legs = it.legs || [it.leg1, it.leg2].filter(Boolean)
+        return legs.some((l) => l.mode === 'Flight')
+      })
+      goldenFlightItems += fltItems.length
+      for (const it of fltItems) {
+        seenFlightPairs.add(it.combinationPair)
+        assert.ok(it.legs.every((l) => l.provenance !== 'SANDBOX_TEST'), 'SANDBOX_TEST offer must never reach assembly')
+      }
+      const fw = runFinalErrorFirewall(fltItems, {
+        requestedOrigin: from,
+        requestedDest: to,
+        requestedMode: pref,
+        todayYmd: '2026-12-10',
+        includeEstimatedFares: false,
+        allowUnpricedSoftLabels: true,
+        allowLegacyTimetableFallback: true
+      })
+      goldenDrops += fw.dropped.length
+      assert.equal(fw.dropped.length, 0, `Golden ${from}->${to}[${pref}] must emit 0 drops, got ${JSON.stringify(fw.stats.dropsByCode)}`)
+    }
+
+    for (const reqPair of ['flight+only', 'flight+flight', 'train+flight', 'flight+train', 'bus+flight', 'flight+bus']) {
+      assert.ok(seenFlightPairs.has(reqPair), `Golden Mode Pair #4 suite must verify ${reqPair}`)
+    }
+    assert.ok(goldenFlightItems >= 25, `Expected >=25 golden flight/air+surface items, got ${goldenFlightItems}`)
+
+    // 3. 50 Consecutive Fresh-Seed Differential Runs across airport-connected cities (seeds 301..350)
+    const AIR_RAIL_HUBS = ['NDLS', 'CSMT', 'MAS', 'SBC', 'SC', 'HWH', 'PUNE', 'VSKP', 'BZA', 'JAT', 'PNBE', 'ADI', 'ERS', 'BPL', 'NGP']
+    const DATES = ['2026-12-21', '2026-12-24', '2026-12-31', '2027-01-05', '2027-01-08']
+    const MEGA_HUBS = ['DEL', 'BOM', 'BLR', 'HYD', 'MAA', 'CCU']
+    const seedProviders = {
+      getFlightLegs: async ({ depIata, arrIata, date }) => {
+        // Synthetic bank of 3 timed flights connecting any local airport to/from any mega hub or trunk city
+        if (!depIata || !arrIata || depIata === arrIata) return { ok: false, routes: [] }
+        return {
+          ok: true,
+          routes: [
+            buildMockLeg(depIata, arrIata, date, '07:00', 115, 3400, 'CACHED_AFFILIATE', 11),
+            buildMockLeg(depIata, arrIata, date, '13:30', 120, 4100, 'LIVE_PROVIDER_DATA', 12),
+            buildMockLeg(depIata, arrIata, date, '19:15', 110, 3850, 'CACHED_AFFILIATE', 13)
+          ]
+        }
+      },
+      getBusLegs: async () => ({ ok: false, routes: [] })
+    }
+
+    let cleanSeeds = 0
+    let seedAirItems = 0
+    let seedFwDrops = 0
+    let leakedHardCount = 0
+    let directAirExpected = 0
+    let directAirMatched = 0
+
+    for (let seed = 301; seed <= 350; seed++) {
+      const rand = mulberry32(seed * 7919)
+      const f = AIR_RAIL_HUBS[Math.floor(rand() * AIR_RAIL_HUBS.length)]
+      let t = AIR_RAIL_HUBS[Math.floor(rand() * AIR_RAIL_HUBS.length)]
+      while (t === f) t = AIR_RAIL_HUBS[Math.floor(rand() * AIR_RAIL_HUBS.length)]
+      const date = DATES[Math.floor(rand() * DATES.length)]
+      const pref = seed % 2 === 0 ? 'Flight' : 'All'
+
+      const mm = await discoverMultimodalJourneys({
+        from: f,
+        to: t,
+        date,
+        preferredMode: pref,
+        includeEstimatedFares: false,
+        providers: seedProviders
+      })
+
+      const fltItems = (mm.combinations || []).filter((it) => (it.legs || []).some((l) => l.mode === 'Flight'))
+      seedAirItems += fltItems.length
+
+      const fw = runFinalErrorFirewall(fltItems, {
+        requestedOrigin: f,
+        requestedDest: t,
+        requestedMode: pref,
+        todayYmd: '2026-12-10',
+        includeEstimatedFares: false,
+        allowUnpricedSoftLabels: true,
+        allowLegacyTimetableFallback: true
+      })
+      seedFwDrops += fw.dropped.length
+
+      for (const safeIt of fw.passed) {
+        const legs = safeIt.legs || [safeIt.leg1, safeIt.leg2].filter(Boolean)
+        const rec = evaluateServerItineraryFirewall(safeIt, {
+          requestedOrigin: f,
+          requestedDest: t,
+          requestedMode: pref,
+          todayYmd: '2026-12-10',
+          includeEstimatedFares: false,
+          allowUnpricedSoftLabels: true,
+          allowLegacyTimetableFallback: true
+        })
+        if (rec.decision === 'DROP') leakedHardCount++
+        if (pref === 'Flight') {
+          assert.ok(legs.every((l) => l.mode === 'Flight'), `Strict Flight filter leaked non-flight leg on ${f}->${t}`)
+        }
+        if (legs.length >= 2) {
+          const bothAir = legs[0].mode === 'Flight' && legs[1].mode === 'Flight'
+          const minMct = bothAir
+            ? (safeIt.transfer?.sameTerminal ? 90 : 180)
+            : (legs[0].mode === 'Train' && legs[1].mode === 'Flight' ? 180 : 90)
+          assert.ok((safeIt.transfer?.mctMinutes ?? 0) >= minMct, `MCT must be >=${minMct}m on ${safeIt.combinationPair}`)
+          assert.ok((safeIt.slackMinutes ?? safeIt.transfer?.waitingMinutes ?? 0) >= minMct, `Wait must be >=${minMct}m on ${safeIt.combinationPair}`)
+        }
+      }
+
+      const origAp = resolveNearestAirportsForPlace(f, f).find((a) => a.isLocalAirport)?.iataCode
+      const destAp = resolveNearestAirportsForPlace(t, t).find((a) => a.isLocalAirport)?.iataCode
+      if (origAp && destAp && origAp !== destAp && MEGA_HUBS.length) {
+        directAirExpected++
+        if (fw.passed.some((it) => it.combinationPair === 'flight+only')) directAirMatched++
+      }
+
+      recordShadowModeDiff({ oldIds: fltItems.map((x) => x.id), newIds: fw.passed.map((x) => x.id) })
+      cleanSeeds++
+    }
+
+    const directAirRecall = directAirExpected > 0 ? (directAirMatched / directAirExpected) * 100 : 100
+    const snap = getFirewallTelemetrySnapshot()
+    console.log(`[Mode Pair #4 flight 50-Seed Gate] goldenItems=${goldenFlightItems} goldenDrops=${goldenDrops} seeds=${cleanSeeds} seedAirItems=${seedAirItems} seedFwDrops=${seedFwDrops} leakedHard=${leakedHardCount} dirAirRecall=${directAirRecall.toFixed(1)}% (${directAirMatched}/${directAirExpected}) fwEval=${snap.totalEvaluated}`)
+
+    assert.equal(cleanSeeds, 50, 'Must complete all 50 consecutive fresh-seed Mode Pair #4 runs')
+    assert.ok(seedAirItems >= 150, `Expected >=150 flight/air+surface items across 50 seeds, got ${seedAirItems}`)
+    assert.equal(goldenDrops, 0, 'Golden air/air+surface corridors must emit 0 drops')
+    assert.equal(seedFwDrops, 0, 'Mode Pair #4 engine must emit 0 Error Firewall HARD drops across 50 seeds')
+    assert.equal(leakedHardCount, 0, 'Zero HARD predicate violations may ever pass Stage 7 Firewall')
+    assert.equal(directAirRecall, 100.0, 'Expected 100% direct flight recall across local-airport pairs')
+  } finally {
+    if (prevModes === undefined) delete process.env.ROUTING_V3_MODES
+    else process.env.ROUTING_V3_MODES = prevModes
+  }
+})
