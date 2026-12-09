@@ -40,6 +40,8 @@ export async function handleProvidersDiagnostics(req, res) {
     providers: summary.providers,
     keys: summary.diagnostics.keys,
     capabilitiesFreshness: summary.diagnostics.capabilitiesFreshness,
+    featureFlags: cfg.diagnostics.featureFlags,
+    snapshotCapabilities: cfg.diagnostics.snapshotCapabilities,
     configDiagnostics: summary.diagnostics.configDiagnostics
   })
 }

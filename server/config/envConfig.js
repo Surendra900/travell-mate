@@ -7,6 +7,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { z } from 'zod'
+import { getFeatureFlagsSnapshot } from './featureFlags.js'
 
 const PLACEHOLDER_RE = /^(\[|<|\$\{|your[_-]|changeme|placeholder|example|replace[_-]|add[_-]|paste[_-]|dummy|sample|test_here|xxx)/i
 const PUBLIC_LEAK_PREFIX_RE = /^(VITE_|NEXT_PUBLIC_|REACT_APP_)/
@@ -202,8 +203,9 @@ export function getServerConfig({ reload = false, strict = false, envOverride = 
   const duffelMode = duffelKey.startsWith('duffel_test_') ? 'test_sandbox' : (duffelKey.startsWith('duffel_live_') ? 'live' : (duffelKey ? 'unknown_prefix' : 'unconfigured'))
   const isTrueVercelProd = Boolean(process.env.VERCEL_REGION || process.env.NOW_REGION || (rawEnv.NODE_ENV === 'production' && !fs.existsSync(path.join(effectiveRoot, '.env.local'))))
 
-  // Detect host-vs-provider legacy clashes
+  // Detect host-vs-provider legacy clashes and isolate non-JSON/unsubscribed providers
   const legacyClashes = [...scanned.clashes]
+  const quarantinedProviders = []
   if (rawEnv.TRAIN_API_PROVIDER && rawEnv.RAIL_PROVIDER && rawEnv.TRAIN_API_PROVIDER !== rawEnv.RAIL_PROVIDER) {
     legacyClashes.push({
       type: 'flag_clash',
@@ -212,6 +214,7 @@ export function getServerConfig({ reload = false, strict = false, envOverride = 
     })
   }
   if (rawEnv.IRCTC_API_BASE_URL && rawEnv.IRCTC_API_BASE_URL.includes('irctc1.p.rapidapi.com')) {
+    quarantinedProviders.push('irctc1')
     legacyClashes.push({
       type: 'unsubscribed_legacy_host',
       variables: ['IRCTC_API_BASE_URL'],
@@ -219,10 +222,11 @@ export function getServerConfig({ reload = false, strict = false, envOverride = 
     })
   }
   if (rawEnv.RAILKIT_BASE_URL === 'https://railkit.in') {
+    quarantinedProviders.push('railkit')
     legacyClashes.push({
       type: 'wrong_base_url_sdk_required',
       variables: ['RAILKIT_BASE_URL'],
-      detail: 'https://railkit.in serves HTML; RailKit requires the railkit Node SDK rather than direct HTML GET.'
+      detail: 'https://railkit.in serves HTML; RailKit quarantined until railkit Node SDK is wired.'
     })
   }
   if (rawEnv.VERCEL === '1' && !isTrueVercelProd) {
@@ -231,6 +235,16 @@ export function getServerConfig({ reload = false, strict = false, envOverride = 
       variables: ['VERCEL', 'VERCEL_ENV'],
       detail: 'VERCEL="1" in local .env.local without VERCEL_REGION; treated cleanly as local development.'
     })
+  }
+
+  // Zero-cost ($0) local vs Vercel bundle capability probe
+  const hasGtfsDb = fs.existsSync(path.join(effectiveRoot, 'data', 'gtfs', 'gtfs.db'))
+  const hasCsrBin = fs.existsSync(path.join(effectiveRoot, 'shared', 'data', 'raptor_csr.bin'))
+  const snapshotCapabilities = {
+    gtfsSnapshotMode: hasGtfsDb ? 'full_sqlite' : (hasCsrBin ? 'csr_binary_only' : 'missing'),
+    hasGtfsDb,
+    hasCsrBin,
+    hostingBudgetUsd: 0
   }
 
   const normalizedForZod = {
@@ -378,6 +392,9 @@ export function getServerConfig({ reload = false, strict = false, envOverride = 
     diagnostics: {
       fileReports: scanned.fileReports,
       clashes: legacyClashes,
+      quarantinedProviders,
+      snapshotCapabilities,
+      featureFlags: getFeatureFlagsSnapshot(overlaySource),
       validationErrors,
       securityWarnings
     }
@@ -404,6 +421,7 @@ export function getRedactedConfigSummary(opts = {}) {
     nodeEnv: cfg.nodeEnv,
     isVercelProd: cfg.isVercelProd,
     flags: cfg.flags,
+    featureFlags: cfg.diagnostics.featureFlags,
     budgets: cfg.budgets,
     cacheConfigured: Boolean(cfg.endpoints.upstashUrl && cfg.endpoints.upstashToken),
     pools: poolSummary,

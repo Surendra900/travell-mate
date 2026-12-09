@@ -233,4 +233,31 @@ test('K8.6 /api/providers diagnostics fails closed in simulated production and r
   assert.equal(outStatus, 200)
   assert.equal(outBody.ok, true)
   assert.ok(Array.isArray(outBody.keys))
+  assert.ok(outBody.featureFlags && typeof outBody.featureFlags.enableErrorFirewall === 'boolean')
+  assert.ok(outBody.snapshotCapabilities && typeof outBody.snapshotCapabilities.gtfsSnapshotMode === 'string')
+})
+
+test('CHG-01: Feature flags and env clash quarantine default safely for zero-cost mode', async () => {
+  const { getFeatureFlags, isModePairEnabled } = await import('../server/config/featureFlags.js')
+  const flags = getFeatureFlags({
+    ENABLE_ERROR_FIREWALL: 'true',
+    ERROR_FIREWALL_MODE: 'enforce',
+    ROUTING_V3_MODES: 'train+only,train+train'
+  })
+  assert.equal(flags.enableErrorFirewall, true)
+  assert.equal(flags.errorFirewallMode, 'enforce')
+  assert.equal(isModePairEnabled('train+only', { ROUTING_V3_MODES: 'train+only' }), true)
+  assert.equal(isModePairEnabled('train+bus', { ROUTING_V3_MODES: 'train+only' }), false)
+
+  const cfg = getServerConfig({
+    envOverride: {
+      RAILKIT_BASE_URL: 'https://railkit.in',
+      IRCTC_API_BASE_URL: 'https://irctc1.p.rapidapi.com',
+      TRAIN_API_PROVIDER: 'rapidapi-irctc1',
+      RAIL_PROVIDER: 'auto'
+    }
+  })
+  assert.ok(cfg.diagnostics.quarantinedProviders.includes('railkit'))
+  assert.ok(cfg.diagnostics.quarantinedProviders.includes('irctc1'))
+  assert.equal(cfg.diagnostics.snapshotCapabilities.hostingBudgetUsd, 0)
 })
