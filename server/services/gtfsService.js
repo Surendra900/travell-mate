@@ -700,7 +700,8 @@ function getVerifyStmts(db) {
       WHERE t.feed_id = ? AND t.route_id = ?
     `),
     stopsAll: db.prepare(`
-      SELECT stop_id, master_code, stop_sequence, arrival_sec, departure_sec, day_offset
+      SELECT stop_id, master_code, stop_sequence, arrival_sec, departure_sec, day_offset,
+             COALESCE(pickup_type, 0) AS pickup_type, COALESCE(drop_off_type, 0) AS drop_off_type
       FROM stop_times
       WHERE feed_id = ? AND trip_id = ?
       ORDER BY stop_sequence ASC
@@ -993,6 +994,12 @@ export function findSameTrainQuotaExtensions({
     const fRow = byCode.get(fUp)
     const tRow = byCode.get(tUp)
     if (!fRow || !tRow || fRow.stop_sequence >= tRow.stop_sequence) continue
+    if (Number(fRow.pickup_type) === 1 || Number(tRow.drop_off_type) === 1) continue
+
+    const baseOff = Number.isFinite(fRow.day_offset) ? Number(fRow.day_offset) : Math.floor((fRow.departure_sec ?? fRow.arrival_sec ?? 0) / 86400)
+    const originYmd = addIsoDaysSimple(isoDate, -baseOff)?.replace(/-/g, '') || ''
+    const svc = originYmd ? evaluateServiceActiveOnYmd(db, tr.feed_id, tr.service_id, originYmd) : { active: true, patternMatch: true, calendarExpired: false }
+    if (!svc.patternMatch) continue
 
     const allStops = stopsAll.all(tr.feed_id, tr.trip_id)
     const fIdx = allStops.findIndex((s) => s.stop_sequence === fRow.stop_sequence)
@@ -1002,6 +1009,7 @@ export function findSameTrainQuotaExtensions({
     // Downstream extensions (book up to stop +1/+2 after To, alight at To -> 0 transfer risk)
     for (let k = tIdx + 1; k <= Math.min(allStops.length - 1, tIdx + 2); k++) {
       const extTo = allStops[k]
+      if (Number(extTo.drop_off_type) === 1) continue
       const extToCode = String(extTo.master_code || extTo.stop_id || '').toUpperCase()
       const depFmt = formatGtfsSecToHhmm(fRow.departure_sec ?? fRow.arrival_sec)
       const arrFmt = formatGtfsSecToHhmm(extTo.arrival_sec ?? extTo.departure_sec)
@@ -1018,6 +1026,8 @@ export function findSameTrainQuotaExtensions({
         type: 'quota-hopper',
         cascadeTier: 'quota-hopper',
         strategy: 'DOWNSTREAM_EXTEND',
+        patternOnly: Boolean(svc.calendarExpired),
+        calendarExpired: Boolean(svc.calendarExpired),
         fromCode: fUp,
         toCode: tUp,
         extensionFromCode: fUp,
@@ -1036,6 +1046,7 @@ export function findSameTrainQuotaExtensions({
     // Upstream extensions (book from stop -1/-2 before From, board at From with IRCTC boarding point change >=24h prior)
     for (let k = Math.max(0, fIdx - 2); k < fIdx; k++) {
       const extFrom = allStops[k]
+      if (Number(extFrom.pickup_type) === 1) continue
       const extFromCode = String(extFrom.master_code || extFrom.stop_id || '').toUpperCase()
       const depFmt = formatGtfsSecToHhmm(extFrom.departure_sec ?? extFrom.arrival_sec)
       const arrFmt = formatGtfsSecToHhmm(tRow.arrival_sec ?? tRow.departure_sec)
@@ -1120,6 +1131,12 @@ export function findSameTrainIntermediateSplits({
     const fRow = byCode.get(fUp)
     const tRow = byCode.get(tUp)
     if (!fRow || !tRow || fRow.stop_sequence >= tRow.stop_sequence) continue
+    if (Number(fRow.pickup_type) === 1 || Number(tRow.drop_off_type) === 1) continue
+
+    const baseOff = Number.isFinite(fRow.day_offset) ? Number(fRow.day_offset) : Math.floor((fRow.departure_sec ?? fRow.arrival_sec ?? 0) / 86400)
+    const originYmd = addIsoDaysSimple(isoDate, -baseOff)?.replace(/-/g, '') || ''
+    const svc = originYmd ? evaluateServiceActiveOnYmd(db, tr.feed_id, tr.service_id, originYmd) : { active: true, patternMatch: true, calendarExpired: false }
+    if (!svc.patternMatch) continue
 
     const allStops = stopsAll.all(tr.feed_id, tr.trip_id)
     const fIdx = allStops.findIndex((s) => s.stop_sequence === fRow.stop_sequence)
@@ -1138,6 +1155,7 @@ export function findSameTrainIntermediateSplits({
     const candidates = []
     for (let k = fIdx + 1; k < tIdx; k++) {
       const mid = allStops[k]
+      if (Number(mid.pickup_type) === 1 || Number(mid.drop_off_type) === 1) continue
       const midCode = String(mid.master_code || mid.stop_id || '').toUpperCase().trim()
       if (!midCode || midCode === fUp || midCode === tUp) continue
       const mArrFmt = formatGtfsSecToHhmm(mid.arrival_sec ?? mid.departure_sec)

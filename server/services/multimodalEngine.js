@@ -540,8 +540,15 @@ export function classifyItineraryConfirmation(itinerary = {}) {
   }
 
   let cascadeTier = '6-waitlisted-or-unverified'
-  if (itinerary?.type === 'quota-extension') {
-    cascadeTier = confirmationTier === 'WAITLISTED' ? '6-waitlisted-or-unverified' : '2-quota-hopper'
+  const verifyCascade = getFeatureFlags().verifyCascadeAvail
+  if (itinerary?.type === 'quota-extension' || itinerary?.type === 'same-train-split') {
+    if (verifyCascade) {
+      cascadeTier = (confirmationTier === 'CONFIRMED' || confirmationTier === 'MIXED_OR_RAC')
+        ? '2-quota-hopper'
+        : '6-waitlisted-or-unverified'
+    } else {
+      cascadeTier = confirmationTier === 'WAITLISTED' ? '6-waitlisted-or-unverified' : '2-quota-hopper'
+    }
   } else if (pair.includes('flight')) {
     cascadeTier = confirmationTier === 'WAITLISTED' ? '6-waitlisted-or-unverified' : '5-air-multimodal'
   } else if (confirmationTier === 'CONFIRMED' && (pair === 'train+only' || (itinerary?.type === 'direct' && legs[0]?.mode === 'Train'))) {

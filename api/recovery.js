@@ -517,6 +517,8 @@ export default async function handler(req, res) {
           arrivalDate: ext.arrivalDate,
           dayOffset: ext.dayOffset,
           durationMin: ext.durationMinutes,
+          patternOnly: Boolean(ext.patternOnly),
+          calendarExpired: Boolean(ext.calendarExpired),
           source: 'GTFS_STATIC',
           provenance: 'GTFS_STATIC',
           bookingUrl: getBookingDeepLink('train', { fromCode: ext.extensionFromCode, toCode: ext.extensionToCode, date: ext.departureDate })
