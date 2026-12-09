@@ -21,6 +21,19 @@ import { haversineKm, validateCorridorHub, calculateTransferMissRisk } from './c
 import { findDirectGtfsTrips } from './gtfsService.js'
 import { searchFlightsViaAdapter } from '../adapters/flightAdapter.js'
 import { getBusConfig, searchBusesViaAdapter } from '../adapters/busAdapter.js'
+import { getFeatureFlags } from '../config/featureFlags.js'
+
+export function matchesRequestedMode(itinerary, preferredMode = 'All') {
+  const req = String(preferredMode || 'All').trim().toLowerCase()
+  if (!req || req === 'all' || req === 'multimodal' || req === 'any') return true
+  const canonical = req === 'rail' ? 'train' : (req === 'air' ? 'flight' : req)
+  if (!['train', 'bus', 'flight'].includes(canonical)) return true
+  const legs = Array.isArray(itinerary?.legs) && itinerary.legs.length
+    ? itinerary.legs
+    : [itinerary?.leg1, itinerary?.leg2].filter(Boolean)
+  if (!legs.length) return false
+  return legs.every((l) => String(l?.mode || '').trim().toLowerCase() === canonical)
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const DATA_DIR = path.resolve(__dirname, '../../shared/data')
@@ -645,11 +658,18 @@ export async function discoverMultimodalJourneys({
   const travelDate = resolveTravelDate(date)
   const pax = Math.max(1, Number(passengers) || 1)
   const providers = { ...defaultProviders(), ...(customProviders || {}) }
+  const strictMode = getFeatureFlags().strictModeFilter
+  const reqModeNorm = String(preferredMode || 'All').trim().toLowerCase()
+  const canonicalMode = reqModeNorm === 'rail' ? 'train' : (reqModeNorm === 'air' ? 'flight' : reqModeNorm)
+  const isSingleModeFilter = strictMode && ['train', 'bus', 'flight'].includes(canonicalMode)
+  const allowRail = !isSingleModeFilter || canonicalMode === 'train'
+  const allowFlight = !isSingleModeFilter || canonicalMode === 'flight'
+  const allowBus = !isSingleModeFilter || canonicalMode === 'bus'
 
   const originRail = resolveStationCode(from) || String(from || '').trim().toUpperCase().slice(0, 5)
   const destRail = resolveStationCode(to) || String(to || '').trim().toUpperCase().slice(0, 5)
-  const originAirports = resolveNearestAirportsForPlace(from, originRail, 240)
-  const destAirports = resolveNearestAirportsForPlace(to, destRail, 240)
+  const originAirports = allowFlight ? resolveNearestAirportsForPlace(from, originRail, 240) : []
+  const destAirports = allowFlight ? resolveNearestAirportsForPlace(to, destRail, 240) : []
 
   const originLocalAp = originAirports.find((a) => a.isLocalAirport) || null
   const destLocalAp = destAirports.find((a) => a.isLocalAirport) || null
@@ -664,14 +684,16 @@ export async function discoverMultimodalJourneys({
     ...MAJOR_MULTIMODAL_HUBS
   ]
 
-  const railData = providers.getTrainRoutes({
-    from,
-    to,
-    date: travelDate,
-    classCode,
-    extraHubCodes: gatewayRailCodes,
-    includeEstimatedFares
-  })
+  const railData = allowRail
+    ? providers.getTrainRoutes({
+        from,
+        to,
+        date: travelDate,
+        classCode,
+        extraHubCodes: gatewayRailCodes,
+        includeEstimatedFares
+      })
+    : { ok: true, directRoutes: [], splitRoutes: [], feederSplits: [], leg1ByHub: {}, leg2ByHub: {}, hubs: [] }
 
   // Build candidate intermediate hubs across rail hubs, airports, and gateway airports
   const hubCatalog = new Map()
@@ -787,11 +809,13 @@ export async function discoverMultimodalJourneys({
     if (flightQueries.size >= 6) break
   }
 
-  // Query flights + distance-reasonable GTFS buses in parallel
-  const flightTasks = [...flightQueries.entries()].slice(0, 6).map(async ([k, q]) => {
-    const res = await providers.getFlightLegs({ depIata: q.depIata, arrIata: q.arrIata, date: travelDate })
-    return { key: k, targets: q.targets, routes: res?.ok && Array.isArray(res.routes) ? res.routes : [] }
-  })
+  // Query flights + distance-reasonable GTFS buses in parallel (strictly skipped when excluded by preferredMode)
+  const flightTasks = allowFlight
+    ? [...flightQueries.entries()].slice(0, 6).map(async ([k, q]) => {
+        const res = await providers.getFlightLegs({ depIata: q.depIata, arrIata: q.arrIata, date: travelDate })
+        return { key: k, targets: q.targets, routes: res?.ok && Array.isArray(res.routes) ? res.routes : [] }
+      })
+    : []
 
   const busPairWithinRange = (c1, c2) => {
     if (!c1 || !c2) return true
@@ -800,21 +824,23 @@ export async function discoverMultimodalJourneys({
   }
 
   const busTasks = []
-  if (busPairWithinRange(oCoords, dCoords)) {
-    busTasks.push(providers.getBusLegs({ from, to, date: travelDate }).then((r) => ({ role: 'direct', hubKey: null, routes: r?.ok ? r.routes : [] })))
-  }
-  for (const h of topBusHubs) {
-    const hubQueryLabel = (h.city && h.code && h.city !== h.code) ? `${h.city} (${h.code})` : (h.city || h.name || h.code)
-    if (busPairWithinRange(oCoords, h.coords)) {
-      busTasks.push(providers.getBusLegs({ from, to: hubQueryLabel, date: travelDate }).then((r) => ({ role: 'leg1', hubKey: h.code, queryDate: travelDate, routes: r?.ok ? r.routes : [] })))
+  if (allowBus) {
+    if (busPairWithinRange(oCoords, dCoords)) {
+      busTasks.push(providers.getBusLegs({ from, to, date: travelDate }).then((r) => ({ role: 'direct', hubKey: null, routes: r?.ok ? r.routes : [] })))
     }
-    if (busPairWithinRange(h.coords, dCoords)) {
-      const leg1ArrDates = new Set([travelDate])
-      for (const l1 of (railData?.leg1ByHub?.[h.code] || [])) {
-        if (l1.arrivalDate) leg1ArrDates.add(l1.arrivalDate)
+    for (const h of topBusHubs) {
+      const hubQueryLabel = (h.city && h.code && h.city !== h.code) ? `${h.city} (${h.code})` : (h.city || h.name || h.code)
+      if (busPairWithinRange(oCoords, h.coords)) {
+        busTasks.push(providers.getBusLegs({ from, to: hubQueryLabel, date: travelDate }).then((r) => ({ role: 'leg1', hubKey: h.code, queryDate: travelDate, routes: r?.ok ? r.routes : [] })))
       }
-      for (const qDate of [...leg1ArrDates].sort().slice(0, 2)) {
-        busTasks.push(providers.getBusLegs({ from: hubQueryLabel, to, date: qDate }).then((r) => ({ role: 'leg2', hubKey: h.code, queryDate: qDate, routes: r?.ok ? r.routes : [] })))
+      if (busPairWithinRange(h.coords, dCoords)) {
+        const leg1ArrDates = new Set([travelDate])
+        for (const l1 of (railData?.leg1ByHub?.[h.code] || [])) {
+          if (l1.arrivalDate) leg1ArrDates.add(l1.arrivalDate)
+        }
+        for (const qDate of [...leg1ArrDates].sort().slice(0, 2)) {
+          busTasks.push(providers.getBusLegs({ from: hubQueryLabel, to, date: qDate }).then((r) => ({ role: 'leg2', hubKey: h.code, queryDate: qDate, routes: r?.ok ? r.routes : [] })))
+        }
       }
     }
   }
@@ -988,9 +1014,18 @@ export async function discoverMultimodalJourneys({
     whyPicked: `Direct ${leg.mode.toLowerCase()} option from ${leg.fromCode || from} to ${leg.toCode || to} (0 transfers)`
   }, { passengers: pax, preferredTrainClass: classCode, travelDate, includeEstimatedFares })).filter(Boolean)
 
+  // Enforce strict preferredMode BEFORE building rankedTiers & combinations (EF-MD-001)
+  const rawAssembled = strictMode
+    ? assembled.filter((it) => matchesRequestedMode(it, preferredMode))
+    : assembled
+  const rawDirects = strictMode
+    ? directItems.filter((it) => matchesRequestedMode(it, preferredMode))
+    : directItems
+  const modeFilteredOutCount = (assembled.length - rawAssembled.length) + (directItems.length - rawDirects.length)
+
   // Separate transfer combinations & direct routes, and rank with mode diversity + cascade confirmation!
-  const stampedAssembled = assembled.map((it) => ({ ...it, ...classifyItineraryConfirmation(it) }))
-  const stampedDirects = directItems.map((it) => ({ ...it, ...classifyItineraryConfirmation(it) }))
+  const stampedAssembled = rawAssembled.map((it) => ({ ...it, ...classifyItineraryConfirmation(it) }))
+  const stampedDirects = rawDirects.map((it) => ({ ...it, ...classifyItineraryConfirmation(it) }))
 
   const allSorted = (sortBy === 'fastest' || sortBy === 'cheapest') && String(urgency || 'Normal').toLowerCase() === 'normal'
     ? sortItineraries([...stampedAssembled, ...stampedDirects], sortBy, { preferredMode })
@@ -1050,9 +1085,14 @@ export async function discoverMultimodalJourneys({
     travelDate,
     passengers: pax,
     urgency,
+    preferredMode,
+    modeFilteredOutCount,
+    emptyReason: allSorted.length === 0 && isSingleModeFilter
+      ? `No ${canonicalMode}-only journeys found on this corridor. Try 'All' or 'Multimodal' to view combined train/bus/flight options.`
+      : null,
     availableCombinationPairs,
-    directRoutes: railData?.directRoutes || [],
-    directCount: (railData?.directRoutes || []).length,
+    directRoutes: allowRail ? (railData?.directRoutes || []) : [],
+    directCount: allowRail ? (railData?.directRoutes || []).length : 0,
     directFlightsCount: directFlights.length,
     directBusesCount: directBuses.length,
     allSplitRoutes: railData?.splitRoutes || [],

@@ -9,7 +9,8 @@ import { handleLiveStream } from './_stream.js'
 import { handleProvidersDiagnostics } from './_providers.js'
 import { searchRecoveryRoutes, getBookingDeepLink } from '../server/services/routeEngine.js'
 import { findDirectGtfsTrips, findSameTrainQuotaExtensions, findSameTrainIntermediateSplits } from '../server/services/gtfsService.js'
-import { discoverMultimodalJourneys, classifyItineraryConfirmation, rankCascadeItineraries } from '../server/services/multimodalEngine.js'
+import { discoverMultimodalJourneys, classifyItineraryConfirmation, rankCascadeItineraries, matchesRequestedMode } from '../server/services/multimodalEngine.js'
+import { getFeatureFlags } from '../server/config/featureFlags.js'
 import { searchTrainsViaAdapter } from '../server/adapters/railAdapter.js'
 import { getAvailableTrainClasses, inferTrainOperator } from '../server/services/trainClassCatalog.js'
 import { getMinimumConnectionTime } from '../server/config/connectionTimes.js'
@@ -422,7 +423,7 @@ export default async function handler(req, res) {
           }
         })
 
-      const directRoutes = [...hydratedBaseDirect, ...gtfsAdded]
+      const directRoutes = wantsRail ? [...hydratedBaseDirect, ...gtfsAdded] : []
       const nowIso = new Date().toISOString()
 
       // Discover 0-transfer 1-PNR Same-Train Quota Hopper extensions + Same-Train 2-PNR Alternate Cuts on top direct trains
@@ -430,7 +431,7 @@ export default async function handler(req, res) {
       const sameTrainSplitsRaw = []
       const seenQuotaIds = new Set()
       const seenCutIds = new Set()
-      for (const dt of directRoutes.slice(0, 2)) {
+      for (const dt of (wantsRail ? directRoutes.slice(0, 2) : [])) {
         if (!dt?.trainNumber) continue
         const exts = findSameTrainQuotaExtensions({
           trainNumber: dt.trainNumber,
@@ -560,35 +561,48 @@ export default async function handler(req, res) {
             whyPicked: `Live verified direct train ${lt.trainName} (${tn}) from ${lt.fromStationCode} to ${lt.toStationCode} (0 transfers)`
           }, { passengers, preferredTrainClass: classCode, travelDate: effectiveDate, includeEstimatedFares: false }) || c
         })
-      const stampedCombos = [
+      const strictMode = getFeatureFlags().strictModeFilter
+      const rawStampedCombos = [
         ...quotaHopperItineraries,
         ...sameTrainSplitItineraries,
         ...liveHydration.hydratedSplits,
         ...staticCombos
-      ].map((c) => ({ ...c, ...classifyItineraryConfirmation(c) }))
+      ]
+      const stampedCombos = (strictMode
+        ? rawStampedCombos.filter((c) => matchesRequestedMode(c, preferredMode))
+        : rawStampedCombos
+      ).map((c) => ({ ...c, ...classifyItineraryConfirmation(c) }))
 
       const mergedCombos = (sortBy === 'fastest' || sortBy === 'cheapest') && String(urgency || 'Normal').toLowerCase() === 'normal'
         ? sortItineraries(stampedCombos, sortBy, { preferredMode })
         : rankCascadeItineraries(stampedCombos, { urgency, maxBudget })
+
+      const baseSplitFallback = (wantsRail && !strictMode)
+        ? (mmResult?.rankedTiers?.length ? mmResult.rankedTiers : (recoveryBase.rankedTiers || []))
+        : (strictMode ? [] : (mmResult?.rankedTiers?.length ? mmResult.rankedTiers : (recoveryBase.rankedTiers || [])))
 
       const rankedTiers = mergedCombos.length > 0
         ? [
             ...(liveHydration.hydratedSplits.length ? [{ ...liveHydration.hydratedSplits[0], ...classifyItineraryConfirmation(liveHydration.hydratedSplits[0]), tier: 'smart-balanced', tierLabel: 'Smart Balanced (Live Verified)' }] : []),
             ...mergedCombos.filter((c) => c.id !== liveHydration.hydratedSplits[0]?.id).slice(0, 5)
           ].slice(0, 6)
-        : (mmResult?.rankedTiers?.length ? mmResult.rankedTiers : (recoveryBase.rankedTiers || []))
+        : baseSplitFallback
 
-      const allSplitRoutes = [
-        ...liveHydration.hydratedSplits,
-        ...(mmResult?.allSplitRoutes || recoveryBase.allSplitRoutes || [])
-          .filter((s) => !liveHydration.hydratedHubCodes.has(String(s.hubCode || '').toUpperCase()))
-      ]
+      const allSplitRoutes = wantsRail
+        ? [
+            ...liveHydration.hydratedSplits,
+            ...(mmResult?.allSplitRoutes || recoveryBase.allSplitRoutes || [])
+              .filter((s) => !liveHydration.hydratedHubCodes.has(String(s.hubCode || '').toUpperCase()))
+          ]
+        : []
 
       return {
         ...recoveryBase,
         ...mmResult,
         urgency,
         quota,
+        preferredMode,
+        availableCombinationPairs: [...new Set(mergedCombos.map((c) => c.combinationPair).filter(Boolean))],
         directRoutes,
         directCount: directRoutes.length,
         quotaExtensions,

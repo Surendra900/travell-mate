@@ -472,3 +472,43 @@ test('CHG-14: Normalizer preserves CACHED_AFFILIATE flight fares, prevents null*
   const updated3 = recalculateItineraryForSelections(norm3, { 2: 'CC' }, { passengers: 2 })
   assert.ok(updated3.leg3 !== null && updated3.legs.length === 3)
 })
+
+test('CHG-06: Strict preferredMode filter blocks mismatched legs across Flight, Bus & Train searches (T-PRED-MD01)', async () => {
+  const { discoverMultimodalJourneys, matchesRequestedMode } = await import('../server/services/multimodalEngine.js')
+  const sampleMixed = [
+    { legs: [{ mode: 'Train' }] },
+    { legs: [{ mode: 'Train' }, { mode: 'Bus' }] },
+    { legs: [{ mode: 'Flight' }] }
+  ]
+  assert.deepEqual(sampleMixed.filter((it) => matchesRequestedMode(it, 'Flight')).map((it) => it.legs[0].mode), ['Flight'])
+  assert.deepEqual(sampleMixed.filter((it) => matchesRequestedMode(it, 'Train')).length, 1)
+  assert.deepEqual(sampleMixed.filter((it) => matchesRequestedMode(it, 'Bus')).length, 0)
+
+  const fakeProviders = {
+    getTrainRoutes: () => ({ ok: true, directRoutes: [{ trainNumber: '12622', trainName: 'Tamil Nadu Exp', fromCode: 'NDLS', toCode: 'MAS', depart: '21:05', arrive: '06:15', durationMin: 1990 }], splitRoutes: [], feederSplits: [], leg1ByHub: {}, leg2ByHub: {}, hubs: [] }),
+    getFlightLegs: async () => ({ ok: true, routes: [{ serviceName: 'IndiGo 6E-2114', code: '6E-2114', from: 'DEL', to: 'MAA', departure: '10:00', arrival: '12:50', durationMinutes: 170, price: 4900, fareSource: 'CACHED_AFFILIATE', provenance: 'CACHED_AFFILIATE' }] }),
+    getBusLegs: async () => ({ ok: false, routes: [] })
+  }
+
+  const flightOnly = await discoverMultimodalJourneys({
+    from: 'New Delhi (NDLS)',
+    to: 'Chennai Central (MAS)',
+    date: '2026-12-20',
+    preferredMode: 'Flight',
+    includeEstimatedFares: false,
+    providers: fakeProviders
+  })
+  assert.equal(flightOnly.directCount, 0, 'preferredMode=Flight must return zero rail directs')
+  assert.ok(flightOnly.combinations.every((c) => c.legs.every((l) => l.mode === 'Flight')), 'preferredMode=Flight must contain ZERO Train or Bus legs')
+  assert.ok(flightOnly.rankedTiers.every((t) => t.legs.every((l) => l.mode === 'Flight')))
+
+  const trainOnly = await discoverMultimodalJourneys({
+    from: 'New Delhi (NDLS)',
+    to: 'Chennai Central (MAS)',
+    date: '2026-12-20',
+    preferredMode: 'Train',
+    includeEstimatedFares: false,
+    providers: fakeProviders
+  })
+  assert.ok(trainOnly.combinations.every((c) => c.legs.every((l) => l.mode === 'Train')), 'preferredMode=Train must contain ZERO Flight or Bus legs')
+})
