@@ -1757,7 +1757,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "code": "BVBC",
@@ -1773,7 +1774,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "code": "VLKN",
@@ -6502,14 +6504,16 @@
     "city": "Unverified (India)",
     "state": "Unverified (India)",
     "zone": null,
-    "latitude": null,
-    "longitude": null,
+    "latitude": 25.14808,
+    "longitude": 93.032068,
     "address": null,
     "stationType": "OPERATIONAL_NON_PASSENGER",
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "DYE",
@@ -6550,14 +6554,16 @@
     "city": "Unverified (India)",
     "state": "Unverified (India)",
     "zone": null,
-    "latitude": null,
-    "longitude": null,
+    "latitude": 25.110912,
+    "longitude": 92.949528,
     "address": null,
     "stationType": "OPERATIONAL_NON_PASSENGER",
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "BGZ",
@@ -8006,14 +8012,16 @@
     "city": "Unverified (India)",
     "state": "Unverified (India)",
     "zone": null,
-    "latitude": null,
-    "longitude": null,
+    "latitude": 25.112507,
+    "longitude": 92.868367,
     "address": null,
     "stationType": "OPERATIONAL_NON_PASSENGER",
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "DTC",
@@ -22610,14 +22618,16 @@
     "city": "Dungarda",
     "state": "Gujarat",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 20.806509,
+    "longitude": 73.441372,
     "address": "Gujarat, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "PHVP",
@@ -25931,7 +25941,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "ARX",
@@ -25963,7 +25974,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "ATB",
@@ -25972,14 +25984,16 @@
     "city": "Mazavarayanallu Rd",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.5787,
+    "longitude": 79.6407,
     "address": "Mazavarayanallu Rd, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "ATDA",
@@ -25995,7 +26009,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "ATX",
@@ -26004,14 +26019,16 @@
     "city": "Purnea",
     "state": "Bihar",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 25.842694,
+    "longitude": 87.34766,
     "address": "Purnea, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "ASLU",
@@ -26036,14 +26053,16 @@
     "city": "Peravurani - Aranthangi Rd",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.242163,
+    "longitude": 79.124737,
     "address": "Peravurani - Aranthangi Rd, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "GHSR",
@@ -26635,7 +26654,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "BATS",
@@ -26651,7 +26671,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "HRI",
@@ -26708,14 +26729,16 @@
     "city": "Bankapasi",
     "state": "West Bengal",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 23.5721,
+    "longitude": 88.0385,
     "address": "Bankapasi, West Bengal",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "BDV",
@@ -26747,7 +26770,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "BCM",
@@ -26779,7 +26803,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "PGU",
@@ -26987,7 +27012,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KL",
@@ -27051,7 +27077,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "code": "NBI",
@@ -28075,7 +28102,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "BGA",
@@ -28203,7 +28231,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "BIV",
@@ -29149,7 +29178,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "BFD",
@@ -30294,14 +30324,16 @@
     "city": "Darbhanga",
     "state": "Bihar",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 26.060965,
+    "longitude": 86.163711,
     "address": "Darbhanga, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "BKH",
@@ -31293,7 +31325,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "BRTL",
@@ -31309,7 +31342,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "DGG",
@@ -33670,14 +33704,16 @@
     "city": "SH 179",
     "state": "Gujarat",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 20.806188,
+    "longitude": 73.070755,
     "address": "SH 179, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "BUG",
@@ -34317,7 +34353,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "code": "DGI",
@@ -36006,14 +36043,16 @@
     "city": "Dholikua",
     "state": "Gujarat",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 20.830898,
+    "longitude": 73.212118,
     "address": "Gujarat, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "MDH",
@@ -36205,7 +36244,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "code": "KGP",
@@ -36717,7 +36757,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "DOZ",
@@ -38943,7 +38984,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "LRJ",
@@ -40212,7 +40254,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "GPB",
@@ -42246,7 +42289,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "JGG",
@@ -42310,7 +42354,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "JMBC",
@@ -42326,7 +42371,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "JTP",
@@ -42383,14 +42429,16 @@
     "city": "Darbhanga",
     "state": "Bihar",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 26.153779,
+    "longitude": 86.123039,
     "address": "Darbhanga, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "JBB",
@@ -43030,7 +43078,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "JYP",
@@ -43151,14 +43200,16 @@
     "city": "Kaichar",
     "state": "West Bengal",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 23.5372,
+    "longitude": 88.0116,
     "address": "Kaichar, West Bengal",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "KDRA",
@@ -44399,14 +44450,16 @@
     "city": "Kalv Amba",
     "state": "Gujarat",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 20.808434,
+    "longitude": 73.405323,
     "address": "Gujarat, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "KLKR",
@@ -44438,7 +44491,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KNGM",
@@ -44454,7 +44508,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KLW",
@@ -44991,14 +45046,16 @@
     "city": "State Highway 28",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.103629,
+    "longitude": 78.836877,
     "address": "State Highway 28, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "KORA",
@@ -45014,7 +45071,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KORL",
@@ -45030,7 +45088,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KLQ",
@@ -45078,7 +45137,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KNDL",
@@ -45382,7 +45442,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KUG",
@@ -45510,7 +45571,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KSBG",
@@ -45526,7 +45588,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KPQ",
@@ -45670,7 +45733,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KTNR",
@@ -45679,14 +45743,16 @@
     "city": "Purnea",
     "state": "Bihar",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 25.808391,
+    "longitude": 87.411175,
     "address": "Purnea, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "KRXM",
@@ -46022,7 +46088,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KVO",
@@ -46031,14 +46098,16 @@
     "city": "Kevdi Road",
     "state": "Gujarat",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 20.826405,
+    "longitude": 73.368244,
     "address": "Gujarat, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "KSD",
@@ -46294,7 +46363,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KZPB",
@@ -46758,7 +46828,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KZC",
@@ -46806,7 +46877,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "code": "LGN",
@@ -46822,7 +46894,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "LKKA",
@@ -46854,7 +46927,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KYI",
@@ -47318,7 +47392,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "LSN",
@@ -47334,7 +47409,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "LTA",
@@ -47407,14 +47483,16 @@
     "city": "State Highway 23",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.6533,
+    "longitude": 79.6362,
     "address": "State Highway 23, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "MAX",
@@ -47423,14 +47501,16 @@
     "city": "State Highway 23",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.7026,
+    "longitude": 79.6277,
     "address": "State Highway 23, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "LWR",
@@ -47462,7 +47542,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "LKZ",
@@ -48191,14 +48272,16 @@
     "city": "Munger",
     "state": "Bihar",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 25.387147,
+    "longitude": 86.465106,
     "address": "Munger, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "MAJN",
@@ -48870,7 +48953,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "MIH",
@@ -49046,7 +49130,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "MNLI",
@@ -49055,14 +49140,16 @@
     "city": "State Highway 23",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.563591,
+    "longitude": 79.640923,
     "address": "State Highway 23, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "MNDY",
@@ -50175,14 +50262,16 @@
     "city": "Muthupet",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.399,
+    "longitude": 79.4929,
     "address": "Muthupet, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "MYA",
@@ -50454,7 +50543,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "NBGH",
@@ -50470,7 +50560,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "NEI",
@@ -50911,14 +51002,16 @@
     "city": "Nigan",
     "state": "West Bengal",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 23.5049,
+    "longitude": 87.9922,
     "address": "Nigan, West Bengal",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "MUH",
@@ -51583,14 +51676,16 @@
     "city": "Saraygarh",
     "state": "Bihar",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 26.30311,
+    "longitude": 86.783237,
     "address": "Saraygarh, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "NVC",
@@ -51622,7 +51717,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "NRWI",
@@ -51695,14 +51791,16 @@
     "city": "Darbhanga",
     "state": "Bihar",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 26.001201,
+    "longitude": 86.192236,
     "address": "Darbhanga, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "NXR",
@@ -51711,14 +51809,16 @@
     "city": "Ghazipur",
     "state": "Uttar Pradesh",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 25.4995,
+    "longitude": 83.6457,
     "address": "Ghazipur, Uttar Pradesh",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "PAPM",
@@ -52854,7 +52954,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "PIJ",
@@ -52870,7 +52971,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "PKP",
@@ -52911,14 +53013,16 @@
     "city": "Pattukkottai",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.419949,
+    "longitude": 79.314079,
     "address": "Pattukkottai, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "AKK",
@@ -53462,7 +53566,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "POHE",
@@ -53478,7 +53583,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "PPV",
@@ -53487,14 +53593,16 @@
     "city": "Pratapganj",
     "state": "Bihar",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 26.31342,
+    "longitude": 86.955585,
     "address": "Pratapganj, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "PLF",
@@ -53526,7 +53634,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "PRKA",
@@ -53542,7 +53651,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "PRNC",
@@ -53551,14 +53661,16 @@
     "city": "Purnia",
     "state": "Bihar",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 25.795255,
+    "longitude": 87.475033,
     "address": "Purnia, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "PIL",
@@ -54230,7 +54342,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "PRTL",
@@ -54271,14 +54384,16 @@
     "city": "Peravurani",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.284518,
+    "longitude": 79.199409,
     "address": "Peravurani, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "RAS",
@@ -54895,14 +55010,16 @@
     "city": "Saraygarh",
     "state": "Bihar",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 26.299725,
+    "longitude": 86.837826,
     "address": "Saraygarh, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "PRNR",
@@ -55430,7 +55547,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "RSMN",
@@ -56079,14 +56197,16 @@
     "city": "Rankua",
     "state": "Gujarat",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 20.81742,
+    "longitude": 73.164825,
     "address": "Gujarat, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "SAHA",
@@ -56095,14 +56215,16 @@
     "city": "Dildarnagar",
     "state": "Uttar Pradesh",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 25.465904,
+    "longitude": 83.662434,
     "address": "Dildarnagar, Uttar Pradesh",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "SAD",
@@ -56566,7 +56688,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "RSG",
@@ -57055,14 +57178,16 @@
     "city": "Shrikhanda",
     "state": "West Bengal",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 23.5992,
+    "longitude": 88.0646,
     "address": "Shrikhanda, West Bengal",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "SJTR",
@@ -57078,7 +57203,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "SKHK",
@@ -57302,7 +57428,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "SMTN",
@@ -57318,7 +57445,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "SMSR",
@@ -57775,14 +57903,16 @@
     "city": "Saota",
     "state": "West Bengal",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 23.4884,
+    "longitude": 87.9771,
     "address": "Saota, West Bengal",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "SLI",
@@ -57871,14 +58001,16 @@
     "city": "Shripat Shrikhand",
     "state": "West Bengal",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 23.6064,
+    "longitude": 88.0724,
     "address": "Shripat Shrikhand, West Bengal",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "SQW",
@@ -59110,7 +59242,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "SWG",
@@ -59359,14 +59492,16 @@
     "city": "Pattukkotai-Thiruthuraipoondi Rd",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.443078,
+    "longitude": 79.559212,
     "address": "Pattukkotai-Thiruthuraipoondi Rd, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "TKF",
@@ -59423,14 +59558,16 @@
     "city": "Musiri - Kulithalai - Manapparai - Pudukottai - Alangudi - Peravoorani - Sethubavachatram Rd",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.332821,
+    "longitude": 79.240093,
     "address": "Musiri - Kulithalai - Manapparai - Pudukottai - Alangudi - Peravoorani - Sethubavachatram Rd, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "SY",
@@ -59759,14 +59896,16 @@
     "city": "State Highway 23",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.6051,
+    "longitude": 79.64,
     "address": "State Highway 23, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "KGBS",
@@ -60230,7 +60369,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "TKLE",
@@ -60255,14 +60395,16 @@
     "city": "Thiruthuraipoondi",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.537771,
+    "longitude": 79.634399,
     "address": "Thiruthuraipoondi, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "SRPR",
@@ -60902,7 +61044,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "UNI",
@@ -60911,14 +61054,16 @@
     "city": "Unai Vansada Road",
     "state": "Gujarat",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 20.853679,
+    "longitude": 73.337345,
     "address": "Gujarat, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "AJU",
@@ -61414,7 +61559,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "VDGN",
@@ -61439,14 +61585,16 @@
     "city": "Baijnath Andoli",
     "state": "Bihar",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 26.25832,
+    "longitude": 86.69981,
     "address": "Baijnath Andoli, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "WHM",
@@ -61526,7 +61674,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "VLN",
@@ -61542,7 +61691,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "VMM",
@@ -61551,14 +61701,16 @@
     "city": "State Highway 28",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.133652,
+    "longitude": 78.934879,
     "address": "State Highway 28, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "VRX",
@@ -61590,7 +61742,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "VAPI",
@@ -61990,7 +62143,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "VSI",
@@ -62006,7 +62160,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "VEL",
@@ -62054,7 +62209,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "VLY",
@@ -74227,14 +74383,16 @@
     "city": "Mazavarayanallu Rd",
     "state": "Tamil Nadu",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 10.5912,
+    "longitude": 79.6409,
     "address": "Mazavarayanallu Rd, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "BPC",
@@ -74298,7 +74456,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "ANW",
@@ -74307,14 +74466,16 @@
     "city": "Anawal",
     "state": "Gujarat",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 20.84293,
+    "longitude": 73.264389,
     "address": "Anawal, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "BWC",
@@ -77370,7 +77531,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KGN",
@@ -77818,7 +77980,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KLAD",
@@ -78202,7 +78365,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "KTHA",
@@ -79274,7 +79438,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "MAD",
@@ -80741,14 +80906,16 @@
     "city": "Gandevi",
     "state": "Gujarat",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 20.802337,
+    "longitude": 73.000374,
     "address": "Gandevi, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "NRKP",
@@ -81276,7 +81443,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "code": "PPW",
@@ -84620,7 +84788,8 @@
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "code": "SRDR",
@@ -84645,14 +84814,16 @@
     "city": "Saraygarh",
     "state": "Bihar",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
+    "latitude": 26.281564,
+    "longitude": 86.729679,
     "address": "Saraygarh, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
     "passengerStation": true,
     "provenance": "TIMETABLE",
-    "isJunction": true
+    "isJunction": true,
+    "coordSource": "gtfs-india-railways-repaired",
+    "coordVerified": true
   },
   {
     "code": "PTU",
@@ -117282,7 +117453,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "code": "SGBB",
@@ -117298,7 +117470,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "code": "BSPC",
@@ -117330,7 +117503,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "code": "VAY",
@@ -128132,7 +128306,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "code": "ETYD",
@@ -128148,7 +128323,8 @@
     "active": false,
     "passengerStation": false,
     "provenance": "TIMETABLE",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "code": "LCAB",

@@ -25,6 +25,29 @@ function haversineMeters(lat1, lon1, lat2, lon2) {
   return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a))
 }
 
+/**
+ * DQ-SPD-01 Ingestion & Runtime Segment Physics Validator:
+ * Rejects zero/negative duration hops and physical speed outliers (>180 km/h rail, >120 km/h bus).
+ */
+export function validateGtfsSegmentPhysics({ lat1, lon1, lat2, lon2, depSec, arrSec, mode = 'rail' } = {}) {
+  if (!Number.isFinite(depSec) || !Number.isFinite(arrSec)) {
+    return { valid: false, reason: 'MISSING_TIMESTAMPS' }
+  }
+  const dtSec = arrSec - depSec
+  if (dtSec <= 0) {
+    return { valid: false, reason: 'NON_POSITIVE_DURATION' }
+  }
+  if ([lat1, lon1, lat2, lon2].every(Number.isFinite) && dtSec >= 180) {
+    const distKm = haversineMeters(lat1, lon1, lat2, lon2) / 1000
+    const speedKmh = distKm / (dtSec / 3600)
+    const maxKmh = String(mode).toLowerCase() === 'rail' ? 180 : 120
+    if (distKm >= 15 && speedKmh > maxKmh) {
+      return { valid: false, reason: 'SPEED_OUTLIER', speedKmh: Number(speedKmh.toFixed(1)), maxKmh }
+    }
+  }
+  return { valid: true }
+}
+
 function normalizeName(s = '') {
   return String(s || '')
     .toLowerCase()

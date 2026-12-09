@@ -2637,7 +2637,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-BVBC",
@@ -2661,7 +2662,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-VLKN",
@@ -9754,9 +9756,9 @@
     "state": "Unverified (India)",
     "stateSource": "unverified",
     "zone": null,
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 25.14808,
+    "longitude": 93.032068,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": null,
     "stationType": "OPERATIONAL_NON_PASSENGER",
     "active": false,
@@ -9765,7 +9767,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-DYE",
@@ -9826,9 +9829,9 @@
     "state": "Unverified (India)",
     "stateSource": "unverified",
     "zone": null,
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 25.110912,
+    "longitude": 92.949528,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": null,
     "stationType": "OPERATIONAL_NON_PASSENGER",
     "active": false,
@@ -9837,7 +9840,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-BGZ",
@@ -12010,9 +12014,9 @@
     "state": "Unverified (India)",
     "stateSource": "unverified",
     "zone": null,
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 25.112507,
+    "longitude": 92.868367,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": null,
     "stationType": "OPERATIONAL_NON_PASSENGER",
     "active": false,
@@ -12021,7 +12025,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-DTC",
@@ -33910,9 +33915,9 @@
     "state": "Gujarat",
     "stateSource": "datameet-verified",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 20.806509,
+    "longitude": 73.441372,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Gujarat, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -33921,7 +33926,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-PHVP",
@@ -38891,7 +38897,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-ARX",
@@ -38939,7 +38946,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-ATB",
@@ -38952,9 +38960,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.5787,
+    "longitude": 79.6407,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Mazavarayanallu Rd, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -38963,7 +38971,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-ATDA",
@@ -38987,7 +38996,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-ATX",
@@ -39000,9 +39010,9 @@
     "state": "Bihar",
     "stateSource": "datameet-verified",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 25.842694,
+    "longitude": 87.34766,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Purnea, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -39011,7 +39021,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-ASLU",
@@ -39048,9 +39059,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.242163,
+    "longitude": 79.124737,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Peravurani - Aranthangi Rd, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -39059,7 +39070,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-GHSR",
@@ -39947,7 +39959,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-BATS",
@@ -39971,7 +39984,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-HRI",
@@ -40056,9 +40070,9 @@
     "state": "West Bengal",
     "stateSource": "datameet-verified",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 23.5721,
+    "longitude": 88.0385,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Bankapasi, West Bengal",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -40067,7 +40081,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-BDV",
@@ -40115,7 +40130,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-BCM",
@@ -40163,7 +40179,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-PGU",
@@ -40475,7 +40492,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KL",
@@ -40571,7 +40589,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-NBI",
@@ -42107,7 +42126,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-BGA",
@@ -42299,7 +42319,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-BIV",
@@ -43717,7 +43738,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-BFD",
@@ -45434,9 +45456,9 @@
     "state": "Bihar",
     "stateSource": "datameet-verified",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 26.060965,
+    "longitude": 86.163711,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Darbhanga, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -45445,7 +45467,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-BKH",
@@ -46933,7 +46956,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-BRTL",
@@ -46957,7 +46981,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-DGG",
@@ -50498,9 +50523,9 @@
     "state": "Gujarat",
     "stateSource": "datameet-verified",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 20.806188,
+    "longitude": 73.070755,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "SH 179, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -50509,7 +50534,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-BUG",
@@ -51469,7 +51495,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-DGI",
@@ -54002,9 +54029,9 @@
     "state": "Gujarat",
     "stateSource": "datameet-verified",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 20.830898,
+    "longitude": 73.212118,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Gujarat, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -54013,7 +54040,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-MDH",
@@ -54301,7 +54329,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KGP",
@@ -55069,7 +55098,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-DOZ",
@@ -58407,7 +58437,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-LRJ",
@@ -60308,7 +60339,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-GPB",
@@ -63358,7 +63390,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-JGG",
@@ -63454,7 +63487,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-JMBC",
@@ -63478,7 +63512,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-JTP",
@@ -63563,9 +63598,9 @@
     "state": "Bihar",
     "stateSource": "datameet-verified",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 26.153779,
+    "longitude": 86.123039,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Darbhanga, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -63574,7 +63609,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-JBB",
@@ -64534,7 +64570,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-JYP",
@@ -64715,9 +64752,9 @@
     "state": "West Bengal",
     "stateSource": "datameet-verified",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 23.5372,
+    "longitude": 88.0116,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Kaichar, West Bengal",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -64726,7 +64763,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-KDRA",
@@ -66587,9 +66625,9 @@
     "state": "Gujarat",
     "stateSource": "datameet-verified",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 20.808434,
+    "longitude": 73.405323,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Gujarat, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -66598,7 +66636,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-KLKR",
@@ -66646,7 +66685,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KNGM",
@@ -66670,7 +66710,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KLW",
@@ -67475,9 +67516,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.103629,
+    "longitude": 78.836877,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "State Highway 28, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -67486,7 +67527,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-KORA",
@@ -67510,7 +67552,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KORL",
@@ -67534,7 +67577,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KLQ",
@@ -67606,7 +67650,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KNDL",
@@ -68062,7 +68107,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KUG",
@@ -68254,7 +68300,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KSBG",
@@ -68278,7 +68325,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KPQ",
@@ -68494,7 +68542,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KTNR",
@@ -68507,9 +68556,9 @@
     "state": "Bihar",
     "stateSource": "datameet-verified",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 25.808391,
+    "longitude": 87.411175,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Purnea, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -68518,7 +68567,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-KRXM",
@@ -69022,7 +69072,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KVO",
@@ -69035,9 +69086,9 @@
     "state": "Gujarat",
     "stateSource": "datameet-verified",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 20.826405,
+    "longitude": 73.368244,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Gujarat, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -69046,7 +69097,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-KSD",
@@ -69430,7 +69482,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KZPB",
@@ -70126,7 +70179,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KZC",
@@ -70198,7 +70252,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-LGN",
@@ -70222,7 +70277,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-LKKA",
@@ -70270,7 +70326,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KYI",
@@ -70966,7 +71023,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-LSN",
@@ -70990,7 +71048,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-LTA",
@@ -71099,9 +71158,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.6533,
+    "longitude": 79.6362,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "State Highway 23, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -71110,7 +71169,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-MAX",
@@ -71123,9 +71183,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.7026,
+    "longitude": 79.6277,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "State Highway 23, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -71134,7 +71194,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-LWR",
@@ -71182,7 +71243,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-LKZ",
@@ -72275,9 +72337,9 @@
     "state": "Bihar",
     "stateSource": "datameet-verified",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 25.387147,
+    "longitude": 86.465106,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Munger, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -72286,7 +72348,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-MAJN",
@@ -73294,7 +73357,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-MIH",
@@ -73558,7 +73622,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-MNLI",
@@ -73571,9 +73636,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.563591,
+    "longitude": 79.640923,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "State Highway 23, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -73582,7 +73647,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-MNDY",
@@ -75251,9 +75317,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.399,
+    "longitude": 79.4929,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Muthupet, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -75262,7 +75328,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-MYA",
@@ -75670,7 +75737,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-NBGH",
@@ -75694,7 +75762,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-NEI",
@@ -76355,9 +76424,9 @@
     "state": "West Bengal",
     "stateSource": "datameet-verified",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 23.5049,
+    "longitude": 87.9922,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Nigan, West Bengal",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -76366,7 +76435,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-MUH",
@@ -77363,9 +77433,9 @@
     "state": "Bihar",
     "stateSource": "datameet-verified",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 26.30311,
+    "longitude": 86.783237,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Saraygarh, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -77374,7 +77444,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-NVC",
@@ -77422,7 +77493,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-NRWI",
@@ -77531,9 +77603,9 @@
     "state": "Bihar",
     "stateSource": "datameet-verified",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 26.001201,
+    "longitude": 86.192236,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Darbhanga, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -77542,7 +77614,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-NXR",
@@ -77555,9 +77628,9 @@
     "state": "Uttar Pradesh",
     "stateSource": "datameet-verified",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 25.4995,
+    "longitude": 83.6457,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Ghazipur, Uttar Pradesh",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -77566,7 +77639,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-PAPM",
@@ -79270,7 +79344,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-PIJ",
@@ -79294,7 +79369,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-PKP",
@@ -79355,9 +79431,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.419949,
+    "longitude": 79.314079,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Pattukkottai, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -79366,7 +79442,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-AKK",
@@ -80182,7 +80259,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-POHE",
@@ -80206,7 +80284,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-PPV",
@@ -80219,9 +80298,9 @@
     "state": "Bihar",
     "stateSource": "datameet-verified",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 26.31342,
+    "longitude": 86.955585,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Pratapganj, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -80230,7 +80309,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-PLF",
@@ -80278,7 +80358,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-PRKA",
@@ -80302,7 +80383,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-PRNC",
@@ -80315,9 +80397,9 @@
     "state": "Bihar",
     "stateSource": "datameet-verified",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 25.795255,
+    "longitude": 87.475033,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Purnia, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -80326,7 +80408,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-PIL",
@@ -81334,7 +81417,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-PRTL",
@@ -81395,9 +81479,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.284518,
+    "longitude": 79.199409,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Peravurani, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -81406,7 +81490,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-RAS",
@@ -82331,9 +82416,9 @@
     "state": "Bihar",
     "stateSource": "datameet-verified",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 26.299725,
+    "longitude": 86.837826,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Saraygarh, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -82342,7 +82427,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-PRNR",
@@ -83134,7 +83220,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-RSMN",
@@ -84107,9 +84194,9 @@
     "state": "Gujarat",
     "stateSource": "datameet-verified",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 20.81742,
+    "longitude": 73.164825,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Gujarat, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -84118,7 +84205,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-SAHA",
@@ -84131,9 +84219,9 @@
     "state": "Uttar Pradesh",
     "stateSource": "datameet-verified",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 25.465904,
+    "longitude": 83.662434,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Dildarnagar, Uttar Pradesh",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -84142,7 +84230,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-SAD",
@@ -84838,7 +84927,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-RSG",
@@ -85571,9 +85661,9 @@
     "state": "West Bengal",
     "stateSource": "datameet-verified",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 23.5992,
+    "longitude": 88.0646,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Shrikhanda, West Bengal",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -85582,7 +85672,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-SJTR",
@@ -85606,7 +85697,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-SKHK",
@@ -85942,7 +86034,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-SMTN",
@@ -85966,7 +86059,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-SMSR",
@@ -86651,9 +86745,9 @@
     "state": "West Bengal",
     "stateSource": "datameet-verified",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 23.4884,
+    "longitude": 87.9771,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Saota, West Bengal",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -86662,7 +86756,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-SLI",
@@ -86795,9 +86890,9 @@
     "state": "West Bengal",
     "stateSource": "datameet-verified",
     "zone": "ER",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 23.6064,
+    "longitude": 88.0724,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Shripat Shrikhand, West Bengal",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -86806,7 +86901,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-SQW",
@@ -88654,7 +88750,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-SWG",
@@ -89027,9 +89124,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.443078,
+    "longitude": 79.559212,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Pattukkotai-Thiruthuraipoondi Rd, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -89038,7 +89135,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-TKF",
@@ -89123,9 +89221,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.332821,
+    "longitude": 79.240093,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Musiri - Kulithalai - Manapparai - Pudukottai - Alangudi - Peravoorani - Sethubavachatram Rd, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -89134,7 +89232,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-SY",
@@ -89627,9 +89726,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.6051,
+    "longitude": 79.64,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "State Highway 23, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -89638,7 +89737,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-KGBS",
@@ -90334,7 +90434,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-TKLE",
@@ -90371,9 +90472,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.537771,
+    "longitude": 79.634399,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Thiruthuraipoondi, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -90382,7 +90483,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-SRPR",
@@ -91342,7 +91444,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-UNI",
@@ -91355,9 +91458,9 @@
     "state": "Gujarat",
     "stateSource": "datameet-verified",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 20.853679,
+    "longitude": 73.337345,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Gujarat, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -91366,7 +91469,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-AJU",
@@ -92110,7 +92214,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-VDGN",
@@ -92147,9 +92252,9 @@
     "state": "Bihar",
     "stateSource": "datameet-verified",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 26.25832,
+    "longitude": 86.69981,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Baijnath Andoli, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -92158,7 +92263,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-WHM",
@@ -92278,7 +92384,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-VLN",
@@ -92302,7 +92409,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-VMM",
@@ -92315,9 +92423,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.133652,
+    "longitude": 78.934879,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "State Highway 28, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -92326,7 +92434,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-VRX",
@@ -92374,7 +92483,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-VAPI",
@@ -92974,7 +93084,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-VSI",
@@ -92998,7 +93109,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-VEL",
@@ -93070,7 +93182,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-VLY",
@@ -111327,9 +111440,9 @@
     "state": "Tamil Nadu",
     "stateSource": "datameet-verified",
     "zone": "SR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 10.5912,
+    "longitude": 79.6409,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Mazavarayanallu Rd, Tamil Nadu",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -111338,7 +111451,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-BPC",
@@ -111434,7 +111548,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-ANW",
@@ -111447,9 +111562,9 @@
     "state": "Gujarat",
     "stateSource": "datameet-verified",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 20.84293,
+    "longitude": 73.264389,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Anawal, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -111458,7 +111573,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-BWC",
@@ -116042,7 +116158,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KGN",
@@ -116714,7 +116831,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KLAD",
@@ -117290,7 +117408,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-KTHA",
@@ -118898,7 +119017,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-MAD",
@@ -121097,9 +121217,9 @@
     "state": "Gujarat",
     "stateSource": "datameet-verified",
     "zone": "WR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 20.802337,
+    "longitude": 73.000374,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Gandevi, Gujarat",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -121108,7 +121228,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-NRKP",
@@ -121900,7 +122021,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-PPW",
@@ -126916,7 +127038,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-SRDR",
@@ -126953,9 +127076,9 @@
     "state": "Bihar",
     "stateSource": "datameet-verified",
     "zone": "ECR",
-    "latitude": null,
-    "longitude": null,
-    "coordSource": "missing",
+    "latitude": 26.281564,
+    "longitude": 86.729679,
+    "coordSource": "gtfs-india-railways-repaired",
     "address": "Saraygarh, Bihar",
     "stationType": "PASSENGER_STATION",
     "active": true,
@@ -126964,7 +127087,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": true
+    "isJunction": true,
+    "coordVerified": true
   },
   {
     "id": "IN-RAIL-PTU",
@@ -175906,7 +176030,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-SGBB",
@@ -175930,7 +176055,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-BSPC",
@@ -175978,7 +176104,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-VAY",
@@ -192180,7 +192307,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-ETYD",
@@ -192204,7 +192332,8 @@
     "source": "datameet/railways",
     "license": "CC0 1.0 Universal",
     "verifiedAt": "2026-12-02",
-    "isJunction": false
+    "isJunction": false,
+    "coordVerified": false
   },
   {
     "id": "IN-RAIL-LCAB",

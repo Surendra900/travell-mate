@@ -165,3 +165,41 @@ test('CHG-13 Bus GTFS lookup resolves both Hyderabad (SC) and paren-stripped Hyd
   assert.equal(airportCode('Kayankulam (KYJ)'), 'COK')
   assert.equal(airportCode('Rajahmundry (RJY)'), 'RJA')
 })
+
+test('CHG-05 DQ-SPD-01 speed gate, expired pattern fallback flag, repaired station coords & alias canonicalization', async () => {
+  const { validateGtfsSegmentPhysics } = await import('../scripts/gtfs/ingest.mjs')
+  const { canonicalRailCode } = await import('../server/services/raptorEngine.js')
+
+  // Impossible 564.5 km/h rail edge (47 km in 5 min) & zero duration must be rejected
+  const badSpeed = validateGtfsSegmentPhysics({ lat1: 24.83, lon1: 87.21, lat2: 24.46, lon2: 87.42, depSec: 36000, arrSec: 36300, mode: 'rail' })
+  assert.equal(badSpeed.valid, false)
+  assert.equal(badSpeed.reason, 'SPEED_OUTLIER')
+
+  const zeroDur = validateGtfsSegmentPhysics({ lat1: 28.64, lon1: 77.21, lat2: 26.44, lon2: 80.35, depSec: 36000, arrSec: 36000, mode: 'bus' })
+  assert.equal(zeroDur.valid, false)
+  assert.equal(zeroDur.reason, 'NON_POSITIVE_DURATION')
+
+  // Legacy 2016 codes must canonicalize cleanly
+  assert.equal(canonicalRailCode('BCT'), 'MMCT')
+  assert.equal(canonicalRailCode('MGS'), 'DDU')
+  assert.equal(canonicalRailCode('ALD'), 'PRYJ')
+  assert.equal(canonicalRailCode('HBJ'), 'RKMP')
+
+  // Station coords must have zero unflagged invalid coordinates
+  const stMaster = JSON.parse(fs.readFileSync(path.resolve('shared/data/stations.json'), 'utf8'))
+  const unflaggedInvalid = stMaster.filter((s) => {
+    const lat = Number(s.latitude ?? s.lat)
+    const lon = Number(s.longitude ?? s.lon)
+    const ok = Number.isFinite(lat) && Number.isFinite(lon) && !(lat === 0 && lon === 0) && lat >= 5 && lat <= 38 && lon >= 67 && lon <= 98
+    return !ok && s.coordVerified !== false
+  })
+  assert.equal(unflaggedInvalid.length, 0, 'Every station lacking valid Indian coordinates must be flagged coordVerified=false')
+
+  if (fs.existsSync(path.resolve('data/gtfs/gtfs.db'))) {
+    // Expired calendar strict vs pattern fallback on MAS->JAT 2026-12-31 (Thursday -> 16031 runs Sun/Wed/Thu from MAS)
+    const strictRes = findDirectGtfsTrips({ from: 'MAS', to: 'JAT', date: '2026-12-31', mode: 'rail', allowExpiredPattern: false })
+    assert.equal(strictRes.results.length, 0, 'Strict active GTFS check respects expired calendar end_date')
+    const patternRes = findDirectGtfsTrips({ from: 'MAS', to: 'JAT', date: '2026-12-31', mode: 'rail', allowExpiredPattern: true })
+    assert.ok(patternRes.results.some((r) => r.trainNumber === '16031' && r.patternOnly === true && r.sourceBadge === 'PATTERN_ONLY'), 'Pattern fallback surfaces 16031 tagged PATTERN_ONLY')
+  }
+})

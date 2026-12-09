@@ -174,18 +174,33 @@ function weekdayColumnForYmd(ymd) {
   return ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'][dow]
 }
 
-export function isServiceActiveOnYmd(db, feedId, serviceId, ymd) {
-  if (!ymd || !serviceId) return true
+export function evaluateServiceActiveOnYmd(db, feedId, serviceId, ymd) {
+  if (!ymd || !serviceId) {
+    return { active: true, patternMatch: true, calendarExpired: false, calEndDate: null }
+  }
   const ex = db.prepare('SELECT exception_type FROM calendar_dates WHERE feed_id = ? AND service_id = ? AND date = ?').get(feedId, serviceId, ymd)
   if (ex) {
-    return Number(ex.exception_type) === 1
+    const ok = Number(ex.exception_type) === 1
+    return { active: ok, patternMatch: ok, calendarExpired: false, calEndDate: null }
   }
   const cal = db.prepare('SELECT monday, tuesday, wednesday, thursday, friday, saturday, sunday, start_date, end_date FROM calendar WHERE feed_id = ? AND service_id = ?').get(feedId, serviceId)
-  if (!cal) return false
-  if (cal.start_date && ymd < cal.start_date) return false
-  if (cal.end_date && ymd > cal.end_date) return false
+  if (!cal) {
+    return { active: false, patternMatch: false, calendarExpired: false, calEndDate: null }
+  }
   const col = weekdayColumnForYmd(ymd)
-  return Number(cal[col] || 0) === 1
+  const weekdayMatch = Number(cal[col] || 0) === 1
+  const beforeStart = Boolean(cal.start_date && ymd < cal.start_date)
+  const calendarExpired = Boolean(cal.end_date && ymd > cal.end_date)
+  return {
+    active: weekdayMatch && !beforeStart && !calendarExpired,
+    patternMatch: weekdayMatch && !beforeStart,
+    calendarExpired,
+    calEndDate: cal.end_date || null
+  }
+}
+
+export function isServiceActiveOnYmd(db, feedId, serviceId, ymd) {
+  return evaluateServiceActiveOnYmd(db, feedId, serviceId, ymd).active
 }
 
 export function formatGtfsSeconds(sec) {
@@ -301,7 +316,7 @@ function resolveStopCodesInDb(db, queryText, { feedFilter = null, mode = null } 
   return [...codes].slice(0, mode === 'bus' ? 35 : 45)
 }
 
-export function findDirectGtfsTrips({ from, to, date = '', feedIds = null, mode = null, limit = 40, dbPath = DEFAULT_DB_PATH } = {}) {
+export function findDirectGtfsTrips({ from, to, date = '', feedIds = null, mode = null, limit = 40, allowExpiredPattern = false, dbPath = DEFAULT_DB_PATH } = {}) {
   const db = openGtfsDb(dbPath)
   if (!db) {
     return { ok: false, available: false, reason: 'Local GTFS SQLite database not found (run npm run gtfs:fetch && npm run gtfs:ingest).', results: [] }
@@ -344,6 +359,10 @@ export function findDirectGtfsTrips({ from, to, date = '', feedIds = null, mode 
       s2.master_code AS to_code,
       st1.stop_name AS from_name,
       st2.stop_name AS to_name,
+      st1.stop_lat AS from_lat,
+      st1.stop_lon AS from_lon,
+      st2.stop_lat AS to_lat,
+      st2.stop_lon AS to_lon,
       s1.stop_sequence AS from_seq,
       s2.stop_sequence AS to_seq,
       COALESCE(s1.departure_sec, s1.arrival_sec) AS dep_sec,
@@ -447,7 +466,21 @@ export function findDirectGtfsTrips({ from, to, date = '', feedIds = null, mode 
     // Account for overnight trip origin day when boarding after midnight (day_offset >= 1)
     const depDayOffset = Number(row.dep_day_offset) || 0
     const originYmd = addDaysYmd(isoDate, -depDayOffset)
-    if (date && !isServiceActiveOnYmd(db, row.feed_id, row.service_id, originYmd)) continue
+    const svc = date ? evaluateServiceActiveOnYmd(db, row.feed_id, row.service_id, originYmd) : { active: true, patternMatch: true, calendarExpired: false, calEndDate: row.cal_end_date || null }
+    const isPatternOnlyMatch = Boolean(allowExpiredPattern && mode === 'rail' && !svc.active && svc.calendarExpired && svc.patternMatch)
+    if (date && !svc.active && !isPatternOnlyMatch) continue
+
+    let durMin = (row.dep_sec !== null && row.arr_sec !== null) ? Math.round((row.arr_sec - row.dep_sec) / 60) : null
+    if (durMin !== null && durMin < 0) durMin += 1440
+
+    // DQ-SPD-01: Runtime physics filter (drops zero-duration segments and impossible speed outliers: rail >180 km/h, bus >120 km/h)
+    if (durMin === null || durMin <= 0) continue
+    const isRailEdge = mode === 'rail' || row.feed_id === 'indian-railways' || String(row.feed_id || '').includes('rail') || String(row.feed_id || '').includes('suburban') || Number(row.route_type) === 2
+    if (Number.isFinite(row.from_lat) && Number.isFinite(row.from_lon) && Number.isFinite(row.to_lat) && Number.isFinite(row.to_lon) && durMin >= 3) {
+      const segKm = haversineKm(row.from_lat, row.from_lon, row.to_lat, row.to_lon)
+      const maxKmh = isRailEdge ? 180 : 120
+      if (segKm >= 15 && (segKm / (durMin / 60)) > maxKmh) continue
+    }
 
     seenTrips.add(tripKey)
     const depFmt = formatGtfsSeconds(row.dep_sec)
@@ -459,9 +492,6 @@ export function findDirectGtfsTrips({ from, to, date = '', feedIds = null, mode 
     const arrRelativeDayOffset = Math.max(0, arrDayOffset - depDayOffset)
     const depDate = isoDate
     const arrDate = addIsoDays(isoDate, arrRelativeDayOffset)
-
-    let durMin = (row.dep_sec !== null && row.arr_sec !== null) ? Math.round((row.arr_sec - row.dep_sec) / 60) : null
-    if (durMin !== null && durMin < 0) durMin += 1440
 
     const trainOrRouteNo = row.trip_short_name || row.route_short_name || row.trip_id
     const trainOrRouteName = row.route_long_name || row.trip_headsign || trainOrRouteNo
@@ -521,8 +551,10 @@ export function findDirectGtfsTrips({ from, to, date = '', feedIds = null, mode 
       runDays,
       runsOn,
       calendarEndDate: row.cal_end_date || null,
+      calendarExpired: isPatternOnlyMatch,
+      patternOnly: isPatternOnlyMatch,
       source: 'GTFS_STATIC',
-      sourceBadge: 'SCHEDULED',
+      sourceBadge: isPatternOnlyMatch ? 'PATTERN_ONLY' : 'SCHEDULED',
       requiresLiveConfirmation: true,
       licenceStatus: row.licence_status,
       availabilitySummary: [],

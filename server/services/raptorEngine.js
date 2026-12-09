@@ -160,6 +160,7 @@ export function loadRaptorGraph() {
   const stationTrainCounts = new Map()
   const codeEquivalents = new Map()
   const codeToCluster = new Map()
+  const oldCodeToCurrent = new Map()
   const stationsForResolver = []
 
   for (let i = 0; i < meta.stations.length; i++) {
@@ -193,6 +194,7 @@ export function loadRaptorGraph() {
     const oldC = String(al.oldCode || '').toUpperCase()
     const curC = String(al.currentCode || '').toUpperCase()
     if (!oldC || !curC) continue
+    if (oldC !== curC) oldCodeToCurrent.set(oldC, curC)
     const merged = [...new Set([...(codeEquivalents.get(curC) || [curC]), ...(codeEquivalents.get(oldC) || [oldC]), oldC, curC])]
     codeEquivalents.set(curC, merged)
     codeEquivalents.set(oldC, merged)
@@ -220,10 +222,18 @@ export function loadRaptorGraph() {
     stationTrainCounts,
     codeEquivalents,
     codeToCluster,
+    oldCodeToCurrent,
     airports,
     resolver
   }
   return GRAPH
+}
+
+export function canonicalRailCode(code = '') {
+  const up = String(code || '').toUpperCase().trim()
+  if (!up) return ''
+  const g = loadRaptorGraph()
+  return g.oldCodeToCurrent.get(up) || up
 }
 
 try {
@@ -397,8 +407,10 @@ export function findDirectTimetableRoutes({
           ? deepLinkFn('train', { fromCode: oCode, toCode: dCode, date: travelDate })
           : `https://www.confirmtkt.com/rbooking/trains-between-stations?fromStationCode=${oCode}&toStationCode=${dCode}&date=${travelDate}`
 
+        const canonO = g.oldCodeToCurrent.get(oCode) || oCode
+        const canonD = g.oldCodeToCurrent.get(dCode) || dCode
         results.push({
-          id: `direct_${tr[0]}_${oCode}_${dCode}`,
+          id: `direct_${tr[0]}_${canonO}_${canonD}`,
           type: 'direct',
           mode: 'train',
           trainNumber: tr[0],
@@ -408,13 +420,13 @@ export function findDirectTimetableRoutes({
           serviceName: `${verified.trainName || tr[1]} (${tr[0]})`,
           operator: 'Indian Railways',
           trainType: tr[2],
-          trainOrigin: origStation[0] ? { code: origStation[0], name: origStation[1] || origStation[0] } : null,
-          trainDestination: destStation[0] ? { code: destStation[0], name: destStation[1] || destStation[0] } : null,
+          trainOrigin: origStation[0] ? { code: g.oldCodeToCurrent.get(origStation[0]) || origStation[0], name: origStation[1] || origStation[0] } : null,
+          trainDestination: destStation[0] ? { code: g.oldCodeToCurrent.get(destStation[0]) || destStation[0], name: destStation[1] || destStation[0] } : null,
           stopsBetween,
-          originCode: oCode,
-          destCode: dCode,
-          fromCode: oCode,
-          toCode: dCode,
+          originCode: canonO,
+          destCode: canonD,
+          fromCode: canonO,
+          toCode: canonD,
           depart: departTime,
           arrive: arriveTime,
           departureTime: departTime,
@@ -818,24 +830,30 @@ export function findConnectingRaptorRoutes({
         const totalFare = (l1Fare !== null && l2Fare !== null) ? (l1Fare + l2Fare) : null
         const totalDurationMin = l1.durMin + slack + v2.durMin
 
+        const canonL1From = g.oldCodeToCurrent.get(l1.fromCode) || l1.fromCode
+        const canonL2To = g.oldCodeToCurrent.get(l2.toCode) || l2.toCode
+        const canonHub = g.oldCodeToCurrent.get(hCode) || hCode
+        const canonL1To = g.oldCodeToCurrent.get(l1ToCode) || l1ToCode
+        const canonL2From = g.oldCodeToCurrent.get(l2FromCode) || l2FromCode
+
         const leg1Url = deepLinkFn
-          ? deepLinkFn('train', { fromCode: l1.fromCode, toCode: l1ToCode, date: travelDate })
-          : `https://www.confirmtkt.com/rbooking/trains-between-stations?fromStationCode=${l1.fromCode}&toStationCode=${l1ToCode}&date=${travelDate}`
+          ? deepLinkFn('train', { fromCode: canonL1From, toCode: canonL1To, date: travelDate })
+          : `https://www.confirmtkt.com/rbooking/trains-between-stations?fromStationCode=${canonL1From}&toStationCode=${canonL1To}&date=${travelDate}`
         const leg2Url = deepLinkFn
-          ? deepLinkFn('train', { fromCode: l2FromCode, toCode: l2.toCode, date: leg2DepDate })
-          : `https://www.confirmtkt.com/rbooking/trains-between-stations?fromStationCode=${l2FromCode}&toStationCode=${l2.toCode}&date=${leg2DepDate}`
-        const safeRailHubName = !/airport/i.test(String(hName || '')) ? hName : (hCity || hCode)
+          ? deepLinkFn('train', { fromCode: canonL2From, toCode: canonL2To, date: leg2DepDate })
+          : `https://www.confirmtkt.com/rbooking/trains-between-stations?fromStationCode=${canonL2From}&toStationCode=${canonL2To}&date=${leg2DepDate}`
+        const safeRailHubName = !/airport/i.test(String(hName || '')) ? hName : (hCity || canonHub)
 
         rawConnections.push({
-          id: `split_${l1.trainNumber}_${hCode}_${l2.trainNumber}`,
+          id: `split_${l1.trainNumber}_${canonHub}_${l2.trainNumber}`,
           type: 'split',
           mode: 'train+train',
           combinationPair: 'train+train',
-          hubCode: hCode,
+          hubCode: canonHub,
           hubName: safeRailHubName,
           hubCity: hCity,
-          originCode: l1.fromCode,
-          destCode: l2.toCode,
+          originCode: canonL1From,
+          destCode: canonL2To,
           slackMinutes: slack,
           totalDurationMin,
           totalDurationFormatted: formatDurationHoursMinutes(totalDurationMin),
@@ -849,8 +867,8 @@ export function findConnectingRaptorRoutes({
           riskLevel: reliability.riskLevel,
           reliability,
           transfer: {
-            hubCode: hCode,
-            hubName: resolvedSameTerminal ? safeRailHubName : `${l1ToCode} → ${l2FromCode} (${hCity || hCode})`,
+            hubCode: canonHub,
+            hubName: resolvedSameTerminal ? safeRailHubName : `${canonL1To} → ${canonL2From} (${hCity || canonHub})`,
             arrivalTime: formatMinutesToTime(l1.arrAbs),
             arrivalDate: l1.arrivalDate,
             departureTime: formatMinutesToTime(v2.depAbs),
@@ -868,7 +886,7 @@ export function findConnectingRaptorRoutes({
             groundTransferMin,
             explanation: resolvedSameTerminal
               ? risk.explanation
-              : `${groundTransferKm} km inter-station transfer (${l1ToCode} → ${l2FromCode}, ~${groundTransferMin}m road + ${slack}m total wait vs ${pairMct}m MCT)`
+              : `${groundTransferKm} km inter-station transfer (${canonL1To} → ${canonL2From}, ~${groundTransferMin}m road + ${slack}m total wait vs ${pairMct}m MCT)`
           },
           leg1: {
             mode: 'train',
@@ -879,10 +897,10 @@ export function findConnectingRaptorRoutes({
             serviceName: `${l1.trainName} (${l1.trainNumber})`,
             operator: 'Indian Railways',
             trainType: l1.trainType,
-            from: l1.fromCode,
-            fromCode: l1.fromCode,
-            to: hCode,
-            toCode: hCode,
+            from: canonL1From,
+            fromCode: canonL1From,
+            to: canonL1To,
+            toCode: canonL1To,
             toName: hName,
             depart: formatMinutesToTime(l1.depAbs),
             arrive: formatMinutesToTime(l1.arrAbs),
@@ -912,11 +930,11 @@ export function findConnectingRaptorRoutes({
             serviceName: `${v2.trainName || l2.trainName} (${l2.trainNumber})`,
             operator: 'Indian Railways',
             trainType: l2.trainType,
-            from: hCode,
-            fromCode: hCode,
+            from: canonL2From,
+            fromCode: canonL2From,
             fromName: hName,
-            to: l2.toCode,
-            toCode: l2.toCode,
+            to: canonL2To,
+            toCode: canonL2To,
             depart: formatMinutesToTime(v2.depAbs),
             arrive: formatMinutesToTime(v2.arrAbs),
             depTime: formatMinutesToTime(v2.depAbs),

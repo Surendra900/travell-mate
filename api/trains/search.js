@@ -257,22 +257,38 @@ export default async function handler(req, res) {
         const liveRoutes = (liveOut?.ok && allLiveRaw.length > 0)
           ? allLiveRaw.map((r) => mapNormalizedTrain(r, preferredClass, date, quota, liveOut?.provenance || null))
           : []
-        const gtfsRoutes = (gtfsOut.ok && Array.isArray(gtfsOut.results))
+        let gtfsRoutes = (gtfsOut.ok && Array.isArray(gtfsOut.results))
           ? gtfsOut.results.map((r) => mapNormalizedTrain(r, preferredClass, date, quota, r.provenance || null))
           : []
 
-        const mergedRoutes = fuseLiveAndGtfsTrains(liveRoutes, gtfsRoutes)
+        let mergedRoutes = fuseLiveAndGtfsTrains(liveRoutes, gtfsRoutes)
+        let usedExpiredPattern = false
+        if (mergedRoutes.length === 0) {
+          const patternOut = findDirectGtfsTrips({ from: rawFrom, to: rawTo, date, mode: 'rail', allowExpiredPattern: true, limit: 40 })
+          if (patternOut.ok && Array.isArray(patternOut.results) && patternOut.results.length > 0) {
+            gtfsRoutes = patternOut.results.map((r) => ({
+              ...mapNormalizedTrain(r, preferredClass, date, quota, r.provenance || null),
+              patternOnly: true,
+              calendarExpired: true,
+              sourceBadge: 'PATTERN_ONLY',
+              verificationWarning: `Weekday timetable pattern shown past feed end_date (${r.calendarEndDate || 'expired'}) — confirm live running status on IRCTC.`
+            }))
+            mergedRoutes = fuseLiveAndGtfsTrains(liveRoutes, gtfsRoutes)
+            usedExpiredPattern = mergedRoutes.length > 0
+          }
+        }
         const alternateDates = mergedRoutes.length === 0
           ? findAlternateGtfsDates({ from: rawFrom, to: rawTo, date, mode: 'rail' })
           : []
 
         // Never cache upstream errors so transient 500s are not served later as HTTP 200
-        const shouldSkipCache = !preferGtfs && !liveOut?.ok
+        const shouldSkipCache = !preferGtfs && !liveOut?.ok && !usedExpiredPattern
 
         return {
           _skipCache: shouldSkipCache,
           liveOut: { ...liveOut, routes: liveRoutes },
           gtfsAvailable: gtfsOut.available,
+          usedExpiredPattern,
           liveRoutes,
           gtfsRoutes,
           mergedRoutes,
@@ -341,15 +357,16 @@ export default async function handler(req, res) {
     const hasLiveRows = data.liveRoutes.length > 0
     const isScheduledOnly = !liveOk || !hasLiveRows
     const isReconciled = hasLiveRows && data.gtfsRoutes.length > 0
+    const isPatternOnly = Boolean(data.usedExpiredPattern && !hasLiveRows)
     const outcome = !liveOk ? 'RESULTS_DEGRADED_TIMETABLE' : 'RESULTS'
     const mode = isScheduledOnly ? 'scheduled-gtfs' : (isReconciled ? 'reconciled' : 'live')
-    const providerLabel = isScheduledOnly
-      ? 'India_GTFS Local Timetable'
-      : (data.liveOut?.provider || 'Live Rail Provider')
+    const providerLabel = isPatternOnly
+      ? 'India_GTFS Pattern Schedule (Feed Calendar Expired)'
+      : (isScheduledOnly ? 'India_GTFS Local Timetable' : (data.liveOut?.provider || 'Live Rail Provider'))
 
     let message = `${routes.length} trains loaded from ${providerLabel} for ${primaryFrom} -> ${primaryTo} (${preferredClass}, ${quota}). Does not confirm Tatkal quota seats unless availability reports live CNF.`
     if (!liveOk && data.liveOut?.message) {
-      message = `Live rail API error (${data.liveOut.errorClass || 'UPSTREAM_ERROR'}): ${data.liveOut.message}. Showing ${routes.length} scheduled trains from India_GTFS (does not confirm Tatkal quota seats; verify live seats on IRCTC).`
+      message = `Live rail API error (${data.liveOut.errorClass || 'UPSTREAM_ERROR'}): ${data.liveOut.message}. Showing ${routes.length} scheduled trains from India_GTFS${isPatternOnly ? ' (weekday pattern beyond feed end date)' : ''} — confirm live running status & seats on IRCTC.`
     }
 
     return res.status(200).json({
@@ -360,7 +377,7 @@ export default async function handler(req, res) {
       provider: providerLabel,
       providerId: isScheduledOnly ? 'india-gtfs' : (data.liveOut?.providerId || 'india-gtfs'),
       source: isScheduledOnly ? 'GTFS_STATIC' : 'API',
-      sourceBadge: isScheduledOnly ? 'SCHEDULED' : PROVENANCE.LIVE,
+      sourceBadge: isPatternOnly ? 'PATTERN_ONLY' : (isScheduledOnly ? 'SCHEDULED' : PROVENANCE.LIVE),
       keyLabel: isScheduledOnly ? 'local_gtfs_sqlite' : (data.liveOut?.keyLabel || null),
       fetched_at: fetchedAt,
       dataAgeMs: Math.max(0, Date.now() - Date.parse(fetchedAt)),
