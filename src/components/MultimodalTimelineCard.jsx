@@ -115,34 +115,36 @@ function LegDetailsBlock({ leg, idx, passengers, selectedOption, onSelectClass }
       </div>
 
       {/* Timings Row */}
-      <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-2 text-xs text-gray-600 font-medium tabular bg-slate-50/70 rounded-md px-3 py-2 border border-gray-100">
+      <div className="space-y-1.5 text-xs text-gray-600 font-medium tabular bg-slate-50/70 rounded-md px-3 py-2 border border-gray-100">
         {leg.depart && leg.arrive ? (
           <>
-            <div className="min-w-0">
-              <span className="font-bold text-gray-900 text-[13px]">{leg.depart}</span>
-              <span className="ml-1.5 text-gray-700">{leg.from}</span>
-              {leg.departureDate && (
-                <span className="block text-[10px] text-gray-500">{leg.departureDate}</span>
-              )}
+            <div className="grid grid-cols-2 items-start gap-3">
+              <div className="min-w-0">
+                <span className="font-bold text-gray-900 text-[13px] whitespace-nowrap">{leg.depart}</span>
+                <span className="block text-gray-700 break-words">{leg.from}</span>
+                {leg.departureDate && (
+                  <span className="block text-[10px] text-gray-500 whitespace-nowrap">{leg.departureDate}</span>
+                )}
+              </div>
+              <div className="text-right min-w-0">
+                <span className="font-bold text-gray-900 text-[13px] whitespace-nowrap">
+                  {leg.arrive}
+                  {leg.dayOffset > 0 && <sup className="ml-0.5 text-[10px] text-amber-700">+{leg.dayOffset}d</sup>}
+                </span>
+                <span className="block text-gray-700 break-words">{leg.to}</span>
+                {leg.arrivalDate && (
+                  <span className="block text-[10px] text-gray-500 whitespace-nowrap">{leg.arrivalDate}</span>
+                )}
+              </div>
             </div>
-            <div className="sm:text-center px-2 whitespace-nowrap">
+            <div className="text-center pt-1 border-t border-gray-200/70 whitespace-nowrap">
               <span className="text-gray-700 font-bold">Duration: {leg.duration}</span>
-            </div>
-            <div className="sm:text-right min-w-0">
-              <span className="font-bold text-gray-900 text-[13px]">
-                {leg.arrive}
-                {leg.dayOffset > 0 && <sup className="ml-0.5 text-[10px] text-amber-700">+{leg.dayOffset}d</sup>}
-              </span>
-              <span className="ml-1.5 text-gray-700">{leg.to}</span>
-              {leg.arrivalDate && (
-                <span className="block text-[10px] text-gray-500">{leg.arrivalDate}</span>
-              )}
             </div>
           </>
         ) : (
-          <div className="w-full flex items-center justify-between text-[11px] text-amber-900">
-            <span>{leg.departureEstimate || 'Schedule / frequency estimate'} · {leg.from} → {leg.to}</span>
-            <span className="font-bold text-amber-950">~{leg.duration}</span>
+          <div className="flex items-center justify-between gap-2 text-[11px] text-amber-900">
+            <span className="min-w-0 break-words">{leg.departureEstimate || 'Schedule / frequency estimate'} · {leg.from} → {leg.to}</span>
+            <span className="font-bold text-amber-950 shrink-0">~{leg.duration}</span>
           </div>
         )}
       </div>
@@ -319,7 +321,7 @@ export default function MultimodalTimelineCard({ route, passengers = 1, onSave }
     <>
       <article
         data-testid="multimodal-journey-card"
-        className={`rounded-lg border ${tierColors.border} bg-white p-5 shadow-xs hover:border-gray-300 transition text-gray-900`}
+        className={`min-w-0 flex flex-col rounded-lg border ${tierColors.border} bg-white p-4 sm:p-5 shadow-xs hover:border-gray-300 transition text-gray-900`}
       >
         {/* Header */}
         <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
@@ -423,33 +425,30 @@ export default function MultimodalTimelineCard({ route, passengers = 1, onSave }
         </div>
 
         {/* Visual Progress Track */}
-        <div className="mt-4 flex items-center justify-between rounded-lg bg-gray-50 px-4 py-2.5 text-xs border border-gray-200">
-          <div className="flex items-center gap-1.5 font-bold text-gray-900">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#15803D]"></span>
-            <span>{legs[0]?.from}</span>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2.5 text-xs border border-gray-200 overflow-hidden">
+          <div className="flex items-center gap-1.5 font-bold text-gray-900 min-w-0">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#15803D]"></span>
+            <span className="break-words">{legs[0]?.from}</span>
           </div>
 
           {isMultiLeg ? (
-            <div className="mx-2 flex flex-1 items-center justify-center gap-1">
-              <div className="h-0.5 w-full bg-gray-300"></div>
-              <span className="shrink-0 flex items-center gap-1 rounded-md bg-[#FEF7E6] px-2.5 py-0.5 text-[11px] font-bold text-[#A15C07] border border-[#F6DFB1] shadow-xs">
-                <MapPin size={11} className="text-[#A15C07]" /> {hubCity} ({activeRoute.transfer?.groundTransferKm ? `${activeRoute.transfer.groundTransferKm} km change` : 'Junction'})
+            <div className="flex items-center justify-center gap-1 max-w-full">
+              <span className="inline-flex items-center gap-1 rounded-md bg-[#FEF7E6] px-2.5 py-0.5 text-[11px] font-bold text-[#A15C07] border border-[#F6DFB1] shadow-xs max-w-full">
+                <MapPin size={11} className="shrink-0 text-[#A15C07]" />
+                <span className="truncate">{hubCity} ({activeRoute.transfer?.groundTransferKm ? `${activeRoute.transfer.groundTransferKm} km change` : 'Junction'})</span>
               </span>
-              <div className="h-0.5 w-full bg-gray-300"></div>
             </div>
           ) : (
-            <div className="mx-2 flex flex-1 items-center justify-center gap-1">
-              <div className="h-0.5 w-full bg-gray-300"></div>
-              <span className="shrink-0 rounded-md bg-[#EDF7F0] px-2.5 py-0.5 text-[11px] font-bold text-[#137333] border border-[#C6E8D1]">
+            <div className="flex items-center justify-center gap-1 max-w-full">
+              <span className="rounded-md bg-[#EDF7F0] px-2.5 py-0.5 text-[11px] font-bold text-[#137333] border border-[#C6E8D1] whitespace-nowrap">
                 Direct · 0 Transfers
               </span>
-              <div className="h-0.5 w-full bg-gray-300"></div>
             </div>
           )}
 
-          <div className="flex items-center gap-1.5 font-bold text-gray-900">
-            <span className="h-2.5 w-2.5 rounded-full bg-[#15803D]"></span>
-            <span>{legs[legs.length - 1]?.to}</span>
+          <div className="flex items-center gap-1.5 font-bold text-gray-900 min-w-0">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#15803D]"></span>
+            <span className="break-words">{legs[legs.length - 1]?.to}</span>
           </div>
         </div>
 

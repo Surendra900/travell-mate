@@ -662,7 +662,7 @@ export default function LiveResultsPanel({
         <FreshnessBanner status={status} transport={transport} plan={plan} />
 
         {/* Results Body Layout */}
-        <div className={`live-results-layout p-4 sm:p-5 grid gap-5 ${allowBackup ? "lg:grid-cols-[1fr,340px]" : "grid-cols-1"}`}>
+        <div className={`live-results-layout p-4 sm:p-5 grid gap-5 ${allowBackup ? "lg:grid-cols-[minmax(0,1fr)_320px]" : "grid-cols-1"}`}>
           <main className="order-2 min-w-0 lg:order-1 space-y-4">
             {/* Filter Pills */}
             <div className="flex items-center gap-1.5 bg-gray-50 p-1.5 rounded-md border border-gray-200 overflow-x-auto max-w-full text-xs">
@@ -1195,7 +1195,7 @@ export default function LiveResultsPanel({
                     No journeys match the current filter selection. Try resetting filters or switching to All Combinations.
                   </div>
                 ) : (
-                  <div className="mt-5 space-y-4">
+                  <div data-testid="multimodal-cards-grid" className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
                     {displayedMultimodalRoutes.slice(0, visibleComboCount).map((route) => (
                       <MultimodalTimelineCard
                         key={route.id}
@@ -1205,7 +1205,7 @@ export default function LiveResultsPanel({
                       />
                     ))}
                     {displayedMultimodalRoutes.length > visibleComboCount && (
-                      <div className="pt-2 flex justify-center">
+                      <div className="pt-2 flex justify-center md:col-span-2">
                         <button
                           type="button"
                           data-testid="show-more-combos-btn"
