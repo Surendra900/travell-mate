@@ -5,8 +5,9 @@
 
 function resolveDefaultTimeout(url = '') {
   const s = String(url || '')
-  if (s.includes('/api/flights') || s.includes('/api/assistant')) return 32_000
-  if (s.includes('/api/trains') || s.includes('/api/recovery') || s.includes('/api/buses')) return 22_000
+  if (s.includes('/api/recovery')) return 60_000
+  if (s.includes('/api/trains') || s.includes('/api/flights') || s.includes('/api/assistant')) return 35_000
+  if (s.includes('/api/buses')) return 25_000
   return 20_000
 }
 
