@@ -115,32 +115,30 @@ function LegDetailsBlock({ leg, idx, passengers, selectedOption, onSelectClass }
       </div>
 
       {/* Timings Row */}
-      <div className="space-y-1.5 text-xs text-gray-600 font-medium tabular bg-slate-50/70 rounded-md px-3 py-2 border border-gray-100">
+      <div className="space-y-1.5 lg:space-y-0 text-xs text-gray-600 font-medium tabular bg-slate-50/70 rounded-md px-3 py-2.5 border border-gray-100">
         {leg.depart && leg.arrive ? (
-          <>
-            <div className="grid grid-cols-2 items-start gap-3">
-              <div className="min-w-0">
-                <span className="font-bold text-gray-900 text-[13px] whitespace-nowrap">{leg.depart}</span>
-                <span className="block text-gray-700 break-words">{leg.from}</span>
-                {leg.departureDate && (
-                  <span className="block text-[10px] text-gray-500 whitespace-nowrap">{leg.departureDate}</span>
-                )}
-              </div>
-              <div className="text-right min-w-0">
-                <span className="font-bold text-gray-900 text-[13px] whitespace-nowrap">
-                  {leg.arrive}
-                  {leg.dayOffset > 0 && <sup className="ml-0.5 text-[10px] text-amber-700">+{leg.dayOffset}d</sup>}
-                </span>
-                <span className="block text-gray-700 break-words">{leg.to}</span>
-                {leg.arrivalDate && (
-                  <span className="block text-[10px] text-gray-500 whitespace-nowrap">{leg.arrivalDate}</span>
-                )}
-              </div>
+          <div className="grid grid-cols-2 lg:grid-cols-[1fr_auto_1fr] items-start lg:items-center gap-3">
+            <div className="min-w-0">
+              <span className="font-bold text-gray-900 text-[13px] whitespace-nowrap">{leg.depart}</span>
+              <span className="ml-1.5 text-gray-700 break-words">{leg.from}</span>
+              {leg.departureDate && (
+                <span className="block text-[10px] text-gray-500 whitespace-nowrap">{leg.departureDate}</span>
+              )}
             </div>
-            <div className="text-center pt-1 border-t border-gray-200/70 whitespace-nowrap">
+            <div className="order-3 col-span-2 lg:order-none lg:col-span-1 text-center pt-1 lg:pt-0 lg:px-2 border-t lg:border-t-0 border-gray-200/70 whitespace-nowrap">
               <span className="text-gray-700 font-bold">Duration: {leg.duration}</span>
             </div>
-          </>
+            <div className="text-right min-w-0">
+              <span className="font-bold text-gray-900 text-[13px] whitespace-nowrap">
+                {leg.arrive}
+                {leg.dayOffset > 0 && <sup className="ml-0.5 text-[10px] text-amber-700">+{leg.dayOffset}d</sup>}
+              </span>
+              <span className="ml-1.5 text-gray-700 break-words">{leg.to}</span>
+              {leg.arrivalDate && (
+                <span className="block text-[10px] text-gray-500 whitespace-nowrap">{leg.arrivalDate}</span>
+              )}
+            </div>
+          </div>
         ) : (
           <div className="flex items-center justify-between gap-2 text-[11px] text-amber-900">
             <span className="min-w-0 break-words">{leg.departureEstimate || 'Schedule / frequency estimate'} · {leg.from} → {leg.to}</span>

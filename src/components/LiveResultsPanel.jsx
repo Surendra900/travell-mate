@@ -612,7 +612,7 @@ export default function LiveResultsPanel({
   const hasResults = results.length > 0
 
   return (
-    <div id="live-results-section" className="live-results-workspace mt-4 mb-10 max-w-6xl mx-auto" aria-labelledby="live-results-title">
+    <div id="live-results-section" className="live-results-workspace mt-4 mb-10 max-w-[1440px] mx-auto" aria-labelledby="live-results-title">
       <section className="bg-white rounded-lg border border-gray-200 shadow-xs overflow-hidden">
         {/* Results Header */}
         <header className="live-results-header bg-white border-b border-gray-200 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
@@ -828,7 +828,20 @@ export default function LiveResultsPanel({
                 </div>
               </div>
             )}
+          </main>
 
+          {/* Backup / Side Column */}
+          {allowBackup && (
+            <aside className="order-1 min-w-0 lg:order-2 space-y-6">
+              <div className="sticky top-6">
+                <BackupPlan plan={plan} compact onBookBackup={onBookBackup} />
+              </div>
+            </aside>
+          )}
+        </div>
+
+        {/* Full-Width Multi-Modal & Split-Route Combinations Workspace */}
+        <div className="px-4 sm:px-5 pb-5 space-y-5">
             {/* Multi-Modal Smart Combinations Section */}
             {activeFilter !== 'map' && activeFilter !== 'simulator' && multimodalRoutes.length > 0 && (
               <section className="multimodal-container bg-white rounded-lg border border-gray-200 p-5 sm:p-6 shadow-xs">
@@ -1195,7 +1208,7 @@ export default function LiveResultsPanel({
                     No journeys match the current filter selection. Try resetting filters or switching to All Combinations.
                   </div>
                 ) : (
-                  <div data-testid="multimodal-cards-grid" className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  <div data-testid="multimodal-cards-grid" className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-5 items-start">
                     {displayedMultimodalRoutes.slice(0, visibleComboCount).map((route) => (
                       <MultimodalTimelineCard
                         key={route.id}
@@ -1237,16 +1250,6 @@ export default function LiveResultsPanel({
             >
               <b className="text-gray-900">Independent Booking Notice:</b> Treat each selected leg as a separate booking. A delay on one leg may cause you to miss the next leg. Refund, rebooking, and compensation rights depend on the provider, ticket terms, and applicable law; TravelMate does not guarantee those remedies. Maintain a safe transfer buffer and confirm each provider&apos;s terms.
             </div>
-          </main>
-
-          {/* Backup / Side Column */}
-          {allowBackup && (
-            <aside className="order-1 min-w-0 lg:order-2 space-y-6">
-              <div className="sticky top-6">
-                <BackupPlan plan={plan} compact onBookBackup={onBookBackup} />
-              </div>
-            </aside>
-          )}
         </div>
       </section>
 

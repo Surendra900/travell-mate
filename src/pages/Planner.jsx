@@ -588,7 +588,7 @@ export default function Planner({ status, toast, language = 'en' }) {
   }
 
   return (
-    <main className="mx-auto max-w-5xl px-4 py-6 pb-24 md:pb-8 sm:py-8">
+    <main className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-8 sm:py-8">
       {/* 4-Step Progress Indicator Header */}
       <div className="mb-6 bg-white border border-gray-200 rounded-lg p-3.5 shadow-xs">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
