@@ -1,0 +1,505 @@
+{
+  "scannedAt": "2026-12-09T12:11:57.641Z",
+  "referenceDateYmd": "20261210",
+  "gtfsDeployment": {
+    "localDbExists": true,
+    "localDbSizeMb": 2318.9,
+    "excludedFromVercelViaVercelignore": true
+  },
+  "feeds": [
+    {
+      "feed_id": "apsrtc",
+      "name": "APSRTC (Andhra Pradesh, statewide)",
+      "status": "ACTIVE",
+      "service_start": "20261101",
+      "service_end": "20271031",
+      "stops_count": 11156,
+      "routes_count": 5095,
+      "trips_count": 54812,
+      "stop_times_count": 615001,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "bengaluru",
+      "name": "Bengaluru (BMTC)",
+      "status": "ACTIVE",
+      "service_start": "20261109",
+      "service_end": "20271109",
+      "stops_count": 10165,
+      "routes_count": 5359,
+      "trips_count": 76675,
+      "stop_times_count": 2273542,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "chennai-metro",
+      "name": "Chennai Metro (CMRL)",
+      "status": "ACTIVE",
+      "service_start": "20260101",
+      "service_end": "20271231",
+      "stops_count": 294,
+      "routes_count": 3,
+      "trips_count": 749,
+      "stop_times_count": 14828,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "chennai-suburban",
+      "name": "Chennai suburban rail and MRTS (Southern Railway)",
+      "status": "ACTIVE",
+      "service_start": "20260101",
+      "service_end": "20271231",
+      "stops_count": 388,
+      "routes_count": 753,
+      "trips_count": 756,
+      "stop_times_count": 15300,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "delhi",
+      "name": "Delhi (DTC and cluster buses)",
+      "status": "ACTIVE",
+      "service_start": "20250101",
+      "service_end": "20400101",
+      "stops_count": 6812,
+      "routes_count": 2554,
+      "trips_count": 65322,
+      "stop_times_count": 2385381,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "delhi-rrts",
+      "name": "Namo Bharat RRTS (NCRTC, Delhi-Meerut)",
+      "status": "ACTIVE",
+      "service_start": "20240101",
+      "service_end": "20290101",
+      "stops_count": 16,
+      "routes_count": 2,
+      "trips_count": 130,
+      "stop_times_count": 910,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "delhi-suburban",
+      "name": "Delhi NCR suburban rail (Northern Railway EMU/MEMU)",
+      "status": "ACTIVE",
+      "service_start": "20261116",
+      "service_end": "20271116",
+      "stops_count": 140,
+      "routes_count": 14,
+      "trips_count": 400,
+      "stop_times_count": 2908,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "hyderabad",
+      "name": "Hyderabad (TGSRTC city, official open data)",
+      "status": "ACTIVE",
+      "service_start": "20260201",
+      "service_end": "20310201",
+      "stops_count": 5028,
+      "routes_count": 1031,
+      "trips_count": 44892,
+      "stop_times_count": 1132796,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "indian-railways",
+      "name": "Indian Railways (all-India trains, incl. EMU/MEMU)",
+      "status": "ACTIVE",
+      "service_start": "20250101",
+      "service_end": "20991231",
+      "stops_count": 8550,
+      "routes_count": 10389,
+      "trips_count": 10389,
+      "stop_times_count": 204155,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "kochi",
+      "name": "Kochi",
+      "status": "ACTIVE",
+      "service_start": "20261103",
+      "service_end": "20271103",
+      "stops_count": 548,
+      "routes_count": 1005,
+      "trips_count": 3528,
+      "stop_times_count": 58930,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "kolkata",
+      "name": "Kolkata (bus, metro, suburban rail, ferry)",
+      "status": "ACTIVE",
+      "service_start": "20261101",
+      "service_end": "20271031",
+      "stops_count": 9208,
+      "routes_count": 2449,
+      "trips_count": 6646,
+      "stop_times_count": 129324,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "kolkata-metro",
+      "name": "Kolkata Metro",
+      "status": "ACTIVE",
+      "service_start": "20261101",
+      "service_end": "20271031",
+      "stops_count": 55,
+      "routes_count": 5,
+      "trips_count": 1704,
+      "stop_times_count": 26305,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "kolkata-suburban",
+      "name": "Kolkata suburban rail (Eastern and South Eastern Railway)",
+      "status": "ACTIVE",
+      "service_start": "20261101",
+      "service_end": "20271031",
+      "stops_count": 406,
+      "routes_count": 25,
+      "trips_count": 2460,
+      "stop_times_count": 30571,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "mtc",
+      "name": "Chennai MTC",
+      "status": "ACTIVE",
+      "service_start": "20260101",
+      "service_end": "20271231",
+      "stops_count": 3831,
+      "routes_count": 1120,
+      "trips_count": 52605,
+      "stop_times_count": 1501662,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "mumbai",
+      "name": "Mumbai region bus (BEST, TMT, KDMT, VVMT)",
+      "status": "ACTIVE",
+      "service_start": "20260819",
+      "service_end": "20270215",
+      "stops_count": 10279,
+      "routes_count": 1609,
+      "trips_count": 99080,
+      "stop_times_count": 2655026,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "mumbai-suburban",
+      "name": "Mumbai suburban rail (Western, Central, Harbour, Trans-Harbour, Uran)",
+      "status": "ACTIVE",
+      "service_start": "20261116",
+      "service_end": "20271116",
+      "stops_count": 123,
+      "routes_count": 9,
+      "trips_count": 3721,
+      "stop_times_count": 53554,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "tgsrtc",
+      "name": "TGSRTC (Telangana, statewide)",
+      "status": "ACTIVE",
+      "service_start": "20260901",
+      "service_end": "20310901",
+      "stops_count": 14811,
+      "routes_count": 7881,
+      "trips_count": 56977,
+      "stop_times_count": 1373631,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    },
+    {
+      "feed_id": "thiruvananthapuram",
+      "name": "Thiruvananthapuram",
+      "status": "ACTIVE",
+      "service_start": "20261103",
+      "service_end": "20271103",
+      "stops_count": 2579,
+      "routes_count": 3247,
+      "trips_count": 26519,
+      "stop_times_count": 401888,
+      "ingested_at": "2026-12-02T12:29:09.899Z",
+      "dataset_version": "v-2026-12-02T12-29-09-885Z"
+    }
+  ],
+  "activeTripsByFeed": [
+    {
+      "feed_id": "apsrtc",
+      "total_trips": 54812
+    },
+    {
+      "feed_id": "bengaluru",
+      "total_trips": 76675
+    },
+    {
+      "feed_id": "chennai-metro",
+      "total_trips": 749
+    },
+    {
+      "feed_id": "chennai-suburban",
+      "total_trips": 756
+    },
+    {
+      "feed_id": "delhi",
+      "total_trips": 65322
+    },
+    {
+      "feed_id": "delhi-rrts",
+      "total_trips": 130
+    },
+    {
+      "feed_id": "delhi-suburban",
+      "total_trips": 400
+    },
+    {
+      "feed_id": "hyderabad",
+      "total_trips": 44892
+    },
+    {
+      "feed_id": "indian-railways",
+      "total_trips": 10389
+    },
+    {
+      "feed_id": "kochi",
+      "total_trips": 3528
+    },
+    {
+      "feed_id": "kolkata",
+      "total_trips": 6646
+    },
+    {
+      "feed_id": "kolkata-metro",
+      "total_trips": 1704
+    },
+    {
+      "feed_id": "kolkata-suburban",
+      "total_trips": 2460
+    },
+    {
+      "feed_id": "mtc",
+      "total_trips": 52605
+    },
+    {
+      "feed_id": "mumbai",
+      "total_trips": 99080
+    },
+    {
+      "feed_id": "mumbai-suburban",
+      "total_trips": 3721
+    },
+    {
+      "feed_id": "tgsrtc",
+      "total_trips": 56977
+    },
+    {
+      "feed_id": "thiruvananthapuram",
+      "total_trips": 26519
+    }
+  ],
+  "expiredCalendarByFeed": [
+    {
+      "feed_id": "indian-railways",
+      "expired_trips": 915
+    }
+  ],
+  "haltFlagDistribution": [
+    {
+      "feed_id": "indian-railways",
+      "ptype": 0,
+      "dtype": 0,
+      "cnt": 204155
+    }
+  ],
+  "stopTimesAudit": {
+    "totalStopTimeRows": 12875712,
+    "missingTimes": 0,
+    "dwellInversions": 0,
+    "backwardHopTimesSampled": 0,
+    "zeroDurationSegmentsSampled": 21721,
+    "duplicateTripOriginDepSignaturesSampled": 1947,
+    "hasShapeDistTraveledColumn": false,
+    "railSpeedStats": {
+      "count": 191088,
+      "medianKmh": 53.8,
+      "madKmh": 14.7,
+      "robustOutliersZ35": 1535
+    },
+    "busSpeedStats": {
+      "count": 211256,
+      "medianKmh": 21.6,
+      "madKmh": 3.6,
+      "robustOutliersZ35": 13518
+    },
+    "impossibleSpeedSamplesCount": 30,
+    "impossibleSpeedSamples": [
+      {
+        "feedId": "indian-railways",
+        "tripId": "00629",
+        "from": "YPR",
+        "to": "MLY",
+        "distKm": 502.8,
+        "dtMin": 165,
+        "speedKmh": 182.8
+      },
+      {
+        "feedId": "indian-railways",
+        "tripId": "01008",
+        "from": "SGR",
+        "to": "AVRD",
+        "distKm": 12.8,
+        "dtMin": 3,
+        "speedKmh": 255.7
+      },
+      {
+        "feedId": "indian-railways",
+        "tripId": "01053",
+        "from": "KBSN",
+        "to": "LS",
+        "distKm": 22.7,
+        "dtMin": 5,
+        "speedKmh": 272.8
+      },
+      {
+        "feedId": "indian-railways",
+        "tripId": "01053",
+        "from": "DDU",
+        "to": "BXR",
+        "distKm": 92.1,
+        "dtMin": 13,
+        "speedKmh": 425.2
+      },
+      {
+        "feedId": "indian-railways",
+        "tripId": "01149",
+        "from": "MMR",
+        "to": "JL",
+        "distKm": 144.9,
+        "dtMin": 45,
+        "speedKmh": 193.2
+      },
+      {
+        "feedId": "indian-railways",
+        "tripId": "01149",
+        "from": "JSG",
+        "to": "ROU",
+        "distKm": 96.1,
+        "dtMin": 25,
+        "speedKmh": 230.7
+      },
+      {
+        "feedId": "indian-railways",
+        "tripId": "03443",
+        "from": "GODA",
+        "to": "KTHN",
+        "distKm": 47,
+        "dtMin": 5,
+        "speedKmh": 564.5
+      },
+      {
+        "feedId": "indian-railways",
+        "tripId": "03443",
+        "from": "KTHN",
+        "to": "PYHT",
+        "distKm": 44,
+        "dtMin": 8,
+        "speedKmh": 330
+      },
+      {
+        "feedId": "indian-railways",
+        "tripId": "03444",
+        "from": "PYHT",
+        "to": "KTHN",
+        "distKm": 44,
+        "dtMin": 11,
+        "speedKmh": 240
+      },
+      {
+        "feedId": "indian-railways",
+        "tripId": "03479",
+        "from": "KMGH",
+        "to": "GNNA",
+        "distKm": 10,
+        "dtMin": 3,
+        "speedKmh": 200.2
+      }
+    ]
+  },
+  "stationsAudit": {
+    "gtfsStopsCount": 84389,
+    "gtfsCoordsMissingOrZero": 0,
+    "gtfsCoordsOutOfIndia": 0,
+    "sharedStationsCount": 8999,
+    "sharedIndiaCityLabels": 0,
+    "sharedMissingZone": 4528,
+    "sharedBadCoords": 129,
+    "processedStationsCount": 8999,
+    "processedIndiaCityLabels": 0,
+    "airportsCount": 147,
+    "datasetVersion": {
+      "id": "ver_datameet_e0c538a1",
+      "source": "datameet/railways",
+      "license": "CC0 1.0 Universal",
+      "sourceReference": "https://github.com/datameet/railways/tree/e0c538a1e41ae5eace454d2818902e1065608e16",
+      "checksum": "105d63816acb177eac30a7d156eb2d312625a42ddebd273edee810d2989878ec",
+      "checksums": {
+        "stations": "59ac387d571030202032ec137b1796f38ae7b2834711ca5dd218b429832187c5",
+        "trains": "e434d9c56016ccdf2291ccd446586ef87a7fab101084efa5f68871ab27800167",
+        "schedules": "105d63816acb177eac30a7d156eb2d312625a42ddebd273edee810d2989878ec",
+        "airports": "3ce29b87edd38d3ececf6cf69ca0c8dcd20c0714b7ae2a34253de72ae51554fc",
+        "terminals": "abd273b9140c7425a07f43c247387954ff307909589e907c6cb67651eb6ab5c9",
+        "cityGroups": "01c200eaee76b87dd29170236e9ef7b053ab5ac36dbe09b5d92dffbb9401ae58",
+        "aliases": "37f8ca9aa6a77d8b4bb5f86a2c48bdb9841ca62dca68d4516a6b6570d0bbb997"
+      },
+      "rowCounts": {
+        "stations": 8999,
+        "trains": 5208,
+        "stopRows": 417080,
+        "scheduledTrains": 5208,
+        "activePassengerStations": 8557,
+        "airports": 147,
+        "terminals": 36,
+        "cityGroups": 34,
+        "aliases": 33
+      },
+      "importedAt": "2026-10-12T11:49:02.128Z",
+      "version": "2.6.0-master",
+      "harmonizedAt": "2026-12-02T10:14:44.936Z",
+      "verifiedDate": "2026-12-02"
+    },
+    "raptorMetaKeys": [
+      "version",
+      "builtAt",
+      "stationCount",
+      "trainCount",
+      "totalStops",
+      "hitCountTotal",
+      "stations",
+      "trains",
+      "aliases",
+      "cityGroups",
+      "trainOffsets",
+      "stationOffsets"
+    ],
+    "raptorCsrSizeMb": 4
+  }
+}
