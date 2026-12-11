@@ -593,21 +593,35 @@ const REBOOK_LOSS_FACTOR = { flight: 1.0, train: 0.65, bus: 0.25 }
 const FALLBACK_REPLACE_FARE_INR = { flight: 5500, train: 1200, bus: 700 }
 const RECOVERY_WAIT_MINUTES = { flight: 360, train: 360, bus: 180 }
 
-function computeConfirmationBucket(it, cls, maxBudget = null) {
+function computeConfirmationBucket(it, cls, { isEmergency = false, maxBudget = null } = {}) {
   const tier = cls.confirmationTier
+  const pair = String(it?.combinationPair || '').toLowerCase()
   const legs = Array.isArray(it?.legs) ? it.legs : []
+  const isAir = pair.includes('flight')
+  const isDirectRail = pair === 'train+only' || (it?.type === 'direct' && String(legs[0]?.mode || '').toLowerCase() === 'train')
+  const isRail = isDirectRail || it?.type === 'quota-extension' || pair === 'train+train'
+  const isSurface = pair === 'train+bus' || pair === 'bus+train' || pair === 'bus+bus' || pair === 'bus+only'
   const hasCachedAffiliateAir = legs.some((l) =>
     String(l?.mode || '').toLowerCase() === 'flight' &&
     String(l?.fareSource || '').toUpperCase() === 'CACHED_AFFILIATE'
   )
-  let bucket = 3 // SCHEDULE_ONLY / UNVERIFIED
-  if (tier === 'WAITLISTED') bucket = 4
-  else if (tier === 'CONFIRMED' && !hasCachedAffiliateAir) bucket = 1
-  else if (tier === 'CONFIRMED' || tier === 'MIXED_OR_RAC') bucket = 2
+
+  let bucket
+  if (tier === 'WAITLISTED') {
+    bucket = 4
+  } else if (tier === 'CONFIRMED' && !hasCachedAffiliateAir) {
+    bucket = isEmergency ? (isAir ? 1.0 : 1.2) : (isAir ? 1.2 : isRail ? 1.0 : 1.1)
+  } else if (tier === 'CONFIRMED' || tier === 'MIXED_OR_RAC') {
+    bucket = isEmergency ? (isAir ? 2.0 : 2.2) : (isAir ? 2.2 : 2.0)
+  } else {
+    bucket = isEmergency
+      ? (isAir ? 3.0 : isDirectRail ? 3.1 : isRail ? 3.2 : 3.3)
+      : (isDirectRail ? 3.0 : isRail ? 3.1 : isSurface ? 3.3 : 3.4)
+  }
 
   const itemFare = Number(it?.knownFareTotal ?? it?.totalFare)
   const overBudget = maxBudget !== null && Number.isFinite(itemFare) && itemFare > maxBudget
-  return (overBudget && bucket < 4) ? bucket + 0.5 : bucket
+  return (overBudget && bucket < 4) ? Number((bucket + 0.5).toFixed(2)) : bucket
 }
 
 /**
@@ -632,7 +646,7 @@ export function rankCascadeItineraries(itineraries = [], { urgency = 'Normal', m
     const cls = (item?.confirmationTier && item?.cascadeTier)
       ? { confirmationTier: item.confirmationTier, cascadeTier: item.cascadeTier }
       : classifyItineraryConfirmation(item)
-    const bucket = computeConfirmationBucket(item, cls, budgetCap)
+    const bucket = computeConfirmationBucket(item, cls, { isEmergency, maxBudget: budgetCap })
     if (!byBucket.has(bucket)) byBucket.set(bucket, [])
     byBucket.get(bucket).push({ item, cls, bucket })
   }

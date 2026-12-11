@@ -547,8 +547,8 @@ test('CHG-20: Log-Logistic P_miss, end-cap gateway validation, and Hard-Gated TO
     legs: [{ mode: 'Train', fare: 900, availabilityText: 'GNWL45/WL30' }]
   }
   const ranked = rankCascadeItineraries([waitlistedCheap, confirmedOverBudget], { maxBudget: 3000 })
-  assert.equal(ranked[0].id, 'air-over', 'Over-budget CONFIRMED flight (bucket 1.5) must rank strictly above WAITLISTED train (bucket 4)')
-  assert.equal(ranked[0].confirmationBucket, 1.5)
+  assert.equal(ranked[0].id, 'air-over', 'Over-budget CONFIRMED flight (bucket 1.7) must rank strictly above WAITLISTED train (bucket 4)')
+  assert.equal(ranked[0].confirmationBucket, 1.7)
   assert.equal(ranked[1].confirmationBucket, 4)
   assert.ok(ranked[0].topsisScore >= 0 && ranked[0].topsisScore <= 1)
 })

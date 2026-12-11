@@ -307,11 +307,22 @@ export function summarizeItineraryTotals(legs = [], { passengers = 1, transfer =
   const totalFare = hasMissingLegFare ? null : knownFareTotal
   const groundCostPerPax = Number(transfer?.groundTransferFareEst || 0)
 
+  const allBus = validLegs.length > 0 && validLegs.every((l) => l.mode === 'Bus')
+  const allFlight = validLegs.length > 0 && validLegs.every((l) => l.mode === 'Flight')
+  const allRail = validLegs.length > 0 && validLegs.every((l) => l.mode === 'Train')
+  const unknownFareLabel = allBus
+    ? 'Verify fare on RTC portal'
+    : allFlight
+      ? 'Verify live fare on airline portal'
+      : allRail
+        ? 'Verify live fare on IRCTC'
+        : 'Verify live fare on official portals'
+
   const fareFormatted = knownFareTotal > 0
     ? (hasMissingLegFare
         ? `₹${knownFareTotal.toLocaleString('en-IN')} + ${missingFareLegs.map((l) => l.replace(/Leg \d+ /, '')).join(' & ')}`
         : `₹${knownFareTotal.toLocaleString('en-IN')}`)
-    : 'Verify live fare on IRCTC'
+    : unknownFareLabel
 
   return {
     passengers: pax,
