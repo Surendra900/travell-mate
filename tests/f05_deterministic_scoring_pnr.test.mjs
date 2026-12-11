@@ -95,4 +95,16 @@ describe('F-05 & F-04: Deterministic Scoring & PNR Honesty Suite', () => {
     assert.equal(cnfResult.isHeuristicEstimate, false, 'Confirmed ticket is not a heuristic estimate')
   })
 
+  it('PNR predictor handles REGRET and CAN/MOD as 0% non-boardable (never falls back to GNWL 10)', () => {
+    const regret = predictWaitlistConfirmation({ currentStatus: 'REGRET' })
+    assert.equal(regret.clearanceScore, 0)
+    assert.equal(regret.probability, 0)
+    assert.equal(regret.isHeuristicEstimate, false)
+
+    const can = predictWaitlistConfirmation({ currentStatus: 'CAN/MOD' })
+    assert.equal(can.clearanceScore, 0)
+    assert.equal(can.probability, 0)
+    assert.equal(can.isHeuristicEstimate, false)
+  })
+
 })

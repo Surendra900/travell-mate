@@ -60,13 +60,22 @@ export const CLASS_CANCELLATION_FACTORS = {
  */
 export function parseWaitlistString(statusStr = '') {
   const clean = String(statusStr || '').trim().toUpperCase()
-  if (!clean || clean.includes('CNF') || clean.includes('CONFIRM')) {
-    return { isConfirmed: true, quota: 'CNF', currentWl: 0, raw: clean }
+  if (!clean) {
+    return { isConfirmed: false, isRegret: false, isCancelled: false, quota: 'UNKNOWN', currentWl: null, raw: clean }
+  }
+  if (/\b(CAN|CANCEL|MOD)\b/.test(clean)) {
+    return { isConfirmed: false, isRegret: false, isCancelled: true, quota: 'CAN', currentWl: 999, raw: clean }
+  }
+  if (/\bREGRET\b/.test(clean)) {
+    return { isConfirmed: false, isRegret: true, isCancelled: false, quota: 'REGRET', currentWl: 999, raw: clean }
+  }
+  if (clean.includes('CNF') || clean.includes('CONFIRM')) {
+    return { isConfirmed: true, isRegret: false, isCancelled: false, quota: 'CNF', currentWl: 0, raw: clean }
   }
   if (clean.includes('RAC')) {
     const numbers = clean.match(/\d+/g)
     const racNum = numbers && numbers.length > 0 ? parseInt(numbers[numbers.length - 1], 10) : 1
-    return { isConfirmed: false, isRac: true, quota: 'RAC', currentWl: racNum, raw: clean }
+    return { isConfirmed: false, isRac: true, isRegret: false, isCancelled: false, quota: 'RAC', currentWl: racNum, raw: clean }
   }
 
   let quota = 'GNWL'
@@ -81,7 +90,7 @@ export function parseWaitlistString(statusStr = '') {
   const numbers = clean.match(/\d+/g)
   const currentWl = numbers && numbers.length > 0 ? parseInt(numbers[numbers.length - 1], 10) : 10
 
-  return { isConfirmed: false, isRac: false, quota, currentWl, raw: clean }
+  return { isConfirmed: false, isRac: false, isRegret: false, isCancelled: false, quota, currentWl, raw: clean }
 }
 
 /**
@@ -135,6 +144,32 @@ export function predictWaitlistConfirmation({
           : 'Final coach and berth allotment appears once IRCTC prepares the chart (~8 hours before departure, or 9:00 PM prior evening for early morning trains).'
       ],
       recommendation: 'Your journey is confirmed. Board with valid government photo ID.',
+      modelVersion: 'pnr-rule-v2.1-8h-chart',
+      dataVersion: 'rule-prior-no-consented-outcomes-2026-12',
+      inferenceEngine: 'deterministic-rule-heuristic',
+      mlActive: false
+    }
+  }
+
+  if (parsed.isCancelled || parsed.isRegret) {
+    return {
+      clearanceScore: 0,
+      clearanceIndexFormatted: '0/100',
+      probability: 0,
+      tier: 'low',
+      label: parsed.isCancelled ? 'Cancelled / Modified (Not Boardable)' : 'Regret (Booking Closed)',
+      badgeClass: 'bg-rose-500/20 text-rose-300 border border-rose-500/40',
+      color: '#f43f5e',
+      isHeuristicEstimate: false,
+      summary: parsed.isCancelled
+        ? 'Ticket status is Cancelled/Modified and cannot be used to board.'
+        : 'IRCTC quota is in REGRET (booking closed; waitlist limit exhausted).',
+      insights: [
+        parsed.isCancelled
+          ? 'Cancelled or modified PNR entries never confirm.'
+          : 'No further waitlist tickets can be issued on this class/quota.'
+      ],
+      recommendation: 'Use Split-Route alternatives or alternate trains/flights/buses.',
       modelVersion: 'pnr-rule-v2.1-8h-chart',
       dataVersion: 'rule-prior-no-consented-outcomes-2026-12',
       inferenceEngine: 'deterministic-rule-heuristic',
