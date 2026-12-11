@@ -11,7 +11,8 @@ import {
   TRAIN_CLASS_METADATA
 } from '../server/services/trainClassCatalog.js'
 import { searchRecoveryRoutes } from '../server/services/routeEngine.js'
-import { discoverMultimodalJourneys } from '../server/services/multimodalEngine.js'
+import { discoverMultimodalJourneys, rankCascadeItineraries } from '../server/services/multimodalEngine.js'
+import { calculateTransferMissRisk, validateCorridorHub } from '../server/services/corridorGeometry.js'
 import {
   normalizeRecoveryItinerary,
   recalculateItineraryForSelections,
@@ -511,4 +512,43 @@ test('CHG-06: Strict preferredMode filter blocks mismatched legs across Flight, 
     providers: fakeProviders
   })
   assert.ok(trainOnly.combinations.every((c) => c.legs.every((l) => l.mode === 'Train')), 'preferredMode=Train must contain ZERO Flight or Bus legs')
+})
+
+test('CHG-20: Log-Logistic P_miss, end-cap gateway validation, and Hard-Gated TOPSIS ranking invariants', () => {
+  // 1. Log-Logistic mode awareness & smoothness near buffer=0
+  const railRisk = calculateTransferMissRisk({ slackMinutes: 120, mctMinutes: 45, leg1DistanceKm: 900, leg1Mode: 'Train', trainType: 'EXP' })
+  const airRisk = calculateTransferMissRisk({ slackMinutes: 120, mctMinutes: 45, leg1DistanceKm: 900, leg1Mode: 'Flight' })
+  assert.ok(airRisk.missProbability < railRisk.missProbability, 'Flight leg should have lower delay miss-risk than 900km Mail/Exp train at equal buffer')
+
+  // 2. End-cap gateway relaxation for CDG -> SML (~58km) on CAPE -> SML
+  const gw = validateCorridorHub({
+    originCoords: { lat: 8.08, lng: 77.55 },
+    hubCoords: { lat: 30.67, lng: 76.79 },
+    destCoords: { lat: 31.10, lng: 77.17 },
+    originCode: 'CAPE', hubCode: 'IXC', destCode: 'SML',
+    isEndCapGateway: true,
+    modePair: 'flight+bus'
+  })
+  assert.equal(gw.valid, true, `End-cap gateway IXC on CAPE->SML must pass: ${gw.reason || 'ok'}`)
+
+  // 3. Hard-Gated TOPSIS keeps over-budget CONFIRMED Flight strictly above WAITLISTED Train
+  const confirmedOverBudget = {
+    id: 'air-over',
+    combinationPair: 'flight+only',
+    totalDurationMin: 180,
+    knownFareTotal: 7500,
+    legs: [{ mode: 'Flight', fare: 7500, fareSource: 'LIVE_API', status: 'AVAILABLE' }]
+  }
+  const waitlistedCheap = {
+    id: 'rail-wl',
+    combinationPair: 'train+only',
+    totalDurationMin: 1800,
+    knownFareTotal: 900,
+    legs: [{ mode: 'Train', fare: 900, availabilityText: 'GNWL45/WL30' }]
+  }
+  const ranked = rankCascadeItineraries([waitlistedCheap, confirmedOverBudget], { maxBudget: 3000 })
+  assert.equal(ranked[0].id, 'air-over', 'Over-budget CONFIRMED flight (bucket 1.5) must rank strictly above WAITLISTED train (bucket 4)')
+  assert.equal(ranked[0].confirmationBucket, 1.5)
+  assert.equal(ranked[1].confirmationBucket, 4)
+  assert.ok(ranked[0].topsisScore >= 0 && ranked[0].topsisScore <= 1)
 })

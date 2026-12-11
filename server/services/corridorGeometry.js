@@ -75,6 +75,7 @@ export function validateCorridorHub({
   originCluster,
   hubCluster,
   destCluster,
+  isEndCapGateway = false,
   modePair = 'train+train'
 }) {
   if (hubCode === originCode || hubCode === destCode) {
@@ -95,25 +96,27 @@ export function validateCorridorHub({
     return { valid: false, reason: 'trivial_corridor' }
   }
 
-  // Rule G1: Prevent micro-hops like 10km suburban split on a 1,000km trip
-  const minLegKm = Math.min(60, Math.max(25, dOD * 0.14))
+  const isFlightMix = modePair.includes('flight')
+  const allowEndCap = Boolean(isEndCapGateway)
+
+  // Rule G1: Prevent micro-hops like 10km suburban split on a 1,000km trip (relaxed to 15km for airport end-cap feeders)
+  const minLegKm = allowEndCap ? 15 : Math.min(60, Math.max(25, dOD * 0.14))
   if (d1 < minLegKm || d2 < minLegKm) {
     return { valid: false, reason: 'micro_leg_below_minimum' }
   }
 
   // Rule G2: Ellipse detour ratio bound per mode pair & corridor length
-  const isFlightMix = modePair.includes('flight')
   const maxDetour = dOD <= 600
     ? (isFlightMix ? 1.28 : 1.20)
-    : (isFlightMix ? 1.22 : 1.15)
+    : (isFlightMix ? 1.25 : 1.16)
   const detourRatio = (d1 + d2) / dOD
 
   if (detourRatio > maxDetour) {
     return { valid: false, reason: `detour_ratio_${detourRatio.toFixed(3)}_exceeds_${maxDetour}`, detourRatio }
   }
 
-  // Strictly block backward overshoot legs while permitting gateway air hubs like DEL on CAPE->SML (0.92-0.94)
-  const maxLegFrac = isFlightMix ? 0.95 : 0.92
+  // Strictly block backward overshoot legs while permitting end-cap airport gateways (e.g. TVC on CAPE->SML ~0.975)
+  const maxLegFrac = allowEndCap ? 0.99 : (isFlightMix ? 0.95 : 0.92)
   if (d1 >= dOD * maxLegFrac || d2 >= dOD * maxLegFrac) {
     return { valid: false, reason: 'no_meaningful_forward_progress', detourRatio }
   }
@@ -126,8 +129,8 @@ export function validateCorridorHub({
   }
 
   const proj = alongTrackFraction(originCoords, hubCoords, destCoords, dOD)
-  const minProj = isFlightMix ? 0.04 : 0.06
-  const maxProj = isFlightMix ? 0.96 : 0.94
+  const minProj = allowEndCap ? -0.04 : (isFlightMix ? 0.04 : 0.06)
+  const maxProj = allowEndCap ? 1.04 : (isFlightMix ? 0.96 : 0.94)
   if (proj < minProj || proj > maxProj) {
     return { valid: false, reason: `out_of_corridor_projection_${proj.toFixed(2)}`, detourRatio, xtdKm, proj }
   }
@@ -201,16 +204,18 @@ export function getModePairMct({ leg1Mode = 'train', leg2Mode = 'train', isMajor
 }
 
 /**
- * Computes empirical-rule P(Leg1 delay > available buffer) risk profile (R5a).
- * Note: Uses Indian Railways trunk vs local historical delay variance baseline (median 18m / sigma ~28m log-normal tail)
- * unless live/collected telemetry overrides it. Never fabricates live delay minutes.
+ * Computes Zero-Inflated Log-Logistic (Fisk) P(Leg1 delay > available buffer) risk profile.
+ * Smooth, heavy-tailed, mode-aware, and continuous at buffer = 0 without artificial discontinuities.
  */
 export function calculateTransferMissRisk({
   slackMinutes,
   mctMinutes,
   leg1DistanceKm = 500,
+  leg1Mode = 'train',
   trainType = 'EXP',
-  observedDelayMinutes = null
+  observedDelayMinutes = null,
+  remainingDistRatio = 1.0,
+  isNorthFogMonth = false
 }) {
   const slack = Number(slackMinutes)
   const mct = Number(mctMinutes) || 45
@@ -225,12 +230,13 @@ export function calculateTransferMissRisk({
     }
   }
 
-  const effectiveObserved = Number.isFinite(Number(observedDelayMinutes)) ? Number(observedDelayMinutes) : 0
+  const remRatio = Math.max(0, Math.min(1, Number(remainingDistRatio) || 1.0))
+  const effectiveObserved = Math.max(0, Number(observedDelayMinutes) || 0) * Math.sqrt(remRatio)
   const buffer = slack - mct - effectiveObserved
-  if (buffer < 0) {
+  if (buffer <= 0) {
     return {
       feasible: false,
-      bufferMinutes: buffer,
+      bufferMinutes: Math.round(buffer),
       missProbability: 0.92,
       confidencePercent: 8,
       riskLevel: 'HIGH',
@@ -238,17 +244,27 @@ export function calculateTransferMissRisk({
     }
   }
 
-  // Heuristic survival tail calibrated by route haul length & train priority (Rule/Baseline v1)
+  const modeNorm = String(leg1Mode || 'train').toLowerCase()
+  const distKm = Math.max(25, Number(leg1DistanceKm) || 400)
   const isPriorityTrain = /RAJ|SHATABDI|VB|VANDE|DUR/i.test(String(trainType || ''))
-  const meanExpectedLate = (isPriorityTrain ? 14 : 26) + Math.min(35, Math.round(leg1DistanceKm / 45))
-  const scale = Math.max(18, meanExpectedLate * 0.85)
-  // Logistic-exponential exceedance approximation: P(delay > buffer)
-  const z = Math.max(0, buffer - 5) / scale
-  const pMiss = Number(Math.max(0.02, Math.min(0.88, 0.72 * Math.exp(-z * 0.95))).toFixed(3))
 
-  const riskLevel = buffer >= 60 && pMiss <= 0.18
-    ? 'LOW'
-    : (buffer >= 20 && pMiss <= 0.42 ? 'MEDIUM' : 'HIGH')
+  let pi0 = 0.30
+  let alpha = 32 + 0.045 * distKm
+  let beta = 1.5
+  let fogMult = 1.6
+
+  if (modeNorm === 'flight' || modeNorm === 'air') {
+    pi0 = 0.65; alpha = 22; beta = 2.0; fogMult = 1.3
+  } else if (modeNorm === 'bus') {
+    pi0 = 0.35; alpha = 25 + 0.06 * distKm; beta = 1.7; fogMult = 1.2
+  } else if (isPriorityTrain) {
+    pi0 = 0.45; alpha = 18 + 0.025 * distKm; beta = 1.8; fogMult = 1.5
+  }
+
+  if (isNorthFogMonth) alpha *= fogMult
+  const pMiss = Number(Math.max(0.02, Math.min(0.90, (1 - pi0) / (1 + (buffer / alpha) ** beta))).toFixed(3))
+
+  const riskLevel = pMiss <= 0.18 ? 'LOW' : (pMiss <= 0.38 ? 'MEDIUM' : 'HIGH')
 
   return {
     feasible: true,

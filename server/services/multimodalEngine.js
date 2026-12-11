@@ -408,6 +408,7 @@ function buildTransferAssessment({ leg1, leg2, hubInfo, travelDate = '', include
     slackMinutes: waitingMinutes,
     mctMinutes: effectiveMct,
     leg1DistanceKm: Number(leg1.distanceKm) || 350,
+    leg1Mode: leg1.mode,
     trainType: leg1.trainType || 'EXP'
   })
 
@@ -588,87 +589,133 @@ export function classifyItineraryConfirmation(itinerary = {}) {
   return { confirmationTier, cascadeTier, hasWaitlist, hasConfirmedRail, legStatuses }
 }
 
+const REBOOK_LOSS_FACTOR = { flight: 1.0, train: 0.65, bus: 0.25 }
+const FALLBACK_REPLACE_FARE_INR = { flight: 5500, train: 1200, bus: 700 }
+const RECOVERY_WAIT_MINUTES = { flight: 360, train: 360, bus: 180 }
+
+function computeConfirmationBucket(it, cls, maxBudget = null) {
+  const tier = cls.confirmationTier
+  const legs = Array.isArray(it?.legs) ? it.legs : []
+  const hasCachedAffiliateAir = legs.some((l) =>
+    String(l?.mode || '').toLowerCase() === 'flight' &&
+    String(l?.fareSource || '').toUpperCase() === 'CACHED_AFFILIATE'
+  )
+  let bucket = 3 // SCHEDULE_ONLY / UNVERIFIED
+  if (tier === 'WAITLISTED') bucket = 4
+  else if (tier === 'CONFIRMED' && !hasCachedAffiliateAir) bucket = 1
+  else if (tier === 'CONFIRMED' || tier === 'MIXED_OR_RAC') bucket = 2
+
+  const itemFare = Number(it?.knownFareTotal ?? it?.totalFare)
+  const overBudget = maxBudget !== null && Number.isFinite(itemFare) && itemFare > maxBudget
+  return (overBudget && bucket < 4) ? bucket + 0.5 : bucket
+}
+
 /**
- * Ranks itineraries according to the approved Non-WL -> Splits/Feeders -> Surface -> Air -> Waitlist cascade,
- * elevating Confirmed Air+Ground ahead of Waitlisted/slow splits when urgency is Emergency/Urgent.
+ * Hard-gated Risk-Adjusted TOPSIS ranker:
+ *   Bucket 1: CONFIRMED -> Bucket 2: RAC/Partial/Cached-Air -> Bucket 3: Schedule -> Bucket 4: WAITLISTED
+ *   Within each bucket, scores (effectiveDuration, effectiveFare, expectedRebookExposure, missRisk) via TOPSIS.
  */
 export function rankCascadeItineraries(itineraries = [], { urgency = 'Normal', maxBudget = null } = {}) {
+  if (!Array.isArray(itineraries) || !itineraries.length) return []
   const urgNorm = String(urgency || 'Normal').trim().toLowerCase()
   const isEmergency = urgNorm === 'emergency' || urgNorm === 'urgent' || urgNorm === 'tonight'
   const budgetCap = Number(maxBudget) > 0 ? Number(maxBudget) : null
 
-  const scored = (itineraries || []).map((item) => {
+  const weights = isEmergency
+    ? [0.55, 0.05, 0.15, 0.25]
+    : budgetCap !== null
+      ? [0.20, 0.50, 0.20, 0.10]
+      : [0.35, 0.35, 0.15, 0.15]
+
+  const byBucket = new Map()
+  for (const item of itineraries) {
     const cls = (item?.confirmationTier && item?.cascadeTier)
       ? { confirmationTier: item.confirmationTier, cascadeTier: item.cascadeTier }
       : classifyItineraryConfirmation(item)
-    const tier = cls.confirmationTier
-    const pair = String(item?.combinationPair || '').toLowerCase()
-    const isAir = pair.includes('flight')
-    const isQuotaExt = item?.type === 'quota-extension'
-    const isDirectRail = pair === 'train+only' || (item?.type === 'direct' && String(item?.legs?.[0]?.mode || '').toLowerCase() === 'train')
-    const isRailSplit = pair === 'train+train'
-    const isSurface = pair === 'train+bus' || pair === 'bus+train' || pair === 'bus+bus' || pair === 'bus+only'
+    const bucket = computeConfirmationBucket(item, cls, budgetCap)
+    if (!byBucket.has(bucket)) byBucket.set(bucket, [])
+    byBucket.get(bucket).push({ item, cls, bucket })
+  }
 
-    const itemFare = Number(item?.knownFareTotal ?? item?.totalFare)
-    const overBudget = budgetCap !== null && Number.isFinite(itemFare) && itemFare > budgetCap
-    const hasConfirmedFlightLeg = Array.isArray(item?.legs) && item.legs.some((l) =>
-      String(l?.mode || '').toLowerCase() === 'flight' &&
-      (l?.fareSource === 'LIVE_API' || l?.provenance === 'LIVE_PROVIDER_DATA' || Number(l?.fare) > 0)
+  const ranked = []
+  for (const bucket of [...byBucket.keys()].sort((a, b) => a - b)) {
+    const group = byBucket.get(bucket)
+    const knownFares = group
+      .map(({ item }) => Number(item?.knownFareTotal ?? item?.totalFare))
+      .filter((f) => Number.isFinite(f) && f > 0)
+      .sort((a, b) => a - b)
+    const medianFare = knownFares.length ? knownFares[Math.floor(knownFares.length / 2)] : 1500
+
+    const rows = group.map(({ item, cls }) => {
+      const legs = Array.isArray(item?.legs) ? item.legs : []
+      const transfers = Array.isArray(item?.transfers) && item.transfers.length
+        ? item.transfers
+        : (item?.transfer ? [item.transfer] : [])
+
+      let x1 = Number(item?.totalDurationMin) || 9999
+      let x3 = 0
+      const legCount = Math.max(1, legs.length)
+      const fallbackPerXferRisk = (Number(item?.riskScore ?? item?.transfer?.missProbability) || 0) / Math.max(1, legCount - 1)
+
+      for (let j = 0; j < legs.length - 1; j++) {
+        const nextLeg = legs[j + 1]
+        const nextMode = String(nextLeg?.mode || 'train').toLowerCase()
+        const tr = transfers[j]
+        const pMiss = Number.isFinite(Number(tr?.missProbability)) ? Number(tr.missProbability) : fallbackPerXferRisk
+        const sameTerm = Boolean(tr?.sameTerminal)
+        x1 += pMiss * (RECOVERY_WAIT_MINUTES[nextMode] ?? 240) + (sameTerm ? 25 : 60)
+        const repFare = Number(nextLeg?.fare) > 0 ? Number(nextLeg.fare) : (FALLBACK_REPLACE_FARE_INR[nextMode] ?? 1000)
+        x3 += pMiss * (REBOOK_LOSS_FACTOR[nextMode] ?? 0.5) * repFare
+      }
+
+      const rawFare = Number(item?.knownFareTotal ?? item?.totalFare)
+      const hasKnownFare = Number.isFinite(rawFare) && rawFare > 0 && !item?.hasMissingLegFare
+      const x2 = hasKnownFare ? rawFare : medianFare
+      const x4 = Number(item?.riskScore ?? item?.transfer?.missProbability) || 0
+      return { item, cls, bucket, x: [x1, x2, x3, x4], anyNullFare: !hasKnownFare }
+    })
+
+    if (rows.length === 1) {
+      const r0 = rows[0]
+      ranked.push({
+        ...r0.item,
+        confirmationTier: r0.cls.confirmationTier,
+        cascadeTier: r0.item.cascadeTier || r0.cls.cascadeTier,
+        confirmationBucket: r0.bucket,
+        topsisScore: 1.0,
+        cascadePriorityRank: Math.round(r0.bucket * 20)
+      })
+      continue
+    }
+
+    const norms = [0, 1, 2, 3].map((r) => Math.sqrt(rows.reduce((s, row) => s + row.x[r] ** 2, 0)))
+    const V = rows.map((row) => [0, 1, 2, 3].map((r) => (norms[r] > 0 ? weights[r] * (row.x[r] / norms[r]) : 0)))
+    const vIdeal = [0, 1, 2, 3].map((r) => Math.min(...V.map((v) => v[r])))
+    const vAnti = [0, 1, 2, 3].map((r) => Math.max(...V.map((v) => v[r])))
+
+    const scored = rows.map((row, idx) => {
+      const dPlus = Math.sqrt([0, 1, 2, 3].reduce((s, r) => s + (V[idx][r] - vIdeal[r]) ** 2, 0))
+      const dMinus = Math.sqrt([0, 1, 2, 3].reduce((s, r) => s + (V[idx][r] - vAnti[r]) ** 2, 0))
+      const base = dPlus + dMinus === 0 ? 1.0 : dMinus / (dPlus + dMinus)
+      const topsisScore = Number(Math.max(0, base - (row.anyNullFare ? 0.04 : 0)).toFixed(4))
+      return {
+        ...row.item,
+        confirmationTier: row.cls.confirmationTier,
+        cascadeTier: row.item.cascadeTier || row.cls.cascadeTier,
+        confirmationBucket: row.bucket,
+        topsisScore,
+        cascadePriorityRank: Math.round(row.bucket * 20 + (1 - topsisScore) * 15)
+      }
+    })
+
+    scored.sort((a, b) =>
+      b.topsisScore - a.topsisScore ||
+      (Number(a.totalDurationMin) || 999999) - (Number(b.totalDurationMin) || 999999)
     )
+    ranked.push(...scored)
+  }
 
-    let priorityRank = 60
-    if (tier === 'WAITLISTED') {
-      priorityRank = 85
-    } else if (isEmergency) {
-      if (isAir && (tier === 'CONFIRMED' || hasConfirmedFlightLeg)) priorityRank = 8
-      else if (tier === 'CONFIRMED' && isDirectRail) priorityRank = 10
-      else if (tier === 'CONFIRMED' && isQuotaExt) priorityRank = 15
-      else if (tier === 'CONFIRMED' && isRailSplit) priorityRank = 22
-      else if (isDirectRail) priorityRank = 32
-      else if (isQuotaExt) priorityRank = 34
-      else if (isRailSplit) priorityRank = 38
-      else if (isAir) priorityRank = 40
-      else if (isSurface) priorityRank = 44
-      else if (tier === 'MIXED_OR_RAC') priorityRank = 42
-      else priorityRank = 55
-    } else {
-      if (tier === 'CONFIRMED' && isDirectRail) priorityRank = 10
-      else if (tier === 'CONFIRMED' && isQuotaExt) priorityRank = 15
-      else if (tier === 'CONFIRMED' && isRailSplit) priorityRank = 20
-      else if (isDirectRail) priorityRank = 28
-      else if (isQuotaExt) priorityRank = 30
-      else if (isRailSplit) priorityRank = 34
-      else if (tier === 'MIXED_OR_RAC') priorityRank = 36
-      else if (isSurface) priorityRank = 42
-      else if (isAir && (tier === 'CONFIRMED' || hasConfirmedFlightLeg)) priorityRank = 48
-      else if (isAir) priorityRank = 56
-      else priorityRank = 60
-    }
-
-    if (overBudget) priorityRank += 100
-
-    return {
-      item: {
-        ...item,
-        confirmationTier: cls.confirmationTier,
-        cascadeTier: item.cascadeTier || cls.cascadeTier,
-        cascadePriorityRank: priorityRank
-      },
-      priorityRank,
-      dur: Number(item?.totalDurationMin) || 999999,
-      fare: Number.isFinite(itemFare) && itemFare > 0 ? itemFare : 999999,
-      risk: Number(item?.riskScore ?? item?.transfer?.missProbability) || 0
-    }
-  })
-
-  scored.sort((a, b) =>
-    a.priorityRank - b.priorityRank ||
-    a.dur - b.dur ||
-    a.fare - b.fare ||
-    a.risk - b.risk
-  )
-
-  return scored.map((s) => s.item)
+  return ranked
 }
 
 export async function discoverMultimodalJourneys({
@@ -1268,7 +1315,8 @@ export async function discoverMultimodalJourneys({
                   for (const refreshed of getRailTail(h2.code, l2ArrDt).slice(0, 2)) candidateL3Pool.push(refreshed)
                   continue
                 }
-                if (baseL3.mode === 'Flight' && baseL3.departureDate && baseL3.departureDate !== l2ArrDt) continue
+                const nextDayL2 = addIsoDays(l2ArrDt, 1)
+                if (baseL3.mode === 'Flight' && baseL3.departureDate && baseL3.departureDate !== l2ArrDt && baseL3.departureDate !== nextDayL2) continue
                 candidateL3Pool.push(baseL3)
               }
 
@@ -1289,15 +1337,29 @@ export async function discoverMultimodalJourneys({
                 const l3FromC = String(l3Stamped.fromCode || h2.code).toUpperCase().trim()
                 const l3ToC = String(l3Stamped.toCode || destRail).toUpperCase().trim()
 
-                // Strictly forbid cycles / repeated terminals beyond transfer edges
+                // Strictly forbid cycles / repeated terminals & city-cluster loops beyond transfer edges
                 const distinctCheck = [l1DepCode, l1ArrCode, l2ToC, l3ToC]
-                if (new Set(distinctCheck).size !== distinctCheck.length || l1DepCode === l2FromC && l1.mode !== l2.mode || l2FromC === l3FromC || l2ToC === l3ToC) continue
+                const distinctClusters = [
+                  resolveStationCode(l1DepCode)?.cluster || l1DepCode,
+                  h1.cluster || resolveStationCode(l1ArrCode)?.cluster || l1ArrCode,
+                  h2.cluster || resolveStationCode(l2ToC)?.cluster || l2ToC,
+                  resolveStationCode(l3ToC)?.cluster || l3ToC
+                ]
+                if (
+                  new Set(distinctCheck).size !== distinctCheck.length ||
+                  new Set(distinctClusters).size !== distinctClusters.length ||
+                  (l1DepCode === l2FromC && l1.mode !== l2.mode) ||
+                  l2FromC === l3FromC ||
+                  l2ToC === l3ToC
+                ) continue
 
                 const totalDur3 = (Number(l1.durationMin) || 0) + t1.waitingMinutes + (Number(l2.durationMin) || 0) + t2.waitingMinutes + (Number(l3.durationMin) || 0)
                 if (totalDur3 <= 0) continue
 
                 const worstProv3 = worstProvenance([l1Stamped, l2Stamped, l3Stamped])
-                const compoundMissProb = Math.round((1 - (1 - (Number(t1.missProbability) || 0.08)) * (1 - (Number(t2.missProbability) || 0.08))) * 100) / 100
+                const p1 = Number.isFinite(Number(t1.missProbability)) ? Number(t1.missProbability) : 0.08
+                const p2 = Number.isFinite(Number(t2.missProbability)) ? Number(t2.missProbability) : 0.08
+                const compoundMissProb = Math.round((0.75 * (1 - (1 - p1) * (1 - p2)) + 0.25 * Math.max(p1, p2)) * 100) / 100
                 const primaryT = (t1.mctMinutes >= t2.mctMinutes ? t1 : t2)
                 const norm3 = normalizeRecoveryItinerary({
                   id: `mlcsp3_${pair3.replace(/\+/g, '_')}_${h1.code}_${h2.code}_${threeLegCandidates.length + 1}`,
