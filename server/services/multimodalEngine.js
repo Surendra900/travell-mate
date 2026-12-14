@@ -25,6 +25,7 @@ import { getFeatureFlags } from '../config/featureFlags.js'
 import { buildItinerarySignature } from '../../shared/utils/itineraryFirewall.js'
 import { findCuratedGatewaysForPlace, findGatewayEntry } from '../../shared/utils/airportGateways.js'
 import { sameCityOrCluster } from './errorFirewall.js'
+import { verifyCandidateItinerariesCommercialHalts, isStrictCommercialHaltOnly } from './commercialHaltVerifier.js'
 
 export function matchesRequestedMode(itinerary, preferredMode = 'All') {
   const req = String(preferredMode || 'All').trim().toLowerCase()
@@ -766,6 +767,8 @@ export async function discoverMultimodalJourneys({
   maxTransfers = null,
   includeHighRisk = false,
   includeEstimatedFares = true,
+  strictCommercialHaltOnly = undefined,
+  haltVerifierOpts = undefined,
   providers: customProviders = null
 } = {}) {
   const travelDate = resolveTravelDate(date)
@@ -1513,7 +1516,24 @@ export async function discoverMultimodalJourneys({
     }
   }
 
+  const strictHaltOnly = isStrictCommercialHaltOnly(strictCommercialHaltOnly)
+  const haltAudit = await verifyCandidateItinerariesCommercialHalts(assembled, haltVerifierOpts || {})
+  let noPassengerStopRemovedCount = 0
+  let strictUnverifiedRemovedCount = 0
+  const haltVerifiedAssembled = []
   for (const it of assembled) {
+    if (it.hasVerifiedNoPassengerStop) {
+      noPassengerStopRemovedCount += 1
+      continue
+    }
+    if (strictHaltOnly && it.hasUnverifiedHalt) {
+      strictUnverifiedRemovedCount += 1
+      continue
+    }
+    haltVerifiedAssembled.push(it)
+  }
+
+  for (const it of haltVerifiedAssembled) {
     const chk = assessEndpointCompletion(it)
     if (chk.complete) completeAssembled.push(it)
     else nearestAirportOptions.push({ ...it, isNearestAirportFallback: true, onwardIncluded: false, endpointGap: chk.endpointGap })
@@ -1540,21 +1560,31 @@ export async function discoverMultimodalJourneys({
   const stampedAssembled = rawAssembled.map((it) => ({ ...it, ...classifyItineraryConfirmation(it) }))
   const stampedDirects = rawDirects.map((it) => ({ ...it, ...classifyItineraryConfirmation(it) }))
 
-  const allSorted = (sortBy === 'fastest' || sortBy === 'cheapest') && String(urgency || 'Normal').toLowerCase() === 'normal'
+  const demoteUnverified = (arr) => [
+    ...arr.filter((x) => !x.hasUnverifiedHalt),
+    ...arr.filter((x) => x.hasUnverifiedHalt)
+  ]
+
+  const allSortedRaw = (sortBy === 'fastest' || sortBy === 'cheapest') && String(urgency || 'Normal').toLowerCase() === 'normal'
     ? sortItineraries([...stampedAssembled, ...stampedDirects], sortBy, { preferredMode })
     : rankCascadeItineraries([...stampedAssembled, ...stampedDirects], { urgency, maxBudget })
+  const allSorted = demoteUnverified(allSortedRaw)
 
   // Build diverse `rankedTiers`: pick top representatives across DISTINCT mode combinations first (no Train+Train lock-in!)
+  // Condition 7: UNVERIFIED_HALT options may NEVER appear in Fastest, Cheapest, or Recommended picks.
   const rankedTiers = []
   const pickedIds = new Set()
   const pickedPairs = new Set()
 
   const tierLabels = ['Paisa Vasool (Best Value)', 'Emergency Express (Fastest)', 'Smart Balanced']
 
+  const verifiedAssembled = stampedAssembled.filter((x) => !x.hasUnverifiedHalt)
+  const verifiedDirects = stampedDirects.filter((x) => !x.hasUnverifiedHalt)
+
   // Pass 1: diversify across available combinationPairs (prioritizing Flight+Train, Train+Flight, Train+Bus, Bus+Train, etc. + Train+Train)
-  const priorityByFastest = sortItineraries(stampedAssembled, 'fastest')
-  const priorityByCheapest = sortItineraries(stampedAssembled, 'cheapest')
-  const priorityByBest = rankCascadeItineraries(stampedAssembled, { urgency, maxBudget })
+  const priorityByFastest = sortItineraries(verifiedAssembled, 'fastest')
+  const priorityByCheapest = sortItineraries(verifiedAssembled, 'cheapest')
+  const priorityByBest = rankCascadeItineraries(verifiedAssembled, { urgency, maxBudget })
 
   const pickNext = (pool, label, tierKey, allowSamePair = false) => {
     const found = pool.find((x) => !pickedIds.has(x.id) && (allowSamePair || !pickedPairs.has(x.combinationPair)))
@@ -1574,7 +1604,7 @@ export async function discoverMultimodalJourneys({
   pickNext(priorityByCheapest, tierLabels[0], 'paisa-vasool')
   pickNext(nonTrainOnlyPool.length ? nonTrainOnlyPool : priorityByFastest, tierLabels[1], 'emergency-express')
   pickNext(priorityByFastest, tierLabels[2], 'smart-balanced')
-  for (const extra of [...nonTrainOnlyPool, ...stampedDirects.filter((d) => d.combinationPair !== 'train+only'), ...priorityByBest]) {
+  for (const extra of [...nonTrainOnlyPool, ...verifiedDirects.filter((d) => d.combinationPair !== 'train+only'), ...priorityByBest]) {
     if (rankedTiers.length >= 6) break
     if (!pickedIds.has(extra.id) && !pickedPairs.has(extra.combinationPair)) {
       pickedIds.add(extra.id)
@@ -1618,6 +1648,12 @@ export async function discoverMultimodalJourneys({
     splitRoutesCount: (railData?.splitRoutes || []).length,
     combinations: allSorted,
     nearestAirportOptions: stampedNearestAirportOptions.slice(0, 8),
-    rankedTiers
+    rankedTiers,
+    haltVerificationSummary: {
+      ...haltAudit.stats,
+      strictCommercialHaltOnly: strictHaltOnly,
+      noPassengerStopRemovedCount,
+      strictUnverifiedRemovedCount
+    }
   }
 }

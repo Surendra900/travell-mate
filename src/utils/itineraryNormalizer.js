@@ -423,6 +423,8 @@ export function normalizeRecoveryItinerary(raw, { passengers = 1, preferredTrain
     totalDurationMin,
     totalDuration: raw.totalDuration || raw.totalDurationFormatted || fmtDuration(totalDurationMin),
     ...pricing,
+    hasUnverifiedHalt: Boolean(raw.hasUnverifiedHalt || legs.some((l) => l.haltVerificationStatus === 'UNVERIFIED_HALT')),
+    haltWarning: raw.haltWarning || legs.find((l) => l.haltWarning)?.haltWarning || null,
     worstProvenance: raw.worstProvenance || raw.provenance || legs[0]?.provenance || 'TIMETABLE'
   }
 }

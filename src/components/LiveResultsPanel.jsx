@@ -432,11 +432,15 @@ export default function LiveResultsPanel({
     const bus = multimodalRoutes.filter((r) => /bus/i.test(r.combinationPair || ''))
 
     const lowestKnownFare = (list) => {
-      const vals = list.map((r) => Number(r.knownFareTotal ?? r.totalFare)).filter((n) => Number.isFinite(n) && n > 0)
+      const verified = list.filter((r) => !r.hasUnverifiedHalt)
+      const pool = verified.length ? verified : []
+      const vals = pool.map((r) => Number(r.knownFareTotal ?? r.totalFare)).filter((n) => Number.isFinite(n) && n > 0)
       return vals.length ? Math.min(...vals) : null
     }
     const fastestMins = (list) => {
-      const vals = list.map((r) => Number(r.totalDurationMin)).filter((n) => Number.isFinite(n) && n > 0)
+      const verified = list.filter((r) => !r.hasUnverifiedHalt)
+      const pool = verified.length ? verified : []
+      const vals = pool.map((r) => Number(r.totalDurationMin)).filter((n) => Number.isFinite(n) && n > 0)
       return vals.length ? Math.min(...vals) : null
     }
 
@@ -493,10 +497,14 @@ export default function LiveResultsPanel({
       maxTransfers: maxTransfersFilter !== '' ? Number(maxTransfersFilter) : null
     })
 
-    const sorted = sortItineraries(filtered, sortBy, {
+    const sortedRaw = sortItineraries(filtered, sortBy, {
       preferredMode: plan?.transportMode,
       preferredPair: plan?.routeCombo
     })
+    const sorted = [
+      ...sortedRaw.filter((r) => !r.hasUnverifiedHalt),
+      ...sortedRaw.filter((r) => r.hasUnverifiedHalt)
+    ]
 
     // In default "Best Overall" + "All Combinations" view, showcase top representatives across distinct
     // mode families first (Flight+Train, Train+Bus, Flight+Bus, Direct, Train+Train) before tail duplicates.

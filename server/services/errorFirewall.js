@@ -17,6 +17,7 @@ import {
   todayIstYmd
 } from '../../shared/utils/itineraryFirewall.js'
 import { findGatewayEntry } from '../../shared/utils/airportGateways.js'
+import { HALT_STATUS, UNVERIFIED_HALT_LABEL, isStrictCommercialHaltOnly } from './commercialHaltVerifier.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const SHARED_DATA = path.resolve(__dirname, '../../shared/data')
@@ -287,7 +288,8 @@ export function evaluateServerItineraryFirewall(itinerary, {
   includeEstimatedFares = false,
   allowLegacyTimetableFallback = true,
   allowUnpricedSoftLabels = true,
-  allowNearestAirportFallback = false
+  allowNearestAirportFallback = false,
+  strictCommercialHaltOnly = isStrictCommercialHaltOnly()
 } = {}) {
   const pure = evaluatePureItineraryFirewall(itinerary, {
     requestedMode,
@@ -314,6 +316,15 @@ export function evaluateServerItineraryFirewall(itinerary, {
     const provStr = String(typeof l.provenance === 'object' ? (l.provenance?.source || l.source || '') : (l.provenance || l.source || '')).toUpperCase()
 
     if (mode === 'train' && vNum && fCode && tCode) {
+      if (l.haltVerificationStatus === HALT_STATUS.VERIFIED_NO_PASSENGER_STOP) {
+        push('EF-HL-001', 'HARD', 'DROP', l.haltReason || `Train ${vNum} has no passenger halt at ${fCode}/${tCode}`)
+      } else if (l.haltVerificationStatus === HALT_STATUS.UNVERIFIED_HALT) {
+        if (strictCommercialHaltOnly) {
+          push('EF-HL-002', 'HARD', 'DROP', `Strict mode: unverified commercial halt on train ${vNum} (${fCode}->${tCode})`)
+        } else {
+          push('EF-HL-003', 'SOFT', 'LABEL', l.haltWarning || UNVERIFIED_HALT_LABEL)
+        }
+      }
       if (!allowLegacyTimetableFallback && provStr === 'TIMETABLE') {
         push('EF-PR-001', 'HARD', 'DROP', `Legacy TIMETABLE blocked by config on train ${vNum}`)
       }
@@ -458,7 +469,8 @@ export function runFinalErrorFirewall(itineraries = [], ctx = {}) {
       allowNearestAirportFallback: Boolean(ctx.allowNearestAirportFallback),
       seenSignatures,
       allowLegacyTimetableFallback: flags.allowLegacyTimetableFallback,
-      allowUnpricedSoftLabels: flags.allowUnpricedSoftLabels
+      allowUnpricedSoftLabels: flags.allowUnpricedSoftLabels,
+      strictCommercialHaltOnly: ctx.strictCommercialHaltOnly
     })
 
     const modePair = repaired.combinationPair || 'unknown'

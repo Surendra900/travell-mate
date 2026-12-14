@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
+  AlertTriangle,
   Bus,
   Check,
   CheckCircle2,
@@ -194,6 +195,16 @@ function LegDetailsBlock({ leg, idx, passengers, selectedOption, onSelectClass }
               {activeMeta.fareBasis ? ` · ${activeMeta.fareBasis}` : ''}
             </p>
           )}
+        </div>
+      )}
+
+      {leg.haltVerificationStatus === 'UNVERIFIED_HALT' && (
+        <div
+          data-testid="unverified-halt-warning"
+          className="rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-950 flex items-center gap-1.5"
+        >
+          <AlertTriangle size={13} className="shrink-0 text-amber-700" />
+          <span>{leg.haltWarning || 'We could not confirm this train stops here for passengers'}</span>
         </div>
       )}
 

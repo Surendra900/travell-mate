@@ -617,12 +617,13 @@ export default async function handler(req, res) {
       }).passed
 
       const verifiedLiveSplits = (liveHydration.hydratedSplits || []).filter((s) => !droppedIds.has(s.id))
-      const rankedTiers = mergedCombos.length > 0
+      const verifiedCombos = mergedCombos.filter((c) => !c.hasUnverifiedHalt)
+      const rankedTiers = verifiedCombos.length > 0
         ? [
             ...(verifiedLiveSplits.length ? [{ ...verifiedLiveSplits[0], ...classifyItineraryConfirmation(verifiedLiveSplits[0]), tier: 'smart-balanced', tierLabel: 'Smart Balanced (Live Verified)' }] : []),
-            ...mergedCombos.filter((c) => c.id !== verifiedLiveSplits[0]?.id).slice(0, 5)
+            ...verifiedCombos.filter((c) => c.id !== verifiedLiveSplits[0]?.id).slice(0, 5)
           ].slice(0, 6)
-        : safeFallbackTiers
+        : safeFallbackTiers.filter((c) => !c.hasUnverifiedHalt)
 
       const allSplitRoutes = wantsRail
         ? [
@@ -652,6 +653,7 @@ export default async function handler(req, res) {
         tieredRoutes: rankedTiers,
         firewallReport: fwCombos.stats,
         firewallMode: fwCombos.mode,
+        haltVerificationSummary: mmResult?.haltVerificationSummary || null,
         fetched_at: nowIso,
         gtfsUsed: gtfsAdded.length > 0,
         liveRailUsed: liveHydration.liveUsed
