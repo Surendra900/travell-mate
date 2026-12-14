@@ -23,6 +23,8 @@ import { searchFlightsViaAdapter } from '../adapters/flightAdapter.js'
 import { getBusConfig, searchBusesViaAdapter } from '../adapters/busAdapter.js'
 import { getFeatureFlags } from '../config/featureFlags.js'
 import { buildItinerarySignature } from '../../shared/utils/itineraryFirewall.js'
+import { findCuratedGatewaysForPlace, findGatewayEntry } from '../../shared/utils/airportGateways.js'
+import { sameCityOrCluster } from './errorFirewall.js'
 
 export function matchesRequestedMode(itinerary, preferredMode = 'All') {
   const req = String(preferredMode || 'All').trim().toLowerCase()
@@ -97,11 +99,11 @@ const RAIL_TO_AIRPORT_HINTS = {
   PRYJ: 'IXD', ALD: 'IXD', BSB: 'VNS', DDU: 'VNS',
   GHY: 'GAU', VSKP: 'VTZ', BPL: 'BHO', RKMP: 'BHO', HBJ: 'BHO',
   INDB: 'IDR', BBS: 'BBI', CBE: 'CJB', MDU: 'IXM',
-  TVC: 'TRV', CAPE: 'TRV', MAQ: 'IXE', MAO: 'GOI', ERS: 'COK', ERN: 'COK',
+  TVC: 'TRV', MAQ: 'IXE', MAO: 'GOI', ERS: 'COK', ERN: 'COK',
   RNC: 'IXR', GKP: 'GOP', ST: 'STV', NGP: 'NAG', BZA: 'VGA', TPTY: 'TIR',
-  CDG: 'IXC', ASR: 'ATQ', GWL: 'GWL', JHS: 'GWL',
-  JAT: 'IXJ', SML: 'IXC', KLK: 'IXC', WL: 'HYD', KYJ: 'COK',
-  ERN: 'COK', SMVB: 'BLR', KJM: 'BLR', RKMP: 'BPL', MYS: 'MYQ', KPD: 'MAA'
+  CDG: 'IXC', ASR: 'ATQ', GWL: 'GWL', JHS: 'GWL', JAT: 'IXJ',
+  SMVB: 'BLR', KJM: 'BLR', RKMP: 'BPL', MYS: 'MYQ', KPD: 'MAA',
+  SML: 'SLV', DHM: 'DHM'
 }
 
 const AIRPORT_TO_RAIL_HINTS = {
@@ -148,7 +150,7 @@ export function resolveNearestAirportsForPlace(query = '', railCode = '', maxKm 
   const candidates = []
   const seen = new Set()
 
-  const pushAirport = (ap, distKm, isLocal, isHinted = false) => {
+  const pushAirport = (ap, distKm, isLocal, isHinted = false, gwMeta = null) => {
     if (!ap || NON_COMMERCIAL_AIRFIELDS.has(ap.iataCode) || seen.has(ap.iataCode)) return
     seen.add(ap.iataCode)
     candidates.push({
@@ -157,8 +159,13 @@ export function resolveNearestAirportsForPlace(query = '', railCode = '', maxKm 
       name: ap.name,
       coords: ap.coords,
       distKm: Math.round(distKm),
-      isLocalAirport: isLocal,
+      roadDistanceKm: gwMeta?.roadDistanceKm ?? null,
+      isLocalAirport: Boolean(isLocal),
+      isGateway: Boolean(gwMeta ? !gwMeta.sameCity : !isLocal),
       isHintedCommercial: Boolean(isHinted),
+      gatewaySource: gwMeta?.source || null,
+      gatewaySourceUrl: gwMeta?.sourceUrl || null,
+      gatewayCheckedAt: gwMeta?.checkedAt || null,
       railCode: AIRPORT_TO_RAIL_HINTS[ap.iataCode] || ''
     })
   }
@@ -173,13 +180,25 @@ export function resolveNearestAirportsForPlace(query = '', railCode = '', maxKm 
   if (clean && airports.byCityLower.has(clean)) {
     const ap = airports.byCityLower.get(clean)
     const d = coords ? haversineKm(coords, ap.coords) : 15
-    pushAirport(ap, d ?? 15, (d ?? 15) <= 65, true)
+    const sameCluster = ap.cityCluster ? ap.cityCluster.toLowerCase() === clean : (d ?? 15) <= 25
+    pushAirport(ap, d ?? 15, sameCluster, true)
   }
   if (railCode && RAIL_TO_AIRPORT_HINTS[railCode] && airports.byIata.has(RAIL_TO_AIRPORT_HINTS[railCode])) {
     const ap = airports.byIata.get(RAIL_TO_AIRPORT_HINTS[railCode])
     const d = coords ? haversineKm(coords, ap.coords) : 25
+    const gwMeta = findGatewayEntry(railCode || clean, ap.iataCode)
     if (d === null || d <= maxKm) {
-      pushAirport(ap, d ?? 25, (d ?? 25) <= 65, true)
+      pushAirport(ap, d ?? 25, gwMeta ? gwMeta.sameCity : true, true, gwMeta)
+    }
+  }
+
+  // Consult curated airport-to-city gateway table cleanly (hill & non-urban destinations)
+  for (const gw of findCuratedGatewaysForPlace(query, railCode)) {
+    const ap = airports.byIata.get(gw.airportIata)
+    if (ap) {
+      const hav = coords ? haversineKm(coords, ap.coords) : null
+      const effectiveDist = gw.roadDistanceKm ?? hav ?? 999
+      pushAirport(ap, effectiveDist, Boolean(gw.sameCity), Boolean(gw.sameCity), gw)
     }
   }
 
@@ -189,13 +208,14 @@ export function resolveNearestAirportsForPlace(query = '', railCode = '', maxKm 
       .filter((x) => !NON_COMMERCIAL_AIRFIELDS.has(x.ap.iataCode) && Number.isFinite(x.distKm) && x.distKm <= maxKm)
       .sort((a, b) => a.distKm - b.distKm)
     for (const item of nearby.slice(0, 4)) {
-      pushAirport(item.ap, item.distKm, item.distKm <= 65, false)
+      const sameCityAp = Boolean(clean && item.ap.cityCluster && item.ap.cityCluster.toLowerCase() === clean)
+      pushAirport(item.ap, item.distKm, sameCityAp, false)
     }
   }
 
   return candidates.sort((a, b) => {
-    // Prefer active local commercial/hinted hub (e.g. IXC over SLV, DEL over HDO, HYD over BPM) when both are local
     if (a.isLocalAirport !== b.isLocalAirport) return a.isLocalAirport ? -1 : 1
+    if (Boolean(a.gatewaySource) !== Boolean(b.gatewaySource)) return a.gatewaySource ? -1 : 1
     if (a.isLocalAirport && a.isHintedCommercial !== b.isHintedCommercial) return a.isHintedCommercial ? -1 : 1
     if (TIER1_AIRPORT_CODES.has(a.iataCode) !== TIER1_AIRPORT_CODES.has(b.iataCode) && Math.abs(a.distKm - b.distKm) <= 45) {
       return TIER1_AIRPORT_CODES.has(a.iataCode) ? -1 : 1
@@ -951,11 +971,25 @@ export async function discoverMultimodalJourneys({
     if (!dIata || !aIata || dIata === aIata) return
     const k = `${dIata}->${aIata}@${qDate}`
     if (!flightQueries.has(k)) flightQueries.set(k, { depIata: dIata, arrIata: aIata, date: qDate, targets: [] })
-    flightQueries.get(k).targets.push({ role, hubKey })
+    const targets = flightQueries.get(k).targets
+    if (!targets.some((t) => t.role === role && t.hubKey === hubKey)) {
+      targets.push({ role, hubKey })
+    }
   }
 
   if (originLocalAp && destLocalAp && originLocalAp.iataCode !== destLocalAp.iataCode) {
     addFlightPair(originLocalAp.iataCode, destLocalAp.iataCode, 'direct', null, travelDate)
+  }
+  const origGwAp = !originLocalAp ? (originAirports.find((a) => !a.isLocalAirport && a.gatewaySource) || originAirports.find((a) => !a.isLocalAirport) || null) : null
+  const destGwAp = (!destLocalAp || !TIER1_AIRPORT_CODES.has(destLocalAp.iataCode))
+    ? (destAirports.find((a) => !a.isLocalAirport && a.gatewaySource) || destAirports.find((a) => !a.isLocalAirport) || null)
+    : null
+  if (origGwAp || destGwAp) {
+    const depGwIata = (originLocalAp || origGwAp)?.iataCode
+    const arrGwIata = (destGwAp || destLocalAp)?.iataCode
+    if (depGwIata && arrGwIata && depGwIata !== arrGwIata) {
+      addFlightPair(depGwIata, arrGwIata, 'direct', null, travelDate)
+    }
   }
   const nextDayLeg2Pairs = []
   for (const h of topAirportHubs) {
@@ -974,16 +1008,16 @@ export async function discoverMultimodalJourneys({
 
   // CHG-09 Bounded Gateway-to-MegaHub flight bridge queries for 3-leg chains (e.g. CAPE->TVC -> TRV->DEL -> DEL->IXC)
   if (allowFlight && allow3LegMlCsp) {
-    if (!originLocalAp && gatewayAirportHubs.length > 0 && majorCorridorAirportHubs.length > 0) {
-      const origGw = gatewayAirportHubs.find((g) => g.iataCode && !prefOrigApC) || gatewayAirportHubs[0]
-      for (const mh of majorCorridorAirportHubs.filter((m) => m.iataCode !== origGw?.iataCode).slice(0, 3)) {
-        addFlightPair(origGw.iataCode, mh.iataCode, 'bridge', `${origGw.code}->${mh.code}`, travelDate)
+    if ((!originLocalAp || !TIER1_AIRPORT_CODES.has(originLocalAp.iataCode)) && origGwAp && majorCorridorAirportHubs.length > 0) {
+      for (const mh of majorCorridorAirportHubs.filter((m) => m.iataCode !== origGwAp.iataCode).slice(0, 3)) {
+        addFlightPair(origGwAp.iataCode, mh.iataCode, 'bridge', `${origGwAp.railCode || origGwAp.iataCode}->${mh.code}`, travelDate)
+        addFlightPair(origGwAp.iataCode, mh.iataCode, 'leg1', mh.code, travelDate)
       }
     }
-    if (!destLocalAp && gatewayAirportHubs.length > 0 && majorCorridorAirportHubs.length > 0) {
-      const destGw = gatewayAirportHubs.slice().reverse().find((g) => g.iataCode && g.iataCode !== gatewayAirportHubs[0]?.iataCode)
-      if (destGw && majorCorridorAirportHubs[0]?.iataCode && majorCorridorAirportHubs[0].iataCode !== destGw.iataCode) {
-        addFlightPair(majorCorridorAirportHubs[0].iataCode, destGw.iataCode, 'bridge', `${majorCorridorAirportHubs[0].code}->${destGw.code}`, travelDate)
+    if ((!destLocalAp || !TIER1_AIRPORT_CODES.has(destLocalAp.iataCode)) && destGwAp && majorCorridorAirportHubs.length > 0) {
+      for (const mh of majorCorridorAirportHubs.filter((m) => m.iataCode !== destGwAp.iataCode).slice(0, 3)) {
+        addFlightPair(mh.iataCode, destGwAp.iataCode, 'bridge', `${mh.code}->${destGwAp.railCode || destGwAp.iataCode}`, travelDate)
+        addFlightPair(mh.iataCode, destGwAp.iataCode, 'leg2', mh.code, travelDate)
       }
     }
   }
@@ -1430,14 +1464,77 @@ export async function discoverMultimodalJourneys({
     whyPicked: `Direct ${leg.mode.toLowerCase()} option from ${leg.fromCode || from} to ${leg.toCode || to} (0 transfers)`
   }, { passengers: pax, preferredTrainClass: classCode, travelDate, includeEstimatedFares })).filter(Boolean)
 
+  // Partition incomplete regional-gateway airport itineraries OUT of complete combinations into `nearestAirportOptions`
+  // General rule (BUG-002): routes ending/starting at an airport outside the requested city cluster without an
+  // attached last-mile leg are never presented as complete door-to-door journeys.
+  const completeAssembled = []
+  const completeDirects = []
+  const nearestAirportOptions = []
+
+  const assessEndpointCompletion = (it) => {
+    const legs = Array.isArray(it?.legs) && it.legs.length ? it.legs : [it?.leg1, it?.leg2].filter(Boolean)
+    if (!legs.length || it.type === 'quota-extension') return { complete: true }
+    const firstLeg = legs[0]
+    const lastLeg = legs[legs.length - 1]
+    const firstFrom = String(firstLeg?.fromCode || firstLeg?.fromStationCode || '').toUpperCase().trim()
+    const lastTo = String(lastLeg?.toCode || lastLeg?.toStationCode || '').toUpperCase().trim()
+    const oMatch = sameCityOrCluster(originRail, 'train', firstFrom, firstLeg?.mode || 'train', undefined, oCoords, firstLeg?.fromCoords || null)
+    const dMatch = sameCityOrCluster(destRail, 'train', lastTo, lastLeg?.mode || 'train', undefined, dCoords, lastLeg?.toCoords || null)
+    if (oMatch && dMatch) return { complete: true }
+
+    const gapKind = !dMatch ? 'destination_gateway' : 'origin_gateway'
+    const reqPlaceCode = !dMatch ? destRail : originRail
+    const reqPlaceLabel = !dMatch ? to : from
+    const apIata = !dMatch ? lastTo : firstFrom
+    const reqCoords = !dMatch ? dCoords : oCoords
+    const apObj = isHubAirport(apIata)
+    const gwEntry = findGatewayEntry(reqPlaceLabel, apIata) || findGatewayEntry(reqPlaceCode, apIata)
+    const havDist = (reqCoords && apObj?.coords) ? Math.round(haversineKm(reqCoords, apObj.coords)) : null
+    const realDistKm = gwEntry?.roadDistanceKm ?? havDist
+    return {
+      complete: false,
+      endpointGap: {
+        kind: gapKind,
+        airportIata: apIata,
+        airportName: apObj?.name || apIata,
+        airportCity: apObj?.city || apIata,
+        targetPlace: reqPlaceLabel || reqPlaceCode,
+        targetCode: reqPlaceCode,
+        roadDistanceKm: gwEntry?.roadDistanceKm ?? null,
+        haversineKm: havDist,
+        displayDistanceKm: realDistKm,
+        roadRoute: gwEntry?.roadRoute || null,
+        onwardIncluded: false,
+        notice: 'Onward travel not included',
+        source: gwEntry?.source || apObj?.source || 'Airport coordinate master (distances in km)',
+        sourceUrl: gwEntry?.sourceUrl || null,
+        checkedAt: gwEntry?.checkedAt || '2026-12-14'
+      }
+    }
+  }
+
+  for (const it of assembled) {
+    const chk = assessEndpointCompletion(it)
+    if (chk.complete) completeAssembled.push(it)
+    else nearestAirportOptions.push({ ...it, isNearestAirportFallback: true, onwardIncluded: false, endpointGap: chk.endpointGap })
+  }
+  for (const it of directItems) {
+    const chk = assessEndpointCompletion(it)
+    if (chk.complete) completeDirects.push(it)
+    else nearestAirportOptions.push({ ...it, isNearestAirportFallback: true, onwardIncluded: false, endpointGap: chk.endpointGap })
+  }
+
   // Enforce strict preferredMode BEFORE building rankedTiers & combinations (EF-MD-001)
   const rawAssembled = strictMode
-    ? assembled.filter((it) => matchesRequestedMode(it, preferredMode))
-    : assembled
+    ? completeAssembled.filter((it) => matchesRequestedMode(it, preferredMode))
+    : completeAssembled
   const rawDirects = strictMode
-    ? directItems.filter((it) => matchesRequestedMode(it, preferredMode))
-    : directItems
-  const modeFilteredOutCount = (assembled.length - rawAssembled.length) + (directItems.length - rawDirects.length)
+    ? completeDirects.filter((it) => matchesRequestedMode(it, preferredMode))
+    : completeDirects
+  const filteredNearestAirportOptions = strictMode
+    ? nearestAirportOptions.filter((it) => matchesRequestedMode(it, preferredMode))
+    : nearestAirportOptions
+  const modeFilteredOutCount = (completeAssembled.length - rawAssembled.length) + (completeDirects.length - rawDirects.length)
 
   // Separate transfer combinations & direct routes, and rank with mode diversity + cascade confirmation!
   const stampedAssembled = rawAssembled.map((it) => ({ ...it, ...classifyItineraryConfirmation(it) }))
@@ -1492,6 +1589,11 @@ export async function discoverMultimodalJourneys({
 
   const availableCombinationPairs = [...new Set(allSorted.map((x) => x.combinationPair))]
 
+  const stampedNearestAirportOptions = filteredNearestAirportOptions.map((it) => ({
+    ...it,
+    ...classifyItineraryConfirmation(it)
+  }))
+
   return {
     ok: true,
     originCode: originRail,
@@ -1515,6 +1617,7 @@ export async function discoverMultimodalJourneys({
     feederSplitsCount: (railData?.feederSplits || []).length,
     splitRoutesCount: (railData?.splitRoutes || []).length,
     combinations: allSorted,
+    nearestAirportOptions: stampedNearestAirportOptions.slice(0, 8),
     rankedTiers
   }
 }

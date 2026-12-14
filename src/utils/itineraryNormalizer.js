@@ -115,8 +115,10 @@ export function normalizeLeg(rawLeg, legIndex = 1, { preferredTrainClass = '3A',
 
   const from = String(rawLeg.from || rawLeg.fromName || rawLeg.fromStationCode || rawLeg.fromCode || 'Origin').trim()
   const to = String(rawLeg.to || rawLeg.toName || rawLeg.toStationCode || rawLeg.toCode || 'Destination').trim()
-  const fromCode = String(rawLeg.fromCode || rawLeg.fromStationCode || rawLeg.from || '').trim().toUpperCase()
-  const toCode = String(rawLeg.toCode || rawLeg.toStationCode || rawLeg.to || '').trim().toUpperCase()
+  const fromParen = String(rawLeg.from || rawLeg.fromName || '').match(/\(([A-Za-z0-9_-]{2,15})\)/)?.[1]
+  const toParen = String(rawLeg.to || rawLeg.toName || '').match(/\(([A-Za-z0-9_-]{2,15})\)/)?.[1]
+  const fromCode = String(rawLeg.fromCode || rawLeg.fromStationCode || fromParen || rawLeg.from || '').trim().toUpperCase()
+  const toCode = String(rawLeg.toCode || rawLeg.toStationCode || toParen || rawLeg.to || '').trim().toUpperCase()
 
   const depart = rawLeg.depart === null ? null : (rawLeg.depart || rawLeg.departure || rawLeg.depTime || rawLeg.departureTime || null)
   const arrive = rawLeg.arrive === null ? null : (rawLeg.arrive || rawLeg.arrival || rawLeg.arrTime || rawLeg.arrivalTime || null)

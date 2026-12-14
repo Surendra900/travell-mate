@@ -16,6 +16,7 @@ import {
   buildDecision,
   todayIstYmd
 } from '../../shared/utils/itineraryFirewall.js'
+import { findGatewayEntry } from '../../shared/utils/airportGateways.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const SHARED_DATA = path.resolve(__dirname, '../../shared/data')
@@ -162,26 +163,42 @@ function getNodeCoords(code, modeHint, geo) {
   return geo.stations.get(canon) || geo.airports.get(c) || null
 }
 
-function sameCityOrCluster(codeA, modeA, codeB, modeB, geo, fallbackCoordA = null, fallbackCoordB = null) {
-  const a = String(codeA || '').toUpperCase().trim()
-  const b = String(codeB || '').toUpperCase().trim()
+function normalizeCodeToken(raw = '') {
+  const s = String(raw || '').trim()
+  const paren = s.match(/\(([A-Za-z0-9_-]{2,15})\)/)?.[1]
+  return (paren || s).toUpperCase().trim()
+}
+
+export function sameCityOrCluster(codeA, modeA, codeB, modeB, geo = loadFirewallGeo(), fallbackCoordA = null, fallbackCoordB = null) {
+  const a = normalizeCodeToken(codeA)
+  const b = normalizeCodeToken(codeB)
   if (!a || !b) return true
   const ca = geo.aliases.get(a) || a
   const cb = geo.aliases.get(b) || b
   if (ca === cb) return true
   const setA = geo.clusters.get(ca)
   if (setA && setA.has(cb)) return true
-  const coordA = getNodeCoords(a, modeA, geo) || fallbackCoordA
-  const coordB = getNodeCoords(b, modeB, geo) || fallbackCoordB
-  if (coordA && coordB) {
-    if (coordA.cityCluster && coordB.cityCluster && coordA.cityCluster.toLowerCase() === coordB.cityCluster.toLowerCase()) {
+
+  const mA = String(modeA || '').toLowerCase()
+  const mB = String(modeB || '').toLowerCase()
+  if (mA === 'flight' || mB === 'flight') {
+    const placeCode = mA === 'flight' ? b : a
+    const airportCode = mA === 'flight' ? a : b
+    const gw = findGatewayEntry(placeCode, airportCode)
+    if (gw) return Boolean(gw.sameCity)
+  }
+
+  const coordA = getNodeCoords(ca, modeA, geo) || fallbackCoordA
+  const coordB = getNodeCoords(cb, modeB, geo) || fallbackCoordB
+  if (coordA && coordB && coordA.cityCluster && coordB.cityCluster) {
+    if (coordA.cityCluster.toLowerCase() === coordB.cityCluster.toLowerCase()) {
       return true
     }
-    const mA = String(modeA || '').toLowerCase()
-    const mB = String(modeB || '').toLowerCase()
-    const maxRadius = (mA === 'flight' || mB === 'flight') ? 65 : ((mA === 'bus' || mB === 'bus') ? 40 : 35)
+  }
+  // Surface GTFS bus stand IDs (e.g. TGSRTC/KSRTC terminal stop_ids within city bounds <= 40 km)
+  if ((mA === 'bus' || mB === 'bus') && coordA && coordB) {
     const dKm = haversineKm(coordA, coordB)
-    if (dKm !== null && dKm <= maxRadius) return true
+    if (dKm !== null && dKm <= 40) return true
   }
   return false
 }
@@ -269,7 +286,8 @@ export function evaluateServerItineraryFirewall(itinerary, {
   seenSignatures = null,
   includeEstimatedFares = false,
   allowLegacyTimetableFallback = true,
-  allowUnpricedSoftLabels = true
+  allowUnpricedSoftLabels = true,
+  allowNearestAirportFallback = false
 } = {}) {
   const pure = evaluatePureItineraryFirewall(itinerary, {
     requestedMode,
@@ -381,7 +399,10 @@ export function evaluateServerItineraryFirewall(itinerary, {
     }
   }
 
-  // EF-GE-003 Endpoint swap / Quota extension integrity
+  // EF-GE-003 Endpoint swap / Quota extension / Nearest-airport incomplete boundary
+  if (itinerary.isNearestAirportFallback && !allowNearestAirportFallback) {
+    push('EF-GE-003', 'HARD', 'DROP', 'Incomplete nearest-airport gateway option excluded from complete routes')
+  }
   if (requestedOrigin && requestedDest && legs.length >= 1) {
     const firstLeg = legs[0]
     const lastLeg = legs[legs.length - 1]
@@ -391,7 +412,9 @@ export function evaluateServerItineraryFirewall(itinerary, {
     const oMatch = sameCityOrCluster(requestedOrigin, 'train', firstFrom, firstLeg?.mode || 'train', geo, null, firstLeg?.fromCoords || null)
     const dMatch = sameCityOrCluster(requestedDest, 'train', lastTo, lastLeg?.mode || 'train', geo, null, lastLeg?.toCoords || null)
     if (!oMatch || !dMatch) {
-      if (!isQuotaExt) {
+      if (itinerary.isNearestAirportFallback && allowNearestAirportFallback) {
+        push('EF-GE-003', 'SOFT', 'LABEL', `Nearest airport option (${firstFrom}..${lastTo} vs ${requestedOrigin}..${requestedDest}): onward travel not included`)
+      } else if (!isQuotaExt) {
         push('EF-GE-003', 'HARD', 'DROP', `Unlabelled endpoint mismatch (${firstFrom}..${lastTo} vs ${requestedOrigin}..${requestedDest})`)
       } else {
         push('EF-GE-003', 'SOFT', 'LABEL', `Quota-extension endpoint shifted (${firstFrom}..${lastTo}); update boarding point >=24h prior`)
@@ -432,6 +455,7 @@ export function runFinalErrorFirewall(itineraries = [], ctx = {}) {
     const repaired = assembleStrictPricing(rawItem, ctx.passengers)
     const res = evaluateServerItineraryFirewall(repaired, {
       ...ctx,
+      allowNearestAirportFallback: Boolean(ctx.allowNearestAirportFallback),
       seenSignatures,
       allowLegacyTimetableFallback: flags.allowLegacyTimetableFallback,
       allowUnpricedSoftLabels: flags.allowUnpricedSoftLabels
