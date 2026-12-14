@@ -228,13 +228,11 @@ test('K8.6 /api/providers diagnostics fails closed in simulated production and r
     else process.env.VERCEL_REGION = origRegion
   }
 
-  // Localhost dev access -> 200 redacted keys only
+  // Localhost dev access without auth token -> ALSO 401 fail-closed per BUG-003 RBAC policy
   await handleProvidersDiagnostics({ headers: { host: 'localhost:5173' } }, mockRes)
-  assert.equal(outStatus, 200)
-  assert.equal(outBody.ok, true)
-  assert.ok(Array.isArray(outBody.keys))
-  assert.ok(outBody.featureFlags && typeof outBody.featureFlags.enableErrorFirewall === 'boolean')
-  assert.ok(outBody.snapshotCapabilities && typeof outBody.snapshotCapabilities.gtfsSnapshotMode === 'string')
+  assert.equal(outStatus, 401)
+  assert.equal(outBody.ok, false)
+  assert.equal(outBody.errorClass || outBody.error, 'AUTH_REQUIRED')
 })
 
 test('CHG-01: Feature flags and env clash quarantine default safely for zero-cost mode', async () => {
