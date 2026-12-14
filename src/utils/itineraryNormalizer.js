@@ -240,6 +240,13 @@ export function normalizeLeg(rawLeg, legIndex = 1, { preferredTrainClass = '3A',
     ? String(rawLeg.arrivalDate).slice(0, 10)
     : (effDepDate ? addIsoDaysLocal(effDepDate, inferredDayOffset) : null)
 
+  const rawProv = typeof rawLeg.provenance === 'string'
+    ? rawLeg.provenance
+    : (rawLeg.provenance?.source || (rawLeg.source === 'GTFS_STATIC' ? 'TIMETABLE' : 'TIMETABLE'))
+  const normalizedProv = String(rawProv || 'TIMETABLE').toUpperCase() === 'GTFS_STATIC' ? 'TIMETABLE' : rawProv
+  const scheduleSource = rawLeg.scheduleSource || (String(rawProv || '').toUpperCase() === 'GTFS_STATIC' || rawLeg.source === 'GTFS_STATIC' ? 'GTFS_STATIC' : null)
+  const recordedFareProvider = rawLeg.fareProvider || rawLeg.provenance?.provider || rawLeg.provider || null
+
   return {
     ...rawLeg,
     legIndex,
@@ -275,14 +282,14 @@ export function normalizeLeg(rawLeg, legIndex = 1, { preferredTrainClass = '3A',
     estimatedFare: fare,
     baseEconomyFare: mode === 'Flight' ? (Number(rawLeg.baseEconomyFare) || fare || null) : null,
     baseBusFare: mode === 'Bus' ? (Number(rawLeg.baseBusFare) || fare || null) : null,
+    fareProvider: recordedFareProvider,
     fareSource: resolvedFareSource || (fare === null ? 'UNAVAILABLE' : (isCachedAffiliate ? 'CACHED_AFFILIATE' : (hasLiveSource ? 'LIVE_API' : 'ESTIMATE'))),
     availabilityText,
     selectedClass,
     selectedClassName: TRAIN_CLASS_METADATA[selectedClass]?.fullName || selectedClass,
     availableClasses,
-    provenance: typeof rawLeg.provenance === 'string'
-      ? rawLeg.provenance
-      : (rawLeg.provenance?.source || 'TIMETABLE'),
+    scheduleSource,
+    provenance: normalizedProv,
     provenanceNote: rawLeg.provenanceNote || rawLeg.verification || rawLeg.scheduleNote || '',
     bookingLink,
     bookingUrl: bookingLink
@@ -322,8 +329,8 @@ export function summarizeItineraryTotals(legs = [], { passengers = 1, transfer =
 
   const fareFormatted = knownFareTotal > 0
     ? (hasMissingLegFare
-        ? `₹${knownFareTotal.toLocaleString('en-IN')} + ${missingFareLegs.map((l) => l.replace(/Leg \d+ /, '')).join(' & ')}`
-        : `₹${knownFareTotal.toLocaleString('en-IN')}`)
+        ? `₹${Math.round(knownFareTotal).toLocaleString('en-IN')} + ${missingFareLegs.map((l) => l.replace(/Leg \d+ /, '')).join(' & ')}`
+        : `₹${Math.round(knownFareTotal).toLocaleString('en-IN')}`)
     : unknownFareLabel
 
   return {

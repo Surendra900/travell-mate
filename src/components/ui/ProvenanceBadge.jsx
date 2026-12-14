@@ -44,7 +44,7 @@ export function ProvenanceBadge({
     )
   }
 
-  if (norm.includes('TIMETABLE') || norm.includes('DATASET')) {
+  if (norm.includes('TIMETABLE') || norm.includes('GTFS') || norm.includes('DATASET')) {
     return (
       <span
         title="Official timetable dataset. Times are scheduled."
