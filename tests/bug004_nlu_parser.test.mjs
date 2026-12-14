@@ -85,3 +85,17 @@ test('BUG-004: Unverified non-station text never sets routeDetected = true', () 
   assert.equal(bogus.routeDetected, false)
   assert.equal(resolveCityAliasWithVerification('s').verified, false)
 })
+
+test('BUG-004: /api/assistant handler strips <script> XSS blocks cleanly before NLU extraction', async () => {
+  const { res, out } = mockRes()
+  await assistantHandler({
+    method: 'POST',
+    url: '/api/assistant',
+    headers: { host: '127.0.0.1:5173', origin: 'http://127.0.0.1:5173', 'content-type': 'application/json' },
+    body: { action: 'parse_query', query: '<script>alert(1)</script> delhi to agra' }
+  }, res)
+  assert.equal(out.statusCode, 200)
+  assert.equal(out.body.routeDetected, true)
+  assert.equal(out.body.data.origin, 'Delhi')
+  assert.equal(out.body.data.destination, 'Agra')
+})

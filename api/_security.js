@@ -18,7 +18,10 @@ export function sanitizeInput(value = '', maxLength = 100) {
   if (value === null || value === undefined) return ''
   return String(value)
     .slice(0, maxLength)
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
     .replace(/[<>'"`;()]/g, '')
+    .replace(/\s+/g, ' ')
     .trim()
 }
 
