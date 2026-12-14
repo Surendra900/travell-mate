@@ -1065,16 +1065,26 @@ export function addDaysIST(baseIso, days) {
   return date.toISOString().split('T')[0];
 }
 
+const LEADING_NOISE_RE = /^(?:hi|hello|hey|namaste|pls|please|kindly|from|form|fron|frm|froom|to|too|book|booking|need|want|find|give|get|show|search|travel|trip|check|urgent|emergency|cheapest|cheap|fast|fastest|direct|nonstop|day\s+after\s+tomorrow|day\s+after|tomorrow|tommorow|tomorow|tmrw|tmr|today|tonight|kal|aaj|parso|parson|repu|ellundi|nalai|naalai|morning|evening|afternoon|night|subah|shaam|sham|flights?|trains?|bus(?:es)?|volvo|tickets?|tickts?|tikt|chahiye|mujhe|me|2ac|3ac|1ac|cc|sl|sleeper|tatkal|next\s+(?:week|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|this\s+(?:week|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:[0-9]+|one|two|three|four|five|six)\s+(?:tickets?|tickts?|tikt|seats?|log|yatri|passengers?|people|pax|persons?))\s+/i
+
 function stripNoise(value) {
-  return String(value || '')
+  let clean = String(value || '')
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
     .replace(/<[^>]*>/g, ' ')
-    .replace(/^(?:from|form|fron|frm|froom|to|too|book|booking|need|want|find|give|show|search|travel|trip|flights?|trains?|bus(?:es)?|please|kindly|check|tickets?|tickts?|tikt|chahiye)\s+/gi, '')
-    .replace(/^(?:[0-9]+|one|two|three|four|five|six)?\s*(?:(?:tickets?|tickts?|tikt|seats?|log|yatri|passengers?|people|pax|persons?)\s*(?:flights?|trains?|bus(?:es)?)?|(?:flights?|trains?|bus(?:es)?)\s*(?:tickets?|tickts?|tikt|seats?|log|yatri|passengers?|people|pax|persons?)?)(?:\s+|$)/gi, '')
-    .replace(/^(?:from|form|fron|frm|froom|to|too|book|booking|need|want|find|give|show|search|travel|trip|flights?|trains?|bus(?:es)?|please|kindly|check|tickets?|tickts?|tikt|chahiye)\s+/gi, '')
-    .replace(/\s+\b(?:day\s+after\s+tomorrow|day\s+after|train|trains|flight|flights|bus|buses|volvo|by|via|using|on|for|with|tomorrow|tommorow|tomorow|tmrw|today|tonight|next|this|under|below|max|within|budget|passengers?|pax|people|persons?|urgent|emergency|please|kindly|evening|morning|afternoon|night|kal|subah|shaam|sham|aaj|repu|ellundi|tatkal|2ac|3ac|1ac|cc|sl|sleeper|log|yatri|inr|rs|rupees|₹|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b.*$/gi, '')
-    .replace(/^(?:day\s+after\s+tomorrow|day\s+after|train|trains|flight|flights|bus|buses|volvo|tomorrow|tommorow|tomorow|tmrw|today|tonight|kal|aaj|repu|ellundi|chahiye|nundi|nunchi|se|ke\s+liye)$/gi, '')
     .replace(/[–—→➡➜➔,.:;|/\\-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Strip stacked leading filler/time/urgency/mode words ("kal subah ...", "tonight urgent flight ...", "parso ...")
+  for (let i = 0; i < 6; i++) {
+    const next = clean.replace(LEADING_NOISE_RE, '').trim();
+    if (next === clean) break;
+    clean = next;
+  }
+
+  return clean
+    .replace(/\s+\b(?:day\s+after\s+tomorrow|day\s+after|jane\s+ki|jaane\s+ki|train|trains|flight|flights|bus|buses|volvo|by|via|using|on|for|with|tomorrow|tommorow|tomorow|tmrw|today|tonight|next|this|under|below|max|within|budget|passengers?|pax|people|persons?|urgent|emergency|please|kindly|evening|morning|afternoon|night|kal|subah|shaam|sham|aaj|repu|ellundi|nalai|tatkal|2ac|3ac|1ac|cc|sl|sleeper|log|yatri|inr|rs|rupees|₹|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b.*$/gi, '')
+    .replace(/^(?:day\s+after\s+tomorrow|day\s+after|train|trains|flight|flights|bus|buses|volvo|tomorrow|tommorow|tomorow|tmrw|today|tonight|kal|aaj|parso|repu|ellundi|nalai|chahiye|nundi|nunchi|se|ke\s+liye)$/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
 }

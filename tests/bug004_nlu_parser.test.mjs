@@ -57,6 +57,27 @@ test('BUG-004: Reverse Hindi, Telugu nundi, CST, and XSS script stripping', () =
   assert.equal(xss.routeDetected, true)
   assert.equal(xss.patch.from, 'Delhi')
   assert.equal(xss.patch.to, 'Agra')
+
+  const kalSubah = extractRouteIntent('kal subah delhi se patna jane ki train 2 tickets')
+  assert.equal(kalSubah.routeDetected, true)
+  assert.equal(kalSubah.patch.from, 'Delhi')
+  assert.equal(kalSubah.patch.to, 'Patna')
+
+  const parso = extractRouteIntent('parso hyderabad se vijayawada bus chahiye')
+  assert.equal(parso.routeDetected, true)
+  assert.equal(parso.patch.from, 'Hyderabad')
+  assert.equal(parso.patch.to, 'Vijayawada')
+
+  const nalai = extractRouteIntent('nalai chennai to madurai train 1 passenger')
+  assert.equal(nalai.routeDetected, true)
+  assert.equal(nalai.patch.from, 'Chennai')
+  assert.equal(nalai.patch.to, 'Madurai')
+
+  const urgentFlight = extractRouteIntent('tonight urgent flight delhi to mumbai')
+  assert.equal(urgentFlight.routeDetected, true)
+  assert.equal(urgentFlight.patch.from, 'Delhi')
+  assert.equal(urgentFlight.patch.to, 'Mumbai')
+  assert.equal(urgentFlight.patch.transportMode, 'Flight')
 })
 
 test('BUG-004: Unverified non-station text never sets routeDetected = true', () => {
