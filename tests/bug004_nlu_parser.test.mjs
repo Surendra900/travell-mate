@@ -99,3 +99,10 @@ test('BUG-004: /api/assistant handler strips <script> XSS blocks cleanly before 
   assert.equal(out.body.data.origin, 'Delhi')
   assert.equal(out.body.data.destination, 'Agra')
 })
+
+test('BUG-004: Missing-dest query "train from Delhi tomorrow 2 passengers" preserves 2 passengers and asks destination', async () => {
+  const intent = extractRouteIntent('train from Delhi tomorrow 2 passengers')
+  assert.equal(intent.routeDetected, false)
+  assert.equal(intent.patch.from, 'Delhi')
+  assert.equal(intent.patch.to, null)
+})

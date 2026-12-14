@@ -1065,7 +1065,7 @@ export function addDaysIST(baseIso, days) {
   return date.toISOString().split('T')[0];
 }
 
-const LEADING_NOISE_RE = /^(?:hi|hello|hey|namaste|pls|please|kindly|from|form|fron|frm|froom|to|too|book|booking|need|want|find|give|get|show|search|travel|trip|check|urgent|emergency|cheapest|cheap|fast|fastest|direct|nonstop|day\s+after\s+tomorrow|day\s+after|tomorrow|tommorow|tomorow|tmrw|tmr|today|tonight|kal|aaj|parso|parson|repu|ellundi|nalai|naalai|morning|evening|afternoon|night|subah|shaam|sham|flights?|trains?|bus(?:es)?|volvo|tickets?|tickts?|tikt|chahiye|mujhe|me|2ac|3ac|1ac|cc|sl|sleeper|tatkal|next\s+(?:week|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|this\s+(?:week|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:[0-9]+|one|two|three|four|five|six)\s+(?:tickets?|tickts?|tikt|seats?|log|yatri|passengers?|people|pax|persons?))\s+/i
+const LEADING_NOISE_RE = /^(?:hi|hello|hey|namaste|pls|please|kindly|from|form|fron|frm|froom|to|too|book|booking|need|want|find|give|get|show|search|travel|trip|check|urgent|emergency|cheapest|cheap|fast|fastest|direct|nonstop|day\s+after\s+tomorrow|day\s+after|tomorrow|tommorow|tomorow|tmrw|tmr|today|tonight|kal|aaj|parso|parson|repu|ellundi|nalai|naalai|morning|evening|afternoon|night|subah|shaam|sham|flights?|trains?|bus(?:es)?|volvo|tickets?|tickts?|tikt|seats?|passengers?|pax|people|persons?|travellers?|log|yatri|chahiye|mujhe|me|2ac|3ac|1ac|cc|sl|sleeper|tatkal|next\s+(?:week|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|this\s+(?:week|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:[0-9]+|one|two|three|four|five|six)\s+(?:tickets?|tickts?|tikt|seats?|log|yatri|passengers?|people|pax|persons?))(?:\s+|$)/i
 
 function stripNoise(value) {
   let clean = String(value || '')
@@ -1083,8 +1083,8 @@ function stripNoise(value) {
   }
 
   return clean
-    .replace(/\s+\b(?:day\s+after\s+tomorrow|day\s+after|jane\s+ki|jaane\s+ki|train|trains|flight|flights|bus|buses|volvo|by|via|using|on|for|with|tomorrow|tommorow|tomorow|tmrw|today|tonight|next|this|under|below|max|within|budget|passengers?|pax|people|persons?|urgent|emergency|please|kindly|evening|morning|afternoon|night|kal|subah|shaam|sham|aaj|repu|ellundi|nalai|tatkal|2ac|3ac|1ac|cc|sl|sleeper|log|yatri|inr|rs|rupees|₹|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b.*$/gi, '')
-    .replace(/^(?:day\s+after\s+tomorrow|day\s+after|train|trains|flight|flights|bus|buses|volvo|tomorrow|tommorow|tomorow|tmrw|today|tonight|kal|aaj|parso|repu|ellundi|nalai|chahiye|nundi|nunchi|se|ke\s+liye)$/gi, '')
+    .replace(/\s+\b(?:day\s+after\s+tomorrow|day\s+after|jane\s+ki|jaane\s+ki|train|trains|flight|flights|bus|buses|volvo|by|via|using|on|for|with|tomorrow|tommorow|tomorow|tmrw|today|tonight|next|this|under|below|max|within|budget|passengers?|pax|people|persons?|travellers?|urgent|emergency|please|kindly|evening|morning|afternoon|night|kal|subah|shaam|sham|aaj|repu|ellundi|nalai|tatkal|2ac|3ac|1ac|cc|sl|sleeper|log|yatri|inr|rs|rupees|₹|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b.*$/gi, '')
+    .replace(/^(?:day\s+after\s+tomorrow|day\s+after|train|trains|flight|flights|bus|buses|volvo|tomorrow|tommorow|tomorow|tmrw|today|tonight|kal|aaj|parso|repu|ellundi|nalai|passengers?|pax|people|persons?|tickets?|seats?|chahiye|nundi|nunchi|se|ke\s+liye)$/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
 }
@@ -1232,6 +1232,11 @@ export function heuristicParseQuery(queryText = '') {
               if (!isQuestion && rawOrig && rawDest && (origKnown || destKnown)) {
                 origin = rawOrig;
                 destination = rawDest;
+              }
+            } else {
+              const leadingFromOnly = text.match(/\bfrom\s+([A-Za-z\s]+)/i);
+              if (leadingFromOnly) {
+                origin = stripNoise(leadingFromOnly[1]);
               }
             }
           }

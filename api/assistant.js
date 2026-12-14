@@ -29,7 +29,7 @@ const TYPO_REPLACEMENTS = [
   [/\bbuss\b|\bbusses\b/gi, 'bus'],
   [/\btoo\b/gi, 'to'],
   [/\s*(?:->|=>|➔|→)\s*/g, ' to '],
-  [/\s+2\s+/g, ' to ']
+  [/\s+2\s+(?!(?:passengers?|people|pax|persons?|travellers?|tickets?|tickts?|tikt|seats?|log|train|trains|flight|flights|bus|buses|ac|tier)\b)/gi, ' to ']
 ]
 
 export function normalizeTravelMessage(text = '') {
