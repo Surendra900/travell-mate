@@ -360,6 +360,59 @@ export default async function handler(req, res) {
     try { body = JSON.parse(rawBody) } catch { body = {} }
   }
 
+  if (body?.action === 'parse_query') {
+    const query = sanitizeInput(body?.query || body?.message || '', 500)
+    if (!query) {
+      return res.status(400).json({
+        ok: false,
+        mode: 'invalid',
+        errorClass: 'INVALID_INPUT',
+        message: 'Travel query text is required for parsing.'
+      })
+    }
+
+    const intent = extractRouteIntent(query)
+    const kbCheck = matchTravelMateKnowledgeBase(query)
+    const missing = []
+    if (!intent.patch.from) missing.push('origin')
+    if (!intent.patch.to) missing.push('destination')
+
+    let reply = null
+    let mode = 'parse_query'
+    if (!intent.routeDetected) {
+      if (kbCheck.matched) {
+        reply = kbCheck.reply
+        mode = 'kb-grounded'
+      } else if (missing.length === 1 && intent.patch.to) {
+        reply = `Where are you travelling from to reach ${intent.patch.to}? Please include both origin and destination cities or station codes.`
+      } else if (missing.length === 1 && intent.patch.from) {
+        reply = `Where are you travelling to from ${intent.patch.from}? Please include your destination city or station code.`
+      } else {
+        reply = 'Please include both origin and destination (for example: "Train from Delhi to Patna tomorrow") or ask a TravelMate question.'
+      }
+    }
+
+    const parsedData = intent.routeDetected ? {
+      origin: intent.patch.from,
+      destination: intent.patch.to,
+      date: intent.patch.date || '',
+      modePreferences: intent.patch.transportMode || 'Any',
+      passengers: intent.patch.passengers || 1,
+      budget: intent.patch.budget ?? undefined
+    } : null
+
+    return res.status(200).json({
+      ok: true,
+      mode,
+      routeDetected: intent.routeDetected,
+      applyPlan: intent.routeDetected,
+      data: parsedData,
+      planPatch: intent.patch,
+      missingFields: missing,
+      reply
+    })
+  }
+
   const message = sanitizeInput(body?.message || '', 800)
   if (!message) {
     return res.status(400).json({ ok: false, mode: 'invalid', errorClass: 'INVALID_INPUT', message: 'Message is required.' })
