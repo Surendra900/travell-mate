@@ -12,7 +12,7 @@ import healthHandler from './_health.js'
 import { handleProvidersDiagnostics } from './_providers.js'
 import contactHandler from './_contact.js'
 import { getServerConfig, cleanEnvValue } from '../server/config/envConfig.js'
-import { callGemini, heuristicParseQuery, resolveCityAlias } from '../server/adapters/aiProvider.js'
+import { callGemini, heuristicParseQuery, resolveCityAlias, resolveCityAliasWithVerification } from '../server/adapters/aiProvider.js'
 import { searchTrainsViaAdapter, fetchLiveStationBoardViaAdapter } from '../server/adapters/railAdapter.js'
 import { searchFlightsViaAdapter } from '../server/adapters/flightAdapter.js'
 import { airportCode as resolveFlightAirport } from './flights/search.js'
@@ -33,7 +33,10 @@ const TYPO_REPLACEMENTS = [
 ]
 
 export function normalizeTravelMessage(text = '') {
-  let clean = String(text || '').trim()
+  let clean = String(text || '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .trim()
   for (const [regex, rep] of TYPO_REPLACEMENTS) {
     clean = clean.replace(regex, rep)
   }
@@ -68,8 +71,10 @@ export function extractRouteIntent(message = '') {
   const budgetMatch = normalized.match(/(?:under|below|budget|max|rs|inr|₹)\s*(\d{3,6})/i)
   const budget = budgetMatch ? Number(budgetMatch[1]) : (parsed.budget || null)
 
-  const from = parsed.origin ? resolveCityAlias(parsed.origin) : null
-  const to = parsed.destination ? resolveCityAlias(parsed.destination) : null
+  const fromMeta = parsed.origin ? resolveCityAliasWithVerification(parsed.origin) : { resolved: '', verified: false }
+  const toMeta = parsed.destination ? resolveCityAliasWithVerification(parsed.destination) : { resolved: '', verified: false }
+  const from = fromMeta.verified ? fromMeta.resolved : null
+  const to = toMeta.verified ? toMeta.resolved : null
   const routeDetected = Boolean(from && to && from.toLowerCase() !== to.toLowerCase())
 
   const bookingIntent = /\b(book|booking|reserve|ticket|tickets|need|want|search|find|plan|buy)\b/i.test(lower)
