@@ -242,7 +242,16 @@ test('TDD-3: discoverMultimodalJourneys builds genuine multi-modal pairs (never 
     to: 'Kanyakumari (CAPE)',
     date: '2026-12-10',
     passengers: 2,
-    providers: mockProviders
+    providers: mockProviders,
+    haltVerifierOpts: {
+      adapter: {
+        name: 'MockRailRadar',
+        fetchTrainCommercialStops: async () => ({
+          ok: true,
+          stopMap: new Map([['NDLS', true], ['BPL', true], ['TVC', true], ['CAPE', true], ['HYB', true]])
+        })
+      }
+    }
   })
 
   assert.equal(out.ok, true)

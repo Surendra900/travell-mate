@@ -1,0 +1,12 @@
+{
+  "name": "travelmate-qa-harness",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Isolated QA verification harness for TravelMate AI (V1-V10)",
+  "dependencies": {
+    "@clerk/testing": "^2.3.19",
+    "c8": "^12.0.0",
+    "lighthouse": "^13.8.0"
+  }
+}
