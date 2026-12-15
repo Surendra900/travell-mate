@@ -795,6 +795,7 @@ export function findConnectingRaptorRoutes({
 
     for (const l1 of verifiedLeg1) {
       const arrMod = ((l1.arrAbs % 1440) + 1440) % 1440
+      if (!allowOvernight && (arrMod >= 1380 || arrMod < 300)) continue
       let validPairsForL1 = 0
       for (const l2 of rawLeg2) {
         if (l1.trainNumber === l2.trainNumber) continue
@@ -816,7 +817,7 @@ export function findConnectingRaptorRoutes({
         }
         const leg2ArrDate = addIsoDays(leg2DepDate, v2.dayOffset)
 
-        if (!allowOvernight && depMod < arrMod) continue
+        if (!allowOvernight && (depMod < arrMod || depMod >= 1380 || depMod < 300)) continue
         const l1ToCode = String(l1.toCode || hCode).toUpperCase().trim()
         const l2FromCode = String(l2.fromCode || hCode).toUpperCase().trim()
         const sameStationFlag = Boolean(l1ToCode && l2FromCode && l1ToCode === l2FromCode)
