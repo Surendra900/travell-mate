@@ -176,7 +176,7 @@ export default function SavedPlans({ toast }) {
         </div>
       </section>
 
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 pb-24 md:pb-8 space-y-6">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 pb-24 md:pb-8 space-y-6">
         {/* Upcoming Journeys Section */}
         <section>
           <div className="flex items-center justify-between mb-3">
@@ -429,7 +429,7 @@ export default function SavedPlans({ toast }) {
             </div>
           </section>
         )}
-      </main>
+      </div>
 
       <OfflinePassModal
         open={Boolean(passPlan)}

@@ -379,7 +379,7 @@ export default function Home({ toast }) {
       </section>
 
       {/* 2. WORKSPACE CONTENT (Clean flat cards matching ConfirmTkt / redBus) */}
-      <main className="max-w-4xl mx-auto px-4 py-8 pb-24 md:pb-8 space-y-6">
+      <div className="max-w-4xl mx-auto px-4 py-8 pb-24 md:pb-8 space-y-6">
 
         {/* How Route Recovery Works in 3 Steps */}
         <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-xs">
@@ -479,7 +479,7 @@ export default function Home({ toast }) {
           </div>
         </div>
 
-      </main>
+      </div>
 
       {/* PNR Modal */}
       <PnrPredictorModal open={showPnrModal} onClose={() => setShowPnrModal(false)} />

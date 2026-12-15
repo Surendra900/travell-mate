@@ -223,7 +223,7 @@ export default function SafetyMode({ toast }) {
       </section>
 
       {/* Main Content Area */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pb-24 md:pb-8">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pb-24 md:pb-8">
         {/* Navigation Tabs */}
         <div className="flex flex-wrap items-center gap-2 pb-6 border-b border-gray-200" role="tablist" aria-label="Passes and Safety Sections">
           {[
@@ -264,7 +264,7 @@ export default function SafetyMode({ toast }) {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h3 className="font-extrabold text-gray-900 text-sm sm:text-base">Local-First PWA Offline Trip Pack</h3>
+                    <h2 className="font-extrabold text-gray-900 text-sm sm:text-base">Local-First PWA Offline Trip Pack</h2>
                     <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDF7F0] text-[#166534] border border-[#C6E8D1]">
                       <ShieldCheck size={12} /> Ready
                     </span>
@@ -414,7 +414,7 @@ export default function SafetyMode({ toast }) {
             </div>
           </div>
         </div>
-      </main>
+      </div>
 
       {/* Offline Boarding Pass Modal */}
       {selectedPassRoute && (

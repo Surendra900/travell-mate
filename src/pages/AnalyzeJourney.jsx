@@ -45,7 +45,7 @@ export default function AnalyzeJourney({ toast }) {
   }
 
   return (
-    <main className="min-h-screen bg-[#F4F5F7] text-[#1F2937] py-8 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#F4F5F7] text-[#1F2937] py-8 px-4 sm:px-6 lg:px-8">
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row gap-6">
         <aside className="w-full md:w-72 shrink-0 bg-white border border-gray-200 rounded-lg p-4 shadow-xs h-fit">
           <div className="text-[11px] font-bold uppercase tracking-wider text-gray-500 mb-3">SAMPLE RECOVERY QUERIES</div>
@@ -64,7 +64,7 @@ export default function AnalyzeJourney({ toast }) {
                 <MessageCircle size={16} className="shrink-0 mt-0.5 text-gray-400" />
                 <span className="min-w-0">
                   <span className="block font-semibold truncate">{item}</span>
-                  <small className="text-[10px] text-gray-500">{i === 0 ? 'High traffic' : i === 1 ? 'Junction hub' : 'Tatkal window'}</small>
+                  <small className="text-[10px] text-gray-700">{i === 0 ? 'High traffic' : i === 1 ? 'Junction hub' : 'Tatkal window'}</small>
                 </span>
               </button>
             ))}
@@ -169,6 +169,6 @@ export default function AnalyzeJourney({ toast }) {
           )}
         </section>
       </div>
-    </main>
+    </div>
   )
 }

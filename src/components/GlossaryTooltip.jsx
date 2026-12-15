@@ -90,20 +90,20 @@ export default function GlossaryTooltip({ term = 'WL', children, className = '' 
       </button>
 
       {open && (
-        <div
+        <span
           role="tooltip"
           data-testid="glossary-popover"
-          className="absolute z-50 left-1/2 -translate-x-1/2 bottom-full mb-2 w-72 sm:w-80 p-3.5 rounded-2xl bg-white text-slate-900 border border-sky-200 shadow-xl shadow-slate-900/10 text-xs animate-in fade-in zoom-in-95"
+          className="block absolute z-50 left-1/2 -translate-x-1/2 bottom-full mb-2 w-72 sm:w-80 p-3.5 rounded-2xl bg-white text-slate-900 border border-sky-200 shadow-xl shadow-slate-900/10 text-xs animate-in fade-in zoom-in-95"
         >
-          <div className="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-sky-700">
+          <span className="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
+            <span className="block">
+              <span className="block text-[10px] font-black uppercase tracking-wider text-sky-700">
                 Transit Glossary
               </span>
-              <h4 className="font-black text-slate-950 text-sm">
+              <span className="block font-black text-slate-950 text-sm">
                 {data.fullName} <span className="text-slate-400 font-medium">({data.term})</span>
-              </h4>
-            </div>
+              </span>
+            </span>
             <button
               type="button"
               onClick={() => setOpen(false)}
@@ -112,19 +112,19 @@ export default function GlossaryTooltip({ term = 'WL', children, className = '' 
             >
               <X size={13} />
             </button>
-          </div>
+          </span>
 
-          <p className="mt-2 text-slate-600 leading-relaxed font-normal">
+          <span className="block mt-2 text-slate-600 leading-relaxed font-normal">
             {data.definition}
-          </p>
+          </span>
 
-          <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
+          <span className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-500">
             <span className="font-medium">{data.officialRule}</span>
-          </div>
+          </span>
 
           {/* Tooltip caret */}
-          <div className="absolute left-1/2 -translate-x-1/2 top-full w-2.5 h-2.5 bg-white border-b border-r border-sky-200 rotate-45 -mt-1.5" />
-        </div>
+          <span className="block absolute left-1/2 -translate-x-1/2 top-full w-2.5 h-2.5 bg-white border-b border-r border-sky-200 rotate-45 -mt-1.5" />
+        </span>
       )}
     </span>
   )
