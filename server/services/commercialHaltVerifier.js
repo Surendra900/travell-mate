@@ -344,9 +344,10 @@ export async function verifyCandidateItinerariesCommercialHalts(itineraries = []
     }
   }
 
-  // 2. Fetch ordered unique candidate trains within perSearchCallCap & dailyBudget
+  // 2. Fetch ordered unique candidate trains in parallel within perSearchCallCap & dailyBudget
   const orderedTrains = [...neededByTrain.values()].sort((a, b) => b.priorityScore - a.priorityScore)
   const trainErrorByNo = new Map()
+  const fetchQueue = []
   for (const entry of orderedTrains) {
     if (stats.callsMade >= perSearchCallCap) {
       trainErrorByNo.set(entry.trainNo, 'PER_SEARCH_CAP_REACHED')
@@ -357,7 +358,17 @@ export async function verifyCandidateItinerariesCommercialHalts(itineraries = []
       continue
     }
     stats.callsMade += 1
-    const res = await adapter.fetchTrainCommercialStops(entry.trainNo)
+    fetchQueue.push(entry)
+  }
+
+  const fetchedResults = await Promise.all(
+    fetchQueue.map(async (entry) => ({
+      entry,
+      res: await adapter.fetchTrainCommercialStops(entry.trainNo)
+    }))
+  )
+
+  for (const { entry, res } of fetchedResults) {
     if (!res?.ok || !(res.stopMap instanceof Map)) {
       trainErrorByNo.set(entry.trainNo, res?.errorClass || 'VERIFIER_UNAVAILABLE')
       continue

@@ -1,7 +1,17 @@
 import { useState, useRef, useEffect } from 'react'
 import { MapPin, Check, Building2, Plane } from 'lucide-react'
-import { searchStations } from '../data/stationsData'
-import { searchAirports } from '../data/airportsData'
+
+let stationsModPromise = null
+let airportsModPromise = null
+
+function loadSearchModule(isFlight) {
+  if (isFlight) {
+    if (!airportsModPromise) airportsModPromise = import('../data/airportsData')
+    return airportsModPromise.then((m) => m.searchAirports)
+  }
+  if (!stationsModPromise) stationsModPromise = import('../data/stationsData')
+  return stationsModPromise.then((m) => m.searchStations)
+}
 
 export default function StationAutocomplete({
   id = 'station-autocomplete',
@@ -32,11 +42,17 @@ export default function StationAutocomplete({
   }, [value])
 
   useEffect(() => {
-    if (isOpen) {
-      const results = isFlight ? searchAirports(query, 8) : searchStations(query, 8)
-      setSuggestions(results)
-      setHighlightedIndex(results.length > 0 ? 0 : -1)
-    }
+    if (!isOpen) return undefined
+    let active = true
+    loadSearchModule(isFlight)
+      .then((searchFn) => {
+        if (!active) return
+        const results = searchFn(query, 8)
+        setSuggestions(results)
+        setHighlightedIndex(results.length > 0 ? 0 : -1)
+      })
+      .catch(() => {})
+    return () => { active = false }
   }, [query, isOpen, isFlight])
 
   // Close dropdown when clicking outside
