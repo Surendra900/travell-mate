@@ -343,8 +343,8 @@ export default function Home({ toast }) {
           </div>
 
           {/* Smart Parse Bar */}
-          <div className="mt-5">
-            <Suspense fallback={<div className="h-12 animate-pulse rounded-xl bg-gray-50 border border-gray-200" />}>
+          <div className="mt-5 min-h-[56px]">
+            <Suspense fallback={<div className="h-[54px] animate-pulse rounded-xl bg-gray-50 border border-gray-200" />}>
               <NaturalLanguageQueryInput
                 toast={toast}
                 onApplyPlan={(parsed) => {
