@@ -28,8 +28,9 @@ export default async function handler(req, res) {
   })
   busRes = cached.data || busRes || { ok: false, configured: false, status: 503, message: 'Bus service unavailable.', routes: [] }
   if (!busRes.configured) {
-    return res.status(503).json({
+    return res.status(200).json({
       ok: false,
+      configured: false,
       mode: 'provider-unconfigured',
       provider: 'Bus Provider Adapter',
       sourceBadge: PROVENANCE.UNAVAILABLE,
