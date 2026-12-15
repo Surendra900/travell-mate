@@ -261,8 +261,8 @@ export default function Home({ toast }) {
               </div>
 
               {/* Cell 3: Departure Date + Quick Day Buttons */}
-              <div className="w-72 px-4 py-3 flex items-center justify-between gap-3 min-w-0">
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <div className="w-80 xl:w-[340px] px-4 py-3 flex items-center justify-between gap-2.5 min-w-0">
+                <div className="flex items-center gap-2 min-w-[155px] flex-1">
                   <Calendar size={20} className="text-gray-400 shrink-0 pointer-events-none" />
                   <div className="min-w-0 flex-1">
                     <label htmlFor="home-travel-date" className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider leading-none mb-1">
