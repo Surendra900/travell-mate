@@ -36,8 +36,8 @@ export default function PnrPredictorModal({
   onClose,
   initialPnr = ''
 }) {
-  const [pnrInput, setPnrInput] = useState(initialPnr || '4523819204')
-  const [activeData, setActiveData] = useState(SAMPLE_PNR_PRESETS[0])
+  const [pnrInput, setPnrInput] = useState(initialPnr || '')
+  const [activeData, setActiveData] = useState(null)
   const [loading, setLoading] = useState(false)
   const [copied, setCopied] = useState(false)
   const [apiNotice, setApiNotice] = useState('')
@@ -227,14 +227,15 @@ Verified on TravelMate: ${origin}/`
 
           {/* Quick Preset Buttons */}
           <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium text-gray-500 mr-1">Sample PNR Scenarios:</span>
+            <span className="text-[11px] font-medium text-gray-500 mr-1">Sample PNR Scenarios (Demo):</span>
             {SAMPLE_PNR_PRESETS.map((preset, idx) => (
               <button
                 key={preset.pnrNumber}
                 type="button"
+                data-testid={`pnr-demo-preset-${idx}`}
                 onClick={() => {
                   setPnrInput(preset.pnrNumber)
-                  setActiveData(preset)
+                  setActiveData({ ...preset, isDemoPreset: true })
                   setApiNotice('')
                 }}
                 className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition border ${
@@ -257,6 +258,16 @@ Verified on TravelMate: ${origin}/`
           )}
         </div>
 
+        {/* Empty initial state before user enters a PNR or chooses a Demo Preset */}
+        {!activeData && (
+          <div
+            data-testid="pnr-empty-state"
+            className="mt-4 rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4 text-xs text-gray-600"
+          >
+            Enter a 10-digit IRCTC PNR above and click <strong>Estimate</strong> to check live status, or select a clearly labelled <strong>Demo</strong> scenario chip to preview how confirmation odds work.
+          </div>
+        )}
+
         {/* Prediction Results Card */}
         {activeData && prediction && (
           <div className="mt-4 space-y-3.5">
@@ -264,8 +275,16 @@ Verified on TravelMate: ${origin}/`
             <div className="rounded-lg border border-gray-200 bg-[#F4F5F7] p-3.5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <span className="text-[11px] font-medium text-gray-500 block">
-                    PNR: <b className="text-gray-800 font-mono">{activeData.pnrNumber}</b> · Class: {activeData.classType || '3A'}
+                  <span className="text-[11px] font-medium text-gray-500 flex items-center gap-1.5 flex-wrap">
+                    <span>PNR: <b className="text-gray-800 font-mono">{activeData.pnrNumber}</b> · Class: {activeData.classType || '3A'}</span>
+                    {activeData.isDemoPreset && (
+                      <span
+                        data-testid="pnr-demo-badge"
+                        className="rounded bg-amber-100 border border-amber-300 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-900"
+                      >
+                        DEMO
+                      </span>
+                    )}
                   </span>
                   <h3 className="text-sm font-bold text-gray-900 mt-0.5">
                     {activeData.trainNumber} · {activeData.trainName}

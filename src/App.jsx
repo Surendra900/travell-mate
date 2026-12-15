@@ -149,7 +149,7 @@ export default function App({ authEnabled = false }) {
   }, [toast])
 
   const appShell = (
-    <div className="min-h-screen pb-24 sm:pb-0">
+    <div className="min-h-screen pb-24 sm:pb-20">
       <GlobalTranslationLayer language={language} />
       <LocationPermissionGate toast={toast} />
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-xl focus:bg-cyan-300 focus:px-4 focus:py-2 focus:font-black focus:text-slate-950">Skip to main content</a>
