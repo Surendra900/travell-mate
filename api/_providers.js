@@ -1,38 +1,26 @@
 /**
  * Protected Operator Provider & GTFS Diagnostics Endpoint (K7)
- * Routed via `/api/health?action=providers` or `/api/providers` (Vercel/Vite rewrite -> `/api/assistant?action=providers`).
- * Never prints, logs, or returns raw API keys; fails closed in production without authenticated admin claim.
+ * Routed via `/api/health?action=providers` or `/api/providers`.
+ * Never prints, logs, or returns raw API keys; always fails closed (401/403) without verified admin publicMetadata role.
  */
 import { prepareApiRequest } from './_security.js'
 import { getServerConfig } from '../server/config/envConfig.js'
 import { getProviderHealthSummary } from '../server/adapters/providerRegistry.js'
 import { getFirewallTelemetrySnapshot } from '../server/services/errorFirewall.js'
 
-function isLocalDevelopment(req, cfg) {
-  const host = String(req.headers?.host || '').toLowerCase()
-  return !cfg.isVercelProd && (
-    cfg.nodeEnv === 'development' ||
-    cfg.nodeEnv === 'test' ||
-    host.startsWith('localhost') ||
-    host.startsWith('127.0.0.1')
-  )
-}
-
 export async function handleProvidersDiagnostics(req, res) {
   res.setHeader('Cache-Control', 'no-store, max-age=0')
   res.setHeader('Content-Type', 'application/json')
 
-  const cfg = getServerConfig({ forceDiskScan: true })
-  if (!isLocalDevelopment(req, cfg)) {
-    const gate = await prepareApiRequest(req, res, {
-      methods: ['GET'],
-      requireAuth: true,
-      requiredRole: 'admin',
-      rateLimit: 20
-    })
-    if (!gate) return
-  }
+  const gate = await prepareApiRequest(req, res, {
+    methods: ['GET'],
+    requireAuth: true,
+    requiredRole: 'admin',
+    rateLimit: 20
+  })
+  if (!gate) return
 
+  const cfg = getServerConfig({ forceDiskScan: true })
   const summary = getProviderHealthSummary()
   return res.status(200).json({
     ok: true,
@@ -47,3 +35,5 @@ export async function handleProvidersDiagnostics(req, res) {
     configDiagnostics: summary.diagnostics.configDiagnostics
   })
 }
+
+export default handleProvidersDiagnostics

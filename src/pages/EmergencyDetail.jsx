@@ -19,9 +19,17 @@ function normalizeIndianPhone(phone = '') {
   return digits
 }
 
+const FLOW_ALIASES = {
+  '139-railways': 'theft',
+  '139': 'theft',
+  '112': 'medical',
+  '108': 'medical'
+}
+
 export default function EmergencyDetail({ toast }) {
   const { id } = useParams()
-  const flow = emergencyFlows[id]
+  const resolvedId = FLOW_ALIASES[id] || id
+  const flow = emergencyFlows[resolvedId]
 
   usePageMetadata({
     title: flow?.title ? `${flow.title} | TravelMate Emergency Guide` : 'Emergency Guide | TravelMate',
@@ -30,10 +38,10 @@ export default function EmergencyDetail({ toast }) {
 
   if (!flow) {
     return (
-      <main className="mx-auto max-w-4xl px-4 py-10">
+      <div className="mx-auto max-w-4xl px-4 py-10">
         <Link to="/safety" className="btn-soft inline-flex items-center gap-2"><ArrowLeft size={16} />Back to Safety Mode</Link>
-        <h1 className="mt-6 text-3xl font-black text-white">Emergency flow not found</h1>
-      </main>
+        <h1 className="mt-6 text-3xl font-black text-gray-900">Emergency flow not found</h1>
+      </div>
     )
   }
 
@@ -84,7 +92,7 @@ export default function EmergencyDetail({ toast }) {
   const medicalTarget = getContacts().find((item) => normalizeIndianPhone(item.phone))
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-10 bg-[#F4F5F7] min-h-screen text-[#1F2937]">
+    <div className="mx-auto max-w-6xl px-4 py-10 bg-[#F4F5F7] min-h-screen text-[#1F2937]">
       <Link to="/safety" className="btn-soft inline-flex items-center gap-2"><ArrowLeft size={16} />Back to Safety Mode</Link>
       <section className="mt-6 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
         <div className="bg-white rounded-lg border border-gray-200 p-6 shadow-xs">
@@ -132,6 +140,6 @@ export default function EmergencyDetail({ toast }) {
           </div>
         </section>
       </section>
-    </main>
+    </div>
   )
 }

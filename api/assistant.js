@@ -12,7 +12,7 @@ import healthHandler from './_health.js'
 import { handleProvidersDiagnostics } from './_providers.js'
 import contactHandler from './_contact.js'
 import { getServerConfig, cleanEnvValue } from '../server/config/envConfig.js'
-import { callGemini, heuristicParseQuery, resolveCityAlias } from '../server/adapters/aiProvider.js'
+import { callGemini, heuristicParseQuery, resolveCityAlias, resolveCityAliasWithVerification } from '../server/adapters/aiProvider.js'
 import { searchTrainsViaAdapter, fetchLiveStationBoardViaAdapter } from '../server/adapters/railAdapter.js'
 import { searchFlightsViaAdapter } from '../server/adapters/flightAdapter.js'
 import { airportCode as resolveFlightAirport } from './flights/search.js'
@@ -29,11 +29,14 @@ const TYPO_REPLACEMENTS = [
   [/\bbuss\b|\bbusses\b/gi, 'bus'],
   [/\btoo\b/gi, 'to'],
   [/\s*(?:->|=>|➔|→)\s*/g, ' to '],
-  [/\s+2\s+/g, ' to ']
+  [/\s+2\s+(?!(?:passengers?|people|pax|persons?|travellers?|tickets?|tickts?|tikt|seats?|log|train|trains|flight|flights|bus|buses|ac|tier)\b)/gi, ' to ']
 ]
 
 export function normalizeTravelMessage(text = '') {
-  let clean = String(text || '').trim()
+  let clean = String(text || '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .trim()
   for (const [regex, rep] of TYPO_REPLACEMENTS) {
     clean = clean.replace(regex, rep)
   }
@@ -68,8 +71,10 @@ export function extractRouteIntent(message = '') {
   const budgetMatch = normalized.match(/(?:under|below|budget|max|rs|inr|₹)\s*(\d{3,6})/i)
   const budget = budgetMatch ? Number(budgetMatch[1]) : (parsed.budget || null)
 
-  const from = parsed.origin ? resolveCityAlias(parsed.origin) : null
-  const to = parsed.destination ? resolveCityAlias(parsed.destination) : null
+  const fromMeta = parsed.origin ? resolveCityAliasWithVerification(parsed.origin) : { resolved: '', verified: false }
+  const toMeta = parsed.destination ? resolveCityAliasWithVerification(parsed.destination) : { resolved: '', verified: false }
+  const from = fromMeta.verified ? fromMeta.resolved : null
+  const to = toMeta.verified ? toMeta.resolved : null
   const routeDetected = Boolean(from && to && from.toLowerCase() !== to.toLowerCase())
 
   const bookingIntent = /\b(book|booking|reserve|ticket|tickets|need|want|search|find|plan|buy)\b/i.test(lower)
@@ -358,6 +363,59 @@ export default async function handler(req, res) {
   let body = rawBody
   if (typeof rawBody === 'string') {
     try { body = JSON.parse(rawBody) } catch { body = {} }
+  }
+
+  if (body?.action === 'parse_query') {
+    const query = sanitizeInput(body?.query || body?.message || '', 500)
+    if (!query) {
+      return res.status(400).json({
+        ok: false,
+        mode: 'invalid',
+        errorClass: 'INVALID_INPUT',
+        message: 'Travel query text is required for parsing.'
+      })
+    }
+
+    const intent = extractRouteIntent(query)
+    const kbCheck = matchTravelMateKnowledgeBase(query)
+    const missing = []
+    if (!intent.patch.from) missing.push('origin')
+    if (!intent.patch.to) missing.push('destination')
+
+    let reply = null
+    let mode = 'parse_query'
+    if (!intent.routeDetected) {
+      if (kbCheck.matched) {
+        reply = kbCheck.reply
+        mode = 'kb-grounded'
+      } else if (missing.length === 1 && intent.patch.to) {
+        reply = `Where are you travelling from to reach ${intent.patch.to}? Please include both origin and destination cities or station codes.`
+      } else if (missing.length === 1 && intent.patch.from) {
+        reply = `Where are you travelling to from ${intent.patch.from}? Please include your destination city or station code.`
+      } else {
+        reply = 'Please include both origin and destination (for example: "Train from Delhi to Patna tomorrow") or ask a TravelMate question.'
+      }
+    }
+
+    const parsedData = intent.routeDetected ? {
+      origin: intent.patch.from,
+      destination: intent.patch.to,
+      date: intent.patch.date || '',
+      modePreferences: intent.patch.transportMode || 'Any',
+      passengers: intent.patch.passengers || 1,
+      budget: intent.patch.budget ?? undefined
+    } : null
+
+    return res.status(200).json({
+      ok: true,
+      mode,
+      routeDetected: intent.routeDetected,
+      applyPlan: intent.routeDetected,
+      data: parsedData,
+      planPatch: intent.patch,
+      missingFields: missing,
+      reply
+    })
   }
 
   const message = sanitizeInput(body?.message || '', 800)

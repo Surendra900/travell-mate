@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
+  AlertTriangle,
   Bus,
   Check,
   CheckCircle2,
@@ -27,6 +28,7 @@ import {
 } from 'lucide-react'
 import { formatWhatsAppShareText, getWhatsAppShareUrl } from '../utils/multimodalRouter'
 import { recalculateItineraryForSelections } from '../utils/itineraryNormalizer'
+import { formatFareProvenanceLabel } from '../utils/fareProvenance'
 import { getTransitHubGuide } from '../data/transitHubData'
 import { speakRouteTier, stopSpeaking } from '../utils/voiceIntent'
 import OfflineTravelerPassModal from './OfflineTravelerPassModal'
@@ -66,9 +68,12 @@ function CombinationBadge({ pair, label }) {
 
 function LegDetailsBlock({ leg, idx, passengers, selectedOption, onSelectClass }) {
   const Icon = modeIcons[leg?.mode] || Train
-  const prov = leg?.provenance || (leg?.depart ? 'TIMETABLE' : 'ESTIMATE')
+  const prov = (String(leg?.provenance || '').toUpperCase() === 'GTFS_STATIC' || String(leg?.scheduleSource || '').toUpperCase() === 'GTFS_STATIC')
+    ? 'TIMETABLE'
+    : (leg?.provenance || (leg?.depart ? 'TIMETABLE' : 'ESTIMATE'))
   const availableOptions = Array.isArray(leg?.availableClasses) ? leg.availableClasses : []
   const fareForPax = leg?.fare ? Number(leg.fare) * Math.max(1, Number(passengers) || 1) : null
+  const fareDisplayPax = fareForPax !== null ? Math.round(fareForPax) : null
   const activeMeta = availableOptions.find((c) => c.code === (selectedOption || leg?.selectedClass))
 
   return (
@@ -94,12 +99,12 @@ function LegDetailsBlock({ leg, idx, passengers, selectedOption, onSelectClass }
         </div>
 
         <div className="text-right shrink-0">
-          {leg.fare ? (
+          {fareDisplayPax !== null ? (
             <>
               <span className="text-sm font-extrabold text-gray-900 tabular">
-                ₹{fareForPax.toLocaleString('en-IN')}
+                ₹{fareDisplayPax.toLocaleString('en-IN')}
                 <span className="text-[10px] text-gray-500 font-medium ml-1">
-                  {leg.fareSource === 'LIVE_API' ? 'IRCTC live' : (leg.fareSource === 'CACHED_AFFILIATE' ? 'quote' : 'est.')}
+                  {formatFareProvenanceLabel(leg)}
                 </span>
               </span>
               {passengers > 1 && (
@@ -178,7 +183,7 @@ function LegDetailsBlock({ leg, idx, passengers, selectedOption, onSelectClass }
                 >
                   <span>{opt.code}</span>
                   <span className="tabular font-bold">
-                    {opt.fare ? `₹${opt.fare}` : 'N/A'}
+                    {opt.fare ? `₹${Math.round(Number(opt.fare)).toLocaleString('en-IN')}` : 'N/A'}
                   </span>
                 </button>
               )
@@ -190,6 +195,16 @@ function LegDetailsBlock({ leg, idx, passengers, selectedOption, onSelectClass }
               {activeMeta.fareBasis ? ` · ${activeMeta.fareBasis}` : ''}
             </p>
           )}
+        </div>
+      )}
+
+      {leg.haltVerificationStatus === 'UNVERIFIED_HALT' && (
+        <div
+          data-testid="unverified-halt-warning"
+          className="rounded-md border border-amber-300 bg-amber-50 px-2.5 py-1.5 text-[11px] font-semibold text-amber-950 flex items-center gap-1.5"
+        >
+          <AlertTriangle size={13} className="shrink-0 text-amber-700" />
+          <span>{leg.haltWarning || 'We could not confirm this train stops here for passengers'}</span>
         </div>
       )}
 
@@ -409,7 +424,7 @@ export default function MultimodalTimelineCard({ route, passengers = 1, onSave }
             <span className="text-[11px] font-medium text-gray-500 flex items-center justify-end gap-1 mt-0.5">
               <Users size={11} />
               {effectivePassengers} traveller{effectivePassengers > 1 ? 's' : ''}
-              {activeRoute.perPassengerKnownFare ? ` (₹${activeRoute.perPassengerKnownFare.toLocaleString('en-IN')}/pax)` : ''}
+              {activeRoute.perPassengerKnownFare ? ` (₹${Math.round(activeRoute.perPassengerKnownFare).toLocaleString('en-IN')}/pax)` : ''}
             </span>
             {activeRoute.hasMissingLegFare && (
               <span className="text-[10.5px] font-semibold text-amber-800 block mt-0.5">

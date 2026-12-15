@@ -1,4 +1,5 @@
-import { useState, useRef, useEffect } from 'react'
+import { Fragment, useState, useRef, useEffect } from 'react'
+import { tokenizeFormattedLines } from '../utils/chatFormatter'
 import { Sparkles, X, Send, Bot, User, RotateCcw, ChevronDown, Check, ArrowRight, ShieldCheck, Users } from 'lucide-react'
 import {
   parsePassengerCommand,
@@ -199,23 +200,24 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
 
   // Format simple markdown bold and bullet points safely
   function renderFormattedContent(content) {
-    const lines = String(content || '').split('\n')
-    return lines.map((line, idx) => {
-      let formatted = line
-        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
-        .replace(/`([^`]+)`/g, '<code class="bg-gray-100 text-gray-800 px-1 py-0.5 rounded text-[11px]">$1</code>')
-
-      const isBullet = line.trim().startsWith('•') || line.trim().startsWith('-')
-      const isNumber = /^\d+\.\s/.test(line.trim())
-
-      return (
-        <p
-          key={idx}
-          className={`leading-relaxed ${idx > 0 ? 'mt-1.5' : ''} ${isBullet ? 'pl-3 relative before:content-["•"] before:absolute before:left-0 before:text-[#15803D]' : ''} ${isNumber ? 'font-medium text-gray-900' : ''}`}
-          dangerouslySetInnerHTML={{ __html: formatted }}
-        />
-      )
-    })
+    return tokenizeFormattedLines(content).map((lineObj, idx) => (
+      <p
+        key={idx}
+        className={`leading-relaxed ${idx > 0 ? 'mt-1.5' : ''} ${lineObj.isBullet ? 'pl-3 relative before:content-["•"] before:absolute before:left-0 before:text-[#15803D]' : ''} ${lineObj.isNumber ? 'font-medium text-gray-900' : ''}`}
+      >
+        {lineObj.segments.map((seg, sIdx) => {
+          if (seg.kind === 'bold') return <strong key={sIdx}>{seg.text}</strong>
+          if (seg.kind === 'code') {
+            return (
+              <code key={sIdx} className="bg-gray-100 text-gray-800 px-1 py-0.5 rounded text-[11px]">
+                {seg.text}
+              </code>
+            )
+          }
+          return <Fragment key={sIdx}>{seg.text}</Fragment>
+        })}
+      </p>
+    ))
   }
 
   return (

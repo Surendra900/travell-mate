@@ -18,7 +18,10 @@ export function sanitizeInput(value = '', maxLength = 100) {
   if (value === null || value === undefined) return ''
   return String(value)
     .slice(0, maxLength)
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
     .replace(/[<>'"`;()]/g, '')
+    .replace(/\s+/g, ' ')
     .trim()
 }
 
@@ -289,9 +292,29 @@ async function verifyClerkToken(token) {
   return payload
 }
 
+async function fetchClerkPublicMetadataRole(userId) {
+  const secretKey = String(process.env.CLERK_SECRET_KEY || '').trim()
+  if (!userId || !secretKey || secretKey.startsWith('[') || typeof fetch !== 'function') return null
+  try {
+    const { response, payload } = await fetchJsonWithTimeout(
+      `https://api.clerk.com/v1/users/${encodeURIComponent(userId)}`,
+      { headers: { Authorization: `Bearer ${secretKey}` } },
+      5000
+    )
+    if (!response.ok || !payload) return null
+    const role = payload.public_metadata?.role
+    return role ? String(role).trim().toLowerCase() : null
+  } catch {
+    return null
+  }
+}
+
 export function hasRole(auth, requiredRole) {
   if (!auth) return false
   if (!requiredRole) return true
+  const allowedRoles = (Array.isArray(requiredRole) ? requiredRole : [requiredRole])
+    .map((r) => String(r).toLowerCase())
+  // Never read unsafe_metadata or client-supplied fields — server-verified public_metadata & signed session claims only
   const assigned = [
     ...(Array.isArray(auth.roles) ? auth.roles : [auth.role]),
     ...(Array.isArray(auth.org_roles) ? auth.org_roles : [auth.org_role]),
@@ -300,8 +323,8 @@ export function hasRole(auth, requiredRole) {
     auth['https://travelmate.ai/role']
   ].filter(Boolean).map((r) => String(r).toLowerCase())
 
-  if (String(requiredRole).toLowerCase() === 'user' && auth.sub) return true
-  return assigned.includes(String(requiredRole).toLowerCase())
+  if (allowedRoles.includes('user') && auth.sub) return true
+  return assigned.some((r) => allowedRoles.includes(r))
 }
 
 export async function prepareApiRequest(req, res, options = {}) {
@@ -354,13 +377,18 @@ export async function prepareApiRequest(req, res, options = {}) {
     (options.useGlobalAuth !== false && globalAuthRequired)
   )
 
-  if (!allowedRequestSource(req) && !token) {
+  if (origin && !verifiedOrigin) {
     jsonError(res, 403, 'Cross-site or untrusted API request blocked.', 'UNTRUSTED_REQUEST')
     return null
   }
 
   if (!token && requireAuth) {
     jsonError(res, 401, 'Sign in before using this protected provider check.', 'AUTH_REQUIRED')
+    return null
+  }
+
+  if (!allowedRequestSource(req) && !token) {
+    jsonError(res, 403, 'Cross-site or untrusted API request blocked.', 'UNTRUSTED_REQUEST')
     return null
   }
 
@@ -379,7 +407,15 @@ export async function prepareApiRequest(req, res, options = {}) {
       jsonError(res, 401, 'Sign in before using this protected provider check.', 'AUTH_REQUIRED')
       return null
     }
-    if (!hasRole(auth, options.requiredRole)) {
+    let roleAuthorized = hasRole(auth, options.requiredRole)
+    if (!roleAuthorized) {
+      const serverPublicRole = await fetchClerkPublicMetadataRole(auth.sub)
+      if (serverPublicRole) {
+        auth = { ...auth, public_metadata: { ...(auth.public_metadata || {}), role: serverPublicRole } }
+        roleAuthorized = hasRole(auth, options.requiredRole)
+      }
+    }
+    if (!roleAuthorized) {
       jsonError(res, 403, 'Forbidden: Insufficient role permissions.', 'INSUFFICIENT_ROLE')
       return null
     }

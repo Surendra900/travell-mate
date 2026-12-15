@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Sparkles, ArrowRight, Check, X, LoaderCircle, Mic } from 'lucide-react'
+import { interpretAssistantParseResponse } from '../utils/assistantParseContract'
 
 export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
   const [query, setQuery] = useState('')
@@ -23,30 +24,17 @@ export default function NaturalLanguageQueryInput({ onApplyPlan, toast }) {
         })
       })
 
-      const data = await res.json()
-      if (data.ok && data.data) {
-        setParsedData(data.data)
-        setAssistantReply('')
-        // Automatically fill search form boxes immediately
-        onApplyPlan?.({
-          from: data.data.origin,
-          to: data.data.destination,
-          ...(data.data.date ? { date: data.data.date } : {}),
-          ...(data.data.modePreferences && data.data.modePreferences !== 'Any' ? { transportMode: data.data.modePreferences } : {}),
-          ...(data.data.passengers ? { passengers: data.data.passengers } : {}),
-          ...(data.data.budget ? { budget: data.data.budget } : {})
-        })
-        toast?.(`Auto-filled: ${data.data.origin} to ${data.data.destination}`)
-      } else if (data.ok && data.reply) {
-        setAssistantReply(data.reply)
-        setParsedData(null)
-      } else {
-        setAssistantReply("I couldn't quite extract a complete route. Try typing something like 'Train from Delhi to Bengaluru tomorrow' or ask 'How do I book a ticket?'")
-        setParsedData(null)
+      const data = await res.json().catch(() => null)
+      const outcome = interpretAssistantParseResponse({ ok: res.ok, status: res.status, data })
+      setParsedData(outcome.parsed)
+      setAssistantReply(outcome.reply)
+      if (outcome.appliedPlan) {
+        onApplyPlan?.(outcome.appliedPlan)
+        toast?.(`Auto-filled: ${outcome.parsed.origin} to ${outcome.parsed.destination}`)
       }
     } catch (err) {
-      console.warn('AI query parse error, falling back to form:', err)
-      setAssistantReply("I am ready to help you plan your journey. Try typing 'Train from Delhi to Patna tomorrow' or use the search boxes below.")
+      setParsedData(null)
+      setAssistantReply(`Assistant request failed [NETWORK_ERROR]: ${err?.message || 'Unable to reach assistant parser.'}`)
     } finally {
       setLoading(false)
     }

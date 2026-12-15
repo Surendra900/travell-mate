@@ -149,7 +149,7 @@ export default function App({ authEnabled = false }) {
   }, [toast])
 
   const appShell = (
-    <div className="min-h-screen pb-24 sm:pb-0">
+    <div className="min-h-screen pb-24 sm:pb-20">
       <GlobalTranslationLayer language={language} />
       <LocationPermissionGate toast={toast} />
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-xl focus:bg-cyan-300 focus:px-4 focus:py-2 focus:font-black focus:text-slate-950">Skip to main content</a>
@@ -161,7 +161,7 @@ export default function App({ authEnabled = false }) {
           <OfflineModeBanner status={status} toast={toast} />
           <main id="main-content" tabIndex="-1">
             <PageErrorBoundary key={location.pathname}>
-              <Suspense fallback={<div className="mx-auto max-w-7xl px-4 py-16 text-center font-bold text-slate-700">Loading TravelMate module…</div>}>
+              <Suspense fallback={<div className="min-h-[85vh] mx-auto max-w-7xl px-4 py-16 text-center font-bold text-slate-700">Loading TravelMate module…</div>}>
                 <Routes>
                 <Route path="/" element={<Home labels={labels} toast={toast} />} />
                 <Route path="/safety" element={<SafetyMode toast={toast} labels={labels} />} />

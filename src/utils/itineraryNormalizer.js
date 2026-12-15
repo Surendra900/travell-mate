@@ -115,8 +115,10 @@ export function normalizeLeg(rawLeg, legIndex = 1, { preferredTrainClass = '3A',
 
   const from = String(rawLeg.from || rawLeg.fromName || rawLeg.fromStationCode || rawLeg.fromCode || 'Origin').trim()
   const to = String(rawLeg.to || rawLeg.toName || rawLeg.toStationCode || rawLeg.toCode || 'Destination').trim()
-  const fromCode = String(rawLeg.fromCode || rawLeg.fromStationCode || rawLeg.from || '').trim().toUpperCase()
-  const toCode = String(rawLeg.toCode || rawLeg.toStationCode || rawLeg.to || '').trim().toUpperCase()
+  const fromParen = String(rawLeg.from || rawLeg.fromName || '').match(/\(([A-Za-z0-9_-]{2,15})\)/)?.[1]
+  const toParen = String(rawLeg.to || rawLeg.toName || '').match(/\(([A-Za-z0-9_-]{2,15})\)/)?.[1]
+  const fromCode = String(rawLeg.fromCode || rawLeg.fromStationCode || fromParen || rawLeg.from || '').trim().toUpperCase()
+  const toCode = String(rawLeg.toCode || rawLeg.toStationCode || toParen || rawLeg.to || '').trim().toUpperCase()
 
   const depart = rawLeg.depart === null ? null : (rawLeg.depart || rawLeg.departure || rawLeg.depTime || rawLeg.departureTime || null)
   const arrive = rawLeg.arrive === null ? null : (rawLeg.arrive || rawLeg.arrival || rawLeg.arrTime || rawLeg.arrivalTime || null)
@@ -238,6 +240,13 @@ export function normalizeLeg(rawLeg, legIndex = 1, { preferredTrainClass = '3A',
     ? String(rawLeg.arrivalDate).slice(0, 10)
     : (effDepDate ? addIsoDaysLocal(effDepDate, inferredDayOffset) : null)
 
+  const rawProv = typeof rawLeg.provenance === 'string'
+    ? rawLeg.provenance
+    : (rawLeg.provenance?.source || (rawLeg.source === 'GTFS_STATIC' ? 'TIMETABLE' : 'TIMETABLE'))
+  const normalizedProv = String(rawProv || 'TIMETABLE').toUpperCase() === 'GTFS_STATIC' ? 'TIMETABLE' : rawProv
+  const scheduleSource = rawLeg.scheduleSource || (String(rawProv || '').toUpperCase() === 'GTFS_STATIC' || rawLeg.source === 'GTFS_STATIC' ? 'GTFS_STATIC' : null)
+  const recordedFareProvider = rawLeg.fareProvider || rawLeg.provenance?.provider || rawLeg.provider || null
+
   return {
     ...rawLeg,
     legIndex,
@@ -273,14 +282,14 @@ export function normalizeLeg(rawLeg, legIndex = 1, { preferredTrainClass = '3A',
     estimatedFare: fare,
     baseEconomyFare: mode === 'Flight' ? (Number(rawLeg.baseEconomyFare) || fare || null) : null,
     baseBusFare: mode === 'Bus' ? (Number(rawLeg.baseBusFare) || fare || null) : null,
+    fareProvider: recordedFareProvider,
     fareSource: resolvedFareSource || (fare === null ? 'UNAVAILABLE' : (isCachedAffiliate ? 'CACHED_AFFILIATE' : (hasLiveSource ? 'LIVE_API' : 'ESTIMATE'))),
     availabilityText,
     selectedClass,
     selectedClassName: TRAIN_CLASS_METADATA[selectedClass]?.fullName || selectedClass,
     availableClasses,
-    provenance: typeof rawLeg.provenance === 'string'
-      ? rawLeg.provenance
-      : (rawLeg.provenance?.source || 'TIMETABLE'),
+    scheduleSource,
+    provenance: normalizedProv,
     provenanceNote: rawLeg.provenanceNote || rawLeg.verification || rawLeg.scheduleNote || '',
     bookingLink,
     bookingUrl: bookingLink
@@ -320,8 +329,8 @@ export function summarizeItineraryTotals(legs = [], { passengers = 1, transfer =
 
   const fareFormatted = knownFareTotal > 0
     ? (hasMissingLegFare
-        ? `₹${knownFareTotal.toLocaleString('en-IN')} + ${missingFareLegs.map((l) => l.replace(/Leg \d+ /, '')).join(' & ')}`
-        : `₹${knownFareTotal.toLocaleString('en-IN')}`)
+        ? `₹${Math.round(knownFareTotal).toLocaleString('en-IN')} + ${missingFareLegs.map((l) => l.replace(/Leg \d+ /, '')).join(' & ')}`
+        : `₹${Math.round(knownFareTotal).toLocaleString('en-IN')}`)
     : unknownFareLabel
 
   return {
@@ -414,6 +423,8 @@ export function normalizeRecoveryItinerary(raw, { passengers = 1, preferredTrain
     totalDurationMin,
     totalDuration: raw.totalDuration || raw.totalDurationFormatted || fmtDuration(totalDurationMin),
     ...pricing,
+    hasUnverifiedHalt: Boolean(raw.hasUnverifiedHalt || legs.some((l) => l.haltVerificationStatus === 'UNVERIFIED_HALT')),
+    haltWarning: raw.haltWarning || legs.find((l) => l.haltWarning)?.haltWarning || null,
     worstProvenance: raw.worstProvenance || raw.provenance || legs[0]?.provenance || 'TIMETABLE'
   }
 }

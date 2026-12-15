@@ -1,15 +1,18 @@
 import React, { useEffect, useState } from 'react'
-import { useAuth } from '@clerk/clerk-react'
+import { SignInButton, useAuth, useUser } from '@clerk/clerk-react'
 
 export default function AdminProviders() {
-  const { getToken } = useAuth()
+  const { isLoaded, isSignedIn, getToken } = useAuth()
+  const { user } = useUser()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
+  const [httpStatus, setHttpStatus] = useState(null)
   const [loading, setLoading] = useState(true)
 
   async function loadDiagnostics() {
     setLoading(true)
     setError('')
+    setHttpStatus(null)
     try {
       let token = ''
       try {
@@ -17,11 +20,13 @@ export default function AdminProviders() {
       } catch {
         token = ''
       }
-      const res = await fetch('/api/health?action=providers', {
+      const res = await fetch('/api/providers', {
         headers: token ? { Authorization: `Bearer ${token}` } : {}
       })
-      const json = await res.json()
+      setHttpStatus(res.status)
+      const json = await res.json().catch(() => ({}))
       if (!res.ok || !json.ok) {
+        setData(null)
         throw new Error(json.message || `Diagnostics failed (HTTP ${res.status})`)
       }
       setData(json)
@@ -33,8 +38,8 @@ export default function AdminProviders() {
   }
 
   useEffect(() => {
-    loadDiagnostics()
-  }, [])
+    if (isLoaded) loadDiagnostics()
+  }, [isLoaded, isSignedIn, user?.id])
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 text-slate-900 dark:text-slate-100">
@@ -56,8 +61,29 @@ export default function AdminProviders() {
       </div>
 
       {error && (
-        <div className="mb-6 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200">
-          {error}
+        <div
+          data-testid="admin-providers-error"
+          data-http-status={httpStatus || ''}
+          className="mb-6 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200 flex flex-wrap items-center justify-between gap-3"
+        >
+          <div>
+            <strong>{httpStatus ? `HTTP ${httpStatus}` : 'Access Denied'}:</strong> {error}
+            {httpStatus === 403 && (
+              <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">
+                Requires Clerk user publicMetadata.role = &quot;admin&quot; verified server-side.
+              </p>
+            )}
+          </div>
+          {httpStatus === 401 && (
+            <SignInButton mode="modal">
+              <button
+                type="button"
+                className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+              >
+                Sign In with Clerk
+              </button>
+            </SignInButton>
+          )}
         </div>
       )}
 

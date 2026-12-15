@@ -318,12 +318,14 @@ export default function LiveResultsPanel({
   const [isSpeakingTop, setIsSpeakingTop] = useState(false)
 
   const [recoveryRoutes, setRecoveryRoutes] = useState(null)
+  const [nearestAirportRoutes, setNearestAirportRoutes] = useState([])
   const [recoveryMeta, setRecoveryMeta] = useState(null)
   const [recoveryLoading, setRecoveryLoading] = useState(false)
 
   useEffect(() => {
     if (!open || !plan?.from || !plan?.to) {
       setRecoveryRoutes(null)
+      setNearestAirportRoutes([])
       setRecoveryMeta(null)
       return
     }
@@ -357,9 +359,19 @@ export default function LiveResultsPanel({
         const sourceList = (Array.isArray(payload?.combinations) && payload.combinations.length > 0)
           ? payload.combinations
           : (Array.isArray(payload?.rankedTiers) ? payload.rankedTiers : [])
+        const nearestListRaw = Array.isArray(payload?.nearestAirportOptions) ? payload.nearestAirportOptions : []
+        const pax = Math.max(1, Number(plan?.passengers) || 1)
+        const normNearest = nearestListRaw
+          .map((t) => normalizeRecoveryItinerary(t, {
+            passengers: pax,
+            preferredTrainClass: prefTrainClass,
+            travelDate: plan.date || localDateIso(),
+            includeEstimatedFares: false
+          }))
+          .filter(Boolean)
+        setNearestAirportRoutes(normNearest)
 
-        if (json?.ok && sourceList.length > 0) {
-          const pax = Math.max(1, Number(plan?.passengers) || 1)
+        if (json?.ok && (sourceList.length > 0 || normNearest.length > 0)) {
           const normalized = sourceList
             .map((t) => normalizeRecoveryItinerary(t, {
               passengers: pax,
@@ -390,6 +402,7 @@ export default function LiveResultsPanel({
       .catch(() => {
         if (isSubscribed) {
           setRecoveryRoutes(null)
+          setNearestAirportRoutes([])
           setRecoveryMeta(null)
         }
       })
@@ -419,11 +432,15 @@ export default function LiveResultsPanel({
     const bus = multimodalRoutes.filter((r) => /bus/i.test(r.combinationPair || ''))
 
     const lowestKnownFare = (list) => {
-      const vals = list.map((r) => Number(r.knownFareTotal ?? r.totalFare)).filter((n) => Number.isFinite(n) && n > 0)
+      const verified = list.filter((r) => !r.hasUnverifiedHalt)
+      const pool = verified.length ? verified : []
+      const vals = pool.map((r) => Number(r.knownFareTotal ?? r.totalFare)).filter((n) => Number.isFinite(n) && n > 0)
       return vals.length ? Math.min(...vals) : null
     }
     const fastestMins = (list) => {
-      const vals = list.map((r) => Number(r.totalDurationMin)).filter((n) => Number.isFinite(n) && n > 0)
+      const verified = list.filter((r) => !r.hasUnverifiedHalt)
+      const pool = verified.length ? verified : []
+      const vals = pool.map((r) => Number(r.totalDurationMin)).filter((n) => Number.isFinite(n) && n > 0)
       return vals.length ? Math.min(...vals) : null
     }
 
@@ -480,10 +497,14 @@ export default function LiveResultsPanel({
       maxTransfers: maxTransfersFilter !== '' ? Number(maxTransfersFilter) : null
     })
 
-    const sorted = sortItineraries(filtered, sortBy, {
+    const sortedRaw = sortItineraries(filtered, sortBy, {
       preferredMode: plan?.transportMode,
       preferredPair: plan?.routeCombo
     })
+    const sorted = [
+      ...sortedRaw.filter((r) => !r.hasUnverifiedHalt),
+      ...sortedRaw.filter((r) => r.hasUnverifiedHalt)
+    ]
 
     // In default "Best Overall" + "All Combinations" view, showcase top representatives across distinct
     // mode families first (Flight+Train, Train+Bus, Flight+Bus, Direct, Train+Train) before tail duplicates.
@@ -1231,6 +1252,52 @@ export default function LiveResultsPanel({
                     )}
                   </div>
                 )}
+              </section>
+            )}
+
+            {/* Nearest Airport Option Section (BUG-002: incomplete gateway airport routes never mixed into door-to-door combinations) */}
+            {activeFilter !== 'map' && activeFilter !== 'simulator' && nearestAirportRoutes.length > 0 && (
+              <section
+                data-testid="nearest-airport-options-section"
+                className="rounded-lg border border-amber-300 bg-amber-50/70 p-5 sm:p-6 shadow-xs"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-amber-200">
+                  <div>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300 text-[11px] font-bold mb-1">
+                      Nearest airport option · Onward travel not included
+                    </span>
+                    <h3 className="text-base font-bold text-gray-900">
+                      Regional Airport Gateway Options ({nearestAirportRoutes.length})
+                    </h3>
+                    <p className="text-xs text-amber-950 mt-0.5">
+                      These routes terminate or originate at a nearby regional airport and require a separate taxi, bus, or rail transfer to reach your exact endpoint.
+                    </p>
+                  </div>
+                </div>
+                <div className="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                  {nearestAirportRoutes.map((route) => (
+                    <div key={route.id} className="space-y-2">
+                      {route.endpointGap && (
+                        <div className="rounded-md border border-amber-300 bg-white px-3 py-2 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-2">
+                          <span>
+                            <strong>Nearest airport: {route.endpointGap.airportName} ({route.endpointGap.airportIata})</strong>
+                            {route.endpointGap.displayDistanceKm ? ` · ~${route.endpointGap.displayDistanceKm} km ${route.endpointGap.roadDistanceKm ? 'by road' : 'straight-line'} from ${route.endpointGap.targetPlace}` : ''}
+                            {' · '}
+                            <span className="font-bold text-rose-800">{route.endpointGap.notice || 'Onward travel not included'}</span>
+                          </span>
+                          {route.endpointGap.source && (
+                            <span className="text-[10.5px] text-gray-600">{route.endpointGap.source}</span>
+                          )}
+                        </div>
+                      )}
+                      <MultimodalTimelineCard
+                        route={route}
+                        passengers={plan?.passengers || 1}
+                        onSave={onSaveResult}
+                      />
+                    </div>
+                  ))}
+                </div>
               </section>
             )}
 

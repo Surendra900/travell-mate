@@ -1225,7 +1225,8 @@ export function findSameTrainIntermediateSplits({
           dayOffset: leg1DayOff,
           durationMin: leg1Dur,
           source: 'GTFS_STATIC',
-          provenance: 'GTFS_STATIC'
+          scheduleSource: 'GTFS_STATIC',
+          provenance: 'TIMETABLE'
         },
         leg2: {
           mode: 'Train',
@@ -1243,7 +1244,8 @@ export function findSameTrainIntermediateSplits({
           dayOffset: Math.max(0, leg2ArrRelOff - leg2DepRelOff),
           durationMin: leg2Dur,
           source: 'GTFS_STATIC',
-          provenance: 'GTFS_STATIC'
+          scheduleSource: 'GTFS_STATIC',
+          provenance: 'TIMETABLE'
         },
         note: `Same-Train Alternate via ${midName} (${c.midCode}): book ${fUp} -> ${c.midCode} & ${c.midCode} -> ${tUp} on train ${trainNo} (2 PNRs, 0 train change; verify berth continuity or shift seat at ${c.midCode}).`
       })

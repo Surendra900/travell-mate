@@ -806,7 +806,10 @@ test('Mode Pair #4 Gate (flight+only / air+surface / flight+flight): Golden Corr
       ['KYJ', 'VSKP', '2026-12-31', 'All'],
       ['CAPE', 'SML', '2026-12-31', 'All'],
       ['CSMT', 'MAS', '2026-12-31', 'Flight'],
+      ['BOM', 'MAA', '2026-12-31', 'All'],
+      ['BOM', 'HYD', '2026-12-31', 'Flight'],
       ['HYD', 'VSKP', '2026-12-31', 'All'],
+      ['HYD', 'VSKP', '2026-12-31', 'Flight'],
       ['SC', 'BZA', '2026-12-31', 'All']
     ]
 
@@ -822,6 +825,13 @@ test('Mode Pair #4 Gate (flight+only / air+surface / flight+flight): Golden Corr
         includeEstimatedFares: false,
         providers: goldenProviders
       })
+      if (from === 'CAPE' && to === 'SML') {
+        assert.equal(
+          (mm.combinations || []).some((it) => String(it.legs?.[it.legs.length - 1]?.toCode || '').toUpperCase() === 'IXC'),
+          false,
+          'CAPE->SML without onward IXC->SML leg must not list IXC-ending route in complete combinations'
+        )
+      }
       const fltItems = (mm.combinations || []).filter((it) => {
         const legs = it.legs || [it.leg1, it.leg2].filter(Boolean)
         return legs.some((l) => l.mode === 'Flight')
@@ -1046,10 +1056,18 @@ test('Mode Pair #5 Gate (3+ legs bounded ML-CSP): Golden CAPE->SML, Cycle/Detour
       golden3Drops += fw.dropped.length
       assert.equal(fw.dropped.length, 0, `Golden 3-leg ${from}->${to} must produce 0 drops, got ${JSON.stringify(fw.stats.dropsByCode)}`)
       if (from === 'CAPE' && to === 'SML') {
-        capeSmlPassed = fw.passed.filter((it) => it.combinationPair === 'train+flight+flight').length
+        // Without a verified IXC->SML onward leg, CAPE->TVC->TRV->DEL->IXC belongs in nearestAirportOptions (onwardTravelIncluded=false), never complete combinations
+        assert.equal(
+          (mm.combinations || []).some((it) => String(it.legs?.[it.legs.length - 1]?.toCode || '').toUpperCase() === 'IXC'),
+          false,
+          'Incomplete IXC-ending CAPE->SML route must not appear inside complete combinations'
+        )
+        const ixFallback = (mm.nearestAirportOptions || []).filter((it) => it.combinationPair === 'train+flight+flight')
+        capeSmlPassed = ixFallback.length
+        assert.ok(ixFallback.some((it) => it.endpointGap?.roadDistanceKm === 115 && it.endpointGap?.onwardIncluded === false))
       }
     }
-    assert.ok(capeSmlPassed >= 1, 'CAPE -> SML must produce verified 3-leg train+flight+flight journey via TVC/TRV & DEL')
+    assert.ok(capeSmlPassed >= 1, 'CAPE -> SML must produce verified 3-leg train+flight+flight nearestAirportOptions via TVC/TRV & DEL -> IXC')
     assert.ok(golden3Total >= 8, `Expected >=8 golden 3-leg journeys, got ${golden3Total}`)
 
     // 2. Adversarial 3-leg Defect Mutants (Cycle, Absurd Backtrack, Transfer #2 MCT breach) MUST be DROPPED

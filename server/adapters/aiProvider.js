@@ -326,6 +326,9 @@ export const CITY_ALIASES = {
   bombay: 'Mumbai',
   cstm: 'Mumbai',
   csmt: 'Mumbai',
+  cst: 'Mumbai',
+  'chhatrapati shivaji terminus': 'Mumbai',
+  'chhatrapati shivaji maharaj terminus': 'Mumbai',
   mmct: 'Mumbai',
   bct: 'Mumbai',
   bom: 'Mumbai',
@@ -948,72 +951,101 @@ export function titleCase(value = '') {
     .join(' ');
 }
 
-export function resolveCityAlias(name = '') {
-  let clean = String(name || '').trim().toLowerCase().replace(/^(?:from|form|fron|frm|froom|to|too|by|for|in|tickets?\s*(?:from|form|fron|frm)?)\s+/i, '').trim();
-  if (!clean) return '';
+const NON_LOCATION_WORDS = new Set([
+  'a', 'an', 'the', 'i', 'me', 'my', 'we', 'you', 'train', 'trains', 'bus', 'buses',
+  'flight', 'flights', 'ticket', 'tickets', 'book', 'booking', 'need', 'want', 'find',
+  'give', 'show', 'search', 'check', 'travel', 'trip', 'today', 'tomorrow', 'tonight',
+  'aaj', 'kal', 'parso', 'parson', 'repu', 'ellundi', 'from', 'to', 'via', 'by', 'for',
+  'on', 'in', 'at', 'of', 'or', 'and', 'please', 'kindly', 'urgent', 'emergency',
+  'chahiye', 'nundi', 'nunchi', 'se', 'ke', 'liye', 'script', 'alert', 'select', 'drop'
+]);
+
+export function resolveCityAliasWithVerification(name = '') {
+  let clean = String(name || '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .trim()
+    .toLowerCase()
+    .replace(/^(?:from|form|fron|frm|froom|to|too|by|for|in|tickets?\s*(?:from|form|fron|frm)?)\s+/i, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!clean || NON_LOCATION_WORDS.has(clean)) return { resolved: '', verified: false };
+  if (/^(?:https?:|script\b|alert\b)/i.test(clean)) return { resolved: '', verified: false };
 
   // 1. Exact match in CITY_ALIASES
-  if (CITY_ALIASES[clean]) return CITY_ALIASES[clean];
+  if (CITY_ALIASES[clean]) return { resolved: CITY_ALIASES[clean], verified: true };
 
-  // 2. Fuzzy match in CITY_ALIASES (priority over rural halts)
+  // 2. Fuzzy match in CITY_ALIASES (only for >= 3-char tokens so 1-2 char fragments like "s" never hit "sc" -> Hyderabad!)
   let bestAlias = null;
   let minAliasDist = 999;
-  for (const [alias, canonical] of Object.entries(CITY_ALIASES)) {
-    if (Math.abs(alias.length - clean.length) <= 3) {
-      const dist = levenshteinDistance(clean, alias);
-      const maxAllowed = clean.length >= 8 ? 3 : (clean.length >= 5 ? 2 : 1);
-      if (dist <= maxAllowed && dist < minAliasDist) {
-        minAliasDist = dist;
-        bestAlias = canonical;
+  if (clean.length >= 3) {
+    for (const [alias, canonical] of Object.entries(CITY_ALIASES)) {
+      if (alias.length >= 3 && Math.abs(alias.length - clean.length) <= 3) {
+        const dist = levenshteinDistance(clean, alias);
+        const maxAllowed = clean.length >= 8 ? 3 : (clean.length >= 5 ? 2 : 1);
+        if (dist <= maxAllowed && dist < minAliasDist) {
+          minAliasDist = dist;
+          bestAlias = canonical;
+        }
       }
     }
   }
-  if (bestAlias) return bestAlias;
+  if (bestAlias) return { resolved: bestAlias, verified: true };
 
   // 3. Exact or Fuzzy/Phonetic canonical resolution via unified Transit Resolver (R2f)
   const { all, junctions, resolver } = loadStationsIndices();
-  if (resolver) {
+  if (clean.length >= 2 && resolver) {
     const resolved = resolver.resolveStation(clean);
-    if (resolved?.resolved?.cityCluster) return resolved.resolved.cityCluster;
-    if (resolved?.resolved?.city && resolved.score >= 0.85) return resolved.resolved.city;
-    if (resolved?.resolved?.name && resolved.score >= 0.80) return titleCase(resolved.resolved.name);
+    if (resolved?.resolved?.cityCluster) return { resolved: resolved.resolved.cityCluster, verified: true };
+    if (resolved?.resolved?.city && resolved.score >= 0.85) return { resolved: resolved.resolved.city, verified: true };
+    if (resolved?.resolved?.name && resolved.score >= 0.80) return { resolved: titleCase(resolved.resolved.name), verified: true };
   }
   const qUpper = clean.toUpperCase().replace(/[^A-Z]/g, '');
 
-  const codeMatch = all.find(c => c.code === qUpper);
-  if (codeMatch) return titleCase(codeMatch.rawName);
+  const codeMatch = qUpper.length >= 2 ? all.find(c => c.code === qUpper) : null;
+  if (codeMatch) return { resolved: titleCase(codeMatch.rawName), verified: true };
 
-  // 4. Fuzzy match against Junction stations in 8,995 dataset
-  let bestJunction = null;
-  let minJuncDist = 999;
-  for (const j of junctions) {
-    if (Math.abs(j.name.length - qUpper.length) <= 3) {
-      const dist = levenshteinDistance(qUpper, j.name);
-      const maxAllowed = qUpper.length >= 8 ? 3 : (qUpper.length >= 5 ? 2 : 1);
-      if (dist <= maxAllowed && dist < minJuncDist) {
-        minJuncDist = dist;
-        bestJunction = j.rawName;
+  if (qUpper.length >= 3) {
+    // 4. Fuzzy match against Junction stations in 8,995 dataset
+    let bestJunction = null;
+    let minJuncDist = 999;
+    for (const j of junctions) {
+      if (Math.abs(j.name.length - qUpper.length) <= 3) {
+        const dist = levenshteinDistance(qUpper, j.name);
+        const maxAllowed = qUpper.length >= 8 ? 3 : (qUpper.length >= 5 ? 2 : 1);
+        if (dist <= maxAllowed && dist < minJuncDist) {
+          minJuncDist = dist;
+          bestJunction = j.rawName;
+        }
       }
     }
-  }
-  if (bestJunction) return titleCase(bestJunction);
+    if (bestJunction) return { resolved: titleCase(bestJunction), verified: true };
 
-  // 5. Fuzzy match against all remaining stations
-  let bestGeneral = null;
-  let minGenDist = 999;
-  for (const c of all) {
-    if (Math.abs(c.name.length - qUpper.length) <= 2) {
-      const dist = levenshteinDistance(qUpper, c.name);
-      const maxAllowed = qUpper.length >= 7 ? 2 : 1;
-      if (dist <= maxAllowed && dist < minGenDist) {
-        minGenDist = dist;
-        bestGeneral = c.rawName;
+    // 5. Fuzzy match against all remaining stations
+    let bestGeneral = null;
+    let minGenDist = 999;
+    for (const c of all) {
+      if (Math.abs(c.name.length - qUpper.length) <= 2) {
+        const dist = levenshteinDistance(qUpper, c.name);
+        const maxAllowed = qUpper.length >= 7 ? 2 : 1;
+        if (dist <= maxAllowed && dist < minGenDist) {
+          minGenDist = dist;
+          bestGeneral = c.rawName;
+        }
       }
     }
+    if (bestGeneral) return { resolved: titleCase(bestGeneral), verified: true };
   }
-  if (bestGeneral) return titleCase(bestGeneral);
 
-  return titleCase(clean);
+  return { resolved: titleCase(clean), verified: false };
+}
+
+export function resolveCityAlias(name = '') {
+  return resolveCityAliasWithVerification(name).resolved;
+}
+
+export function isVerifiedCityOrStation(name = '') {
+  return resolveCityAliasWithVerification(name).verified;
 }
 
 export function getTodayIST() {
@@ -1033,13 +1065,27 @@ export function addDaysIST(baseIso, days) {
   return date.toISOString().split('T')[0];
 }
 
+const LEADING_NOISE_RE = /^(?:hi|hello|hey|namaste|pls|please|kindly|from|form|fron|frm|froom|to|too|book|booking|need|want|find|give|get|show|search|travel|trip|check|urgent|emergency|cheapest|cheap|fast|fastest|direct|nonstop|day\s+after\s+tomorrow|day\s+after|tomorrow|tommorow|tomorow|tmrw|tmr|today|tonight|kal|aaj|parso|parson|repu|ellundi|nalai|naalai|morning|evening|afternoon|night|subah|shaam|sham|flights?|trains?|bus(?:es)?|volvo|tickets?|tickts?|tikt|seats?|passengers?|pax|people|persons?|travellers?|log|yatri|chahiye|mujhe|me|2ac|3ac|1ac|cc|sl|sleeper|tatkal|next\s+(?:week|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|this\s+(?:week|weekend|monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:[0-9]+|one|two|three|four|five|six)\s+(?:tickets?|tickts?|tikt|seats?|log|yatri|passengers?|people|pax|persons?))(?:\s+|$)/i
+
 function stripNoise(value) {
-  return String(value || '')
-    .replace(/^(?:from|form|fron|frm|froom|to|too|book|booking|need|want|find|give|show|search|travel|trip|flight|flights|train|trains|bus|buses|please|kindly|check|tickets?|tickts?|tikt)\s+/gi, '')
-    .replace(/^(?:[0-9]+|one|two|three|four|five|six)?\s*(?:(?:tickets?|tickts?|tikt|seats?|log|yatri|passengers?|people|pax|persons?)\s*(?:flight|flights|train|trains|bus|buses)?|(?:flight|flights|train|trains|bus|buses)\s*(?:tickets?|tickts?|tikt|seats?|log|yatri|passengers?|people|pax|persons?)?)\s*/gi, '')
-    .replace(/^(?:from|form|fron|frm|froom|to|too|book|booking|need|want|find|give|show|search|travel|trip|flight|flights|train|trains|bus|buses|please|kindly|check|tickets?|tickts?|tikt)\s+/gi, '')
-    .replace(/\s+\b(?:day\s+after\s+tomorrow|day\s+after|train|trains|flight|flights|bus|buses|volvo|by|via|using|on|for|with|tomorrow|tommorow|tomorow|tmrw|today|tonight|next|this|under|below|max|within|budget|passengers?|pax|people|persons?|urgent|emergency|please|kindly|evening|morning|afternoon|night|kal|subah|shaam|sham|tatkal|2ac|3ac|1ac|cc|sl|sleeper|log|yatri|inr|rs|rupees|₹|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b.*$/gi, '')
+  let clean = String(value || '')
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
     .replace(/[–—→➡➜➔,.:;|/\\-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  // Strip stacked leading filler/time/urgency/mode words ("kal subah ...", "tonight urgent flight ...", "parso ...")
+  for (let i = 0; i < 6; i++) {
+    const next = clean.replace(LEADING_NOISE_RE, '').trim();
+    if (next === clean) break;
+    clean = next;
+  }
+
+  return clean
+    .replace(/\s+\b(?:day\s+after\s+tomorrow|day\s+after|jane\s+ki|jaane\s+ki|train|trains|flight|flights|bus|buses|volvo|by|via|using|on|for|with|tomorrow|tommorow|tomorow|tmrw|today|tonight|next|this|under|below|max|within|budget|passengers?|pax|people|persons?|travellers?|urgent|emergency|please|kindly|evening|morning|afternoon|night|kal|subah|shaam|sham|aaj|repu|ellundi|nalai|tatkal|2ac|3ac|1ac|cc|sl|sleeper|log|yatri|inr|rs|rupees|₹|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b.*$/gi, '')
+    .replace(/^(?:day\s+after\s+tomorrow|day\s+after|train|trains|flight|flights|bus|buses|volvo|tomorrow|tommorow|tomorow|tmrw|today|tonight|kal|aaj|parso|repu|ellundi|nalai|passengers?|pax|people|persons?|tickets?|seats?|chahiye|nundi|nunchi|se|ke\s+liye)$/gi, '')
+    .replace(/\s+/g, ' ')
     .trim();
 }
 
@@ -1047,7 +1093,11 @@ function stripNoise(value) {
  * Deterministic heuristic query parser fallback (used when providers are unavailable or schema invalid)
  */
 export function heuristicParseQuery(queryText = '') {
-  const raw = String(queryText).trim();
+  const raw = String(queryText)
+    .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
   let passengers = 1;
   let budget;
 
@@ -1098,9 +1148,9 @@ export function heuristicParseQuery(queryText = '') {
 
   const todayIST = getTodayIST();
   if (!date) {
-    if (/\b(?:day\s+after\s+tomorrow|day\s+after\s+tommorow|parson|parso)\b/i.test(text)) {
+    if (/\b(?:day\s+after\s+tomorrow|day\s+after\s+tommorow|parson|parso|ellundi)\b/i.test(text)) {
       date = addDaysIST(todayIST, 2);
-    } else if (/\b(?:tomorrow|tommorow|tomorow|tmrw|tmr|kal)\b/i.test(text)) {
+    } else if (/\b(?:tomorrow|tommorow|tomorow|tmrw|tmr|kal|repu)\b/i.test(text)) {
       date = addDaysIST(todayIST, 1);
     } else if (/\b(?:today|tonight|aaj)\b/i.test(text)) {
       date = todayIST;
@@ -1132,9 +1182,20 @@ export function heuristicParseQuery(queryText = '') {
   let origin = '';
   let destination = '';
 
-  // 1. Between <orig> and <dest>
+  // 1a. Reverse Hindi syntax: <dest> ke liye <orig> se
+  const keLiyeSeMatch = text.match(/\b([A-Za-z\s]+?)\s+ke\s+liye\s+([A-Za-z\s]+?)\s+se(?:\s+|$)/i);
+  // 1b. Telugu syntax: <orig> nundi/nunchi <dest>
+  const nundiMatch = text.match(/\b([A-Za-z\s]+?)\s+(?:nundi|nunchi)\s+([A-Za-z\s]+)/i);
+  // 1c. Between <orig> and <dest>
   const betweenMatch = text.match(/\bbetween\s+([A-Za-z\s]+?)\s+and\s+([A-Za-z\s]+)/i);
-  if (betweenMatch) {
+
+  if (keLiyeSeMatch) {
+    destination = stripNoise(keLiyeSeMatch[1]);
+    origin = stripNoise(keLiyeSeMatch[2]);
+  } else if (nundiMatch) {
+    origin = stripNoise(nundiMatch[1]);
+    destination = stripNoise(nundiMatch[2]);
+  } else if (betweenMatch) {
     origin = stripNoise(betweenMatch[1]);
     destination = stripNoise(betweenMatch[2]);
   } else {
@@ -1156,17 +1217,27 @@ export function heuristicParseQuery(queryText = '') {
           destination = stripNoise(toFromMatch[1]);
           origin = stripNoise(toFromMatch[2]);
         } else {
-          // 5. <orig> to <dest>
-          const simpleToMatch = text.match(/([A-Za-z\s]+?)\s+(?:to|towards)\s+([A-Za-z\s]+)/i);
-          if (simpleToMatch) {
-            const rawOrig = stripNoise(simpleToMatch[1]);
-            const rawDest = stripNoise(simpleToMatch[2]);
-            const isQuestion = /^(?:how|what|why|when|where|who|tell|explain|can\s+you|i\s+don'?t\s+know|help\s+me)\b/i.test(raw);
-            const origKnown = Boolean(CITY_ALIASES[rawOrig.toLowerCase()]);
-            const destKnown = Boolean(CITY_ALIASES[rawDest.toLowerCase()]);
-            if (!isQuestion && (origKnown || destKnown)) {
-              origin = rawOrig;
-              destination = rawDest;
+          // 5. Missing origin ("trains to Patna ...") vs <orig> to <dest>
+          const leadingToOnly = /^(?:(?:need|want|find|show|book|give|check|search)\s+)?(?:trains?|bus(?:es)?|flights?|tickets?)?\s*(?:to|towards|into)\s+([A-Za-z\s]+)/i.exec(text);
+          if (leadingToOnly) {
+            destination = stripNoise(leadingToOnly[1]);
+          } else {
+            const simpleToMatch = text.match(/([A-Za-z\s]+?)\s+(?:to|towards)\s+([A-Za-z\s]+)/i);
+            if (simpleToMatch) {
+              const rawOrig = stripNoise(simpleToMatch[1]);
+              const rawDest = stripNoise(simpleToMatch[2]);
+              const isQuestion = /^(?:how|what|why|when|where|who|tell|explain|can\s+you|i\s+don'?t\s+know|help\s+me)\b/i.test(raw);
+              const origKnown = Boolean(rawOrig && isVerifiedCityOrStation(rawOrig));
+              const destKnown = Boolean(rawDest && isVerifiedCityOrStation(rawDest));
+              if (!isQuestion && rawOrig && rawDest && (origKnown || destKnown)) {
+                origin = rawOrig;
+                destination = rawDest;
+              }
+            } else {
+              const leadingFromOnly = text.match(/\bfrom\s+([A-Za-z\s]+)/i);
+              if (leadingFromOnly) {
+                origin = stripNoise(leadingFromOnly[1]);
+              }
             }
           }
         }
@@ -1174,8 +1245,10 @@ export function heuristicParseQuery(queryText = '') {
     }
   }
 
-  if (origin) origin = resolveCityAlias(origin);
-  if (destination) destination = resolveCityAlias(destination);
+  const origCheck = origin ? resolveCityAliasWithVerification(origin) : { resolved: '', verified: false };
+  const destCheck = destination ? resolveCityAliasWithVerification(destination) : { resolved: '', verified: false };
+  origin = origCheck.verified ? origCheck.resolved : '';
+  destination = destCheck.verified ? destCheck.resolved : '';
 
   return {
     origin: origin || '',

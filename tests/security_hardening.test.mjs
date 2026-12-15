@@ -416,7 +416,8 @@ describe('Security Hardening: 20-Point Anti-Pattern Verification', () => {
       assert.strictEqual(jsonPayload?.ok, true)
       assert.strictEqual(jsonPayload?.status, 'healthy')
       assert.strictEqual(jsonPayload?.version, '2.5.1')
-      assert.ok(jsonPayload?.providers, 'Must report provider statuses')
+      assert.strictEqual(jsonPayload?.providers, undefined, 'Public /api/health must not expose provider details')
+      assert.strictEqual(jsonPayload?.cache, undefined, 'Public /api/health must not expose cache details')
     })
   })
 

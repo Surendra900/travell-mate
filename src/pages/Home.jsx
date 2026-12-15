@@ -261,8 +261,8 @@ export default function Home({ toast }) {
               </div>
 
               {/* Cell 3: Departure Date + Quick Day Buttons */}
-              <div className="w-72 px-4 py-3 flex items-center justify-between gap-3 min-w-0">
-                <div className="flex items-center gap-2.5 min-w-0 flex-1">
+              <div className="w-80 xl:w-[340px] px-4 py-3 flex items-center justify-between gap-2.5 min-w-0">
+                <div className="flex items-center gap-2 min-w-[155px] flex-1">
                   <Calendar size={20} className="text-gray-400 shrink-0 pointer-events-none" />
                   <div className="min-w-0 flex-1">
                     <label htmlFor="home-travel-date" className="block text-[11px] font-semibold text-gray-500 uppercase tracking-wider leading-none mb-1">
@@ -343,8 +343,8 @@ export default function Home({ toast }) {
           </div>
 
           {/* Smart Parse Bar */}
-          <div className="mt-5">
-            <Suspense fallback={<div className="h-12 animate-pulse rounded-xl bg-gray-50 border border-gray-200" />}>
+          <div className="mt-5 min-h-[56px]">
+            <Suspense fallback={<div className="h-[54px] animate-pulse rounded-xl bg-gray-50 border border-gray-200" />}>
               <NaturalLanguageQueryInput
                 toast={toast}
                 onApplyPlan={(parsed) => {
@@ -379,7 +379,7 @@ export default function Home({ toast }) {
       </section>
 
       {/* 2. WORKSPACE CONTENT (Clean flat cards matching ConfirmTkt / redBus) */}
-      <main className="max-w-4xl mx-auto px-4 py-8 pb-24 md:pb-8 space-y-6">
+      <div className="max-w-4xl mx-auto px-4 py-8 pb-24 md:pb-8 space-y-6">
 
         {/* How Route Recovery Works in 3 Steps */}
         <div className="bg-white border border-gray-200 rounded-xl p-5 shadow-xs">
@@ -479,7 +479,7 @@ export default function Home({ toast }) {
           </div>
         </div>
 
-      </main>
+      </div>
 
       {/* PNR Modal */}
       <PnrPredictorModal open={showPnrModal} onClose={() => setShowPnrModal(false)} />

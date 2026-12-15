@@ -34,13 +34,19 @@ test('RouteEngine: Overnight transfer suppression correctly enforces allowOverni
   assert.equal(isOvernightTime('23:45'), true)
 
   // With allowOvernight = false, any connecting routes with overnight layover/arrival/departure are excluded
-  const routesNoOvernight = findConnectingRoutes('NDLS', 'PNBE', {
-    allowOvernight: false
-  })
-  for (const route of routesNoOvernight) {
-    const arrOvernight = isOvernightTime(route.leg1?.arrTime)
-    const depOvernight = isOvernightTime(route.leg2?.depTime)
-    assert.equal(arrOvernight || depOvernight, false, 'No overnight legs when allowOvernight is false')
+  // Check across all 7 weekdays including 2026-12-14 (Monday, where 12382 arrives BSB at 04:35 in gtfs.db)
+  for (const testDate of ['2026-12-14', '2026-12-15', '2026-12-16', '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20']) {
+    const routesNoOvernight = findConnectingRoutes('NDLS', 'PNBE', {
+      date: testDate,
+      allowOvernight: false
+    })
+    for (const route of routesNoOvernight) {
+      const arrOvernight = isOvernightTime(route.leg1?.arrTime)
+      const depOvernight = isOvernightTime(route.leg2?.depTime)
+      assert.equal(arrOvernight || depOvernight, false, `No overnight legs when allowOvernight is false (${testDate}: ${route.leg1?.trainNumber} ${route.leg1?.arrTime} -> ${route.leg2?.trainNumber} ${route.leg2?.depTime})`)
+      assert.equal(route.transfer?.departureDate >= route.transfer?.arrivalDate, true, `Midnight/date rollover must keep transfer departureDate >= arrivalDate (${testDate})`)
+      assert.equal(route.leg2?.departureDate, route.transfer?.departureDate, `Leg 2 departureDate must match transfer departureDate (${testDate})`)
+    }
   }
 })
 

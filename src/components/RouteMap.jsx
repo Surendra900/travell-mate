@@ -77,12 +77,16 @@ export default function RouteMap({ plan = {} }) {
 
     let loadedTiles = 0;
     let failedTiles = 0;
+    tileLayer.on('tileloadstart', (ev) => {
+      if (ev?.tile) ev.tile.alt = '';
+    });
     tileLayer.on('tileload', () => {
       loadedTiles += 1;
     });
     tileLayer.on('tileerror', () => {
       failedTiles += 1;
-      if (loadedTiles === 0 && failedTiles >= 2) {
+      if (loadedTiles === 0 && failedTiles >= 1) {
+        try { map.removeLayer(tileLayer); } catch {}
         setTileError(true);
       }
     });
