@@ -149,19 +149,19 @@ export default function SavedPlans({ toast }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F5F7] text-gray-900 pb-16">
+    <div className="min-h-screen bg-light-surface text-light-on-surface pb-16">
       {/* Top Hero */}
-      <section className="bg-white border-b border-gray-200 py-6 px-4 sm:px-6 lg:px-8">
+      <section className="bg-light-surface-container-lowest border-b border-light-outline-variant py-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#EDF7F0] border border-[#C6E8D1] text-[#137333] text-xs font-bold mb-1">
-              <Bookmark size={13} className="text-[#15803D]" />
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-secondary-container border border-light-outline-variant text-light-on-secondary-container text-xs font-bold mb-1.5">
+              <Bookmark size={13} className="text-light-primary" />
               <span>Itinerary & Pass Manager</span>
             </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight">
+            <h1 className="font-display text-xl sm:text-2xl font-bold text-light-on-surface tracking-tight">
               My Trips & Boarding Passes
             </h1>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-xs text-light-on-surface-variant mt-0.5">
               Access your upcoming departures, offline passes, and live PNR confirmation status.
             </p>
           </div>
@@ -169,7 +169,7 @@ export default function SavedPlans({ toast }) {
           <button
             type="button"
             onClick={() => navigate('/planner')}
-            className="h-9 px-4 rounded bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold flex items-center gap-1.5 transition"
+            className="h-10 px-4 rounded-sm bg-light-primary hover:bg-light-primary-container text-light-on-primary text-xs font-semibold flex items-center gap-1.5 transition"
           >
             <span>Plan a New Trip</span>
           </button>
@@ -180,24 +180,24 @@ export default function SavedPlans({ toast }) {
         {/* Upcoming Journeys Section */}
         <section>
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-base font-bold text-gray-900 flex items-center gap-2">
-              <CalendarDays size={18} className="text-[#15803D]" />
+            <h2 className="font-display text-base font-bold text-light-on-surface flex items-center gap-2">
+              <CalendarDays size={18} className="text-light-primary" />
               <span>Upcoming Journeys</span>
             </h2>
             <div className="flex items-center gap-2">
               {isSupabaseConfigured && (
-                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#EDF7F0] text-[#137333] text-xs font-bold border border-[#C6E8D1]">
-                  <CheckCircle2 size={12} className="text-[#137333]" />
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container text-xs font-bold border border-light-outline-variant">
+                  <CheckCircle2 size={12} className="text-light-primary" />
                   <span>Cloud Synced</span>
                 </span>
               )}
-              <span className="text-xs font-medium text-gray-600">{plans.length} total saved</span>
+              <span className="text-xs font-medium text-light-on-surface-variant">{plans.length} total saved</span>
             </div>
           </div>
 
           {plans.length === 0 ? (
-            <div data-testid="empty-saved-plans" className="bg-white rounded-lg border border-gray-200 p-8 sm:p-10 text-center shadow-xs">
-              <div className="w-12 h-12 rounded bg-gray-50 text-gray-400 mx-auto flex items-center justify-center mb-3 border border-gray-200">
+            <div data-testid="empty-saved-plans" className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-8 sm:p-10 text-center shadow-xs">
+              <div className="w-12 h-12 rounded-md bg-light-surface-container-low text-light-outline mx-auto flex items-center justify-center mb-3 border border-light-outline-variant">
                 <Bookmark size={22} />
               </div>
               <h3 className="text-base font-bold text-gray-900">No saved journeys yet</h3>

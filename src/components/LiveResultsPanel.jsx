@@ -65,13 +65,13 @@ function displayValue(value, fallback = 'Not available from our sources') {
 function getAvailabilityBadgeStyle(text = '') {
   const upper = String(text || '').toUpperCase()
   if (upper.includes('AVAILABLE') || upper.includes('CURR_AVBL') || /\bCNF\b/.test(upper)) {
-    return { pill: 'bg-[#EDF7F0] border-[#C6E8D1] text-[#137333]', labelColor: 'text-[#137333]', isConfirmed: true }
+    return { pill: 'bg-light-secondary-container border-light-outline-variant text-light-primary', labelColor: 'text-light-primary', isConfirmed: true }
   }
   if (upper.includes('REGRET') || upper.includes('NOT AVAILABLE') || upper.includes('CANCEL') || upper === 'UNAVAILABLE' || upper.includes('NOT AVAILABLE FROM OUR SOURCES')) {
-    return { pill: 'bg-gray-100 border-gray-300 text-gray-700', labelColor: 'text-gray-600', isConfirmed: false }
+    return { pill: 'bg-light-surface-container border-light-outline-variant text-light-on-surface-variant', labelColor: 'text-light-on-surface-variant', isConfirmed: false }
   }
   // RAC / GNWL / RLWL / PQWL / TQWL / Waitlist — NEVER mark green available
-  return { pill: 'bg-[#FEF7E6] border-[#F6DFB1] text-[#A15C07]', labelColor: 'text-[#A15C07]', isConfirmed: false }
+  return { pill: 'bg-warning-container border-warning/30 text-on-warning-container', labelColor: 'text-on-warning-container', isConfirmed: false }
 }
 
 function formatUpdatedShort(ts) {

@@ -232,7 +232,7 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
         ref={launcherRef}
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="fixed assistant-launcher inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-[#15803D] hover:bg-[#166534] text-white shadow-lg hover:shadow-xl transition-all cursor-pointer font-medium text-xs sm:text-[13px] z-[75] focus:outline-none focus:ring-2 focus:ring-[#15803D] focus:ring-offset-2 select-none"
+        className="fixed assistant-launcher inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-light-primary hover:bg-light-primary-container text-light-on-primary shadow-lg hover:shadow-xl transition-all duration-state-change cursor-pointer font-semibold text-xs sm:text-[13px] z-[75] focus:outline-none focus:ring-2 focus:ring-light-primary focus:ring-offset-2 select-none"
         aria-label="Open TravelMate AI Assistant"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
@@ -252,23 +252,23 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
           role="dialog"
           aria-modal="true"
           aria-label="TravelMate AI Chat Window"
-          className="fixed bottom-0 sm:bottom-28 right-0 sm:right-6 w-full sm:w-[400px] h-[85dvh] sm:h-[550px] max-h-[640px] bg-white rounded-t-2xl sm:rounded-xl shadow-2xl border border-gray-200 flex flex-col z-[85] animate-in slide-in-from-bottom-4 duration-200"
+          className="fixed bottom-0 sm:bottom-28 right-0 sm:right-6 w-full sm:w-[400px] h-[85dvh] sm:h-[550px] max-h-[640px] bg-light-surface-container-lowest rounded-t-xl sm:rounded-lg shadow-2xl border border-light-outline-variant flex flex-col z-[85] animate-in slide-in-from-bottom-4 duration-200"
         >
           {/* Header */}
-          <div className="flex items-center justify-between px-4 py-3 bg-[#15803D] text-white rounded-t-2xl sm:rounded-t-xl shrink-0">
+          <div className="flex items-center justify-between px-4 py-3 bg-light-primary text-light-on-primary rounded-t-xl sm:rounded-t-lg shrink-0">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-full bg-white/15 flex items-center justify-center font-bold text-white shrink-0">
                 <Bot size={18} />
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h2 className="font-bold text-[14px] leading-tight">TravelMate AI</h2>
-                  <span className="px-1.5 py-0.2 rounded-full bg-emerald-900/40 text-[10px] font-semibold text-emerald-200 uppercase tracking-wider">
+                  <h2 className="font-display font-bold text-[14px] leading-tight">TravelMate AI</h2>
+                  <span className="px-1.5 py-0.2 rounded-full bg-light-on-secondary-container/40 text-[10px] font-semibold text-light-secondary-container uppercase tracking-wider">
                     Online
                   </span>
                 </div>
-                <p className="text-[11px] text-emerald-100/90 leading-tight">
-                  Instant help with booking & routes
+                <p className="text-[11px] text-light-secondary-container/90 leading-tight">
+                  Instant help with booking &amp; routes
                 </p>
               </div>
             </div>
@@ -279,7 +279,7 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
                 onClick={handleClearChat}
                 title="Clear conversation"
                 aria-label="Clear chat history"
-                className="p-1.5 rounded-lg text-emerald-100 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                className="p-1.5 rounded-sm text-light-secondary-container hover:text-white hover:bg-white/10 transition cursor-pointer"
               >
                 <RotateCcw size={15} />
               </button>
@@ -288,7 +288,7 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
                 onClick={() => setIsOpen(false)}
                 title="Close chat"
                 aria-label="Close TravelMate AI chat"
-                className="p-1.5 rounded-lg text-emerald-100 hover:text-white hover:bg-white/10 transition cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
+                className="p-1.5 rounded-sm text-light-secondary-container hover:text-white hover:bg-white/10 transition cursor-pointer min-h-[44px] min-w-[44px] flex items-center justify-center"
               >
                 <X size={18} />
               </button>
@@ -296,7 +296,7 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
           </div>
 
           {/* Messages Body */}
-          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-gray-50/50 text-[13px]">
+          <div className="flex-1 overflow-y-auto p-4 space-y-3.5 bg-light-surface text-[13px]">
             {messages.map((m) => {
               const isUser = m.role === 'user'
               return (

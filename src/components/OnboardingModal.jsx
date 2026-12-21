@@ -14,9 +14,9 @@ function saveProfile(profile) {
 
 function FieldLabel({ htmlFor, label, optional }) {
   return (
-    <label htmlFor={htmlFor} className="block text-xs font-semibold text-gray-700 mb-1">
+    <label htmlFor={htmlFor} className="block text-xs font-semibold text-light-on-surface mb-1">
       {label}
-      {optional && <span className="ml-1 text-[11px] font-normal text-gray-500">(optional)</span>}
+      {optional && <span className="ml-1 text-[11px] font-normal text-light-on-surface-variant">(optional)</span>}
     </label>
   )
 }
@@ -25,7 +25,7 @@ function FormInput({ id, ...props }) {
   return (
     <input
       id={id}
-      className="w-full min-h-[40px] px-3 rounded-lg border border-gray-300 bg-white text-gray-900 text-sm placeholder-gray-400 focus:outline-none focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D] transition shadow-xs"
+      className="w-full min-h-[40px] px-3 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface text-sm placeholder-light-outline focus:outline-none focus:border-light-primary focus:ring-1 focus:ring-light-primary transition shadow-xs"
       {...props}
     />
   )

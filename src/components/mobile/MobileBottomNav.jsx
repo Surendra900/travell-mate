@@ -42,7 +42,7 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile Bottom Navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-gray-200/90 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-4px_16px_rgba(0,0,0,0.04)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-light-surface-container-lowest/95 backdrop-blur-md border-t border-light-outline-variant pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-4px_16px_rgba(24,29,23,0.06)]"
     >
       <div className="grid grid-cols-4 h-15 max-w-lg mx-auto">
         {navItems.map((item) => {
@@ -54,8 +54,8 @@ export default function MobileBottomNav() {
               type="button"
               onClick={() => navigate(item.path)}
               className={[
-                'flex flex-col items-center justify-center gap-1 w-full h-full py-1.5 transition-colors select-none cursor-pointer',
-                isActive ? 'text-[#15803D]' : 'text-gray-600 hover:text-gray-900'
+                'flex flex-col items-center justify-center gap-1 w-full h-full py-1.5 transition-colors duration-state-change select-none cursor-pointer',
+                isActive ? 'text-light-primary' : 'text-light-on-surface-variant hover:text-light-on-surface'
               ].join(' ')}
               aria-current={isActive ? 'page' : undefined}
             >

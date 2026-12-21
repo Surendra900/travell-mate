@@ -590,34 +590,36 @@ export default function Planner({ status, toast, language = 'en' }) {
   return (
     <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-8 sm:py-8">
       {/* 4-Step Progress Indicator Header */}
-      <div className="mb-6 bg-white border border-gray-200 rounded-lg p-3.5 shadow-xs">
+      <div className="mb-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-3.5 shadow-xs">
         <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-          <div className="flex items-center gap-2 font-bold text-[#15803D]">
-            <span className="w-5 h-5 rounded-full bg-[#15803D] text-white flex items-center justify-center text-[11px]">1</span>
+          <div className="flex items-center gap-2 font-bold text-light-primary">
+            <span className="w-5 h-5 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center text-[11px]">1</span>
             <span>Search Route</span>
           </div>
-          <div className="flex items-center gap-2 font-medium text-gray-500">
-            <span className="w-5 h-5 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-[11px]">2</span>
+          <div className="flex items-center gap-2 font-medium text-light-on-surface-variant">
+            <span className="w-5 h-5 rounded-full bg-light-surface-container text-light-on-surface-variant flex items-center justify-center text-[11px]">2</span>
             <span>Select Option</span>
           </div>
-          <div className="flex items-center gap-2 font-medium text-gray-500">
-            <span className="w-5 h-5 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-[11px]">3</span>
+          <div className="flex items-center gap-2 font-medium text-light-on-surface-variant">
+            <span className="w-5 h-5 rounded-full bg-light-surface-container text-light-on-surface-variant flex items-center justify-center text-[11px]">3</span>
             <span>Passenger Details</span>
           </div>
-          <div className="flex items-center gap-2 font-medium text-gray-500">
-            <span className="w-5 h-5 rounded-full bg-gray-100 text-gray-600 flex items-center justify-center text-[11px]">4</span>
+          <div className="flex items-center gap-2 font-medium text-light-on-surface-variant">
+            <span className="w-5 h-5 rounded-full bg-light-surface-container text-light-on-surface-variant flex items-center justify-center text-[11px]">4</span>
             <span>Verified Pass</span>
           </div>
         </div>
       </div>
 
-      <section className="flex flex-col items-stretch justify-between gap-5 lg:flex-row lg:items-end pb-5 border-b border-gray-200">
+      <section className="flex flex-col items-stretch justify-between gap-5 lg:flex-row lg:items-end pb-5 border-b border-light-outline-variant">
         <div>
-          <span className="badge">Network: {(forcedOffline || forcedLowSignal) ? 'automatic low-network' : 'online'}</span>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant">
+            Network: {(forcedOffline || forcedLowSignal) ? 'automatic low-network' : 'online'}
+          </span>
+          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-light-on-surface sm:text-3xl">
             {manualMode === 'tatkal' || manualMode === 'emergency' ? 'Tatkal Desk' : 'Journey Planner'}
           </h1>
-          <p className="mt-1 max-w-2xl text-xs sm:text-sm text-gray-600">
+          <p className="mt-1 max-w-2xl text-xs sm:text-sm text-light-on-surface-variant">
             {manualMode === 'tatkal' || manualMode === 'emergency'
               ? 'Dual-window countdown, verified Tatkal Quota availability, and local passenger preparation.'
               : 'Plan train, flight and bus journeys with verified provider schedules and smart split-routing alternatives.'}
@@ -628,13 +630,13 @@ export default function Planner({ status, toast, language = 'en' }) {
             type="button"
             data-testid="planner-pnr-status-btn"
             onClick={() => setShowPnrModal(true)}
-            className="flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-md border border-gray-300 bg-white text-gray-800 hover:bg-gray-50 text-xs sm:text-sm font-semibold transition w-full sm:w-auto cursor-pointer"
+            className="flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low text-xs sm:text-sm font-semibold transition w-full sm:w-auto cursor-pointer"
           >
-            <Ticket size={16} className="text-[#15803D]" />
+            <Ticket size={16} className="text-light-primary" />
             <span>Check PNR Status</span>
           </button>
 
-          <div className="planner-mode-tabs bg-white border border-gray-200 shadow-xs grid grid-cols-2 gap-1 rounded-md p-1 w-full sm:w-auto">
+          <div className="planner-mode-tabs bg-light-surface-container-low border border-light-outline-variant shadow-xs grid grid-cols-2 gap-1 rounded-sm p-1 w-full sm:w-auto">
             {[
               ['normal', 'Route Finder'],
               ['tatkal', 'Tatkal Desk']
@@ -646,14 +648,14 @@ export default function Planner({ status, toast, language = 'en' }) {
                   key={value}
                   type="button"
                   data-testid={`planner-tab-${value}`}
-                  className={`min-h-[38px] rounded px-3 py-1.5 text-xs font-semibold sm:px-4 sm:text-sm transition cursor-pointer ${
+                  className={`min-h-[38px] rounded-sm px-3 py-1.5 text-xs font-semibold sm:px-4 sm:text-sm transition cursor-pointer ${
                     active
                       ? isTatkalTab
-                        ? 'bg-amber-600 text-white'
-                        : 'bg-[#15803D] text-white'
+                        ? 'bg-warning text-white'
+                        : 'bg-light-primary text-light-on-primary'
                       : isTatkalTab
-                        ? 'border border-amber-200 bg-[#FEF7E6] text-[#A15C07] hover:bg-amber-100'
-                        : 'text-gray-600 hover:bg-gray-100'
+                        ? 'border border-warning/30 bg-warning-container text-on-warning-container hover:bg-amber-200/70'
+                        : 'text-light-on-surface-variant hover:bg-light-surface-container'
                   }`}
                   onClick={() => {
                     if (forcedLowSignal && !forcedOffline) setOnlineOverride(true)

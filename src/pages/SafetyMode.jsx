@@ -180,32 +180,32 @@ export default function SafetyMode({ toast }) {
     : [SAMPLE_OFFLINE_ROUTE]
 
   return (
-    <div className="min-h-screen bg-[#F4F5F7] text-[#1F2937] pb-20">
+    <div className="min-h-screen bg-light-surface text-light-on-surface pb-20">
       {/* Hero Section */}
-      <section className="bg-white border-b border-gray-200 pt-8 pb-10 px-4 sm:px-6 lg:px-8">
+      <section className="bg-light-surface-container-lowest border-b border-light-outline-variant pt-8 pb-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
           {/* Statutory Notice per Master Spec Section 15 */}
           <div
             data-testid="safety-statutory-notice"
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-red-50 border border-red-200 text-red-900 text-xs sm:text-sm font-bold tracking-wide mb-4 shadow-xs"
+            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-light-error-container border border-light-error/20 text-light-on-error-container text-xs sm:text-sm font-bold tracking-wide mb-4 shadow-xs"
           >
-            <Siren size={15} className="text-red-600 shrink-0" />
+            <Siren size={15} className="text-light-error shrink-0" />
             <span>TravelMate is not an emergency service. In an emergency call 112.</span>
           </div>
 
-          <h1 className="text-3xl sm:text-4xl font-black text-gray-900 tracking-tight">
-            Passes & Transit Safety
+          <h1 className="font-display text-3xl sm:text-4xl font-bold text-light-on-surface tracking-tight">
+            Passes &amp; Transit Safety
           </h1>
 
-          <p className="mt-2 text-sm sm:text-base text-gray-600 max-w-2xl mx-auto leading-relaxed">
-            Offline digital boarding passes, 24/7 national transit helplines (112 & 139), live GPS telemetry sharing with explicit consent, and zero-network station guides.
+          <p className="mt-2 text-sm sm:text-base text-light-on-surface-variant max-w-2xl mx-auto leading-relaxed">
+            Offline digital boarding passes, 24/7 national transit helplines (112 &amp; 139), live GPS telemetry sharing with explicit consent, and zero-network station guides.
           </p>
 
           <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md mx-auto sm:max-w-none">
             <button
               type="button"
               onClick={() => setActiveTab('passes')}
-              className="min-h-12 px-6 rounded-lg text-sm font-bold flex items-center justify-center gap-2 bg-[#15803D] hover:bg-[#166534] text-white shadow-xs transition w-full sm:w-auto"
+              className="min-h-12 px-6 rounded-md text-sm font-bold flex items-center justify-center gap-2 bg-light-primary hover:bg-light-primary-container text-light-on-primary shadow-xs transition w-full sm:w-auto"
             >
               <Ticket size={18} />
               <span>Offline Boarding Passes</span>
@@ -214,7 +214,7 @@ export default function SafetyMode({ toast }) {
             <button
               type="button"
               onClick={openEmergencyActions}
-              className="min-h-12 px-6 rounded-lg text-sm font-bold flex items-center justify-center gap-2 bg-[#DC2626] hover:bg-[#B91C1C] text-white shadow-xs transition w-full sm:w-auto"
+              className="min-h-12 px-6 rounded-md text-sm font-bold flex items-center justify-center gap-2 bg-light-error hover:bg-red-800 text-white shadow-xs transition w-full sm:w-auto"
             >
               <Siren size={18} />
               <span>Transit Helplines (112 / 139)</span>
@@ -226,7 +226,7 @@ export default function SafetyMode({ toast }) {
       {/* Main Content Area */}
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pb-24 md:pb-8">
         {/* Navigation Tabs */}
-        <div className="flex flex-wrap items-center gap-2 pb-6 border-b border-gray-200" role="tablist" aria-label="Passes and Safety Sections">
+        <div className="flex flex-wrap items-center gap-2 pb-6 border-b border-light-outline-variant" role="tablist" aria-label="Passes and Safety Sections">
           {[
             { id: 'passes', label: 'Offline Boarding Passes & Trip Pack', icon: Ticket, testId: 'tab-offline-passes' },
             { id: 'sos', label: '1-Tap Transit Helplines & GPS Share', icon: PhoneCall, testId: 'tab-safety-helplines' },
@@ -241,13 +241,13 @@ export default function SafetyMode({ toast }) {
                 data-testid={testId}
                 aria-selected={active}
                 onClick={() => setActiveTab(id)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-lg font-bold text-sm transition min-h-[44px] ${
+                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-md font-bold text-sm transition min-h-[44px] ${
                   active
-                    ? 'bg-[#15803D] text-white shadow-xs'
-                    : 'bg-white text-gray-700 hover:bg-gray-50 border border-gray-200'
+                    ? 'bg-light-primary text-light-on-primary shadow-xs'
+                    : 'bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low border border-light-outline-variant'
                 }`}
               >
-                <Icon size={16} className={active ? 'text-white' : 'text-gray-400'} />
+                <Icon size={16} className={active ? 'text-light-on-primary' : 'text-light-outline'} />
                 <span>{label}</span>
               </button>
             )

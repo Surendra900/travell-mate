@@ -270,9 +270,9 @@ export default function EmergencyTatkalPlanner({
       <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         {/* Left Column: Route Search & Trains Selection */}
         <div className="space-y-6">
-          <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-xs">
+          <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-5 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded bg-[#FEF7E6] border border-[#F6DFB1] text-[#A15C07] text-xs font-bold">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container border border-warning/30 text-on-warning-container text-xs font-bold">
                 <Clock size={14} className="text-[#A15C07]" /> Tatkal Desk · IRCTC Opening Window Assistant
               </span>
               <a

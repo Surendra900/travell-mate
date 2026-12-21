@@ -17,15 +17,15 @@ export default function CookiePolicy({ toast }) {
   }
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 text-slate-900" data-testid="cookie-policy-page">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 text-light-on-surface" data-testid="cookie-policy-page">
       <div className="mb-6">
-        <Link to="/" className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-[#15803D] hover:text-[#166534] transition-colors py-2 px-1">
+        <Link to="/" className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-light-primary hover:text-light-primary-container transition-colors py-2 px-1">
           <ArrowLeft size={16} /> Back to TravelMate Home
         </Link>
       </div>
 
       {/* Header */}
-      <div className="rounded-lg border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+      <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-6 sm:p-8 shadow-xs">
         <div className="flex items-center gap-3">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-gray-800">
             <Cookie size={14} /> Storage & Cookie Disclosures
