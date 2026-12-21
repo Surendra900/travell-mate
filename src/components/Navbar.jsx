@@ -229,18 +229,9 @@ export default function Navbar({
             </div>
           </nav>
 
-          {/* Right: Clean Login / Profile Icon */}
+          {/* Right: Clean Login / Account Menu */}
           <div className="flex items-center gap-3 shrink-0">
             <div className="hidden lg:flex items-center">
-              <button
-                type="button"
-                onClick={onOpenProfile}
-                aria-label="Open local travel profile"
-                title="Open local travel profile"
-                className="min-h-[36px] px-4 py-1.5 rounded-full bg-light-on-surface hover:bg-light-on-surface-variant text-xs font-semibold text-light-surface-container-lowest transition-colors duration-state-change"
-              >
-                Local Profile
-              </button>
               {authEnabled && <Suspense fallback={null}><AccountMenu authEnabled={authEnabled} onOpenProfile={onOpenProfile} /></Suspense>}
             </div>
 
