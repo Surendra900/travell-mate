@@ -1,5 +1,6 @@
 import { UserRound, LogIn, UserPlus } from 'lucide-react'
 import {
+  ClerkProvider,
   SignedIn,
   SignedOut,
   SignInButton,
@@ -9,8 +10,24 @@ import {
   ClerkLoading
 } from '@clerk/clerk-react'
 
+const clerkPublishableKey = String(
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ||
+  'pk_test_d2VsY29tZS1za3lsYXJrLTE0LmNsZXJrLmFjY291bnRzLmRldiQ'
+).trim()
+
 export default function AccountMenu({ authEnabled = false, onOpenProfile, mobile = false }) {
   if (authEnabled) {
+    return (
+      <ClerkProvider publishableKey={clerkPublishableKey}>
+        <AccountMenuInner onOpenProfile={onOpenProfile} mobile={mobile} />
+      </ClerkProvider>
+    )
+  }
+  return <AccountMenuFallback onOpenProfile={onOpenProfile} mobile={mobile} />
+}
+
+function AccountMenuInner({ onOpenProfile, mobile = false }) {
+  if (true) {
     if (mobile) {
       return (
         <div className="flex flex-col gap-2 w-full">
@@ -172,7 +189,10 @@ export default function AccountMenu({ authEnabled = false, onOpenProfile, mobile
       </div>
     )
   }
+  return null
+}
 
+function AccountMenuFallback({ onOpenProfile, mobile = false }) {
   if (mobile) {
     return (
       <div className="flex flex-col gap-2 w-full">

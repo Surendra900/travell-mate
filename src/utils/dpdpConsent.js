@@ -13,9 +13,9 @@ function getStorage() {
 
 export const DEFAULT_CONSENT = {
   essential_storage: true, // mandatory for client-side cryptographic store
-  emergency_telemetry: true, // GPS location during SOS calls
-  ai_translation: true, // SambaNova cloud translation
-  voice_processing: true, // In-browser speech synthesis and recognition
+  emergency_telemetry: false, // explicit DPDP opt-in required for GPS telemetry
+  ai_translation: false, // explicit DPDP opt-in required for cloud translation
+  voice_processing: false, // explicit DPDP opt-in required for speech processing
   updatedAt: new Date().toISOString()
 }
 

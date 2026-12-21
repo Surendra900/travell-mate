@@ -1044,7 +1044,7 @@ export default function LiveResultsPanel({
                         }`}
                       >
                         <div className="flex items-center justify-between gap-1 font-bold text-gray-900">
-                          <span className="flex items-center gap-1.5"><Plane size={14} className="text-indigo-700" /> Flights &amp; Rail+Air</span>
+                          <span className="flex items-center gap-1.5"><Plane size={14} className="text-sky-700" /> Flights &amp; Rail+Air</span>
                           <span className="text-[11px] font-bold text-gray-600">{modeTriageBuckets.flightCount}</span>
                         </div>
                         <p className="mt-1 text-[11px] font-semibold text-gray-800">
@@ -1052,7 +1052,7 @@ export default function LiveResultsPanel({
                             ? `From ₹${modeTriageBuckets.flightMinFare.toLocaleString('en-IN')} · Higher cost`
                             : (modeTriageBuckets.flightCount > 0 ? 'Live air schedules' : 'No flights discovered')}
                         </p>
-                        <span className="inline-block mt-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-900">
+                        <span className="inline-block mt-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-sky-100 text-sky-900">
                           {modeTriageBuckets.flightCount > 0 ? 'Confirmed Air Inventory' : 'Unavailable'}
                         </span>
                       </button>

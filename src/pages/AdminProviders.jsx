@@ -1,7 +1,20 @@
 import React, { useEffect, useState } from 'react'
-import { SignInButton, useAuth, useUser } from '@clerk/clerk-react'
+import { ClerkProvider, SignInButton, useAuth, useUser } from '@clerk/clerk-react'
+
+const clerkPublishableKey = String(
+  import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ||
+  'pk_test_d2VsY29tZS1za3lsYXJrLTE0LmNsZXJrLmFjY291bnRzLmRldiQ'
+).trim()
 
 export default function AdminProviders() {
+  return (
+    <ClerkProvider publishableKey={clerkPublishableKey}>
+      <AdminProvidersInner />
+    </ClerkProvider>
+  )
+}
+
+function AdminProvidersInner() {
   const { isLoaded, isSignedIn, getToken } = useAuth()
   const { user } = useUser()
   const [data, setData] = useState(null)

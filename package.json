@@ -15,6 +15,7 @@
     "gtfs:fetch": "node scripts/gtfs/fetch.mjs",
     "gtfs:ingest": "node scripts/gtfs/ingest.mjs",
     "gtfs:refresh": "node scripts/gtfs/refresh.mjs",
+    "gtfs:validate": "node scripts/gtfs/validate.mjs",
     "etl": "node data/etl/runEtl.js",
     "etl:datameet": "node data/etl/import-datameet.mjs",
     "etl:railpull": "node data/etl/import-railpull.mjs",
@@ -31,7 +32,7 @@
     "lucide-react": "^0.468.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "react-router-dom": "^6.30.6",
+    "react-router-dom": "^7.18.8",
     "zod": "^4.6.6"
   },
   "overrides": {

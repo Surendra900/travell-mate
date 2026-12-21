@@ -14,3 +14,7 @@ data/gtfs
 *.md
 .DS_Store
 npm-debug.log*
+
+qa
+submission
+strix_runs

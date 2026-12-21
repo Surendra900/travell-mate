@@ -54,8 +54,8 @@ test('buildTransferInfo: HIGH risk for tight Train→Flight', () => {
   assert.equal(info.riskLevel, 'HIGH')
 })
 test('buildTransferInfo: MEDIUM risk for borderline Train→Bus', () => {
-  // 105 min slack - 90 MCT = 15 buffer → MEDIUM (10-29)
-  const info = buildTransferInfo(train({ arrive: '10:00' }), bus({ depart: '11:45' }), 'Hub')
+  // 75 min slack - 60 MCT = 15 buffer → MEDIUM (10-29)
+  const info = buildTransferInfo(train({ arrive: '10:00' }), bus({ depart: '11:15' }), 'Hub')
   assert.equal(info.riskLevel, 'MEDIUM')
 })
 

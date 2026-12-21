@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /planner?*
+Disallow: /admin/
 
-Sitemap: https://travelmate-ai-flowzint.vercel.app/sitemap.xml
+Sitemap: https://travelmate-app-blue.vercel.app/sitemap.xml

@@ -115,7 +115,7 @@ export function parsePassengerCommand(message = '', existingPassengers = []) {
         action: 'list',
         passengers: existingPassengers,
         count: 1,
-        reply: '📋 You currently have no saved passengers. You can say e.g. "Add passenger Surendra age 28 male lower berth" to add one!'
+        reply: 'You currently have no saved passengers. You can say e.g. "Add passenger Surendra age 28 male lower berth" to add one.'
       }
     }
     const listStr = valid.map((p, i) => `• **${p.name}** (${p.age || 'Age N/A'}, ${p.gender === 'F' ? 'Female' : p.gender === 'T' ? 'Transgender' : 'Male'}, ${p.berth || 'No Preference'})`).join('\n')
@@ -402,12 +402,12 @@ TravelMate's PNR Predictor helps you check the probability of a WL ticket cleari
 
   // 13. Appreciation & Gratitude
   if (/^(?:thank\s*you|thanks|thx|thank\s*u|appreciate\s*it|great|awesome|cool|nice|good)[.! ]*$/i.test(text)) {
-    return "You're very welcome! 😊 Always happy to assist. If you need to search a route, check Tatkal opening times, or add passenger details, just ask anytime!"
+    return "You're very welcome. Always happy to assist. If you need to search a route, check Tatkal opening times, or add passenger details, just ask anytime."
   }
 
   // 14. Time-of-day greetings
   if (/\b(?:good\s*morning)\b/i.test(text)) {
-    return "Good morning! ☀️ Wishing you a wonderful and safe day ahead. Are you traveling today or planning an upcoming journey? Let me know where you'd like to travel!"
+    return "Good morning. Wishing you a wonderful and safe day ahead. Are you traveling today or planning an upcoming journey? Let me know where you'd like to travel."
   }
   if (/\b(?:good\s*evening)\b/i.test(text)) {
     return "Good evening! 🌆 Hope you had a productive day. Planning an evening trip or weekend getaway? Tell me your destination and I'll find the best routes for you."
@@ -429,11 +429,11 @@ TravelMate's PNR Predictor helps you check the probability of a WL ticket cleari
   }
 
   if (quickAction.action === 'open_tatkal') {
-    return "⏰ Opened the **Tatkal Live Countdown Desk**! Remember: AC classes (1A, 2A, 3A, CC) open at **10:00 AM IST**, and Non-AC classes (SL, 2S) open at **11:00 AM IST** one day prior to departure. Make sure your passenger details are saved below for 1-click fast fill!"
+    return "Opened the **Tatkal Live Countdown Desk**. Remember: AC classes (1A, 2A, 3A, CC) open at **10:00 AM IST**, and Non-AC classes (SL, 2S) open at **11:00 AM IST** one day prior to departure. Make sure your passenger details are saved below for 1-click fast fill."
   }
 
   if (quickAction.action === 'open_pnr') {
-    return "🔍 You can check your PNR status on TravelMate by tapping **Check PNR Confirmation** right under the search bar. Enter your 10-digit Indian Railways PNR to check real-time coach/berth allocation and historical confirmation probability!"
+    return "You can check your PNR status on TravelMate by tapping **Check PNR Confirmation** right under the search bar. Enter your 10-digit Indian Railways PNR to check real-time coach/berth allocation and historical confirmation probability."
   }
 
   // Default friendly response

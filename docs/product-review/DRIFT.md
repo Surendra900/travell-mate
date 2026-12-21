@@ -1,0 +1,16 @@
+# TravelMate AI — Documentation & Prior-Claim Drift Log (`DRIFT.md`)
+
+> **Rule 1.2:** Every claim from `/qa/`, `/docs/design-v2/`, `/docs/design-v3/`, `/submission/`, `README.md`, or prior summaries is treated as unverified until re-derived from current code, data, and live runs (`2026-12-20`).
+
+| ID | Old Claim & Source | What Was Observed Now (`2026-12-20`) | Which Is Right | Evidence |
+| :--- | :--- | :--- | :--- | :--- |
+| **DRIFT-01** | `qa/READINESS_REPORT.md` & `README.md:13,189`: `459–468` passing tests, `0` fail, `0` skip, Overall `8.1/10 CONDITIONAL GO` | `npm test` hangs `>180s`; sequential `92` files = **2 failed** (`c13`, `v3` timeout `>45s`) + **17 skipped**; live browser rerun = **16/35 FAIL**; `transport-upgrade` = **2/6 FAIL** | **New observation** | `scratch/seq_test_results.json`, `scratch/playwright_skipped_rerun.txt` |
+| **DRIFT-02** | `qa/READINESS_REPORT.md`: Mobile Lighthouse **71 / 100** | Production `vite preview` Lighthouse Mobile = **50 / 100** (`LCP 5.0s`, `TBT 1,250ms`, `CLS 0.16`) | **New observation** | `scratch/lh_mobile_home.json` |
+| **DRIFT-03** | Prior summary: Live Vercel URL (`travelmate-app-blue.vercel.app`) is behind Vercel Auth `302` | Live URL returns **HTTP 200** publicly (`LEN=3974`) and `/api/health` returns **HTTP 200** | **New observation** | `Invoke-WebRequest` on `2026-12-20` |
+| **DRIFT-04** | Prior summary / `README.md`: `.github/workflows/ci.yml` runs automated CI | `.github/workflows/` only contains `poll-delays.yml`; **no `ci.yml` exists** | **New observation** | Directory listing of `.github/workflows/` |
+| **DRIFT-05** | `README.md:254,290`: lists `VITE_GEMINI_API_KEY` and `travelmate-ai-flowzint.vercel.app` | Keys live server-side (`GEMINI_API_KEY` in `envConfig.js`), live app is `travelmate-app-blue.vercel.app` | **New observation** | `server/config/envConfig.js`, `vercel` live check |
+| **DRIFT-06** | `Home.jsx:473` claims `"Official IR timetable data as of October 2026"` vs `LegalDisclaimer.jsx:70` `"Datameet snapshot (circa 2016, CC0)"` | `gtfs.db` `indian-railways` calendar runs `20250101..20270830` with `0%` pickup flags; two UI pages contradict each other | **Internal contradiction** | `Home.jsx:473`, `LegalDisclaimer.jsx:70`, `gtfs.db` query |
+| **DRIFT-07** | `server/config/featureFlags.js:58-60`: `railEngineV3: false`, `rankingV3Topsis: false` | `multimodalEngine.js:653` already runs TOPSIS-style `rankCascadeItineraries`, while `raptorEngine.js:155` still uses `Uint16Array` | **Code contradicts flag** | `featureFlags.js:58-60`, `multimodalEngine.js:653`, `raptorEngine.js:155` |
+| **DRIFT-08** | `npm run test:mobile` exits `0` (`0` issues when server down) | Against running server it logs **232 High issues** and STILL exits `0` | **False-green script bug** | `docs/mobile/issues.csv` (`232` High), `TEST_MOBILE_EXIT=0` |
+| **DRIFT-09** | `c13` previously blamed `ECONNRESET` on `npm audit` | `npm audit --omit=dev --json` succeeded cleanly and found **1 HIGH** (`react-router` ReDoS) + **1 MODERATE** (`react-router-dom`) | **New observation** | `scratch/npm_audit_prod.json`, `c13` test output |
+| **DRIFT-10** | `package.json` / code comments reference `npm run gtfs:validate` | `npm run gtfs:validate` fails (`Missing script: "gtfs:validate"`) | **New observation** | `task-25487` output |

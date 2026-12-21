@@ -152,7 +152,10 @@ export function loadRaptorGraph() {
 
   const meta = JSON.parse(fs.readFileSync(metaPath, 'utf8'))
   const binBuf = fs.readFileSync(binPath)
-  const u16 = new Uint16Array(binBuf.buffer, binBuf.byteOffset, Math.floor(binBuf.byteLength / 2))
+  const useU32 = meta.csrFormat === 'uint32' || Number(meta.csrBytesPerWord) === 4
+  const u16 = useU32
+    ? new Uint32Array(binBuf.buffer, binBuf.byteOffset, Math.floor(binBuf.byteLength / 4))
+    : new Uint16Array(binBuf.buffer, binBuf.byteOffset, Math.floor(binBuf.byteLength / 2))
 
   const stationHitsBase = meta.totalStops * 3
   const stationByCode = new Map()
@@ -678,7 +681,7 @@ export function findConnectingRaptorRoutes({
 
         if (!leg1ByHub.has(hIdx)) leg1ByHub.set(hIdx, [])
         const arrList = leg1ByHub.get(hIdx)
-        if (arrList.length < 32) {
+        if (arrList.length < 120) {
           arrList.push({
             trainNumber: tr[0],
             trainName: tr[1],
@@ -706,7 +709,7 @@ export function findConnectingRaptorRoutes({
       return { hIdx, score }
     })
     .sort((a, b) => b.score - a.score)
-    .slice(0, 6)
+    .slice(0, 12)
     .map((x) => x.hIdx)
 
   const rawConnections = []
@@ -1011,7 +1014,6 @@ function paretoFilterItineraries(items) {
     for (let j = 0; j < items.length; j++) {
       if (i === j) continue
       const b = items[j]
-      if (b.hubCode !== a.hubCode) continue
       const bothPriced = b.totalFare !== null && a.totalFare !== null
       const fareCmp = bothPriced ? b.totalFare <= a.totalFare : b.totalFare === a.totalFare
       const strictFare = bothPriced && b.totalFare < a.totalFare

@@ -601,6 +601,7 @@ test('Mode Pair #3 Gate (train+bus / bus+train / bus+bus): Golden Corridors & 50
     let directBusExpectedPairs = 0
     let directBusMatchedPairs = 0
 
+    const memoBusDirect = new Map()
     for (let seed = 201; seed <= 250; seed++) {
       const rand = mulberry32(seed * 7919)
       const f = SURFACE_HUBS[Math.floor(rand() * SURFACE_HUBS.length)]
@@ -660,8 +661,12 @@ test('Mode Pair #3 Gate (train+bus / bus+train / bus+bus): Golden Corridors & 50
         }
       }
 
-      // Verify direct STU GTFS bus recall matches timed GTFS direct buses cleanly
-      const gtfsDir = findDirectGtfsTrips({ from: f, to: t, date, mode: 'bus', limit: 20 })
+      // Verify direct STU GTFS bus recall matches timed GTFS direct buses cleanly (memoized per pair+date)
+      const busKey = `${f}|${t}|${date}`
+      if (!memoBusDirect.has(busKey)) {
+        memoBusDirect.set(busKey, findDirectGtfsTrips({ from: f, to: t, date, mode: 'bus', limit: 20 }))
+      }
+      const gtfsDir = memoBusDirect.get(busKey)
       const hasTimedGtfsBus = (gtfsDir.results || []).some((r) => r.departureTime && !/--/.test(r.departureTime) && r.arrivalTime && !/--/.test(r.arrivalTime) && Number(r.durationMinutes) > 0)
       if (hasTimedGtfsBus) {
         directBusExpectedPairs++

@@ -252,7 +252,10 @@ export async function runMobileSuite({ captureOnly = false, engine = 'chromium' 
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   runMobileSuite()
-    .then(() => process.exit(0))
+    .then((summary) => {
+      const fail = (summary?.critical || 0) > 0 || (summary?.high || 0) > 0
+      process.exit(fail ? 1 : 0)
+    })
     .catch(err => {
       console.error(err)
       process.exit(1)

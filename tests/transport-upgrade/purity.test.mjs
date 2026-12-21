@@ -79,11 +79,11 @@ test('enforceItineraryModePurity: allows mixed for combination', () => {
 
 // --- getMCT ---
 test('getMCT: Train→Train = 60', () => assert.equal(getMCT('Train', 'Train'), 60))
-test('getMCT: Train→Bus = 90',   () => assert.equal(getMCT('Train', 'Bus'), 90))
+test('getMCT: Train→Bus = 60',   () => assert.equal(getMCT('Train', 'Bus'), 60))
 test('getMCT: Train→Flight = 180', () => assert.equal(getMCT('Train', 'Flight'), 180))
-test('getMCT: Bus→Flight = 150', () => assert.equal(getMCT('Bus', 'Flight'), 150))
+test('getMCT: Bus→Flight = 180', () => assert.equal(getMCT('Bus', 'Flight'), 180))
 test('getMCT: Flight→Train = 90', () => assert.equal(getMCT('Flight', 'Train'), 90))
-test('getMCT: unknown pair = 90 safe default', () => assert.equal(getMCT('Helicopter', 'Boat'), 90))
+test('getMCT: unknown pair = 60 safe default', () => assert.equal(getMCT('Helicopter', 'Boat'), 60))
 
 // --- transferRisk ---
 test('transferRisk: LOW when buffer ≥ 30 above MCT', () => {

@@ -1083,7 +1083,7 @@ function stripNoise(value) {
   }
 
   return clean
-    .replace(/\s+\b(?:day\s+after\s+tomorrow|day\s+after|jane\s+ki|jaane\s+ki|train|trains|flight|flights|bus|buses|volvo|by|via|using|on|for|with|tomorrow|tommorow|tomorow|tmrw|today|tonight|next|this|under|below|max|within|budget|passengers?|pax|people|persons?|travellers?|urgent|emergency|please|kindly|evening|morning|afternoon|night|kal|subah|shaam|sham|aaj|repu|ellundi|nalai|tatkal|2ac|3ac|1ac|cc|sl|sleeper|log|yatri|inr|rs|rupees|₹|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b.*$/gi, '')
+    .replace(/\s+\b(?:day\s+after\s+tomorrow|day\s+after|jane\s+ki|jaane\s+ki|train|trains|flight|flights|bus|buses|volvo|rajdhani|shatabdi|duronto|vande\s+bharat|express|superfast|sf|mail|weekend|by|via|using|on|for|with|tomorrow|tommorow|tomorow|tmrw|today|tonight|next|this|under|below|max|within|budget|passengers?|pax|people|persons?|travellers?|urgent|emergency|please|kindly|evening|morning|afternoon|night|kal|subah|shaam|sham|aaj|repu|ellundi|nalai|tatkal|2ac|3ac|1ac|cc|sl|sleeper|log|yatri|inr|rs|rupees|₹|monday|tuesday|wednesday|thursday|friday|saturday|sunday)\b.*$/gi, '')
     .replace(/^(?:day\s+after\s+tomorrow|day\s+after|train|trains|flight|flights|bus|buses|volvo|tomorrow|tommorow|tomorow|tmrw|today|tonight|kal|aaj|parso|repu|ellundi|nalai|passengers?|pax|people|persons?|tickets?|seats?|chahiye|nundi|nunchi|se|ke\s+liye)$/gi, '')
     .replace(/\s+/g, ' ')
     .trim();
@@ -1096,6 +1096,7 @@ export function heuristicParseQuery(queryText = '') {
   const raw = String(queryText)
     .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi, ' ')
     .replace(/<[^>]*>/g, ' ')
+    .replace(/^(?:DROP|SELECT|INSERT|DELETE|UPDATE|UNION|ALTER)\s+[^;]*;\s*/gi, ' ')
     .replace(/\s+/g, ' ')
     .trim();
   let passengers = 1;
@@ -1144,7 +1145,7 @@ export function heuristicParseQuery(queryText = '') {
   let mode = 'Any';
   if (/\b(?:flight|flights|flite|fligt|flght|air|plane|airline|fly|aeroplane)\b/i.test(text)) mode = 'Flight';
   else if (/\b(?:bus|buses|buss|volvo|coach|roadways)\b/i.test(text)) mode = 'Bus';
-  else if (/\b(?:train|trains|trian|trane|rail|railway|tatkal|2ac|3ac|sleeper|sl|cc|express)\b/i.test(text)) mode = 'Train';
+  else if (/\b(?:train|trains|trian|trane|rail|railway|tatkal|2ac|3ac|sleeper|sl|cc|express|rajdhani|shatabdi|duronto|vande\s+bharat|superfast)\b/i.test(text)) mode = 'Train';
 
   const todayIST = getTodayIST();
   if (!date) {
@@ -1154,6 +1155,10 @@ export function heuristicParseQuery(queryText = '') {
       date = addDaysIST(todayIST, 1);
     } else if (/\b(?:today|tonight|aaj)\b/i.test(text)) {
       date = todayIST;
+    } else if (/\b(?:this\s+)?weekend\b/i.test(text)) {
+      const currentDayIdx = new Date().getDay();
+      const diff = (6 - currentDayIdx + 7) % 7 || 7;
+      date = addDaysIST(todayIST, diff);
     } else {
       const daysOfWeek = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
       const currentDayIdx = new Date().getDay();
