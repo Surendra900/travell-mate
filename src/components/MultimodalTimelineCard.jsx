@@ -46,11 +46,11 @@ const modeIcons = {
 function CombinationBadge({ pair, label }) {
   const palette = {
     'flight+train': 'bg-sky-50 text-sky-900 border-sky-200',
-    'train+flight': 'bg-indigo-50 text-indigo-900 border-indigo-200',
+    'train+flight': 'bg-cyan-50 text-cyan-900 border-cyan-200',
     'train+bus': 'bg-teal-50 text-teal-900 border-teal-200',
     'bus+train': 'bg-emerald-50 text-emerald-900 border-emerald-200',
-    'flight+bus': 'bg-violet-50 text-violet-900 border-violet-200',
-    'bus+flight': 'bg-purple-50 text-purple-900 border-purple-200',
+    'flight+bus': 'bg-sky-100 text-sky-900 border-sky-300',
+    'bus+flight': 'bg-blue-50 text-blue-900 border-blue-200',
     'flight+flight': 'bg-blue-50 text-blue-900 border-blue-200',
     'bus+bus': 'bg-amber-50 text-amber-900 border-amber-200',
     'train+train': 'bg-slate-100 text-slate-800 border-slate-300'

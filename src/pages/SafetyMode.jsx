@@ -30,10 +30,11 @@ import MobileBottomNav from '../components/mobile/MobileBottomNav'
 
 const SAMPLE_OFFLINE_ROUTE = {
   id: 'sample-pass-ndls-hwh',
+  isSample: true,
   tier: 'tier1',
-  tierLabel: 'Budget Route (Rail + Rail)',
-  tierBadge: 'Split-Ticket Quota Bypass',
-  fareFormatted: '₹2,300',
+  tierLabel: 'ILLUSTRATIVE SAMPLE ONLY (Rail + Rail)',
+  tierBadge: 'Sample Split-Ticket Preview',
+  fareFormatted: 'Sample only (verify live fare)',
   totalDuration: '15h 10m',
   hubCity: 'Kanpur Central (CNB)',
   transferBuffer: '90 min',
@@ -153,27 +154,27 @@ export default function SafetyMode({ toast }) {
     ? savedPlans.map((p, idx) => ({
         id: p.id || `saved-${idx}`,
         tierLabel: p.tierLabel || 'Saved Journey Pass',
-        fareFormatted: p.totalFare ? `₹${p.totalFare}` : '₹2,300',
-        totalDuration: p.duration || '15h 10m',
-        hubCity: p.transferHub || p.hub || 'Transfer Junction',
-        transferBuffer: '90 min',
+        fareFormatted: p.totalFare ? `₹${p.totalFare}` : 'Verify fare on portal',
+        totalDuration: p.duration || p.totalDuration || 'Unavailable',
+        hubCity: p.transferHub || p.hub || 'Direct / Unspecified',
+        transferBuffer: p.transferBuffer || 'Check operator buffer',
         leg1: {
-          mode: p.leg1Mode || 'Train',
-          service: p.selectedService?.trainName || p.leg1Service || 'Leg 1 Trunk Express',
+          mode: p.leg1Mode || p.transportMode || 'Train',
+          service: p.selectedService?.trainName || p.selectedService?.serviceName || p.leg1Service || 'Saved Leg 1',
           from: p.from || 'Origin Station',
-          to: p.transferHub || p.hub || 'Transfer Junction',
-          depart: p.selectedService?.departureTime || '16:55',
-          arrive: '21:35',
-          fare: 1450
+          to: p.transferHub || p.hub || p.to || 'Destination',
+          depart: p.selectedService?.departureTime || p.selectedService?.depart || 'Unavailable',
+          arrive: p.selectedService?.arrivalTime || p.selectedService?.arrive || 'Unavailable',
+          fare: p.selectedService?.fare ?? null
         },
         leg2: {
           mode: p.leg2Mode || 'Train',
-          service: p.leg2Service || 'Leg 2 Connecting Express',
+          service: p.leg2Service || 'Connecting Leg (if applicable)',
           from: p.transferHub || p.hub || 'Transfer Junction',
           to: p.to || 'Destination Station',
-          depart: '23:05',
-          arrive: p.selectedService?.arrivalTime || '08:05',
-          fare: 850
+          depart: p.leg2Depart || 'Unavailable',
+          arrive: p.leg2Arrive || p.selectedService?.arrivalTime || 'Unavailable',
+          fare: p.leg2Fare ?? null
         }
       }))
     : [SAMPLE_OFFLINE_ROUTE]

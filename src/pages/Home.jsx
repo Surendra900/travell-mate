@@ -14,7 +14,7 @@ import {
 } from 'lucide-react'
 import { localDateIso } from '../utils/date'
 import StationAutocomplete from '../components/StationAutocomplete'
-import PnrPredictorModal from '../components/PnrPredictorModal'
+const PnrPredictorModal = lazy(() => import('../components/PnrPredictorModal'))
 import MobileSearchCard from '../components/mobile/MobileSearchCard'
 import MobileBottomNav from '../components/mobile/MobileBottomNav'
 const NaturalLanguageQueryInput = lazy(() => import('../components/NaturalLanguageQueryInput'))
@@ -405,7 +405,7 @@ export default function Home({ toast }) {
               <span className="w-6 h-6 rounded-md bg-[#15803D] text-white flex items-center justify-center font-bold text-xs mb-2 shadow-2xs">2</span>
               <h3 className="text-[13px] font-bold text-gray-900 mb-1">Bypass Waitlists via Hubs</h3>
               <p className="text-[12px] text-gray-600 leading-relaxed">
-                If direct tickets are waitlisted, our engine finds 1-transfer split routes via Top 25 junction hubs with verified layovers.
+                If direct tickets are waitlisted, our engine finds 1-transfer split routes via verified regional junction hubs with buffer rules.
               </p>
             </div>
 
@@ -470,7 +470,7 @@ export default function Home({ toast }) {
         <div className="bg-white border border-gray-200 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3 text-[12px] text-gray-500 shadow-xs">
           <div className="flex items-center gap-2">
             <CheckCircle2 size={15} className="text-[#15803D] shrink-0" />
-            <span>Official IR timetable data as of October 2026 and live feeds • No scraping • Zero credentials collected</span>
+            <span>Open GTFS timetable data + live provider feeds where available · No scraping · Zero credentials collected</span>
           </div>
           <div className="flex items-center gap-3 font-medium text-gray-600">
             <span>Direct official deep-links</span>
@@ -482,7 +482,11 @@ export default function Home({ toast }) {
       </div>
 
       {/* PNR Modal */}
-      <PnrPredictorModal open={showPnrModal} onClose={() => setShowPnrModal(false)} />
+      {showPnrModal && (
+        <Suspense fallback={null}>
+          <PnrPredictorModal open={showPnrModal} onClose={() => setShowPnrModal(false)} />
+        </Suspense>
+      )}
 
       {/* Persistent Mobile Bottom Navigation */}
       <MobileBottomNav />

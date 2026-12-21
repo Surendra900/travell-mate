@@ -2,26 +2,26 @@ import { Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react'
 import Navbar from './components/Navbar'
 import OfflineModeBanner from './components/OfflineModeBanner'
-import VoiceSearchButton from './components/VoiceSearchButton'
-import OnboardingModal from './components/OnboardingModal'
-import OfflineOnlyMode from './components/OfflineOnlyMode'
 import GlobalTranslationLayer from './components/GlobalTranslationLayer'
-import PwaInstallBanner from './components/PwaInstallBanner'
+import OnboardingModal from './components/OnboardingModal'
 import DpdpPrivacyModal from './components/DpdpPrivacyModal'
-import DemoTourModal from './components/DemoTourModal'
 import Footer from './components/Footer'
-import LocationPermissionGate from './components/LocationPermissionGate'
 import PageErrorBoundary from './components/PageErrorBoundary'
-import FeedbackModal from './components/FeedbackModal'
-import ContactModal from './components/ContactModal'
-import TravelMateAiChat from './components/TravelMateAiChat'
+import Home from './pages/Home'
+const VoiceSearchButton = lazy(() => import('./components/VoiceSearchButton'))
+const OfflineOnlyMode = lazy(() => import('./components/OfflineOnlyMode'))
+const PwaInstallBanner = lazy(() => import('./components/PwaInstallBanner'))
+const DemoTourModal = lazy(() => import('./components/DemoTourModal'))
+const LocationPermissionGate = lazy(() => import('./components/LocationPermissionGate'))
+const FeedbackModal = lazy(() => import('./components/FeedbackModal'))
+const ContactModal = lazy(() => import('./components/ContactModal'))
+const TravelMateAiChat = lazy(() => import('./components/TravelMateAiChat'))
 import { languages } from './data/languageData'
 import { useDeviceStatus } from './utils/deviceStatus'
 import { warmOfflineCache } from './utils/offlineMode'
 import { saveOfflinePack } from './utils/storage'
 import { parseVoiceIntent, speakRouteConfirmation, speakEmergencyConfirmation } from './utils/voiceIntent'
 
-const Home = lazy(() => import('./pages/Home'))
 const SafetyMode = lazy(() => import('./pages/SafetyMode'))
 const EmergencyDetail = lazy(() => import('./pages/EmergencyDetail'))
 const Planner = lazy(() => import('./pages/Planner'))
@@ -151,11 +151,11 @@ export default function App({ authEnabled = false }) {
   const appShell = (
     <div className="min-h-screen pb-24 sm:pb-20">
       <GlobalTranslationLayer language={language} />
-      <LocationPermissionGate toast={toast} />
+      <Suspense fallback={null}><LocationPermissionGate toast={toast} /></Suspense>
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-xl focus:bg-cyan-300 focus:px-4 focus:py-2 focus:font-black focus:text-slate-950">Skip to main content</a>
       {status.online !== false && <Navbar language={language} onLanguageChange={setLanguage} labels={labels} authEnabled={authEnabled} onOpenProfile={() => setProfileModalOpen(true)} onOpenVoiceGate={handleVoiceGateAssist} onOpenDemoTour={() => setDemoTourOpen(true)} />}
       {status.online === false ? (
-        <main id="main-content" tabIndex="-1"><OfflineOnlyMode status={status} toast={toast} /></main>
+        <main id="main-content" tabIndex="-1"><Suspense fallback={null}><OfflineOnlyMode status={status} toast={toast} /></Suspense></main>
       ) : (
         <>
           <OfflineModeBanner status={status} toast={toast} />
@@ -182,23 +182,25 @@ export default function App({ authEnabled = false }) {
           </main>
         </>
       )}
-      {location.pathname !== '/analyze' && <VoiceSearchButton onSearch={handleVoiceSearch} language={language} />}
-      {status.online !== false && (
-        <TravelMateAiChat
-          toast={toast}
-          onApplyPlan={(patch) => {
-            if (location.pathname === '/') {
-              window.dispatchEvent(new CustomEvent('travelmate:apply-plan', { detail: patch }))
-            } else if (location.pathname === '/planner') {
-              window.dispatchEvent(new CustomEvent('travelmate:voice-planner', { detail: { plan: patch, source: 'chat' } }))
-            } else {
-              try { localStorage.setItem('travelmate-pending-voice-command', JSON.stringify({ plan: patch, source: 'chat' })) } catch {}
-              navigate('/planner')
-            }
-          }}
-        />
-      )}
-      <PwaInstallBanner />
+      <Suspense fallback={null}>
+        {location.pathname !== '/analyze' && <VoiceSearchButton onSearch={handleVoiceSearch} language={language} />}
+        {status.online !== false && (
+          <TravelMateAiChat
+            toast={toast}
+            onApplyPlan={(patch) => {
+              if (location.pathname === '/') {
+                window.dispatchEvent(new CustomEvent('travelmate:apply-plan', { detail: patch }))
+              } else if (location.pathname === '/planner') {
+                window.dispatchEvent(new CustomEvent('travelmate:voice-planner', { detail: { plan: patch, source: 'chat' } }))
+              } else {
+                try { localStorage.setItem('travelmate-pending-voice-command', JSON.stringify({ plan: patch, source: 'chat' })) } catch {}
+                navigate('/planner')
+              }
+            }}
+          />
+        )}
+        <PwaInstallBanner />
+      </Suspense>
       {status.online !== false && (
         <Footer
           onOpenPrivacy={() => setPrivacyModalOpen(true)}
@@ -207,17 +209,19 @@ export default function App({ authEnabled = false }) {
         />
       )}
       {status.online !== false && <OnboardingModal toast={toast} forceOpen={profileModalOpen} onClose={() => setProfileModalOpen(false)} />}
-      <DpdpPrivacyModal open={privacyModalOpen} onClose={() => setPrivacyModalOpen(false)} toast={toast} />
-      <FeedbackModal open={feedbackModalOpen} onClose={() => setFeedbackModalOpen(false)} toast={toast} />
-      <ContactModal open={contactModalOpen} onClose={() => setContactModalOpen(false)} toast={toast} />
-      <DemoTourModal
-        open={demoTourOpen}
-        onClose={() => setDemoTourOpen(false)}
-        onLaunchVoiceGate={() => {
-          setDemoTourOpen(false)
-          handleVoiceGateAssist()
-        }}
-      />
+      <Suspense fallback={null}>
+        <DpdpPrivacyModal open={privacyModalOpen} onClose={() => setPrivacyModalOpen(false)} toast={toast} />
+        <FeedbackModal open={feedbackModalOpen} onClose={() => setFeedbackModalOpen(false)} toast={toast} />
+        <ContactModal open={contactModalOpen} onClose={() => setContactModalOpen(false)} toast={toast} />
+        <DemoTourModal
+          open={demoTourOpen}
+          onClose={() => setDemoTourOpen(false)}
+          onLaunchVoiceGate={() => {
+            setDemoTourOpen(false)
+            handleVoiceGateAssist()
+          }}
+        />
+      </Suspense>
       {toastMessage && (
         <div className="app-toast" role="status" aria-live="polite">
           {toastMessage}

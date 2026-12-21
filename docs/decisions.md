@@ -116,3 +116,14 @@ This log records all authoritative product and architectural decisions made duri
 5. **Enforce Honest Bus Fallback:** Zero fabricated `ESTIMATE` bus schedules; emit structured `provider-unconfigured` (`503`) / `GTFS TIMETABLE` until official B2B keys are added.
 
 **Affects:** `server/adapters/`, `api/trains/*`, `api/flights/search.js`, `api/buses/search.js`, `api/_health.js`, `.env.example`.
+
+
+---
+
+## D-010 — Product Review Remediation Decisions (`2026-12-20`)
+- **Date:** 2026-12-20
+- **Decisions (Founder Approved):**
+  1. **Batch Execution:** Approved Batch 1 (`PR-001`–`PR-006`) and Batch 2 (`PR-007`–`PR-011`), plus zero-cost Batch 3 items (`PR-012` `Uint32` CSR / RAPTOR caps, `PR-014` calibration gate visibility) on `fix/product-review-batch-1-2`.
+  2. **Major Dependency Upgrade (`PR-003`):** Approved upgrading `react-router-dom` from `6.30.6` to `7.18.8` to resolve High ReDoS (`GHSA-x8j4-g9rr-8j87`).
+  3. **Zero-Spend Hosting Constraint (`PR-013`):** No paid hosting ($0 budget); defer external persistent GTFS host deployment until funded, while building local `Uint32` CSR & ETL readiness.
+  4. **Commercial Licensing & Data (`PR-015`, `PR-016`, `PR-014`):** Approved upgrading `RailRadar` & `Open-Meteo` before commercial launch, pursuing B2B bus inventory onboarding, and running `001_initial_railway_tables.sql` on Supabase once CSP is fixed.

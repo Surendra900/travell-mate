@@ -87,11 +87,11 @@ export default function MobileSearchCard({
               className={[
                 'flex items-center justify-center gap-1.5 py-2 px-1 rounded-lg text-xs font-semibold transition-all select-none cursor-pointer',
                 active
-                  ? 'bg-white text-[#22A447] shadow-xs font-bold'
-                  : 'text-gray-600 hover:text-gray-900'
+                  ? 'bg-white text-[#15803D] shadow-xs font-bold'
+                  : 'text-gray-700 hover:text-gray-900'
               ].join(' ')}
             >
-              <Icon size={14} className={active ? 'text-[#22A447]' : 'text-gray-500'} />
+              <Icon size={14} className={active ? 'text-[#15803D]' : 'text-gray-600'} />
               <span>{label}</span>
             </button>
           )
@@ -134,9 +134,9 @@ export default function MobileSearchCard({
           type="button"
           onClick={onSwap}
           aria-label="Swap departure and destination stations"
-          className="absolute right-4 top-[84px] -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white border border-gray-300 shadow-md flex items-center justify-center text-gray-700 hover:text-[#22A447] hover:border-[#22A447] active:scale-95 transition-transform cursor-pointer"
+          className="absolute right-3 top-[84px] -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white border border-gray-300 shadow-md flex items-center justify-center text-gray-700 hover:text-[#15803D] hover:border-[#15803D] active:scale-95 transition-transform cursor-pointer"
         >
-          <ArrowUpDown size={15} className="text-[#22A447]" />
+          <ArrowUpDown size={15} className="text-[#15803D]" />
         </button>
 
         {/* Destination (To) */}
@@ -170,18 +170,19 @@ export default function MobileSearchCard({
         {/* Departure Date & Quick Chips */}
         <div className="p-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
           <div className="flex-1 min-w-0 relative">
-            <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-              <Calendar size={12} className="text-gray-400" />
+            <label htmlFor="mobile-travel-date" className="text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+              <Calendar size={12} className="text-gray-500" />
               <span>Departure Date</span>
-            </div>
+            </label>
             <div className="flex items-center gap-2">
               <input
                 id="mobile-travel-date"
+                aria-label="Departure Date"
                 type="date"
                 value={date}
                 min={localDateIso()}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full text-[15px] font-bold text-gray-900 bg-transparent outline-none cursor-pointer"
+                className="w-full min-h-[44px] text-base font-bold text-gray-900 bg-transparent outline-none cursor-pointer"
               />
             </div>
           </div>
@@ -245,7 +246,7 @@ export default function MobileSearchCard({
       <button
         type="button"
         onClick={onSearch}
-        className="w-full h-12 bg-[#22A447] hover:bg-[#1C8C3C] active:bg-[#166C2E] text-white font-bold text-base rounded-xl shadow-md shadow-[#22A447]/20 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.99]"
+        className="w-full h-12 bg-[#15803D] hover:bg-[#166534] active:bg-[#14532D] text-white font-bold text-base rounded-xl shadow-md shadow-[#15803D]/20 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.99]"
       >
         <Search size={18} className="stroke-[2.5]" />
         <span>SEARCH {transportMode === 'Multimodal' ? 'ROUTES' : transportMode.toUpperCase()}</span>

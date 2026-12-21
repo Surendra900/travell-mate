@@ -55,7 +55,7 @@ export default function MobileBottomNav() {
               onClick={() => navigate(item.path)}
               className={[
                 'flex flex-col items-center justify-center gap-1 w-full h-full py-1.5 transition-colors select-none cursor-pointer',
-                isActive ? 'text-[#22A447]' : 'text-gray-500 hover:text-gray-900'
+                isActive ? 'text-[#15803D]' : 'text-gray-600 hover:text-gray-900'
               ].join(' ')}
               aria-current={isActive ? 'page' : undefined}
             >

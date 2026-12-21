@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TravelMate AI — PR-008/009 Mobile Search Mockup</title>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; background: #f4f5f7; color: #111827; margin: 0; padding: 16px; }
+    .phone { max-width: 390px; margin: 0 auto; background: #fff; border: 1px solid #d1d5db; border-radius: 16px; padding: 16px; box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+    .badge { display: inline-block; background: #edf7f0; color: #137333; border: 1px solid #c6e8d1; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 6px; }
+    h1 { font-size: 20px; margin: 12px 0 6px; }
+    label { display: block; font-size: 13px; font-weight: 700; color: #1f2937; margin: 12px 0 4px; }
+    input, select { width: 100%; box-sizing: border-box; min-height: 44px; font-size: 16px; padding: 10px 12px; border: 1px solid #9ca3af; border-radius: 8px; background: #fff; color: #111827; }
+    .btn { width: 100%; min-height: 48px; margin-top: 14px; background: #15803d; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .note { font-size: 12px; color: #374151; margin-top: 10px; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <div class="phone">
+    <span class="badge">After PR-007 / PR-008 / PR-009</span>
+    <h1>Find a confirmed way forward</h1>
+    <label for="m-from">From Station or City</label>
+    <input id="m-from" type="text" placeholder="e.g. Delhi (NDLS)" />
+    <label for="m-to">To Station or City</label>
+    <input id="m-to" type="text" placeholder="e.g. Patna (PNBE)" />
+    <label for="m-date">Journey Date</label>
+    <input id="m-date" type="date" />
+    <button class="btn" type="button">Search Multimodal Routes</button>
+    <p class="note">All inputs use 16px font (prevents iOS auto-zoom), explicit accessible labels, &ge;44px tap targets, and lazy-loaded station index.</p>
+  </div>
+</body>
+</html>

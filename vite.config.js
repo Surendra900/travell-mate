@@ -97,11 +97,14 @@ function localServerlessApiPlugin() {
 }
 
 function splitVendorChunk(id) {
-  if (!id.includes('node_modules')) return undefined
-  if (id.includes('leaflet')) return 'vendor-maps'
-  if (id.includes('lucide-react')) return 'vendor-icons'
-  if (id.includes('react-router')) return 'vendor-router'
-  if (id.includes('/react/') || id.includes('/react-dom/') || id.includes('scheduler')) return 'vendor-react'
+  const norm = id.replace(/\\/g, '/')
+  if (!norm.includes('/node_modules/')) return undefined
+  if (norm.includes('/node_modules/leaflet/')) return 'vendor-maps'
+  if (norm.includes('/node_modules/lucide-react/')) return 'vendor-icons'
+  if (norm.includes('/node_modules/@clerk/')) return 'vendor-clerk'
+  if (norm.includes('/node_modules/@supabase/')) return 'vendor-supabase'
+  if (norm.includes('/node_modules/react-router')) return 'vendor-router'
+  if (norm.includes('/node_modules/react/') || norm.includes('/node_modules/react-dom/') || norm.includes('/node_modules/scheduler/')) return 'vendor-react'
   return 'vendor'
 }
 
@@ -115,6 +118,9 @@ export default defineConfig(({ mode }) => {
     build: {
       sourcemap: false,
       chunkSizeWarningLimit: 650,
+      modulePreload: {
+        resolveDependencies: (_filename, deps) => deps.filter((d) => !d.includes('vendor-clerk') && !d.includes('vendor-supabase') && !d.includes('stationsData'))
+      },
       rollupOptions: { output: { manualChunks: splitVendorChunk } }
     }
   }

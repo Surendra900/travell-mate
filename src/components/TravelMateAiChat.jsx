@@ -151,8 +151,9 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
       } else {
         throw new Error(data.message || 'API responded with error')
       }
-    } catch {
-      // Instant Client-Side Intelligent Engine Fallback
+    } catch (err) {
+      const errorClass = err?.errorClass || 'API_UNAVAILABLE'
+      // Visible Local Rule-Based Fallback (Master Rule 3.2: never silent)
       const localPassenger = parsePassengerCommand(query, savedPassengers)
       const localAction = parseQuickActions(query)
       const localReply = generateSmartAiReply({
@@ -185,6 +186,10 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
           id: `local-${Date.now()}`,
           role: 'assistant',
           content: localReply,
+          provider: 'Local Rule Engine (Fallback)',
+          source: 'LOCAL_FALLBACK',
+          errorClass,
+          fetchedAt: new Date().toISOString(),
           planPatch: patch,
           applyPlan: Object.keys(patch).length > 0
         }

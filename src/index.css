@@ -365,3 +365,16 @@ html, body, #root {
 @media (min-width:640px){.assistant-launcher{right:20px;bottom:20px}}
 .floating-sos{right:12px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:70}
 
+@media (max-width: 767px) {
+  input:not([type="checkbox"]):not([type="radio"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  button,
+  [role="button"] {
+    min-width: 24px;
+    min-height: 24px;
+  }
+}
+

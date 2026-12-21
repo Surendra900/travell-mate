@@ -13,17 +13,17 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(__dirname, '..')
 
-test('Day 19: dpdpConsent.js defines India DPDP Act 2023 granular consent parameters', () => {
+test('Day 19: dpdpConsent.js defines India DPDP Act 2023 granular consent parameters (strict opt-in)', () => {
   assert.equal(DEFAULT_CONSENT.essential_storage, true, 'Essential storage must default to true')
-  assert.equal(DEFAULT_CONSENT.emergency_telemetry, true, 'Emergency telemetry must be configurable')
-  assert.equal(DEFAULT_CONSENT.ai_translation, true, 'AI translation must be configurable')
-  assert.equal(DEFAULT_CONSENT.voice_processing, true, 'Voice processing must be configurable')
+  assert.equal(DEFAULT_CONSENT.emergency_telemetry, false, 'Emergency telemetry must default to false (DPDP opt-in)')
+  assert.equal(DEFAULT_CONSENT.ai_translation, false, 'AI translation must default to false (DPDP opt-in)')
+  assert.equal(DEFAULT_CONSENT.voice_processing, false, 'Voice processing must default to false (DPDP opt-in)')
 })
 
 test('Day 19: updateDpdpConsent enforces essential_storage invariant and updates timestamps', () => {
-  // Test updating telemetry to false
-  const updated = updateDpdpConsent({ emergency_telemetry: false, essential_storage: false })
-  assert.equal(updated.emergency_telemetry, false, 'emergency_telemetry should be disabled')
+  // Test explicit opt-in and essential_storage invariant
+  const updated = updateDpdpConsent({ emergency_telemetry: true, essential_storage: false })
+  assert.equal(updated.emergency_telemetry, true, 'emergency_telemetry should be enabled on explicit opt-in')
   assert.equal(updated.essential_storage, true, 'essential_storage must remain true to support client encryption')
   assert.ok(updated.updatedAt, 'Timestamp must be refreshed')
 })

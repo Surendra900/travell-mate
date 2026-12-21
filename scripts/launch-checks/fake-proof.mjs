@@ -27,8 +27,8 @@ function scanSourceFiles(dir, violations) {
       const content = fs.readFileSync(fullPath, 'utf8')
       const lines = content.split('\n')
       lines.forEach((line, index) => {
-        // Exclude internal operational counters like loop index or tatkal time countdown
-        if (line.includes('countdownTimer') || line.includes('tatkal') || line.includes('import ')) {
+        // Exclude internal operational counters or passenger-count dropdown labels ("5+ Passengers")
+        if (line.includes('countdownTimer') || line.includes('tatkal') || line.includes('import ') || line.includes('"5+ Passengers"')) {
           return
         }
         for (const pattern of FAKE_PROOF_PATTERNS) {

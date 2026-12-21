@@ -11,9 +11,9 @@ import {
   Check,
   ChevronDown
 } from 'lucide-react'
-import { useState, useEffect, useRef } from 'react'
+import { useState, useEffect, useRef, lazy, Suspense } from 'react'
 import LanguageSelector from './LanguageSelector'
-import AccountMenu from './AccountMenu'
+const AccountMenu = lazy(() => import('./AccountMenu'))
 
 const nav = [
   { to: '/planner', label: 'Route Finder', icon: Search },
@@ -232,7 +232,16 @@ export default function Navbar({
           {/* Right: Clean Login / Profile Icon */}
           <div className="flex items-center gap-3 shrink-0">
             <div className="hidden lg:flex items-center">
-              <AccountMenu authEnabled={authEnabled} onOpenProfile={onOpenProfile} />
+              <button
+                type="button"
+                onClick={onOpenProfile}
+                aria-label="Open local travel profile"
+                title="Open local travel profile"
+                className="min-h-[36px] px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700"
+              >
+                Local Profile
+              </button>
+              {authEnabled && <Suspense fallback={null}><AccountMenu authEnabled={authEnabled} onOpenProfile={onOpenProfile} /></Suspense>}
             </div>
 
             {/* Mobile Hamburger Toggle */}
@@ -315,11 +324,13 @@ export default function Navbar({
 
             <div className="pt-3 border-t border-gray-100 flex flex-col gap-2">
               <span className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 px-1">Account</span>
-              <AccountMenu
+              {authEnabled ? <Suspense fallback={null}><AccountMenu
                 authEnabled={authEnabled}
                 onOpenProfile={() => { setOpen(false); onOpenProfile?.() }}
                 mobile
-              />
+              /></Suspense> : (
+                <button type="button" onClick={() => { setOpen(false); onOpenProfile?.() }} aria-label="Open local travel profile" className="w-full min-h-[44px] px-3 py-2 rounded-lg bg-slate-800 text-xs font-bold text-white border border-slate-700">Local Profile</button>
+              )}
             </div>
           </div>
         )}

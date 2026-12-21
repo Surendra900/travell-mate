@@ -316,7 +316,13 @@ function resolveStopCodesInDb(db, queryText, { feedFilter = null, mode = null } 
   return [...codes].slice(0, mode === 'bus' ? 35 : 45)
 }
 
+const DIRECT_GTFS_CACHE = new Map()
+
 export function findDirectGtfsTrips({ from, to, date = '', feedIds = null, mode = null, limit = 40, allowExpiredPattern = false, dbPath = DEFAULT_DB_PATH } = {}) {
+  const cacheKey = `${from}|${to}|${date}|${Array.isArray(feedIds) ? feedIds.join(',') : ''}|${mode || ''}|${limit}|${allowExpiredPattern ? 1 : 0}|${dbPath}`
+  if (DIRECT_GTFS_CACHE.has(cacheKey)) {
+    return DIRECT_GTFS_CACHE.get(cacheKey)
+  }
   const db = openGtfsDb(dbPath)
   if (!db) {
     return { ok: false, available: false, reason: 'Local GTFS SQLite database not found (run npm run gtfs:fetch && npm run gtfs:ingest).', results: [] }
@@ -579,7 +585,7 @@ export function findDirectGtfsTrips({ from, to, date = '', feedIds = null, mode 
     if (results.length >= limit) break
   }
 
-  return {
+  const payload = {
     ok: true,
     available: true,
     fromCodes,
@@ -588,6 +594,9 @@ export function findDirectGtfsTrips({ from, to, date = '', feedIds = null, mode 
     count: results.length,
     results
   }
+  if (DIRECT_GTFS_CACHE.size > 400) DIRECT_GTFS_CACHE.clear()
+  DIRECT_GTFS_CACHE.set(cacheKey, payload)
+  return payload
 }
 
 export function findAlternateGtfsDates({ from, to, date = '', mode = 'rail', maxDaysAhead = 7, dbPath = DEFAULT_DB_PATH } = {}) {

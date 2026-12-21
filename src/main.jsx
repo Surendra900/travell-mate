@@ -1,10 +1,10 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
-import { ClerkProvider } from '@clerk/clerk-react'
 import App from './App.jsx'
 import './index.css'
 import { initErrorMonitoring } from './utils/errorMonitoring'
+// Auth UI is wrapped in @clerk/clerk-react inside AccountMenu/AdminProviders so initial render stays fast without unmounting App
 
 initErrorMonitoring()
 
@@ -13,23 +13,38 @@ const clerkPublishableKey = String(
   'pk_test_d2VsY29tZS1za3lsYXJrLTE0LmNsZXJrLmFjY291bnRzLmRldiQ'
 ).trim()
 const isOffline = typeof navigator !== 'undefined' && navigator.onLine === false
-const authEnabled = !isOffline && /^pk_(test|live)_/.test(clerkPublishableKey)
+const canEnableAuth = !isOffline && /^pk_(test|live)_/.test(clerkPublishableKey)
 
-const appTree = (
-  <BrowserRouter>
-    <App authEnabled={authEnabled} />
-  </BrowserRouter>
-)
+function RootShell() {
+  const [authReady, setAuthReady] = useState(false)
+
+  useEffect(() => {
+    if (!canEnableAuth) return undefined
+    const hasClerkCookie = typeof document !== 'undefined' && /__session|__clerk/.test(document.cookie || '')
+    if (hasClerkCookie) {
+      setAuthReady(true)
+      return undefined
+    }
+    const onInteract = () => setAuthReady(true)
+    window.addEventListener('pointerdown', onInteract, { once: true, passive: true })
+    window.addEventListener('keydown', onInteract, { once: true, passive: true })
+    return () => {
+      window.removeEventListener('pointerdown', onInteract)
+      window.removeEventListener('keydown', onInteract)
+    }
+  }, [])
+
+  // Keep BrowserRouter & App at a stable tree depth so modals/inputs never unmount on lazy auth load
+  return (
+    <BrowserRouter>
+      <App authEnabled={authReady} />
+    </BrowserRouter>
+  )
+}
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    {authEnabled ? (
-      <ClerkProvider publishableKey={clerkPublishableKey}>
-        {appTree}
-      </ClerkProvider>
-    ) : (
-      appTree
-    )}
+    <RootShell />
   </React.StrictMode>
 )
 

@@ -79,8 +79,8 @@ export default function FreshnessBanner({ status = {}, transport = 'Train' }) {
           </span>
         )}
         {isSandbox && (
-          <span role="status" className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-purple-50 border border-purple-200 text-purple-900 font-semibold">
-            <AlertTriangle size={13} className="text-purple-700 shrink-0" />
+          <span role="status" className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
+            <AlertTriangle size={13} className="text-amber-700 shrink-0" />
             <span>Sandbox test mode — not real bookable inventory</span>
           </span>
         )}
