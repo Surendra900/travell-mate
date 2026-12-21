@@ -98,21 +98,21 @@ export default function NormalPlanner({
       {/* Primary Search Card + Side Assistant Card */}
       <div className="grid grid-cols-1 lg:grid-cols-[1fr,320px] gap-5 items-start">
         {/* Main Search Interface */}
-        <section className="bg-white rounded-lg border border-gray-200 p-5 sm:p-6 shadow-xs">
+        <section className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-5 sm:p-6 shadow-xs">
           {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-gray-100">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-light-outline-variant/60">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-[#EDF7F0] border border-[#C6E8D1] text-[#137333] text-xs font-bold tracking-wide uppercase">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-secondary-container border border-light-outline-variant text-light-on-secondary-container text-xs font-bold tracking-wide uppercase">
                 Journey Search
               </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-1">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-light-on-surface mt-1.5">
                 Where would you like to travel?
               </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-light-on-surface-variant mt-0.5">
                 Compare verified schedules and availability across India.
               </p>
             </div>
-            <div className="w-10 h-10 rounded-lg bg-gray-50 border border-gray-200 text-[#15803D] flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0">
               <ModeIcon size={20} />
             </div>
           </div>
@@ -132,8 +132,8 @@ export default function NormalPlanner({
                   onClick={() => handleTransportChange(item)}
                   className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
                     active
-                      ? 'bg-[#15803D] text-white shadow-xs'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                      ? 'bg-light-primary text-light-on-primary shadow-xs'
+                      : 'bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container'
                   }`}
                 >
                   <Icon size={14} />

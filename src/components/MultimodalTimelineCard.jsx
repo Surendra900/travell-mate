@@ -53,8 +53,8 @@ function CombinationBadge({ pair, label }) {
     'bus+flight': 'bg-blue-50 text-blue-900 border-blue-200',
     'flight+flight': 'bg-blue-50 text-blue-900 border-blue-200',
     'bus+bus': 'bg-amber-50 text-amber-900 border-amber-200',
-    'train+train': 'bg-slate-100 text-slate-800 border-slate-300'
-  }[String(pair || '').toLowerCase()] || 'bg-[#EDF7F0] text-[#137333] border-[#C6E8D1]'
+    'train+train': 'bg-light-surface-container text-light-on-surface border-light-outline-variant'
+  }[String(pair || '').toLowerCase()] || 'bg-light-secondary-container text-light-on-secondary-container border-light-outline-variant'
 
   return (
     <span
@@ -77,20 +77,20 @@ function LegDetailsBlock({ leg, idx, passengers, selectedOption, onSelectClass }
   const activeMeta = availableOptions.find((c) => c.code === (selectedOption || leg?.selectedClass))
 
   return (
-    <div className="multimodal-timeline-leg rounded-lg border border-gray-200 bg-white p-4 shadow-xs space-y-2.5">
+    <div className="multimodal-timeline-leg rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-4 shadow-xs space-y-2.5">
       {/* Header Row */}
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="flex h-7 w-7 items-center justify-center rounded-md bg-gray-100 text-gray-700 shrink-0">
+            <span className="flex h-7 w-7 items-center justify-center rounded-sm bg-light-surface-container-low text-light-on-surface-variant shrink-0">
               <Icon size={16} />
             </span>
-            <span className="text-sm font-bold text-gray-900">
+            <span className="font-display text-sm font-bold text-light-on-surface">
               Step {idx + 1}: {leg.service}
             </span>
             <ProvenanceBadge source={prov} />
           </div>
-          <p className="text-[11px] text-gray-500 mt-0.5 pl-9">
+          <p className="text-[11px] text-light-on-surface-variant mt-0.5 pl-9">
             {leg.operator || leg.provider || leg.mode}
             {leg.distanceKm ? ` · ${leg.distanceKm} km` : ''}
             {leg.stops ? ` · ${leg.stops}` : ''}

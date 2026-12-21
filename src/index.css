@@ -3,55 +3,54 @@
 @tailwind utilities;
 
 /* =========================================================
-   TRAVELMATE DESIGN SYSTEM — ConfirmTkt / redBus Utility Theme
-   100% Aligned with reference-ui.html Blueprint
+   TRAVELMATE DESIGN SYSTEM — Google Stitch Editorial Transit Theme
    ========================================================= */
 
 :root {
   color-scheme: light;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
+  font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Nirmala UI", "Noto Sans Devanagari", "Noto Sans Telugu", sans-serif;
   
   /* Core Colors */
-  --tm-bg: #F4F5F7;
+  --tm-bg: #F7FAF7;
   --tm-surface: #FFFFFF;
-  --tm-surface-subtle: #F9FAFB;
-  --tm-surface-hover: #F3F4F6;
+  --tm-surface-subtle: #F0F5EC;
+  --tm-surface-hover: #EAEFE6;
   
   /* Text */
-  --tm-ink: #1F2937;
-  --tm-ink-secondary: #4B5563;
-  --tm-muted: #6B7280;
-  --tm-border: #E5E7EB;
-  --tm-border-strong: #D1D5DB;
+  --tm-ink: #181D17;
+  --tm-ink-secondary: #3F493F;
+  --tm-muted: #6F7A6E;
+  --tm-border: #CBD5C9;
+  --tm-border-strong: #6F7A6E;
   
   /* Primary Action */
-  --tm-primary: #15803D;
-  --tm-primary-hover: #166534;
-  --tm-primary-soft: #EDF7F0;
-  --tm-accent: #15803D;
+  --tm-primary: #00652C;
+  --tm-primary-hover: #15803D;
+  --tm-primary-soft: #E8F4E5;
+  --tm-accent: #00652C;
   
   /* Statuses */
-  --tm-success: #137333;
-  --tm-success-soft: #EDF7F0;
-  --tm-success-border: #C6E8D1;
+  --tm-success: #00652C;
+  --tm-success-soft: #E8F4E5;
+  --tm-success-border: #CBD5C9;
   
-  --tm-warning: #A15C07;
-  --tm-warning-soft: #FEF7E6;
-  --tm-warning-border: #F6DFB1;
+  --tm-warning: #B45309;
+  --tm-warning-soft: #FEF3C7;
+  --tm-warning-border: #FDE68A;
   
-  --tm-danger: #DC2626;
-  --tm-danger-hover: #B91C1C;
-  --tm-danger-soft: #FEF2F2;
+  --tm-danger: #BA1A1A;
+  --tm-danger-hover: #991B1B;
+  --tm-danger-soft: #FFDAD6;
   
   /* Geometry */
-  --tm-radius-sm: 4px;
-  --tm-radius: 6px;
-  --tm-radius-lg: 8px;
+  --tm-radius-sm: 6px;
+  --tm-radius: 10px;
+  --tm-radius-lg: 16px;
   --tm-radius-pill: 9999px;
   
-  --tm-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-  --tm-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
-  --tm-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+  --tm-shadow-sm: 0 1px 2px 0 rgba(24, 29, 23, 0.05);
+  --tm-shadow: 0 1px 3px 0 rgba(24, 29, 23, 0.08), 0 1px 2px -1px rgba(24, 29, 23, 0.06);
+  --tm-shadow-lg: 0 10px 15px -3px rgba(24, 29, 23, 0.08), 0 4px 6px -4px rgba(24, 29, 23, 0.05);
 }
 
 html[lang="te"] body {
@@ -105,10 +104,15 @@ html, body, #root {
 }
 
 body {
-  background-color: #F4F5F7;
-  color: #1F2937;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #F7FAF7;
+  color: #181D17;
+  font-family: 'Instrument Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+.material-symbols-outlined {
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+  vertical-align: middle;
 }
 
 .tabular {
@@ -141,18 +145,18 @@ body {
   gap: 8px;
   min-height: 44px;
   padding: 0 18px;
-  border-radius: 6px;
-  background-color: #15803D;
+  border-radius: 10px;
+  background-color: #00652C;
   color: #FFFFFF;
   font-weight: 600;
   font-size: 14px;
   border: none;
   cursor: pointer;
-  transition: background-color 0.15s ease-in-out;
+  transition: background-color 120ms ease-out;
 }
 
 .btn-primary:hover {
-  background-color: #166534;
+  background-color: #15803D;
 }
 
 .btn-soft {
@@ -162,19 +166,19 @@ body {
   gap: 6px;
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 6px;
+  border-radius: 10px;
   background-color: #FFFFFF;
-  color: #1F2937;
+  color: #181D17;
   font-weight: 500;
   font-size: 13px;
-  border: 1px solid #D1D5DB;
+  border: 1px solid #CBD5C9;
   cursor: pointer;
-  transition: background-color 0.15s ease-in-out;
+  transition: background-color 120ms ease-out;
 }
 
 .btn-soft:hover {
-  background-color: #F9FAFB;
-  border-color: #9CA3AF;
+  background-color: #F0F5EC;
+  border-color: #6F7A6E;
 }
 
 .btn-danger {
@@ -184,18 +188,18 @@ body {
   gap: 6px;
   min-height: 44px;
   padding: 0 14px;
-  border-radius: 6px;
-  background-color: #DC2626;
+  border-radius: 10px;
+  background-color: #BA1A1A;
   color: #FFFFFF;
   font-weight: 600;
   font-size: 13px;
   border: none;
   cursor: pointer;
-  transition: background-color 0.15s ease-in-out;
+  transition: background-color 120ms ease-out;
 }
 
 .btn-danger:hover {
-  background-color: #B91C1C;
+  background-color: #991B1B;
 }
 
 /* Form Inputs (layered so Tailwind utilities like pl-9/pr-4 override cleanly without icon overlap) */
@@ -204,10 +208,10 @@ body {
     width: 100%;
     min-height: 44px;
     padding: 0 12px;
-    border-radius: 6px;
-    border: 1px solid #D1D5DB;
+    border-radius: 10px;
+    border: 1px solid #CBD5C9;
     background-color: #FFFFFF;
-    color: #1F2937;
+    color: #181D17;
     font-size: 16px;
     outline: none;
     transition: border-color 0.15s ease-in-out;

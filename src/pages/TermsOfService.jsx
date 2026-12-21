@@ -9,22 +9,22 @@ export default function TermsOfService() {
   })
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 text-slate-900" data-testid="terms-of-service-page">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 text-light-on-surface" data-testid="terms-of-service-page">
       <div className="mb-6">
-        <Link to="/" className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-[#15803D] hover:text-[#166534] transition-colors py-2 px-1">
+        <Link to="/" className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-light-primary hover:text-light-primary-container transition-colors py-2 px-1">
           <ArrowLeft size={16} /> Back to TravelMate Home
         </Link>
       </div>
 
       {/* Header */}
-      <div className="rounded-lg border border-slate-200 bg-white p-6 sm:p-8 shadow-xs">
+      <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-6 sm:p-8 shadow-xs">
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-200 bg-gray-50 px-3 py-1 text-xs font-bold uppercase tracking-wider text-gray-800">
-            <FileText size={14} /> Legal Terms & Conditions
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-low px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-on-surface">
+            <FileText size={14} /> Legal Terms &amp; Conditions
           </span>
-          <span className="text-xs text-slate-600 font-semibold">Effective date: November 28, 2026</span>
+          <span className="text-xs text-light-on-surface-variant font-semibold">Effective date: November 28, 2026</span>
         </div>
-        <h1 className="mt-4 text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
+        <h1 className="mt-4 font-display text-2xl sm:text-3xl font-bold tracking-tight text-light-on-surface">
           Terms of Service
         </h1>
         <p className="mt-3 text-sm text-slate-700 leading-relaxed max-w-3xl">

@@ -9,24 +9,23 @@ export default function LegalDisclaimer() {
   })
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 text-slate-900" data-testid="legal-disclaimer-page">
+    <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-8 text-light-on-surface" data-testid="legal-disclaimer-page">
       <div className="mb-6">
-        <Link to="/" className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-[#15803D] hover:text-[#166534] transition-colors py-2 px-1">
+        <Link to="/" className="inline-flex min-h-[44px] items-center gap-2 text-sm font-bold text-light-primary hover:text-light-primary-container transition-colors py-2 px-1">
           <ArrowLeft size={16} /> Back to TravelMate Home
         </Link>
       </div>
 
-      {/* Draft Review Banner */}
       {/* Header */}
-      <div className="rounded-lg border border-red-200 bg-white p-6 sm:p-8 shadow-xs">
+      <div className="rounded-lg border border-light-error/30 bg-light-surface-container-lowest p-6 sm:p-8 shadow-xs">
         <div className="flex items-center gap-3">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-red-300 bg-red-50 px-3 py-1 text-xs font-black uppercase tracking-wider text-red-800">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-light-error/30 bg-light-error-container px-3 py-1 text-xs font-bold uppercase tracking-wider text-light-on-error-container">
             <ShieldAlert size={14} /> Mandatory Statutory Disclosure
           </span>
-          <span className="text-xs text-slate-600 font-semibold">Effective date: November 28, 2026</span>
+          <span className="text-xs text-light-on-surface-variant font-semibold">Effective date: November 28, 2026</span>
         </div>
-        <h1 className="mt-4 text-2xl sm:text-3xl font-black tracking-tight text-slate-900">
-          Legal & Statutory Disclaimers
+        <h1 className="mt-4 font-display text-2xl sm:text-3xl font-bold tracking-tight text-light-on-surface">
+          Legal &amp; Statutory Disclaimers
         </h1>
         <p className="mt-3 text-sm text-slate-700 leading-relaxed max-w-3xl">
           Important legal boundaries regarding emergency assistance, algorithmic predictions, and open data sources.
