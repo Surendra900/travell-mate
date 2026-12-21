@@ -1,4 +1,4 @@
-const CACHE_NAME = 'travelmate-static-v17-precache-assets'
+const CACHE_NAME = 'travelmate-static-v18-stitch-ui'
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.png', '/icons/icon-512.png']
 
 self.addEventListener('install', (event) => {
