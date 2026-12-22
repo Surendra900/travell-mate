@@ -18,7 +18,7 @@ export default function MobileBottomNav() {
     },
     {
       id: 'tatkal',
-      label: 'Tatkal Desk',
+      label: 'Tatkal',
       icon: Flame,
       path: '/planner?mode=tatkal',
       active: isTatkal
@@ -27,8 +27,8 @@ export default function MobileBottomNav() {
       id: 'passes',
       label: 'Passes',
       icon: Ticket,
-      path: '/passes',
-      active: currentPath === '/passes'
+      path: '/saved',
+      active: currentPath === '/saved' || currentPath === '/plans'
     },
     {
       id: 'safety',
@@ -42,9 +42,9 @@ export default function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile Bottom Navigation"
-      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-light-surface-container-lowest/95 backdrop-blur-md border-t border-light-outline-variant pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-4px_16px_rgba(24,29,23,0.06)]"
+      className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-light-surface-container-lowest border-t border-light-outline-variant pb-[env(safe-area-inset-bottom,0px)]"
     >
-      <div className="grid grid-cols-4 h-15 max-w-lg mx-auto">
+      <div className="grid grid-cols-4 h-16 max-w-lg mx-auto">
         {navItems.map((item) => {
           const Icon = item.icon
           const isActive = item.active

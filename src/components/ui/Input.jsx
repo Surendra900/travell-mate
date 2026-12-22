@@ -17,17 +17,17 @@ export function Input({
       {label && (
         <label
           htmlFor={inputId}
-          className="block text-[11px] font-medium text-gray-500 uppercase tracking-wide mb-1"
+          className="block text-label-sm tv:text-label-md font-semibold text-light-on-surface-variant uppercase tracking-wide mb-1"
         >
           {label}
-          {required && <span className="text-red-500 ml-0.5" aria-hidden="true">*</span>}
+          {required && <span className="text-light-error ml-0.5" aria-hidden="true">*</span>}
         </label>
       )}
       <div className="relative">
         {Icon && (
           <Icon
             size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-light-outline pointer-events-none"
             aria-hidden="true"
           />
         )}
@@ -37,11 +37,11 @@ export function Input({
           aria-invalid={error ? 'true' : undefined}
           required={required}
           className={[
-            'w-full min-h-[38px] rounded border bg-white text-gray-900 font-medium placeholder-gray-400',
-            'focus:outline-none focus:border-[#15803D] focus:ring-1 focus:ring-[#15803D]',
-            'text-[14px] transition-colors',
+            'w-full min-h-[44px] tv:min-h-[52px] rounded-md border bg-light-surface-container-low text-light-on-surface font-medium placeholder-light-outline',
+            'focus:outline-none focus:bg-light-surface-container-lowest focus:border-light-primary focus:ring-2 focus:ring-light-primary/20',
+            'text-body-md tv:text-body-lg transition-colors duration-state-change',
             Icon ? 'pl-9 pr-3' : 'px-3',
-            error ? 'border-red-400' : 'border-gray-300',
+            error ? 'border-light-error' : 'border-light-outline-variant',
             className
           ]
             .filter(Boolean)
@@ -50,12 +50,12 @@ export function Input({
         />
       </div>
       {hint && !error && (
-        <p id={`${inputId}-hint`} className="mt-1 text-[11px] text-gray-500">
+        <p id={`${inputId}-hint`} className="mt-1 text-label-md text-light-on-surface-variant">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${inputId}-error`} className="mt-1 text-[11px] text-red-600 font-medium" role="alert">
+        <p id={`${inputId}-error`} className="mt-1 text-label-md text-light-error font-medium" role="alert">
           {error}
         </p>
       )}

@@ -69,9 +69,9 @@ export default function MobileSearchCard({
 
   return (
     <div className="w-full space-y-3">
-      {/* 1. Mode Switcher (Segmented Control) */}
+      {/* 1. Mode Switcher (Stitch Pill Control) */}
       <div
-        className="grid grid-cols-4 bg-gray-100/90 p-1 rounded-xl gap-1 w-full border border-gray-200/80 shadow-2xs"
+        className="grid grid-cols-4 bg-light-surface-container p-1 rounded-full gap-1 w-full border border-light-outline-variant"
         role="tablist"
         aria-label="Transport Mode Selection"
       >
@@ -85,13 +85,13 @@ export default function MobileSearchCard({
               aria-selected={active}
               onClick={() => setTransportMode(id)}
               className={[
-                'flex items-center justify-center gap-1.5 py-2 px-1 rounded-lg text-xs font-semibold transition-all select-none cursor-pointer',
+                'flex items-center justify-center gap-1 py-2 px-1 min-h-[40px] rounded-full font-label text-label-md transition-colors duration-state-change select-none cursor-pointer',
                 active
-                  ? 'bg-white text-[#15803D] shadow-xs font-bold'
-                  : 'text-gray-700 hover:text-gray-900'
+                  ? 'bg-light-surface-container-lowest text-light-primary shadow-sm'
+                  : 'text-light-on-surface-variant hover:text-light-on-surface'
               ].join(' ')}
             >
-              <Icon size={14} className={active ? 'text-[#15803D]' : 'text-gray-600'} />
+              <Icon size={14} className={active ? 'text-light-primary' : 'text-light-on-surface-variant'} aria-hidden="true" />
               <span>{label}</span>
             </button>
           )
@@ -99,21 +99,21 @@ export default function MobileSearchCard({
       </div>
 
       {/* 2. Main Search Card */}
-      <div className="bg-white rounded-2xl border border-gray-300 shadow-sm overflow-visible relative">
+      <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm overflow-visible relative">
         
         {/* Origin (From) */}
-        <div className="p-3.5 pr-14 relative border-b border-gray-100">
+        <div className="p-3 pr-14 relative border-b border-light-outline-variant/60">
           <div className="flex items-center gap-2 mb-1">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" />
+            <span className="w-2 h-2 rounded-full bg-light-primary" />
             <label
               htmlFor="mobile-from-input"
-              className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block"
+              className="font-label text-label-sm text-light-on-surface-variant uppercase block"
             >
               From Station or City
             </label>
           </div>
           <div className="flex items-center gap-2">
-            <MapPin size={18} className="text-gray-400 shrink-0 pointer-events-none" />
+            <MapPin size={18} className="text-light-primary shrink-0 pointer-events-none" aria-hidden="true" />
             <div className="flex-1 min-w-0">
               <StationAutocomplete
                 id="mobile-from-input"
@@ -134,24 +134,24 @@ export default function MobileSearchCard({
           type="button"
           onClick={onSwap}
           aria-label="Swap departure and destination stations"
-          className="absolute right-3 top-[84px] -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-white border border-gray-300 shadow-md flex items-center justify-center text-gray-700 hover:text-[#15803D] hover:border-[#15803D] active:scale-95 transition-transform cursor-pointer"
+          className="absolute right-3 top-[78px] -translate-y-1/2 z-20 w-11 h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant shadow-sm flex items-center justify-center text-light-on-surface hover:text-light-primary hover:border-light-primary active:scale-95 transition cursor-pointer"
         >
-          <ArrowUpDown size={15} className="text-[#15803D]" />
+          <ArrowUpDown size={15} className="text-light-primary" />
         </button>
 
         {/* Destination (To) */}
-        <div className="p-3.5 pr-14 relative border-b border-gray-100">
+        <div className="p-3 pr-14 relative border-b border-light-outline-variant/60">
           <div className="flex items-center gap-2 mb-1">
-            <span className="w-2 h-2 rounded-full bg-red-500" />
+            <span className="w-2 h-2 rounded-full bg-light-error" />
             <label
               htmlFor="mobile-to-input"
-              className="text-[10px] font-bold text-gray-500 uppercase tracking-wider block"
+              className="font-label text-label-sm text-light-on-surface-variant uppercase block"
             >
               To Destination
             </label>
           </div>
           <div className="flex items-center gap-2">
-            <MapPin size={18} className="text-gray-400 shrink-0 pointer-events-none" />
+            <MapPin size={18} className="text-light-error shrink-0 pointer-events-none" aria-hidden="true" />
             <div className="flex-1 min-w-0">
               <StationAutocomplete
                 id="mobile-to-input"
@@ -168,13 +168,13 @@ export default function MobileSearchCard({
         </div>
 
         {/* Departure Date & Quick Chips */}
-        <div className="p-3.5 border-b border-gray-100 flex items-center justify-between gap-3">
+        <div className="p-3 border-b border-light-outline-variant/60 flex items-center justify-between gap-3">
           <div className="flex-1 min-w-0 relative">
-            <label htmlFor="mobile-travel-date" className="text-[11px] font-bold text-gray-700 uppercase tracking-wider mb-1 flex items-center gap-1.5">
-              <Calendar size={12} className="text-gray-500" />
+            <label htmlFor="mobile-travel-date" className="font-label text-label-sm text-light-on-surface-variant uppercase mb-0.5 flex items-center gap-1.5">
+              <Calendar size={12} className="text-light-on-surface-variant" aria-hidden="true" />
               <span>Departure Date</span>
             </label>
-            <div className="flex items-center gap-2">
+            <div className="relative flex items-center gap-2">
               <input
                 id="mobile-travel-date"
                 aria-label="Departure Date"
@@ -182,7 +182,7 @@ export default function MobileSearchCard({
                 value={date}
                 min={localDateIso()}
                 onChange={(e) => setDate(e.target.value)}
-                className="w-full min-h-[44px] text-base font-bold text-gray-900 bg-transparent outline-none cursor-pointer"
+                className="w-full min-h-[44px] text-base font-semibold text-light-on-surface bg-transparent outline-none tabular-nums cursor-pointer"
               />
             </div>
           </div>
@@ -192,14 +192,14 @@ export default function MobileSearchCard({
             <button
               type="button"
               onClick={() => setDateOffset(0)}
-              className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 active:bg-emerald-50 active:text-[#22A447] active:border-emerald-200 transition cursor-pointer select-none"
+              className="px-3 py-1.5 min-h-[36px] text-label-md font-semibold rounded-sm border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-light-primary transition cursor-pointer select-none"
             >
               Today
             </button>
             <button
               type="button"
               onClick={() => setDateOffset(1)}
-              className="px-2.5 py-1 text-xs font-semibold rounded-lg border border-gray-200 bg-gray-50 text-gray-700 hover:bg-gray-100 active:bg-emerald-50 active:text-[#22A447] active:border-emerald-200 transition cursor-pointer select-none"
+              className="px-3 py-1.5 min-h-[36px] text-label-md font-semibold rounded-sm border border-light-outline-variant bg-light-surface-container-low text-light-on-surface hover:border-light-primary transition cursor-pointer select-none"
             >
               Tomorrow
             </button>
@@ -210,34 +210,34 @@ export default function MobileSearchCard({
         <button
           type="button"
           onClick={() => setIsPassengerSheetOpen(true)}
-          className="w-full p-3.5 flex items-center justify-between text-left hover:bg-gray-50/60 active:bg-gray-100 transition cursor-pointer"
+          className="w-full p-3.5 min-h-[52px] flex items-center justify-between text-left hover:bg-light-surface-container-low transition cursor-pointer"
         >
           <div className="flex items-center gap-2.5 min-w-0">
-            <Users size={18} className="text-gray-400 shrink-0" />
+            <Users size={18} className="text-light-on-surface-variant shrink-0" aria-hidden="true" />
             <div className="min-w-0">
-              <div className="text-[10px] font-bold text-gray-500 uppercase tracking-wider">
-                Travellers & Class
+              <div className="font-label text-label-sm text-light-on-surface-variant uppercase">
+                Travellers &amp; Class
               </div>
-              <div className="text-sm font-bold text-gray-900 truncate">
+              <div className="text-body-md font-semibold text-light-on-surface truncate">
                 {travellerLabel}
               </div>
             </div>
           </div>
-          <ChevronRight size={18} className="text-gray-400 shrink-0" />
+          <ChevronRight size={18} className="text-light-outline shrink-0" aria-hidden="true" />
         </button>
       </div>
 
       {/* 3. Travel Tonight Quick Checkbox */}
       <div className="flex items-center justify-between px-1">
-        <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+        <label className="inline-flex items-center gap-2 cursor-pointer select-none min-h-[44px]">
           <input
             type="checkbox"
             checked={travelTonight}
             onChange={(e) => setTravelTonight(e.target.checked)}
-            className="w-4 h-4 rounded text-[#22A447] focus:ring-[#22A447] border-gray-300"
+            className="w-4 h-4 rounded-sm accent-light-primary border-light-outline-variant"
           />
-          <span className="text-xs font-medium text-gray-700">
-            Need to travel tonight? <span className="text-emerald-700 font-bold">(12h Urgent)</span>
+          <span className="text-body-md text-light-on-surface">
+            Need to travel tonight? <span className="text-light-primary font-semibold">(12h Urgent)</span>
           </span>
         </label>
       </div>
@@ -246,10 +246,10 @@ export default function MobileSearchCard({
       <button
         type="button"
         onClick={onSearch}
-        className="w-full h-12 bg-[#15803D] hover:bg-[#166534] active:bg-[#14532D] text-white font-bold text-base rounded-xl shadow-md shadow-[#15803D]/20 flex items-center justify-center gap-2 transition-all cursor-pointer active:scale-[0.99]"
+        className="w-full min-h-[48px] bg-light-primary hover:bg-light-primary-container text-light-on-primary font-label text-title-md rounded-md shadow-sm flex items-center justify-center gap-2 transition-colors duration-state-change cursor-pointer active:scale-[0.99]"
       >
-        <Search size={18} className="stroke-[2.5]" />
-        <span>SEARCH {transportMode === 'Multimodal' ? 'ROUTES' : transportMode.toUpperCase()}</span>
+        <Search size={18} aria-hidden="true" />
+        <span>Search {transportMode === 'Multimodal' ? 'Routes' : transportMode}</span>
       </button>
 
       {/* Passenger & Preferences Bottom Sheet */}

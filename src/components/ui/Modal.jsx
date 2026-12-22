@@ -64,19 +64,19 @@ export function Modal({
     >
       <div
         ref={panelRef}
-        className={`bg-white rounded-lg border border-gray-300 shadow-lg w-full ${sizeClass} max-h-[92dvh] flex flex-col overflow-hidden ${className}`}
+        className={`bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-lg w-full ${sizeClass} max-h-[92dvh] flex flex-col overflow-hidden ${className}`}
       >
         {/* Header */}
         {(title || onClose) && (
-          <div className="flex items-center justify-between px-5 py-3.5 border-b border-gray-200 bg-gray-50 shrink-0">
+          <div className="flex items-center justify-between px-5 py-4 border-b border-light-outline-variant bg-light-surface-container-low shrink-0">
             <div>
               {title && (
-                <h2 id={titleId} className="text-[14px] font-bold text-gray-900">
+                <h2 id={titleId} className="font-headline text-title-md tv:text-headline-md font-bold text-light-on-surface">
                   {title}
                 </h2>
               )}
               {description && (
-                <p id={descId} className="mt-0.5 text-[12px] text-gray-500">
+                <p id={descId} className="mt-0.5 text-label-md text-light-on-surface-variant">
                   {description}
                 </p>
               )}
@@ -85,7 +85,7 @@ export function Modal({
               <button
                 type="button"
                 onClick={onClose}
-                className="text-gray-500 hover:text-gray-900 text-sm font-semibold p-1"
+                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] tv:min-w-[52px] tv:min-h-[52px] rounded-md text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary"
                 aria-label="Close dialog"
               >
                 <X size={18} />
@@ -95,7 +95,7 @@ export function Modal({
         )}
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">{children}</div>
+        <div className="flex-1 overflow-y-auto px-5 py-4 tv:px-8 tv:py-6">{children}</div>
       </div>
     </div>
   )

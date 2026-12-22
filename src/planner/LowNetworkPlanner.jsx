@@ -56,17 +56,17 @@ function SavedOfflineSnapshot({ pack }) {
 
   if (!saved) {
     return (
-      <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-xs">
+      <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-5 shadow-sm">
         <div className="flex items-center gap-3 mb-2">
-          <div className="w-9 h-9 rounded bg-[#EDF7F0] text-[#137333] border border-[#C6E8D1] flex items-center justify-center shrink-0">
-            <Ticket size={17} />
+          <div className="w-9 h-9 rounded-md bg-light-secondary-container text-light-primary border border-light-outline-variant flex items-center justify-center shrink-0">
+            <Ticket size={17} aria-hidden="true" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-gray-900">No saved offline plan yet</h3>
-            <p className="text-xs text-gray-500">Local offline snapshot</p>
+            <h3 className="font-headline text-title-md text-light-on-surface">No saved offline plan yet</h3>
+            <p className="text-label-md text-light-on-surface-variant">Local offline snapshot</p>
           </div>
         </div>
-        <p className="mt-2 text-xs text-gray-600 leading-relaxed font-normal">
+        <p className="mt-2 text-body-md text-light-on-surface-variant leading-relaxed">
           When internet is available, check live results, choose one exact train or service, save it, and generate the offline pack. That same selected service appears here during no-network use.
         </p>
       </div>
@@ -74,17 +74,17 @@ function SavedOfflineSnapshot({ pack }) {
   }
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-xs">
+    <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-5 shadow-sm">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <span className="text-[11px] font-bold uppercase tracking-wider text-[#15803D]">Offline Saved Plan</span>
-          <h3 className="mt-0.5 text-lg font-bold text-gray-900">{saved.from} to {saved.to}</h3>
-          <p className="mt-0.5 text-xs text-gray-500">
+          <span className="text-label-sm font-semibold uppercase tracking-wider text-light-primary">Offline Saved Plan</span>
+          <h3 className="mt-0.5 font-headline text-headline-md text-light-on-surface">{saved.from} to {saved.to}</h3>
+          <p className="mt-0.5 text-label-md text-light-on-surface-variant">
             Destination: {saved.to} · Mode: {saved.transportMode || 'Train'} · Date: {saved.date || 'Saved date'}
           </p>
         </div>
-        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-xs font-bold border border-[#C6E8D1] bg-[#EDF7F0] text-[#137333]">
-          <CheckCircle2 size={13} /> Stored on this device
+        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-label-sm font-semibold border border-light-outline-variant bg-light-secondary-container text-light-on-secondary-container">
+          <CheckCircle2 size={13} className="text-light-primary" aria-hidden="true" /> Stored on this device
         </span>
       </div>
 
@@ -186,10 +186,9 @@ export default function LowNetworkPlanner({ plan, update, onBook, onBookService,
             </button>
             <a
               href="tel:139"
-              className="inline-flex items-center gap-1.5 rounded bg-amber-600 hover:bg-amber-700 px-3 py-1.5 text-xs font-semibold text-white shadow-xs transition"
-              aria-label="Call RailMadad (139)"
+              className="inline-flex items-center gap-1.5 rounded-md bg-amber-900 hover:bg-amber-950 px-3 py-1.5 min-h-[38px] text-xs font-semibold text-white transition"
             >
-              <Phone size={13} /> Call 139 (Voice)
+              <Phone size={13} aria-hidden="true" /> Call 139 (Voice)
             </a>
           </div>
         </div>

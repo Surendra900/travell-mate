@@ -12,29 +12,29 @@ export function Button({
   ...props
 }) {
   const baseStyles =
-    'inline-flex items-center justify-center font-semibold rounded-md transition-colors duration-150 focus:outline-none disabled:opacity-50 disabled:pointer-events-none select-none'
+    'inline-flex items-center justify-center font-semibold rounded-md transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none select-none cursor-pointer'
 
   const sizeStyles = {
-    xs: 'text-xs px-2.5 py-1 min-h-[30px] gap-1',
-    sm: 'text-xs px-3 py-1.5 min-h-[34px] gap-1.5',
-    md: 'text-[13px] px-3.5 py-2 min-h-[38px] gap-2',
-    lg: 'text-sm px-5 py-2.5 min-h-[44px] gap-2'
-  }[size] || 'text-[13px] px-3.5 py-2 min-h-[38px] gap-2'
+    xs: 'text-label-md px-2.5 py-1 min-h-[36px] tv:min-h-[44px] gap-1',
+    sm: 'text-label-md px-3 py-1.5 min-h-[40px] tv:min-h-[48px] gap-1.5',
+    md: 'text-label-lg px-4 py-2.5 min-h-[44px] tv:min-h-[52px] tv:text-body-lg gap-2',
+    lg: 'text-label-lg px-5 py-3 min-h-[48px] tv:min-h-[56px] tv:text-body-lg gap-2'
+  }[size] || 'text-label-lg px-4 py-2.5 min-h-[44px] tv:min-h-[52px] gap-2'
 
   const variantStyles = {
     primary:
-      'bg-[#15803D] hover:bg-[#166534] text-white shadow-xs',
+      'bg-light-primary hover:bg-light-primary-container text-light-on-primary shadow-sm',
     secondary:
-      'bg-gray-100 hover:bg-gray-200 text-gray-800',
+      'bg-light-secondary-container hover:bg-light-surface-container-high text-light-on-secondary-container border border-light-outline-variant',
     outline:
-      'border border-gray-300 bg-white hover:bg-gray-50 text-gray-800',
+      'border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary hover:bg-light-surface-container-low text-light-on-surface',
     ghost:
-      'bg-transparent hover:bg-gray-100 text-gray-700',
+      'bg-transparent hover:bg-light-surface-container-low text-light-on-surface-variant hover:text-light-on-surface',
     danger:
-      'bg-red-600 hover:bg-red-700 text-white shadow-xs',
+      'bg-light-error hover:bg-red-800 text-light-on-error shadow-sm',
     success:
-      'bg-[#15803D] hover:bg-[#166534] text-white shadow-xs'
-  }[variant] || 'bg-[#15803D] hover:bg-[#166534] text-white'
+      'bg-light-primary hover:bg-light-primary-container text-light-on-primary shadow-sm'
+  }[variant] || 'bg-light-primary hover:bg-light-primary-container text-light-on-primary'
 
   return (
     <button

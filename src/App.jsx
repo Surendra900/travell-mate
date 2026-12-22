@@ -149,19 +149,19 @@ export default function App({ authEnabled = false }) {
   }, [toast])
 
   const appShell = (
-    <div className="min-h-screen pb-24 sm:pb-20">
+    <div className="min-h-screen flex flex-col bg-light-surface text-light-on-surface font-body antialiased">
       <GlobalTranslationLayer language={language} />
       <Suspense fallback={null}><LocationPermissionGate toast={toast} /></Suspense>
-      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-xl focus:bg-cyan-300 focus:px-4 focus:py-2 focus:font-black focus:text-slate-950">Skip to main content</a>
+      <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[80] focus:rounded-md focus:bg-light-primary focus:px-4 focus:py-2.5 focus:font-semibold focus:text-light-on-primary shadow-md">Skip to main content</a>
       {status.online !== false && <Navbar language={language} onLanguageChange={setLanguage} labels={labels} authEnabled={authEnabled} onOpenProfile={() => setProfileModalOpen(true)} onOpenVoiceGate={handleVoiceGateAssist} onOpenDemoTour={() => setDemoTourOpen(true)} />}
       {status.online === false ? (
-        <main id="main-content" tabIndex="-1"><Suspense fallback={null}><OfflineOnlyMode status={status} toast={toast} /></Suspense></main>
+        <main id="main-content" tabIndex="-1" className="flex-1"><Suspense fallback={null}><OfflineOnlyMode status={status} toast={toast} /></Suspense></main>
       ) : (
         <>
           <OfflineModeBanner status={status} toast={toast} />
-          <main id="main-content" tabIndex="-1">
+          <main id="main-content" tabIndex="-1" className="flex-1 sm:pb-20">
             <PageErrorBoundary key={location.pathname}>
-              <Suspense fallback={<div className="min-h-[85vh] mx-auto max-w-7xl px-4 py-16 text-center font-bold text-slate-700">Loading TravelMate module…</div>}>
+              <Suspense fallback={<div className="min-h-[85vh] mx-auto max-w-[1200px] tv:max-w-[1600px] px-4 py-16 text-center font-semibold text-light-on-surface-variant">Loading TravelMate module...</div>}>
                 <Routes>
                 <Route path="/" element={<Home labels={labels} toast={toast} />} />
                 <Route path="/safety" element={<SafetyMode toast={toast} labels={labels} />} />

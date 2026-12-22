@@ -96,65 +96,38 @@ export default function TatkalEmergencyTimer({ classType = 'Sleeper' }) {
   }
 
   return (
-    <div className="rounded-lg border border-gray-200 bg-white p-5 sm:p-6 shadow-xs">
-      <div className="flex flex-wrap items-start justify-between gap-4 border-b border-gray-100 pb-4">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border border-amber-200 bg-amber-50 text-amber-900 text-xs font-bold tracking-wide">
-              <Clock size={13} className="text-amber-800" /> Tatkal Window Countdown (IST)
-            </span>
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-[#C6E8D1] bg-[#EDF7F0] text-[#137333] text-xs font-mono font-bold">
-              IST Sync (UTC+5:30)
-            </span>
-          </div>
-          <div className="mt-3 flex items-baseline gap-3">
-            <h3 className="font-mono text-4xl sm:text-5xl font-black tracking-tight text-slate-900" data-testid="tatkal-countdown-display">
-              {isCurrentClassWindowLive ? 'LIVE NOW' : formatDelta(diff)}
-            </h3>
-            {isCurrentClassWindowLive && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 px-3 py-1 text-xs font-black uppercase text-white animate-pulse">
-                <Zap size={12} /> Window Open
-              </span>
-            )}
-          </div>
-          <p className="mt-1 text-xs text-slate-600 font-medium">
-            System Clock: <strong className="font-mono text-slate-900">{now.toLocaleTimeString()}</strong> · Active Mode: <strong className="text-amber-950 font-bold">{isAc ? 'AC Classes (10:00 AM IST)' : 'Non-AC / Sleeper (11:00 AM IST)'}</strong>
-          </p>
+    <section className="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg tv:p-8 grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-center shadow-sm">
+      <div className="lg:col-span-7 flex flex-col gap-gutter-md">
+        <div className="flex flex-wrap items-center gap-gutter-sm">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">
+            <Clock size={14} aria-hidden="true" /> Tatkal Window Countdown (IST)
+          </span>
+          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+            IST Sync (UTC+5:30)
+          </span>
         </div>
 
-        {/* Dual Window Tracker */}
-        <div className="grid grid-cols-2 gap-2 text-xs">
-          <div className={`rounded-xl border p-2.5 transition ${
-            isAc ? 'border-amber-400 bg-amber-100/60 text-amber-950 shadow-xs ring-1 ring-amber-400/40' : 'border-slate-200 bg-slate-50 text-slate-600'
-          }`}>
-            <div className="flex items-center justify-between gap-1">
-              <span className="font-bold">AC Tatkal</span>
-              <span className="font-mono font-black text-amber-900">10:00 AM</span>
-            </div>
-            <p className="mt-1 font-mono text-[11px] font-bold text-slate-800" data-testid="tatkal-diff-ac">{isAcWindowLive ? 'OPEN' : formatDelta(diffAc)}</p>
-            {isAc && <span className="mt-1 inline-block text-[9px] font-black uppercase tracking-wider text-amber-800">Selected Class</span>}
-          </div>
-
-          <div className={`rounded-xl border p-2.5 transition ${
-            !isAc ? 'border-orange-400 bg-orange-100/60 text-orange-950 shadow-xs ring-1 ring-orange-400/40' : 'border-slate-200 bg-slate-50 text-slate-600'
-          }`}>
-            <div className="flex items-center justify-between gap-1">
-              <span className="font-bold">Non-AC Tatkal</span>
-              <span className="font-mono font-black text-orange-900">11:00 AM</span>
-            </div>
-            <p className="mt-1 font-mono text-[11px] font-bold text-slate-800" data-testid="tatkal-diff-nonac">{isNonAcWindowLive ? 'OPEN' : formatDelta(diffNonAc)}</p>
-            {!isAc && <span className="mt-1 inline-block text-[9px] font-black uppercase tracking-wider text-orange-800">Selected Class</span>}
-          </div>
+        <div className="flex flex-wrap items-baseline gap-3">
+          <h3 className="font-headline text-display-lg-mobile md:text-display-lg tv:text-[54px] tabular-nums tracking-tight text-light-on-surface" data-testid="tatkal-countdown-display">
+            {isCurrentClassWindowLive ? 'LIVE NOW' : formatDelta(diff)}
+          </h3>
+          {isCurrentClassWindowLive && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-light-primary px-3 py-1 text-label-md uppercase text-light-on-primary">
+              <Zap size={12} aria-hidden="true" /> Window Open
+            </span>
+          )}
         </div>
-      </div>
 
-      {/* Alarm & Readiness Controls */}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2">
-          <label className="text-xs font-bold text-slate-700">
-            Reminder Lead:
+        <p className="text-body-md tv:text-body-lg text-light-on-surface-variant">
+          System Clock: <strong className="tabular-nums text-light-on-surface">{now.toLocaleTimeString()}</strong> · Active Mode: <strong className="text-warning font-semibold">{isAc ? 'AC Classes (10:00 AM IST)' : 'Non-AC / Sleeper (11:00 AM IST)'}</strong>
+        </p>
+
+        {/* Alarm & Readiness Controls */}
+        <div className="flex flex-wrap items-center gap-gutter-sm pt-gutter-xs">
+          <label className="inline-flex items-center gap-gutter-sm text-label-md text-light-on-surface-variant">
+            <span>Reminder lead:</span>
             <select
-              className="ml-2 py-1 px-2 text-xs bg-white text-slate-900 border border-slate-300 rounded-lg focus:border-sky-600 focus:ring-sky-600"
+              className="rounded-md border border-light-outline-variant bg-light-surface-container-low pl-3 pr-8 py-2 min-h-[44px] text-body-md text-light-on-surface focus:border-light-primary focus:ring-2 focus:ring-light-primary/20"
               value={alarmLeadMinutes}
               onChange={(e) => {
                 setAlarmLeadMinutes(Number(e.target.value))
@@ -169,43 +142,66 @@ export default function TatkalEmergencyTimer({ classType = 'Sleeper' }) {
 
           <button
             type="button"
-            className={`rounded-xl px-3 py-1.5 text-xs font-black transition-all ${
+            className={`inline-flex items-center gap-gutter-xs rounded-md px-gutter-md py-2 min-h-[44px] tv:min-h-[52px] font-label text-label-md transition-colors duration-state-change cursor-pointer ${
               alarmEnabled
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-white text-slate-800 border border-slate-300 hover:bg-slate-50'
+                ? 'bg-light-primary text-light-on-primary'
+                : 'bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:border-light-primary'
             }`}
             onClick={enableAlarm}
-            aria-label="Set Tatkal Reminder Alarm"
           >
-            <AlarmClock size={14} className="mr-1.5 inline text-amber-600" />
-            {alarmEnabled ? `Alarm Active (${alarmLeadMinutes}m)` : 'Set browser alarm'}
+            <AlarmClock size={15} className={alarmEnabled ? 'text-light-on-primary' : 'text-warning'} aria-hidden="true" />
+            <span>{alarmEnabled ? `Alarm Active (${alarmLeadMinutes}m)` : 'Set browser alarm'}</span>
           </button>
 
           {alarmEnabled && (
             <button
               type="button"
-              className="rounded-xl bg-rose-100 hover:bg-rose-200 px-2.5 py-1.5 text-xs font-black text-rose-800 border border-rose-300"
+              className="rounded-md bg-light-error-container hover:bg-red-200 px-3 py-2 min-h-[44px] text-label-md font-semibold text-light-on-error-container border border-light-error/30 cursor-pointer"
               onClick={disableAlarm}
               aria-label="Disable Tatkal Reminder Alarm"
             >
-              <BellOff size={14} className="mr-1 inline" /> Disable
+              <BellOff size={14} className="mr-1 inline" aria-hidden="true" /> Disable
             </button>
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
-          {urgent && !isCurrentClassWindowLive && (
-            <span className="rounded-full bg-amber-600 px-3 py-1 font-bold text-white flex items-center gap-1.5 shadow-xs">
-              <AlertCircle size={14} /> Final 5 Mins · Prepare IRCTC Session
-            </span>
-          )}
-          {active && !urgent && !isCurrentClassWindowLive && (
-            <span className="rounded-full bg-amber-100 border border-amber-300 px-3 py-1 font-bold text-amber-900 flex items-center gap-1.5">
-              <Clock size={13} /> Prep Window Active ({alarmLeadMinutes}m lead)
-            </span>
-          )}
+        {(urgent || active) && !isCurrentClassWindowLive && (
+          <div className="flex items-center gap-2 text-label-md">
+            {urgent ? (
+              <span className="rounded-full bg-warning px-3 py-1 font-semibold text-white flex items-center gap-1.5">
+                <AlertCircle size={14} aria-hidden="true" /> Final 5 Mins · Prepare IRCTC Session
+              </span>
+            ) : (
+              <span className="rounded-full bg-warning-container border border-warning/30 px-3 py-1 font-semibold text-on-warning-container flex items-center gap-1.5">
+                <Clock size={13} aria-hidden="true" /> Prep Window Active ({alarmLeadMinutes}m lead)
+              </span>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Dual Window Tracker */}
+      <div className="lg:col-span-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-gutter-sm">
+        <div className={`p-gutter-md rounded-md border flex items-center justify-between transition ${
+          isAc ? 'bg-warning-container/60 border-warning text-on-warning-container' : 'bg-light-surface-container-low border-light-outline-variant text-light-on-surface-variant'
+        }`}>
+          <div>
+            <span className="font-label text-label-md block">AC Tatkal (2A, 3A, CC){isAc ? ' · Active' : ''}</span>
+            <p className="mt-0.5 tabular-nums font-semibold text-title-md text-light-on-surface" data-testid="tatkal-diff-ac">{isAcWindowLive ? 'OPEN' : formatDelta(diffAc)}</p>
+          </div>
+          <span className="tabular-nums text-label-md font-semibold">10:00 AM</span>
+        </div>
+
+        <div className={`p-gutter-md rounded-md border flex items-center justify-between transition ${
+          !isAc ? 'bg-warning-container/60 border-warning text-on-warning-container' : 'bg-light-surface-container-low border-light-outline-variant text-light-on-surface-variant'
+        }`}>
+          <div>
+            <span className="font-label text-label-md block">Non-AC Tatkal (SL, 2S){!isAc ? ' · Active' : ''}</span>
+            <p className="mt-0.5 tabular-nums font-semibold text-title-md text-light-on-surface" data-testid="tatkal-diff-nonac">{isNonAcWindowLive ? 'OPEN' : formatDelta(diffNonAc)}</p>
+          </div>
+          <span className="tabular-nums text-label-md font-semibold">11:00 AM</span>
         </div>
       </div>
-    </div>
+    </section>
   )
 }

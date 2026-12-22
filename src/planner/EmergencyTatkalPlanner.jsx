@@ -267,36 +267,36 @@ export default function EmergencyTatkalPlanner({
       {/* Top Countdown Engine */}
       <TatkalEmergencyTimer classType={emergencyClass} />
 
-      <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
-        {/* Left Column: Route Search & Trains Selection */}
-        <div className="space-y-6">
-          <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-5 shadow-xs">
+      <div className="grid gap-gutter-lg lg:grid-cols-12 items-start">
+        {/* Left 7 Columns: Route Search & Trains Selection */}
+        <div className="lg:col-span-7 space-y-6">
+          <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg tv:p-8 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container border border-warning/30 text-on-warning-container text-xs font-bold">
-                <Clock size={14} className="text-[#A15C07]" /> Tatkal Desk · IRCTC Opening Window Assistant
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-warning-container border border-warning/30 text-on-warning-container font-label text-label-md">
+                <Clock size={14} className="text-warning" aria-hidden="true" /> Tatkal Desk · IRCTC Opening Window Assistant
               </span>
               <a
                 href="https://www.irctc.co.in/nget/train-search"
                 target="_blank"
                 rel="noreferrer noopener"
-                className="inline-flex items-center gap-1.5 rounded border border-gray-300 bg-white px-3 py-1 text-xs font-semibold text-gray-800 hover:bg-gray-50 transition"
+                className="inline-flex items-center gap-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest px-3.5 py-2 min-h-[40px] text-label-md font-semibold text-light-on-surface hover:border-light-primary transition"
               >
-                <ExternalLink size={12} /> Open IRCTC Portal ↗
+                <ExternalLink size={13} className="text-light-primary" aria-hidden="true" /> Open IRCTC Portal
               </a>
             </div>
 
             {/* Statutory Assistive Disclaimer */}
-            <div data-testid="tatkal-assistive-notice" className="mt-4 rounded-md border border-[#C6E8D1] bg-[#EDF7F0] p-3 text-xs text-[#137333] flex items-start gap-2.5">
-              <Shield className="text-[#137333] shrink-0 mt-0.5" size={16} />
+            <div data-testid="tatkal-assistive-notice" className="mt-4 rounded-md border border-light-outline-variant bg-light-secondary-container p-gutter-md text-body-md text-light-on-secondary-container flex items-start gap-2.5">
+              <Shield className="text-light-primary shrink-0 mt-0.5" size={16} aria-hidden="true" />
               <div className="leading-relaxed">
-                <strong className="font-bold text-[#137333]">Assistive Preparation Tool:</strong> TravelMate does not automate booking, bypass captchas, or store user credentials. All reservations and payments are completed directly by you on official Indian Railways portals (<a href="https://www.irctc.co.in" target="_blank" rel="noopener noreferrer" className="underline font-bold text-[#137333]">irctc.co.in</a>) per statutory regulations.
+                <strong className="font-semibold">Assistive Preparation Tool:</strong> TravelMate does not automate booking, bypass captchas, or store user credentials. All reservations and payments are completed directly by you on official Indian Railways portals (<a href="https://www.irctc.co.in" target="_blank" rel="noopener noreferrer" className="underline font-semibold text-light-primary">irctc.co.in</a>) per statutory regulations.
               </div>
             </div>
 
-            <h2 className="mt-4 text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+            <h2 className="mt-4 font-headline text-headline-md tv:text-headline-lg text-light-on-surface tracking-tight">
               Tatkal route preparation
             </h2>
-            <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+            <p className="mt-1.5 text-body-md tv:text-body-lg text-light-on-surface-variant leading-relaxed">
               Verify corridor trains and check <GlossaryTooltip term="Tatkal">Tatkal Quota (TQ)</GlossaryTooltip> release schedules before booking opens at 10:00 AM (AC) or 11:00 AM (Non-AC).
             </p>
 
@@ -323,7 +323,7 @@ export default function EmergencyTatkalPlanner({
               </div>
               <Field label="Travel Date (Tomorrow / Next Day)">
                 <input
-                  className="input date-input bg-white text-gray-900 border-gray-300 rounded-lg"
+                  className="input date-input bg-light-surface-container-low text-light-on-surface border-light-outline-variant rounded-md tabular-nums"
                   type="date"
                   min={localDateIso()}
                   value={plan.date}
@@ -332,18 +332,18 @@ export default function EmergencyTatkalPlanner({
               </Field>
               <Field label="Quota Class">
                 <select
-                  className="input min-h-[44px] text-base bg-white text-gray-900 border-gray-300 rounded-lg"
+                  className="input min-h-[44px] text-body-md bg-light-surface-container-low text-light-on-surface border-light-outline-variant rounded-md"
                   aria-label="Quota Class"
                   value={emergencyClass}
                   onChange={(e) => update({ classType: e.target.value })}
                 >
                   {trainClassOptions().map((item) => <option key={item}>{item}</option>)}
                 </select>
-                <span className="mt-1 block text-xs text-gray-500 font-medium">General is hidden; only Tatkal-eligible classes shown.</span>
+                <span className="mt-1 block text-label-md text-light-on-surface-variant font-normal">General is hidden; only Tatkal-eligible classes shown.</span>
               </Field>
               <Field label="Passengers (Max 4 for Tatkal)">
                 <select
-                  className="input min-h-[44px] text-base bg-white text-gray-900 border-gray-300 rounded-lg"
+                  className="input min-h-[44px] text-body-md bg-light-surface-container-low text-light-on-surface border-light-outline-variant rounded-md"
                   aria-label="Number of passengers"
                   value={Number(plan.passengers || 1)}
                   onChange={(e) => update({ passengers: Number(e.target.value) })}
@@ -355,7 +355,7 @@ export default function EmergencyTatkalPlanner({
 
             <div className="mt-5 grid gap-3 sm:grid-cols-2">
               <button
-                className="btn-primary inline-flex min-h-12 items-center justify-center gap-2 font-bold cursor-pointer"
+                className="btn-primary inline-flex min-h-[44px] tv:min-h-[52px] items-center justify-center gap-2 font-semibold cursor-pointer"
                 type="button"
                 onClick={checkLiveTatkalTrains}
                 disabled={Boolean(liveStatus.loading)}
@@ -364,7 +364,7 @@ export default function EmergencyTatkalPlanner({
                 {liveStatus.loading ? 'Checking live corridor trains...' : 'Check live Tatkal trains'}
               </button>
               <button
-                className="btn-soft inline-flex min-h-12 items-center justify-center gap-2 font-semibold text-gray-700 cursor-pointer"
+                className="btn-soft inline-flex min-h-[44px] tv:min-h-[52px] items-center justify-center gap-2 font-semibold text-light-on-surface cursor-pointer"
                 type="button"
                 onClick={() => onOpenLiveResults?.()}
                 disabled={!liveTatkalTrains.length}
@@ -373,47 +373,47 @@ export default function EmergencyTatkalPlanner({
               </button>
             </div>
 
-            <div className={`mt-4 rounded-lg border p-4 text-sm ${hasLiveRows ? 'border-emerald-200 bg-emerald-50 text-emerald-950' : liveStatus.mode === 'provider-error' || liveStatus.mode === 'provider-unconfigured' ? 'border-amber-200 bg-amber-50 text-amber-950' : 'border-gray-200 bg-gray-50 text-gray-700'}`}>
+            <div className={`mt-4 rounded-md border p-4 text-body-md ${hasLiveRows ? 'border-light-outline-variant bg-light-secondary-container text-light-on-secondary-container' : liveStatus.mode === 'provider-error' || liveStatus.mode === 'provider-unconfigured' ? 'border-warning/30 bg-warning-container text-on-warning-container' : 'border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant'}`}>
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-bold">{hasLiveRows ? `${liveTatkalTrains.length} live route train(s) returned` : liveStatus.loading ? 'Live provider check in progress' : 'Live Tatkal route check'}</p>
+                <p className="font-semibold text-light-on-surface">{hasLiveRows ? `${liveTatkalTrains.length} live route train(s) returned` : liveStatus.loading ? 'Live provider check in progress' : 'Live Tatkal route check'}</p>
                 <SourceBadge label={hasLiveRows ? 'Live API result' : liveStatus.sourceBadge || 'Provider check required'} />
               </div>
-              <p className="mt-2 text-xs leading-relaxed">{liveStatus.message || 'Enter your route and press Check live Tatkal trains to verify trains operating on this corridor.'}</p>
-              <p className="mt-2 text-xs font-semibold text-[#15803D]">Select any train below to check real-time Tatkal Quota (TQ) seat and <GlossaryTooltip term="WL">waitlist</GlossaryTooltip> availability.</p>
+              <p className="mt-2 text-label-md leading-relaxed">{liveStatus.message || 'Enter your route and press Check live Tatkal trains to verify trains operating on this corridor.'}</p>
+              <p className="mt-2 text-label-md font-semibold text-light-primary">Select any train below to check real-time Tatkal Quota (TQ) seat and <GlossaryTooltip term="WL">waitlist</GlossaryTooltip> availability.</p>
             </div>
 
-            <div className="mt-5 rounded-lg border border-amber-200 bg-amber-50/50 p-4 text-sm text-amber-950">
-              <p className="flex items-center gap-2 font-bold text-gray-900"><Clock size={18} className="text-amber-600" /> Tatkal release window</p>
-              <p className="mt-2 text-xs leading-relaxed text-gray-700">{tatkalWindow.open ? 'Tatkal window is currently open for this class.' : `Tatkal tickets are not released right now. Booking opens at ${tatkalWindow.startText}.`}</p>
+            <div className="mt-5 rounded-md border border-warning/30 bg-warning-container/40 p-4 text-body-md text-light-on-surface">
+              <p className="flex items-center gap-2 font-semibold text-light-on-surface"><Clock size={18} className="text-warning" aria-hidden="true" /> Tatkal release window</p>
+              <p className="mt-2 text-label-md leading-relaxed text-light-on-surface-variant">{tatkalWindow.open ? 'Tatkal window is currently open for this class.' : `Tatkal tickets are not released right now. Booking opens at ${tatkalWindow.startText}.`}</p>
               <div className="mt-3 flex flex-wrap gap-2">
-                <button className="btn-soft text-xs bg-white text-gray-800 border-gray-300 font-semibold hover:bg-gray-50 cursor-pointer" onClick={() => setAlarm(5)}><Bell size={14} className="mr-1 inline text-amber-600" /> Alarm 5m before ({tatkalWindow.alarm5})</button>
-                <button className="btn-soft text-xs bg-white text-gray-800 border-gray-300 font-semibold hover:bg-gray-50 cursor-pointer" onClick={() => setAlarm(10)}><Bell size={14} className="mr-1 inline text-amber-600" /> Alarm 10m before ({tatkalWindow.alarm10})</button>
+                <button type="button" className="btn-soft text-label-md font-semibold cursor-pointer" onClick={() => setAlarm(5)}><Bell size={14} className="mr-1 inline text-warning" /> Alarm 5m before ({tatkalWindow.alarm5})</button>
+                <button type="button" className="btn-soft text-label-md font-semibold cursor-pointer" onClick={() => setAlarm(10)}><Bell size={14} className="mr-1 inline text-warning" /> Alarm 10m before ({tatkalWindow.alarm10})</button>
               </div>
             </div>
 
             <div className="mt-5 flex flex-wrap gap-3">
-              <button className="btn-primary inline-flex items-center gap-2 font-bold cursor-pointer" onClick={() => bookSelectedTrain()}><Ticket size={18} />Prepare selected train</button>
+              <button type="button" className="btn-primary inline-flex items-center gap-2 font-semibold cursor-pointer" onClick={() => bookSelectedTrain()}><Ticket size={18} />Prepare selected train</button>
               {bestTatkalTrain && (
-                <button className="btn-soft text-xs font-semibold text-gray-700 cursor-pointer" onClick={() => { const index = displayTrains.indexOf(bestTatkalTrain); setTargetTrainKey(trainKey(bestTatkalTrain, index)); toast?.(`${bestTatkalTrain.service || bestTatkalTrain.serviceName} selected.`) }}>
-                  <TrainFront size={14} className="mr-1 inline text-[#15803D]" /> Select first/best result
+                <button type="button" className="btn-soft text-label-md font-semibold cursor-pointer" onClick={() => { const index = displayTrains.indexOf(bestTatkalTrain); setTargetTrainKey(trainKey(bestTatkalTrain, index)); toast?.(`${bestTatkalTrain.service || bestTatkalTrain.serviceName} selected.`) }}>
+                  <TrainFront size={14} className="mr-1 inline text-light-primary" /> Select first/best result
                 </button>
               )}
             </div>
           </div>
 
           {/* Trains Listing */}
-          <div className="bg-white rounded-lg border border-gray-200 p-5 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-gray-100">
+          <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg tv:p-8 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-light-outline-variant">
               <div>
-                <h3 className="text-base font-bold text-gray-900">{hasLiveRows ? 'Live trains for Tatkal preparation' : 'Tatkal corridor train options'}</h3>
-                <p className="mt-0.5 text-xs text-gray-500 font-medium">{hasLiveRows ? 'Select a train and check TQ seat/WL availability below.' : 'Corridor routes shown. Click Check live Tatkal trains above for real-time schedule.'}</p>
+                <h3 className="font-headline text-title-md tv:text-headline-md text-light-on-surface">{hasLiveRows ? 'Live trains for Tatkal preparation' : 'Tatkal corridor train options'}</h3>
+                <p className="mt-0.5 text-label-md text-light-on-surface-variant">{hasLiveRows ? 'Select a train and check TQ seat/WL availability below.' : 'Corridor routes shown. Click Check live Tatkal trains above for real-time schedule.'}</p>
               </div>
-              <span className="rounded bg-gray-100 border border-gray-200 px-2.5 py-0.5 text-xs font-semibold text-gray-700">{displayTrains.length} trains</span>
+              <span className="rounded-full bg-light-secondary-container border border-light-outline-variant px-3 py-0.5 text-label-sm font-semibold text-light-on-secondary-container">{displayTrains.length} trains</span>
             </div>
 
             <div className="mt-4 max-h-[26rem] space-y-3 overflow-y-auto pr-1">
               {displayTrains.length === 0 && (
-                <p className="rounded border border-amber-200 bg-[#FEF7E6] p-3 text-xs font-semibold text-[#A15C07]">
+                <p className="rounded-md border border-warning/30 bg-warning-container p-3 text-label-md font-semibold text-on-warning-container">
                   No train rows are available. Check the route or refresh.
                 </p>
               )}
@@ -422,35 +422,35 @@ export default function EmergencyTatkalPlanner({
                 const selected = targetTrainKey === key
                 const cabins = normalizedCabins(item)
                 return (
-                  <article key={key} className={`rounded-md border p-3.5 text-xs transition ${selected ? 'border-[#15803D] bg-[#EDF7F0]/40 ring-1 ring-[#15803D]/30' : 'border-gray-200 bg-white hover:border-gray-300'}`}>
+                  <article key={key} className={`rounded-md border p-4 text-body-md transition ${selected ? 'border-light-primary bg-light-secondary-container/40 ring-1 ring-light-primary/30' : 'border-light-outline-variant bg-light-surface-container-low hover:border-light-primary/50'}`}>
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <div className="mb-1.5 flex flex-wrap gap-1.5">
                           <SourceBadge label={hasLiveRows ? item.sourceBadge || 'Live API result' : item.sourceBadge || 'Local planning dataset'} />
-                          <span className="inline-flex items-center gap-1 rounded border border-[#F6DFB1] bg-[#FEF7E6] px-2 py-0.5 text-[#A15C07] text-[10px] font-bold">TQ Eligible</span>
+                          <span className="inline-flex items-center gap-1 rounded-full border border-warning/30 bg-warning-container px-2.5 py-0.5 text-on-warning-container text-[11px] font-semibold">TQ Eligible</span>
                         </div>
-                        <h4 className="font-bold text-gray-900 text-sm">{item.service || item.serviceName || 'Train option'}</h4>
-                        <p className="mt-0.5 text-xs text-gray-500">{item.from || plan.from} to {item.to || plan.to}</p>
+                        <h4 className="font-headline font-semibold text-light-on-surface text-title-md">{item.service || item.serviceName || 'Train option'}</h4>
+                        <p className="mt-0.5 text-label-md text-light-on-surface-variant">{item.from || plan.from} to {item.to || plan.to}</p>
                       </div>
-                      <span className="rounded bg-[#EDF7F0] text-[#137333] border border-[#C6E8D1] px-2.5 py-0.5 text-xs font-bold tabular">{displayFare(item)}</span>
+                      <span className="rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant px-3 py-0.5 text-label-md font-bold tabular-nums">{displayFare(item)}</span>
                     </div>
-                    <div className="mt-2.5 grid gap-1.5 text-xs text-gray-600 sm:grid-cols-2">
-                      <p><b>Train number:</b> <span className="tabular font-medium text-gray-900">{item.code || 'N/A'}</span></p>
-                      <p><b>Depart:</b> <span className="tabular font-medium text-gray-900">{item.depart || item.departure || 'Check provider'}</span></p>
-                      <p><b>Arrive:</b> <span className="tabular font-medium text-gray-900">{item.arrive || item.arrival || 'Check provider'}</span></p>
+                    <div className="mt-2.5 grid gap-1.5 text-label-md text-light-on-surface-variant sm:grid-cols-2">
+                      <p><b>Train number:</b> <span className="tabular-nums font-medium text-light-on-surface">{item.code || 'N/A'}</span></p>
+                      <p><b>Depart:</b> <span className="tabular-nums font-medium text-light-on-surface">{item.depart || item.departure || 'Check provider'}</span></p>
+                      <p><b>Arrive:</b> <span className="tabular-nums font-medium text-light-on-surface">{item.arrive || item.arrival || 'Check provider'}</span></p>
                       <p><b>Classes:</b> {cabins.length ? cabins.join(', ') : 'Check provider'}</p>
                     </div>
                     <div className="mt-3 flex flex-wrap gap-2">
-                      <button className={`rounded px-3 py-1 text-xs font-semibold transition cursor-pointer ${selected ? 'bg-[#15803D] text-white' : 'border border-gray-300 bg-white text-gray-800 hover:bg-gray-50'}`} onClick={() => setTargetTrainKey(key)}>
+                      <button type="button" className={`rounded-md px-3.5 py-2 min-h-[40px] text-label-md font-semibold transition cursor-pointer ${selected ? 'bg-light-primary text-light-on-primary' : 'border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary'}`} onClick={() => setTargetTrainKey(key)}>
                         {selected ? 'Selected Train' : 'Select Train'}
                       </button>
                       <a
                         href="https://www.irctc.co.in/nget/train-search"
                         target="_blank"
                         rel="noreferrer noopener"
-                        className="rounded-md border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-950 hover:bg-amber-100 inline-flex items-center gap-1 cursor-pointer"
+                        className="rounded-md border border-warning/30 bg-warning-container px-3.5 py-2 min-h-[40px] text-label-md font-semibold text-on-warning-container hover:bg-amber-200 inline-flex items-center gap-1 cursor-pointer"
                       >
-                        <Ticket className="text-amber-600" size={12} /> Book on IRCTC ↗
+                        <Ticket className="text-warning" size={13} aria-hidden="true" /> Book on IRCTC
                       </a>
                     </div>
                   </article>
@@ -458,7 +458,7 @@ export default function EmergencyTatkalPlanner({
               })}
             </div>
             {routeReady && (
-              <button className="btn-soft mt-4 inline-flex items-center gap-2 text-xs font-semibold text-gray-700 cursor-pointer" type="button" onClick={checkLiveTatkalTrains} disabled={Boolean(liveStatus.loading)}>
+              <button className="btn-soft mt-4 inline-flex items-center gap-2 text-label-md font-semibold cursor-pointer" type="button" onClick={checkLiveTatkalTrains} disabled={Boolean(liveStatus.loading)}>
                 <RefreshCw className={liveStatus.loading ? 'animate-spin' : ''} size={14} /> Refresh live train list
               </button>
             )}
@@ -469,24 +469,24 @@ export default function EmergencyTatkalPlanner({
           )}
         </div>
 
-        {/* Right Column: Tatkal Auto-Fill Master Data & Pre-Tatkal Checklist */}
-        <div className="space-y-6">
-          {/* 1-Click Master Data Passenger Auto-Fill Assistant (Local Device Only: Zero IDs) */}
-          <div className="rounded-lg border border-gray-200 bg-white p-5 shadow-xs">
-            <div className="flex flex-wrap items-center justify-between border-b border-gray-100 pb-3 gap-2">
+        {/* Right 5 Columns: Tatkal Auto-Fill Master Data & Pre-Tatkal Checklist */}
+        <div className="lg:col-span-5 space-y-6">
+          {/* 1-Click Master Data Passenger Auto-Fill Assistant */}
+          <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg tv:p-8 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between border-b border-light-outline-variant pb-3 gap-2">
               <div>
-                <span className="badge border-[#C6E8D1] bg-[#EDF7F0] text-[#137333] text-[10px] font-bold tracking-wide">
+                <span className="badge text-[10px] font-bold tracking-wide uppercase">
                   LOCAL DEVICE STORAGE
                 </span>
-                <h3 className="mt-1 text-base font-bold text-gray-900">Passenger Master List</h3>
-                <p className="text-xs text-gray-500 font-medium">Tatkal Auto-Fill Master Data: Pre-fill passengers for 1-click clipboard copy into IRCTC.</p>
+                <h3 className="mt-1.5 font-headline text-title-md tv:text-headline-md text-light-on-surface">Passenger Master List</h3>
+                <p className="text-label-md text-light-on-surface-variant">Pre-fill passengers for 1-click clipboard copy into IRCTC.</p>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   data-testid="clear-passengers-btn"
                   onClick={clearAllPassengers}
-                  className="btn-soft inline-flex items-center gap-1 py-1 px-2.5 text-xs font-semibold text-rose-700 hover:bg-rose-50"
+                  className="btn-soft inline-flex items-center gap-1 min-h-[38px] px-3 text-label-md font-semibold text-light-error hover:bg-light-error-container cursor-pointer"
                   title="Clear all saved passengers from this browser"
                 >
                   <Trash2 size={13} /> Clear
@@ -495,7 +495,7 @@ export default function EmergencyTatkalPlanner({
                   type="button"
                   data-testid="add-passenger-btn"
                   onClick={addPassenger}
-                  className="btn-soft inline-flex items-center gap-1 py-1 px-2.5 text-xs font-semibold text-[#15803D] hover:bg-green-50"
+                  className="btn-soft inline-flex items-center gap-1 min-h-[38px] px-3 text-label-md font-semibold text-light-primary hover:bg-light-secondary-container cursor-pointer"
                   disabled={passengers.length >= 4}
                   title="Add passenger (up to 4)"
                 >
@@ -505,8 +505,8 @@ export default function EmergencyTatkalPlanner({
             </div>
 
             {/* Strict Zero-ID Notice */}
-            <div data-testid="zero-id-notice" className="mt-3 flex items-start gap-2 p-2.5 rounded-lg border border-emerald-200 bg-emerald-50 text-[11px] font-medium text-emerald-950">
-              <ShieldCheck size={15} className="text-emerald-700 shrink-0 mt-0.5" />
+            <div data-testid="zero-id-notice" className="mt-3 flex items-start gap-2 p-3 rounded-md border border-light-outline-variant bg-light-secondary-container text-label-md text-light-on-secondary-container">
+              <ShieldCheck size={16} className="text-light-primary shrink-0 mt-0.5" aria-hidden="true" />
               <span>
                 <strong>Zero-ID Policy (Zero ID Numbers Stored):</strong> TravelMate strictly NEVER stores or asks for Aadhaar, Passport, or Govt ID numbers. All data is kept locally on this device.
               </span>
@@ -514,14 +514,14 @@ export default function EmergencyTatkalPlanner({
 
             <div className="mt-4 space-y-3">
               {passengers.map((p, idx) => (
-                <div key={p.id} className="rounded-lg border border-gray-200 bg-gray-50/70 p-3 text-xs">
+                <div key={p.id} className="rounded-md border border-light-outline-variant bg-light-surface-container-low p-3.5 text-label-md">
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="font-bold text-gray-900">Passenger #{idx + 1}</span>
+                    <span className="font-semibold text-light-on-surface">Passenger #{idx + 1}</span>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={() => copySinglePassenger(p)}
-                        className="inline-flex items-center gap-1 px-2 py-0.5 rounded border border-gray-200 bg-white text-[10px] font-semibold text-gray-700 hover:bg-gray-50 transition"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 min-h-[32px] rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-[11px] font-semibold text-light-on-surface hover:border-light-primary transition cursor-pointer"
                         title="Copy this passenger"
                       >
                         <Copy size={11} /> Copy
@@ -530,7 +530,7 @@ export default function EmergencyTatkalPlanner({
                         <button
                           type="button"
                           onClick={() => removePassenger(p.id)}
-                          className="text-gray-400 hover:text-rose-600 transition p-0.5"
+                          className="text-light-on-surface-variant hover:text-light-error transition p-1 cursor-pointer"
                           aria-label={`Remove Passenger ${idx + 1}`}
                         >
                           <Trash2 size={13} />
@@ -540,7 +540,7 @@ export default function EmergencyTatkalPlanner({
                   </div>
                   <div className="grid gap-2 sm:grid-cols-2">
                     <input
-                      className="input min-h-[44px] text-base bg-white text-gray-900 border-gray-300 rounded-lg"
+                      className="input min-h-[44px] bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant rounded-md"
                       placeholder="Full Name (as per ticket)"
                       aria-label={`Passenger ${idx + 1} full name`}
                       value={p.name}
@@ -548,7 +548,7 @@ export default function EmergencyTatkalPlanner({
                     />
                     <div className="grid grid-cols-2 gap-1.5">
                       <input
-                        className="input min-h-[44px] text-base bg-white text-gray-900 border-gray-300 rounded-lg"
+                        className="input min-h-[44px] bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant rounded-md"
                         placeholder="Age"
                         type="number"
                         min="1"
@@ -558,7 +558,7 @@ export default function EmergencyTatkalPlanner({
                         onChange={(e) => updatePassenger(p.id, 'age', e.target.value)}
                       />
                       <select
-                        className="input min-h-[44px] text-base bg-white text-gray-900 border-gray-300 rounded-lg"
+                        className="input min-h-[44px] bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant rounded-md"
                         aria-label={`Passenger ${idx + 1} gender`}
                         value={p.gender}
                         onChange={(e) => updatePassenger(p.id, 'gender', e.target.value)}
@@ -571,7 +571,7 @@ export default function EmergencyTatkalPlanner({
                   </div>
                   <div className="mt-2">
                     <select
-                      className="input min-h-[44px] text-base bg-white text-gray-900 border-gray-300 rounded-lg"
+                      className="input min-h-[44px] bg-light-surface-container-lowest text-light-on-surface border-light-outline-variant rounded-md"
                       aria-label={`Passenger ${idx + 1} berth preference`}
                       value={p.berth}
                       onChange={(e) => updatePassenger(p.id, 'berth', e.target.value)}
@@ -588,11 +588,11 @@ export default function EmergencyTatkalPlanner({
               ))}
             </div>
 
-            <div className="mt-4 pt-3 border-t border-gray-100 flex flex-wrap gap-2">
+            <div className="mt-4 pt-3 border-t border-light-outline-variant flex flex-wrap gap-2">
               <button
                 type="button"
                 data-testid="copy-all-passengers-btn"
-                className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-xs font-bold shadow-xs cursor-pointer"
+                className="btn-primary flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 text-label-md font-semibold cursor-pointer"
                 onClick={copyMasterData}
               >
                 <Copy size={14} /> 1-Click Copy All (IRCTC Fast-Fill Format)
@@ -601,16 +601,16 @@ export default function EmergencyTatkalPlanner({
           </div>
 
           {/* Pre-Tatkal Rapid Action Checklist */}
-          <div className="rounded-lg border border-amber-200 bg-white p-5 shadow-xs">
-            <div className="border-b border-amber-100 pb-3">
-              <span className="badge border-[#F6DFB1] bg-[#FEF7E6] text-[#A15C07] text-[10px] font-bold tracking-wide">
+          <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-gutter-lg tv:p-8 shadow-sm">
+            <div className="border-b border-light-outline-variant pb-3">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full bg-warning-container text-on-warning-container text-[10px] font-bold tracking-wide uppercase">
                 TACTICAL CHECKLIST
               </span>
-              <h3 className="mt-1 text-base font-bold text-gray-900">Pre-Tatkal Golden Hour Checklist</h3>
-              <p className="text-xs text-gray-500 font-medium">Complete these 5 actions before the clock strikes 10:00 or 11:00 AM.</p>
+              <h3 className="mt-1.5 font-headline text-title-md tv:text-headline-md text-light-on-surface">Pre-Tatkal Golden Hour Checklist</h3>
+              <p className="text-label-md text-light-on-surface-variant">Complete these 5 actions before the clock strikes 10:00 or 11:00 AM.</p>
             </div>
 
-            <div className="mt-4 space-y-2 text-xs">
+            <div className="mt-4 space-y-2 text-label-md">
               {[
                 { key: 'login', text: 'Log in to IRCTC portal at 09:55 AM (AC) or 10:55 AM (Non-AC) to prevent captcha session expiration.' },
                 { key: 'masterList', text: 'Verify Passenger Master List is pre-saved in your IRCTC profile under "My Profile".' },
@@ -624,16 +624,16 @@ export default function EmergencyTatkalPlanner({
                     key={key}
                     type="button"
                     onClick={() => toggleChecklistItem(key)}
-                    className={`w-full text-left flex items-start gap-2.5 p-3 rounded-md border transition ${
-                      checked ? 'border-[#C6E8D1] bg-[#EDF7F0] text-[#137333] font-medium' : 'border-gray-200 bg-gray-50/70 hover:bg-gray-100 text-gray-700'
+                    className={`w-full text-left flex items-start gap-2.5 p-3 rounded-md border transition cursor-pointer ${
+                      checked ? 'border-light-outline-variant bg-light-secondary-container text-light-on-secondary-container font-medium' : 'border-light-outline-variant bg-light-surface-container-low hover:border-light-primary text-light-on-surface'
                     }`}
                   >
                     {checked ? (
-                      <CheckSquare size={16} className="text-[#137333] flex-shrink-0 mt-0.5" />
+                      <CheckSquare size={16} className="text-light-primary flex-shrink-0 mt-0.5" />
                     ) : (
-                      <Square size={16} className="text-gray-400 flex-shrink-0 mt-0.5" />
+                      <Square size={16} className="text-light-outline flex-shrink-0 mt-0.5" />
                     )}
-                    <span className={`leading-relaxed text-xs ${checked ? 'line-through text-gray-400' : 'text-gray-700 font-medium'}`}>
+                    <span className={`leading-relaxed text-label-md ${checked ? 'line-through text-light-on-surface-variant' : 'text-light-on-surface'}`}>
                       {text}
                     </span>
                   </button>
@@ -643,11 +643,11 @@ export default function EmergencyTatkalPlanner({
           </div>
 
           {/* Official Tatkal Regulatory Guidance */}
-          <div className="rounded-lg border border-amber-200 bg-[#FEF7E6] p-4 text-xs text-amber-950 shadow-xs">
-            <h3 className="text-sm font-bold flex items-center gap-2 text-[#A15C07]">
-              <ShieldCheck size={16} className="text-[#A15C07]" /> Tatkal Rules & Legal Protocol
+          <div className="rounded-lg border border-warning/30 bg-warning-container p-4 text-label-md text-on-warning-container shadow-sm">
+            <h3 className="font-headline text-title-md flex items-center gap-2 text-on-warning-container">
+              <ShieldCheck size={16} className="text-warning" /> Tatkal Rules &amp; Legal Protocol
             </h3>
-            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-xs text-amber-900/90 leading-relaxed">
+            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-label-md leading-relaxed">
               {tatkalRules.filter((rule) => !rule.toLowerCase().includes('urgent flight') && !rule.toLowerCase().includes('urgent bus')).map((rule) => (
                 <li key={rule}>{rule}</li>
               ))}

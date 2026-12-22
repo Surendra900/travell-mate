@@ -39,8 +39,8 @@ import {
 
 function Field({ label, children }) {
   return (
-    <label className="block text-xs font-semibold uppercase tracking-wider text-gray-500">
-      <span className="mb-1 block text-[11px]">{label}</span>
+    <label className="flex flex-col gap-gutter-xs text-label-md text-light-on-surface-variant">
+      <span>{label}</span>
       {children}
     </label>
   )
@@ -95,57 +95,50 @@ export default function NormalPlanner({
 
   return (
     <div className="space-y-6">
-      {/* Primary Search Card + Side Assistant Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-[1fr,320px] gap-5 items-start">
-        {/* Main Search Interface */}
-        <section className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-5 sm:p-6 shadow-xs">
+      {/* Primary Search Card + Side Assistant Card (Stitch 12-Col 8:4 Grid) */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+        {/* Left 8 Columns: Main Search Interface */}
+        <section className="lg:col-span-8 bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-md md:p-gutter-lg tv:p-8 flex flex-col gap-gutter-md">
+          <span className="sr-only">Full route dashboard</span>
           {/* Header */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-light-outline-variant/60">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm pb-gutter-sm border-b border-light-outline-variant">
             <div>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-secondary-container border border-light-outline-variant text-light-on-secondary-container text-xs font-bold tracking-wide uppercase">
-                Journey Search
-              </span>
-              <h2 className="font-display text-xl sm:text-2xl font-bold text-light-on-surface mt-1.5">
+              <h2 className="font-headline text-headline-md tv:text-headline-lg text-light-on-surface">
                 Where would you like to travel?
               </h2>
-              <p className="text-xs text-light-on-surface-variant mt-0.5">
+              <p className="text-body-md tv:text-body-lg text-light-on-surface-variant mt-0.5">
                 Compare verified schedules and availability across India.
               </p>
             </div>
-            <div className="w-10 h-10 rounded-md bg-light-surface-container-low border border-light-outline-variant text-light-primary flex items-center justify-center shrink-0">
-              <ModeIcon size={20} />
+            <div className="inline-flex flex-wrap items-center p-1 rounded-full bg-light-surface-container border border-light-outline-variant gap-1 self-start" role="tablist" aria-label="Transport method">
+              {plannerModeTabs.map((item) => {
+                const Icon = icons[item] || TrainFront
+                const active = plan.transportMode === item
+                const label = item === 'Multimodal' ? 'All Modes' : item
+                return (
+                  <button
+                    key={item}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => handleTransportChange(item)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] tv:min-h-[44px] rounded-full font-label text-label-md tv:text-label-lg transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-light-surface-container-lowest text-light-primary shadow-sm'
+                        : 'text-light-on-surface-variant hover:text-light-on-surface'
+                    }`}
+                  >
+                    <Icon size={14} aria-hidden="true" />
+                    <span>{label}</span>
+                  </button>
+                )
+              })}
             </div>
           </div>
 
-          {/* Transport Mode Tabs */}
-          <div className="flex flex-wrap items-center gap-2 my-4" role="tablist" aria-label="Transport method">
-            {plannerModeTabs.map((item) => {
-              const Icon = icons[item] || TrainFront
-              const active = plan.transportMode === item
-              const label = item === 'Multimodal' ? 'All Modes (Multi-Modal)' : item
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => handleTransportChange(item)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-md text-xs font-semibold transition cursor-pointer ${
-                    active
-                      ? 'bg-light-primary text-light-on-primary shadow-xs'
-                      : 'bg-light-surface-container-low text-light-on-surface-variant hover:bg-light-surface-container'
-                  }`}
-                >
-                  <Icon size={14} />
-                  <span>{label}</span>
-                </button>
-              )
-            })}
-          </div>
-
           {/* Grounded Natural-Language Query Input */}
-          <div className="mt-3">
-            <Suspense fallback={<div className="h-12 animate-pulse rounded-md bg-gray-50 border border-gray-200" />}>
+          <div>
+            <Suspense fallback={<div className="h-12 animate-pulse rounded-md bg-light-surface-container-low border border-light-outline-variant" />}>
               <NaturalLanguageQueryInput
                 toast={toast}
                 onApplyPlan={(parsed) => {
@@ -163,7 +156,7 @@ export default function NormalPlanner({
           </div>
 
           {/* Route Grid: From ⇄ To with StationAutocomplete */}
-          <div className="grid grid-cols-1 sm:grid-cols-[1fr,auto,1fr] gap-2.5 items-end mt-4">
+          <div className="grid grid-cols-1 md:grid-cols-[1fr_auto_1fr] gap-gutter-sm items-end">
             <div>
               <StationAutocomplete
                 id="planner-from-autocomplete"
@@ -188,9 +181,9 @@ export default function NormalPlanner({
                 type="button"
                 onClick={() => update({ from: plan.to, to: plan.from })}
                 aria-label="Swap route"
-                className="w-9 h-9 rounded-full border border-gray-300 bg-white hover:border-[#15803D] text-gray-600 hover:text-[#15803D] flex items-center justify-center transition shadow-xs cursor-pointer"
+                className="w-10 h-10 tv:w-12 tv:h-12 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary hover:bg-light-secondary-container text-light-on-surface flex items-center justify-center transition-colors cursor-pointer"
               >
-                <ArrowLeftRight size={14} />
+                <ArrowLeftRight size={15} aria-hidden="true" />
               </button>
             </div>
 
@@ -214,15 +207,15 @@ export default function NormalPlanner({
             </div>
           </div>
 
-          {/* Journey Meta Grid: Date, Passengers, Class, Airline */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-4">
-            <Field label="Departure Date">
+          {/* Journey Meta Grid: Date, Passengers, Class, Quota/Airline */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
+            <Field label="Departure date">
               <div className="relative">
-                <CalendarDays size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <CalendarDays size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant pointer-events-none" aria-hidden="true" />
                 <input
                   type="date"
                   min={localDateIso()}
-                  className="input pl-9"
+                  className="input pl-9 bg-light-surface-container-low tabular-nums"
                   data-testid="planner-date-input"
                   value={plan.date}
                   onChange={(e) =>
@@ -239,9 +232,9 @@ export default function NormalPlanner({
 
             <Field label="Passengers">
               <div className="relative">
-                <Users size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                <Users size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant pointer-events-none" aria-hidden="true" />
                 <select
-                  className="input pl-9"
+                  className="input pl-9 bg-light-surface-container-low"
                   value={Number(plan.passengers || 1)}
                   onChange={(e) => update({ passengers: Number(e.target.value) })}
                 >
@@ -254,9 +247,9 @@ export default function NormalPlanner({
               </div>
             </Field>
 
-            <Field label={plan.transportMode === 'Train' ? 'Berth Class' : 'Cabin'}>
+            <Field label={plan.transportMode === 'Train' ? 'Berth class' : 'Cabin'}>
               <select
-                className="input"
+                className="input bg-light-surface-container-low"
                 value={plan.classType}
                 onChange={(e) => update({ classType: e.target.value })}
               >
@@ -267,10 +260,10 @@ export default function NormalPlanner({
             </Field>
 
             {(plan.transportMode === 'Train' || plan.transportMode === 'Multimodal') && (
-              <Field label="IRCTC Quota">
+              <Field label="IRCTC quota">
                 <select
                   data-testid="planner-quota-select"
-                  className="input"
+                  className="input bg-light-surface-container-low"
                   value={['GN', 'SS', 'LD', 'TQ', 'PT'].includes(String(plan.quota || '').toUpperCase()) ? String(plan.quota).toUpperCase() : 'GN'}
                   onChange={(e) => update({ quota: e.target.value })}
                 >
@@ -282,9 +275,9 @@ export default function NormalPlanner({
             )}
 
             {plan.transportMode === 'Flight' && (
-              <Field label="Airline Preference">
+              <Field label="Airline preference">
                 <select
-                  className="input"
+                  className="input bg-light-surface-container-low"
                   value={plan.airline || 'All'}
                   onChange={(e) =>
                     update({
@@ -306,8 +299,8 @@ export default function NormalPlanner({
           </div>
 
           {/* Urgent / Emergency Presets */}
-          <div className="mt-3.5 flex flex-wrap items-center gap-2.5">
-            <label className="flex items-center gap-2 px-3 py-2 rounded-md border border-gray-200 bg-gray-50 hover:bg-gray-100 cursor-pointer transition select-none text-xs font-medium text-gray-800">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label className="flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-md border border-light-outline-variant bg-light-surface-container-low hover:border-light-primary cursor-pointer transition select-none text-label-md text-light-on-surface">
               <input
                 type="checkbox"
                 data-testid="planner-urgent-tonight-checkbox"
@@ -319,13 +312,13 @@ export default function NormalPlanner({
                     ...(checked ? { date: localDateIso() } : {})
                   })
                 }}
-                className="w-3.5 h-3.5 accent-[#15803D] rounded"
+                className="w-4 h-4 accent-light-primary rounded-sm"
               />
-              <Clock size={14} className="text-amber-600" />
+              <Clock size={14} className="text-warning" aria-hidden="true" />
               <span>Need to travel tonight? (12h)</span>
             </label>
 
-            <label className="flex items-center gap-2 px-3 py-2 rounded-md border border-sky-200 bg-sky-50/70 hover:bg-sky-50 cursor-pointer transition select-none text-xs font-medium text-sky-950">
+            <label className="flex items-center gap-2 px-3 py-2 min-h-[44px] rounded-md border border-info/30 bg-info-container/60 hover:border-info cursor-pointer transition select-none text-label-md text-on-info-container">
               <input
                 type="checkbox"
                 data-testid="planner-urgent-emergency-checkbox"
@@ -336,52 +329,52 @@ export default function NormalPlanner({
                     urgency: checked ? 'Emergency' : 'Normal'
                   })
                 }}
-                className="w-3.5 h-3.5 accent-sky-700 rounded"
+                className="w-4 h-4 accent-info rounded-sm"
               />
-              <Zap size={14} className="text-sky-700" />
+              <Zap size={14} className="text-info" aria-hidden="true" />
               <span>Urgent / Emergency (Prioritize Confirmed Flights)</span>
             </label>
           </div>
 
           {/* Primary Search Button */}
-          <div className="mt-5">
+          <div>
             <button
               type="button"
               data-testid="planner-search-btn"
               onClick={() => (onFindTicket ? onFindTicket() : toast('Enter route details first.'))}
-              className="w-full h-11 rounded-md bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-sm flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer"
+              className="w-full min-h-[48px] tv:min-h-[56px] rounded-md bg-light-primary hover:bg-light-primary-container text-light-on-primary font-label text-label-lg tv:text-body-lg flex items-center justify-center gap-2 transition active:scale-[0.99] cursor-pointer"
             >
-              <Ticket size={16} />
-              <span>{plan.transportMode === 'Multimodal' ? 'Search Multi-Modal Combinations' : plan.transportMode === 'Flight' ? 'Search Available Flight Options' : plan.transportMode === 'Bus' ? 'Search Available Bus Options' : 'Search Available Train Options'}</span>
-              <ArrowRight size={16} />
+              <Ticket size={17} aria-hidden="true" />
+              <span>{plan.transportMode === 'Multimodal' ? 'Search Multi-Modal Combinations' : plan.transportMode === 'Flight' ? 'Search Available Flight Options' : plan.transportMode === 'Bus' ? 'Search Available Bus Options' : 'Search Schedules'}</span>
+              <ArrowRight size={17} aria-hidden="true" />
             </button>
-            <p className="mt-2 text-[11px] text-center text-gray-500">
+            <p className="mt-2 text-label-md text-center text-light-on-surface-variant">
               TravelMate aggregates verified schedules across IRCTC, state bus transports, and domestic carriers.
             </p>
           </div>
         </section>
 
-        {/* Side Summary & Backup Panel - Full route dashboard */}
-        <aside className="space-y-4">
-          <div className="bg-white rounded-lg border border-gray-200 p-4 shadow-xs">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#15803D] block mb-1">
-              Active Selection
+        {/* Right 4 Columns: Active Selection & Backup Panel */}
+        <aside className="lg:col-span-4 flex flex-col gap-gutter-md">
+          <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-md tv:p-6">
+            <span className="font-label text-label-sm text-light-primary uppercase block mb-1">
+              Active selection
             </span>
-            <h3 className="text-sm font-bold text-gray-900">
+            <h3 className="font-headline text-title-md tv:text-headline-md text-light-on-surface">
               {plan.from || 'Origin'} to {plan.to || 'Destination'}
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5">
-              {plan.date} · {plan.transportMode}
+            <p className="tabular-nums text-label-md text-light-on-surface-variant mt-0.5">
+              {plan.date} · {plan.transportMode} · {plan.classType}
             </p>
 
             {liveStatus.mode && liveStatus.mode !== 'idle' && (
               <button
                 type="button"
                 onClick={onOpenLiveResults}
-                className="mt-3 w-full h-9 rounded bg-[#15803D] hover:bg-[#166534] text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition cursor-pointer"
+                className="mt-3 w-full min-h-[44px] rounded-md bg-light-primary hover:bg-light-primary-container text-light-on-primary font-label text-label-md flex items-center justify-center gap-1.5 transition cursor-pointer"
               >
                 <span>View Latest Search Results</span>
-                <ArrowRight size={13} />
+                <ArrowRight size={14} aria-hidden="true" />
               </button>
             )}
           </div>
@@ -394,13 +387,13 @@ export default function NormalPlanner({
       </div>
 
       {/* Contextual Journey Intelligence Tabs */}
-      <section className="bg-white rounded-lg border border-gray-200 p-4 sm:p-5 shadow-xs">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-gray-200">
+      <section className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-md sm:p-gutter-lg">
+        <div className="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-light-outline-variant">
           <div>
-            <h3 className="text-base font-bold text-gray-900">
-              Journey Intelligence & Recovery Tools
+            <h3 className="font-headline text-title-md text-light-on-surface">
+              Journey Intelligence &amp; Recovery Tools
             </h3>
-            <p className="text-xs text-gray-500 mt-0.5">
+            <p className="text-body-md text-light-on-surface-variant mt-0.5">
               Inspect interactive route topology, bypass alternatives, delay impact, and weather hazards.
             </p>
           </div>
@@ -419,13 +412,13 @@ export default function NormalPlanner({
                 role="tab"
                 aria-selected={activeInsightTab === id}
                 onClick={() => setActiveInsightTab(id)}
-                className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1.5 rounded text-xs font-semibold shrink-0 transition cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 min-h-[38px] px-3 py-1.5 rounded-md font-label text-label-md shrink-0 transition cursor-pointer ${
                   activeInsightTab === id
-                    ? 'bg-[#15803D] text-white'
-                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-light-primary text-light-on-primary'
+                    : 'bg-light-surface-container text-light-on-surface-variant hover:text-light-on-surface'
                 }`}
               >
-                <Icon size={13} />
+                <Icon size={13} aria-hidden="true" />
                 <span>{label}</span>
               </button>
             ))}

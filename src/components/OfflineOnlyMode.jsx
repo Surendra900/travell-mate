@@ -94,93 +94,93 @@ export default function OfflineOnlyMode({ status, toast }) {
   const fare = serviceValue(service, 'fare', 'price', 'amount')
 
   return (
-    <main className="mx-auto max-w-6xl px-4 py-7 sm:py-10 bg-[#F4F5F7] min-h-screen text-[#1F2937]">
-      <section className="bg-white rounded-lg border border-gray-200 p-6 sm:p-8 shadow-xs">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border border-[#C6E8D1] bg-[#EDF7F0] text-[#137333]">
-          <WifiOff size={13} /> Offline Mode Active
+    <main className="mx-auto max-w-[1200px] tv:max-w-[1600px] px-gutter-md md:px-page-margin py-gutter-lg tv:py-12 bg-light-surface min-h-screen text-light-on-surface">
+      <section className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg tv:p-10 shadow-sm">
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-label-md border border-light-outline-variant bg-light-secondary-container text-light-on-secondary-container">
+          <WifiOff size={14} aria-hidden="true" /> Offline Mode Active
         </span>
-        <h1 className="mt-4 text-3xl font-black text-gray-900 sm:text-4xl tracking-tight">TravelMate Offline Pack</h1>
-        <p className="mt-2 max-w-3xl text-sm sm:text-base text-gray-600 leading-relaxed font-normal">
+        <h1 className="mt-4 font-headline text-headline-lg sm:text-display-lg tv:text-[54px] text-light-on-surface tracking-tight">TravelMate Offline Pack</h1>
+        <p className="mt-2 max-w-3xl text-body-md sm:text-body-lg text-light-on-surface-variant leading-relaxed">
           Internet is unavailable, so live search, booking checks, API refresh, maps and heavy comparison panels are hidden. Your newest saved route, exact selected service, PNR and the last successfully checked PNR status remain available.
         </p>
         <div className="mt-6 flex flex-wrap gap-3">
-          <button className="inline-flex items-center gap-2 rounded-md border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 font-bold px-4 py-2 text-sm transition shadow-xs" onClick={refreshPack}>
-            <RefreshCw size={16} /> Refresh local pack
+          <button type="button" className="btn-soft cursor-pointer" onClick={refreshPack}>
+            <RefreshCw size={16} aria-hidden="true" /> Refresh local pack
           </button>
-          <button className="inline-flex items-center gap-2 rounded-md bg-[#15803D] hover:bg-[#166534] text-white font-bold px-4 py-2 text-sm shadow-xs transition" onClick={shareLocationBySms} disabled={sharingLocation}>
-            <MessageSquareText size={16} /> {sharingLocation ? 'Getting location…' : 'Share location by SMS'}
+          <button type="button" className="btn-primary cursor-pointer" onClick={shareLocationBySms} disabled={sharingLocation}>
+            <MessageSquareText size={16} aria-hidden="true" /> {sharingLocation ? 'Getting location...' : 'Share location by SMS'}
           </button>
-          <a className="inline-flex items-center gap-2 rounded-md bg-red-600 hover:bg-red-700 text-white font-bold px-4 py-2 text-sm shadow-xs transition" href="tel:112">
-            <PhoneCall size={16} /> Call 112
+          <a className="btn-danger" href="tel:112">
+            <PhoneCall size={16} aria-hidden="true" /> Call 112
           </a>
         </div>
-        <p className="mt-3 text-xs text-gray-500 font-normal">
+        <p className="mt-3 text-label-md text-light-on-surface-variant">
           GPS can work without internet when device location is enabled. SMS requires cellular service, and you must review and send the message from your phone.
         </p>
       </section>
 
       {!plan ? (
-        <section className="mt-6 bg-white rounded-lg border border-gray-200 p-6 sm:p-8 shadow-xs">
+        <section className="mt-6 bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg tv:p-10 shadow-sm">
           <div className="flex items-center gap-3 mb-2">
-            <div className="w-10 h-10 rounded-md bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
-              <ShieldCheck size={20} />
+            <div className="w-10 h-10 rounded-md bg-warning-container text-on-warning-container border border-warning/30 flex items-center justify-center shrink-0">
+              <ShieldCheck size={20} aria-hidden="true" />
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-gray-900">No saved journey found</h2>
+            <h2 className="font-headline text-headline-md tv:text-headline-lg text-light-on-surface">No saved journey found</h2>
           </div>
-          <p className="mt-2 text-sm text-gray-600 leading-relaxed font-normal">
-            When internet returns, open Planner, check live results, choose one exact provider service and use “Select & save this train” (or flight/bus). That exact service will then appear here during no-network situations.
+          <p className="mt-2 text-body-md tv:text-body-lg text-light-on-surface-variant leading-relaxed">
+            When internet returns, open Planner, check live results, choose one exact provider service and save it. That exact service will then appear here during no-network situations.
           </p>
         </section>
       ) : (
-        <section className="mt-6 grid gap-6 lg:grid-cols-[1fr_0.9fr]">
-          <article className="bg-white rounded-lg border border-gray-200 p-6 shadow-xs">
+        <section className="mt-6 grid gap-gutter-lg lg:grid-cols-12 items-start">
+          <article className="lg:col-span-7 bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg tv:p-8 shadow-sm">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#15803D]">Saved Journey Snapshot</span>
-                <h2 className="mt-1 text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">{plan.from} to {plan.to}</h2>
-                <p className="mt-1 text-sm text-slate-600">
+                <span className="text-label-sm font-semibold uppercase tracking-wider text-light-primary">Saved Journey Snapshot</span>
+                <h2 className="mt-1 font-headline text-headline-md sm:text-headline-lg text-light-on-surface tracking-tight">{plan.from} to {plan.to}</h2>
+                <p className="mt-1 text-body-md text-light-on-surface-variant">
                   Destination: {plan.to} · Mode: {plan.transportMode || 'Train'} · Date: {plan.date || 'Saved date'}
                 </p>
-                <p className="mt-1 text-sm text-slate-600">PNR: {plan.pnrNumber || (plan.bookingStatus ? 'No real PNR issued by demo booking' : 'Waiting for authorized booking provider')}</p>
-                {plan.bookingReference && <p className="mt-1 text-sm text-slate-600">Booking reference: {plan.bookingReference}</p>}
-                {plan.bookingStatus && <p className="mt-1 text-sm text-slate-600">Booking state: {plan.bookingStatus}</p>}
-                {plan.pnrStatus && <p className="mt-1 text-sm text-slate-600">Saved PNR status: {plan.pnrStatus.currentStatus || plan.pnrStatus.bookingStatus || 'Passenger status saved'} · Chart {String(plan.pnrStatus.chartStatus || 'not returned')}</p>}
+                <p className="mt-1 text-body-md text-light-on-surface-variant">PNR: {plan.pnrNumber || (plan.bookingStatus ? 'No real PNR issued by demo booking' : 'Waiting for authorized booking provider')}</p>
+                {plan.bookingReference && <p className="mt-1 text-body-md text-light-on-surface-variant">Booking reference: {plan.bookingReference}</p>}
+                {plan.bookingStatus && <p className="mt-1 text-body-md text-light-on-surface-variant">Booking state: {plan.bookingStatus}</p>}
+                {plan.pnrStatus && <p className="mt-1 text-body-md text-light-on-surface-variant">Saved PNR status: {plan.pnrStatus.currentStatus || plan.pnrStatus.bookingStatus || 'Passenger status saved'} · Chart {String(plan.pnrStatus.chartStatus || 'not returned')}</p>}
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-bold text-emerald-800">
-                <CheckCircle2 size={13} /> Offline ready
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-light-outline-variant bg-light-secondary-container px-3.5 py-1 text-label-md font-semibold text-light-on-secondary-container">
+                <CheckCircle2 size={14} className="text-light-primary" aria-hidden="true" /> Offline ready
               </span>
             </div>
             {service ? (
-              <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-800">
-                <p><b className="text-slate-950">Exact saved service:</b> {serviceName || 'Provider service'} ({serviceCode || 'Code unavailable'})</p>
-                <p className="mt-1"><b className="text-slate-950">Path:</b> {serviceValue(service, 'from', 'source') || plan.from} to {serviceValue(service, 'to', 'destination') || plan.to}</p>
-                <p className="mt-1"><b className="text-slate-950">Timing:</b> {departure || 'Check provider'} to {arrival || 'Check provider'} · {serviceValue(service, 'duration', 'travelTime') || 'Duration unavailable'}</p>
-                <p className="mt-1"><b className="text-slate-950">Fare estimate:</b> {fare ? `₹${fare}` : 'Check provider'} · {serviceValue(service, 'status', 'availability') || 'Provider verification required'}</p>
-                <p className="mt-1"><b className="text-slate-950">Provider:</b> {service.provider || plan.selectedProvider || 'Provider verification required'}</p>
-                <p className="mt-2 text-xs text-slate-500">This is the last saved provider result and PNR snapshot. Final live availability and current PNR status still need official verification.</p>
+              <div className="mt-5 rounded-md border border-light-outline-variant bg-light-surface-container-low p-4 text-body-md text-light-on-surface space-y-1">
+                <p><b>Exact saved service:</b> {serviceName || 'Provider service'} ({serviceCode || 'Code unavailable'})</p>
+                <p><b>Path:</b> {serviceValue(service, 'from', 'source') || plan.from} to {serviceValue(service, 'to', 'destination') || plan.to}</p>
+                <p><b>Timing:</b> <span className="tabular-nums">{departure || 'Check provider'} to {arrival || 'Check provider'}</span> · {serviceValue(service, 'duration', 'travelTime') || 'Duration unavailable'}</p>
+                <p><b>Fare estimate:</b> <span className="tabular-nums">{fare ? `₹${fare}` : 'Check provider'}</span> · {serviceValue(service, 'status', 'availability') || 'Provider verification required'}</p>
+                <p><b>Provider:</b> {service.provider || plan.selectedProvider || 'Provider verification required'}</p>
+                <p className="pt-1 text-label-md text-light-on-surface-variant">This is the last saved provider result and PNR snapshot. Final live availability and current PNR status still need official verification.</p>
               </div>
             ) : (
-              <div className="mt-5 rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-sm text-amber-900 font-medium">
-                No exact service is attached yet. When online, select a live result and use “Select & save this train”.
+              <div className="mt-5 rounded-md border border-warning/30 bg-warning-container p-4 text-body-md text-on-warning-container font-medium">
+                No exact service is attached yet. When online, select a live result and save the trip.
               </div>
             )}
           </article>
 
-          <article className="bg-white rounded-lg border border-gray-200 p-6 shadow-xs">
-            <h2 className="flex items-center gap-2 text-xl sm:text-2xl font-black text-gray-900 tracking-tight">
-              <ShieldCheck className="text-[#15803D]" /> Best practical backup
+          <article className="lg:col-span-5 bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg tv:p-8 shadow-sm">
+            <h2 className="flex items-center gap-2 font-headline text-headline-md text-light-on-surface tracking-tight">
+              <ShieldCheck className="text-light-primary" aria-hidden="true" /> Best practical backup
             </h2>
             {backup ? (
               <div className="mt-4 space-y-3">
-                <p className="rounded-xl border border-sky-200 bg-sky-50 px-3.5 py-2 font-bold text-sky-900 text-sm">{backup.label}</p>
+                <p className="rounded-md border border-info/30 bg-info-container px-3.5 py-2 font-semibold text-on-info-container text-body-md">{backup.label}</p>
                 {backup.legs.map((leg) => (
-                  <p key={`${backup.label}-${leg.leg}`} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
-                    <b className="text-slate-950 font-semibold">{leg.mode}:</b> {leg.service} · {leg.depart} to {leg.arrive} · ₹{leg.fare}
+                  <p key={`${backup.label}-${leg.leg}`} className="rounded-md border border-light-outline-variant bg-light-surface-container-low p-3 text-body-md text-light-on-surface">
+                    <b className="font-semibold">{leg.mode}:</b> {leg.service} · <span className="tabular-nums">{leg.depart} to {leg.arrive} · ₹{leg.fare}</span>
                   </p>
                 ))}
               </div>
             ) : (
-              <p className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600 font-medium">
+              <p className="mt-4 rounded-md border border-light-outline-variant bg-light-surface-container-low p-4 text-body-md text-light-on-surface-variant">
                 Save a journey with a selected train, bus or flight to see local multi-modal backup legs here.
               </p>
             )}

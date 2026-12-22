@@ -179,7 +179,7 @@ function LegDetailsBlock({ leg, idx, passengers, selectedOption, onSelectClass }
                       ? 'bg-[#EDF7F0] border-[#15803D] text-[#137333] font-bold shadow-xs'
                       : 'bg-white border-gray-200 text-gray-700 hover:border-gray-300 hover:bg-gray-50 font-medium'
                   }`}
-                  title={`${opt.fullName}${opt.fareConditions ? ` — ${opt.fareConditions}` : ''}`}
+                  title={`${opt.fullName}${opt.fareConditions ? `: ${opt.fareConditions}` : ''}`}
                 >
                   <span>{opt.code}</span>
                   <span className="tabular font-bold">
@@ -292,9 +292,9 @@ export default function MultimodalTimelineCard({ route, passengers = 1, onSave }
       price: 'text-amber-800'
     }
   }[activeRoute.tier] || {
-    border: 'border-slate-200',
-    badge: 'bg-slate-100 text-slate-800 border-slate-300 font-extrabold',
-    price: 'text-slate-900'
+    border: 'border-light-outline-variant',
+    badge: 'bg-light-surface-container text-light-on-surface border-light-outline-variant font-bold',
+    price: 'text-light-on-surface'
   }
 
   function handleSelectClass(legIdx, classCode) {
@@ -334,10 +334,10 @@ export default function MultimodalTimelineCard({ route, passengers = 1, onSave }
     <>
       <article
         data-testid="multimodal-journey-card"
-        className={`min-w-0 flex flex-col rounded-lg border ${tierColors.border} bg-white p-4 sm:p-5 shadow-xs hover:border-gray-300 transition text-gray-900`}
+        className={`min-w-0 flex flex-col rounded-lg border ${tierColors.border} bg-light-surface-container-lowest p-4 sm:p-5 hover:border-light-outline transition text-light-on-surface`}
       >
         {/* Header */}
-        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-4">
+        <div className="flex flex-wrap items-start justify-between gap-3 border-b border-light-outline-variant pb-4">
           <div className="max-w-xl">
             <div className="flex flex-wrap items-center gap-2">
               {activeRoute.tierLabel && (
@@ -350,7 +350,7 @@ export default function MultimodalTimelineCard({ route, passengers = 1, onSave }
                 label={activeRoute.combinationLabel}
               />
               {activeRoute.tierBadge && (
-                <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700 border border-slate-200">
+                <span className="rounded-full bg-light-surface-container px-2.5 py-0.5 text-xs font-semibold text-light-on-surface-variant border border-light-outline-variant">
                   {activeRoute.tierBadge}
                 </span>
               )}
@@ -383,7 +383,7 @@ export default function MultimodalTimelineCard({ route, passengers = 1, onSave }
                 type="button"
                 onClick={handleToggleAudioSummary}
                 data-testid={`speak-tier-btn-${activeRoute.tier || 'card'}`}
-                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold transition border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 cursor-pointer ${
+                className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold transition border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-surface-container text-light-on-surface-variant cursor-pointer ${
                   isSpeaking ? 'border-amber-400 bg-amber-50 text-amber-900 animate-pulse' : ''
                 }`}
                 aria-label={`Listen to ${activeRoute.tierLabel || activeRoute.combinationLabel} audio summary`}
@@ -418,57 +418,74 @@ export default function MultimodalTimelineCard({ route, passengers = 1, onSave }
           </div>
 
           <div className="text-right">
-            <p data-testid="itinerary-total-fare" className={`text-2xl sm:text-3xl font-black tabular ${tierColors.price}`}>
+            <span className="text-label-sm font-semibold text-light-on-surface-variant uppercase block mb-0.5">
+              {isMultiLeg ? `${legs.length}-Leg Journey Total` : 'Journey Total'}
+            </span>
+            <p data-testid="itinerary-total-fare" className="font-headline text-2xl sm:text-3xl tv:text-4xl font-bold tabular-nums text-light-primary">
               {activeRoute.fareFormatted}
             </p>
-            <span className="text-[11px] font-medium text-gray-500 flex items-center justify-end gap-1 mt-0.5">
-              <Users size={11} />
+            <span className="text-label-md text-light-on-surface-variant flex items-center justify-end gap-1 mt-0.5">
+              <Users size={12} aria-hidden="true" />
               {effectivePassengers} traveller{effectivePassengers > 1 ? 's' : ''}
               {activeRoute.perPassengerKnownFare ? ` (₹${Math.round(activeRoute.perPassengerKnownFare).toLocaleString('en-IN')}/pax)` : ''}
             </span>
             {activeRoute.hasMissingLegFare && (
-              <span className="text-[10.5px] font-semibold text-amber-800 block mt-0.5">
+              <span className="text-[11px] font-semibold text-warning block mt-0.5">
                 Includes unpriced leg ({activeRoute.missingFareLegs.join(', ')})
               </span>
             )}
-            <p className="flex items-center justify-end gap-1 text-xs font-bold text-gray-600 mt-1 tabular">
-              <Clock size={12} className="text-gray-500" /> {activeRoute.totalDuration} total
+            <p className="flex items-center justify-end gap-1 text-label-md font-bold text-light-on-surface mt-1 tabular-nums">
+              <Clock size={13} className="text-light-primary" aria-hidden="true" /> {activeRoute.totalDuration} total
             </p>
+            {legs[0]?.bookingLink && (
+              <a
+                href={legs[0].bookingLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-2.5 inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] rounded-md bg-light-primary hover:bg-light-primary-container text-light-on-primary text-label-md font-semibold transition-colors"
+              >
+                <span>{isMultiLeg ? 'Start Step 1 Booking' : 'Book Journey'}</span>
+                <ExternalLink size={13} aria-hidden="true" />
+              </a>
+            )}
           </div>
         </div>
 
         {/* Visual Progress Track */}
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-lg bg-gray-50 px-3 py-2.5 text-xs border border-gray-200 overflow-hidden">
-          <div className="flex items-center gap-1.5 font-bold text-gray-900 min-w-0">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#15803D]"></span>
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-md bg-light-surface-container-low px-3.5 py-2.5 text-label-md border border-light-outline-variant overflow-hidden">
+          <div className="flex items-center gap-1.5 font-semibold text-light-on-surface min-w-0">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-light-primary"></span>
             <span className="break-words">{legs[0]?.from}</span>
           </div>
 
           {isMultiLeg ? (
             <div className="flex items-center justify-center gap-1 max-w-full">
-              <span className="inline-flex items-center gap-1 rounded-md bg-[#FEF7E6] px-2.5 py-0.5 text-[11px] font-bold text-[#A15C07] border border-[#F6DFB1] shadow-xs max-w-full">
-                <MapPin size={11} className="shrink-0 text-[#A15C07]" />
-                <span className="truncate">{hubCity} ({activeRoute.transfer?.groundTransferKm ? `${activeRoute.transfer.groundTransferKm} km change` : 'Junction'})</span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-warning-container px-3 py-0.5 text-label-sm font-semibold text-on-warning-container border border-warning/30 max-w-full">
+                <MapPin size={12} className="shrink-0 text-warning" aria-hidden="true" />
+                <span className="truncate">{legs.length - 1} Transfer via {hubCity} ({activeRoute.transfer?.groundTransferKm ? `${activeRoute.transfer.groundTransferKm} km change` : `${slackMinutes}m wait`})</span>
               </span>
             </div>
           ) : (
             <div className="flex items-center justify-center gap-1 max-w-full">
-              <span className="rounded-md bg-[#EDF7F0] px-2.5 py-0.5 text-[11px] font-bold text-[#137333] border border-[#C6E8D1] whitespace-nowrap">
+              <span className="rounded-full bg-light-secondary-container px-3 py-0.5 text-label-sm font-semibold text-light-on-secondary-container border border-light-outline-variant whitespace-nowrap">
                 Direct · 0 Transfers
               </span>
             </div>
           )}
 
-          <div className="flex items-center gap-1.5 font-bold text-gray-900 min-w-0">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-[#15803D]"></span>
+          <div className="flex items-center gap-1.5 font-semibold text-light-on-surface min-w-0">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-light-primary"></span>
             <span className="break-words">{legs[legs.length - 1]?.to}</span>
           </div>
         </div>
 
-        {/* Visual Timeline Legs + Transfer Block */}
-        <div className="mt-4 space-y-3">
+        {/* Connected Stepped Timeline (Phase 3 Multimodal Structure) */}
+        <div className="mt-4 relative pl-5 border-l-2 border-light-outline-variant space-y-4">
           {legs.map((leg, idx) => (
-            <div key={`${activeRoute.id}-leg-${idx}`} className="space-y-3">
+            <div key={`${activeRoute.id}-leg-${idx}`} className="relative space-y-3">
+              <span className="absolute -left-[29px] top-4 w-4 h-4 rounded-full bg-light-primary text-light-on-primary text-[10px] font-bold flex items-center justify-center ring-4 ring-light-surface-container-lowest">
+                {idx + 1}
+              </span>
               <LegDetailsBlock
                 leg={leg}
                 idx={idx}
@@ -477,8 +494,8 @@ export default function MultimodalTimelineCard({ route, passengers = 1, onSave }
                 onSelectClass={handleSelectClass}
               />
 
-              {idx === 0 && isMultiLeg && (
-                <div className="rounded-lg border border-amber-200 bg-amber-50/70 p-3.5 text-xs text-amber-950">
+              {idx < legs.length - 1 && isMultiLeg && (
+                <div className="rounded-md border border-warning/30 bg-warning-container/60 p-3.5 text-label-md text-on-warning-container">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <MapPin size={15} className="text-amber-700 shrink-0" />
@@ -626,9 +643,9 @@ export default function MultimodalTimelineCard({ route, passengers = 1, onSave }
                 : 'Booking Verification & Official Portal Notice'}
             </span>
           </div>
-          <p className="text-gray-800 text-[11.5px] leading-relaxed">
+          <p className="text-light-on-surface text-label-md leading-relaxed">
             <strong>Separate Contracts:</strong> {isMultiLeg
-              ? 'These are independent bookings — Leg 1 and Leg 2 are unbundled tickets booked under separate PNRs / transaction IDs across distinct carriers. Under Indian Railways, airline, and RTC transport rules, each operator is responsible only for its own segment.'
+              ? 'These are independent bookings. Leg 1 and later legs are unbundled tickets booked under separate PNRs or transaction IDs across distinct carriers. Each operator is responsible only for its own segment.'
               : 'Bookings redirect directly to the official rail, airline, or bus operator checkout portal. Separate PNRs or multi-carrier connections carry independent refund rules.'}
           </p>
           {isMultiLeg && (

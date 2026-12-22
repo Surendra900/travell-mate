@@ -82,39 +82,39 @@ export default function GlossaryTooltip({ term = 'WL', children, className = '' 
           }
         }}
         aria-expanded={open}
-        aria-label={`Glossary definition for ${data.fullName} (${data.term})`}
-        className="inline-flex items-center gap-0.5 text-inherit hover:text-sky-700 underline decoration-dotted decoration-sky-400 underline-offset-2 transition cursor-help focus:outline-none focus:ring-2 focus:ring-sky-500 rounded"
+        title={`Glossary definition for ${data.fullName} (${data.term})`}
+        className="inline-flex items-center gap-0.5 text-inherit hover:text-light-primary underline decoration-dotted decoration-light-primary/60 underline-offset-2 transition cursor-help focus:outline-none focus:ring-2 focus:ring-light-primary rounded"
       >
         {children || <span className="font-bold">{data.term}</span>}
-        <HelpCircle size={11} className="inline opacity-60 text-sky-600 ml-0.5" aria-hidden="true" />
+        <HelpCircle size={11} className="inline opacity-70 text-light-primary ml-0.5" aria-hidden="true" />
       </button>
 
       {open && (
         <span
           role="tooltip"
           data-testid="glossary-popover"
-          className="block absolute z-50 left-1/2 -translate-x-1/2 bottom-full mb-2 w-72 sm:w-80 p-3.5 rounded-2xl bg-white text-slate-900 border border-sky-200 shadow-xl shadow-slate-900/10 text-xs animate-in fade-in zoom-in-95"
+          className="block absolute z-50 left-1/2 -translate-x-1/2 bottom-full mb-2 w-72 sm:w-80 p-3.5 rounded-lg bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant shadow-lg text-xs animate-in fade-in zoom-in-95"
         >
-          <span className="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
+          <span className="flex items-start justify-between gap-2 pb-2 border-b border-light-outline-variant">
             <span className="block">
-              <span className="block text-[10px] font-black uppercase tracking-wider text-sky-700">
+              <span className="block font-label text-[10px] font-bold uppercase tracking-wider text-light-primary">
                 Transit Glossary
               </span>
-              <span className="block font-black text-slate-950 text-sm">
-                {data.fullName} <span className="text-slate-400 font-medium">({data.term})</span>
+              <span className="block font-bold text-light-on-surface text-sm">
+                {data.fullName} <span className="text-light-on-surface-variant font-medium">({data.term})</span>
               </span>
             </span>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition"
+              className="p-1 rounded-md text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition"
               aria-label="Close glossary definition"
             >
               <X size={13} />
             </button>
           </span>
 
-          <span className="block mt-2 text-slate-600 leading-relaxed font-normal">
+          <span className="block mt-2 text-light-on-surface-variant leading-relaxed font-normal">
             {data.definition}
           </span>
 

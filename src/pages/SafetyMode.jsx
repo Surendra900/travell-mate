@@ -180,235 +180,216 @@ export default function SafetyMode({ toast }) {
     : [SAMPLE_OFFLINE_ROUTE]
 
   return (
-    <div className="min-h-screen bg-light-surface text-light-on-surface pb-20">
-      {/* Hero Section */}
-      <section className="bg-light-surface-container-lowest border-b border-light-outline-variant pt-8 pb-10 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center">
-          {/* Statutory Notice per Master Spec Section 15 */}
+    <div className="min-h-screen bg-light-surface text-light-on-surface pb-28 md:pb-24">
+      <div className="max-w-[1200px] tv:max-w-[1600px] mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl tv:py-12 flex flex-col gap-gutter-lg">
+
+        {/* Emergency Notice & Unified 3-Tab Hero (Stitch Passes & Transit Safety Layout) */}
+        <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg tv:p-10 flex flex-col items-center text-center gap-gutter-md">
           <div
             data-testid="safety-statutory-notice"
-            className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-light-error-container border border-light-error/20 text-light-on-error-container text-xs sm:text-sm font-bold tracking-wide mb-4 shadow-xs"
+            className="inline-flex items-center gap-gutter-xs px-gutter-md py-1.5 rounded-full bg-light-error-container text-light-on-error-container font-label text-label-md tv:text-label-lg"
           >
-            <Siren size={15} className="text-light-error shrink-0" />
+            <Siren size={15} className="text-light-error shrink-0" aria-hidden="true" />
             <span>TravelMate is not an emergency service. In an emergency call 112.</span>
           </div>
 
-          <h1 className="font-display text-3xl sm:text-4xl font-bold text-light-on-surface tracking-tight">
-            Passes &amp; Transit Safety
-          </h1>
-
-          <p className="mt-2 text-sm sm:text-base text-light-on-surface-variant max-w-2xl mx-auto leading-relaxed">
-            Offline digital boarding passes, 24/7 national transit helplines (112 &amp; 139), live GPS telemetry sharing with explicit consent, and zero-network station guides.
-          </p>
-
-          <div className="mt-6 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 max-w-md mx-auto sm:max-w-none">
-            <button
-              type="button"
-              onClick={() => setActiveTab('passes')}
-              className="min-h-12 px-6 rounded-md text-sm font-bold flex items-center justify-center gap-2 bg-light-primary hover:bg-light-primary-container text-light-on-primary shadow-xs transition w-full sm:w-auto"
-            >
-              <Ticket size={18} />
-              <span>Offline Boarding Passes</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={openEmergencyActions}
-              className="min-h-12 px-6 rounded-md text-sm font-bold flex items-center justify-center gap-2 bg-light-error hover:bg-red-800 text-white shadow-xs transition w-full sm:w-auto"
-            >
-              <Siren size={18} />
-              <span>Transit Helplines (112 / 139)</span>
-            </button>
+          <div className="max-w-2xl tv:max-w-3xl">
+            <h1 className="font-headline text-headline-lg tv:text-display-lg text-light-on-surface tracking-tight">
+              Passes &amp; Transit Safety
+            </h1>
+            <p className="text-body-md tv:text-body-lg text-light-on-surface-variant mt-1 leading-relaxed">
+              Offline digital boarding passes, 24/7 national transit helplines (112 &amp; 139), live GPS sharing with explicit consent, and zero-network station guides.
+            </p>
           </div>
-        </div>
-      </section>
 
-      {/* Main Content Area */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-8 pb-24 md:pb-8">
-        {/* Navigation Tabs */}
-        <div className="flex flex-wrap items-center gap-2 pb-6 border-b border-light-outline-variant" role="tablist" aria-label="Passes and Safety Sections">
-          {[
-            { id: 'passes', label: 'Offline Boarding Passes & Trip Pack', icon: Ticket, testId: 'tab-offline-passes' },
-            { id: 'sos', label: '1-Tap Transit Helplines & GPS Share', icon: PhoneCall, testId: 'tab-safety-helplines' },
-            { id: 'guides', label: 'Transit Guides & Station Help', icon: BookOpen, testId: 'tab-station-guides' }
-          ].map(({ id, label, icon: Icon, testId }) => {
-            const active = activeTab === id
-            return (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                data-testid={testId}
-                aria-selected={active}
-                onClick={() => setActiveTab(id)}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-md font-bold text-sm transition min-h-[44px] ${
-                  active
-                    ? 'bg-light-primary text-light-on-primary shadow-xs'
-                    : 'bg-light-surface-container-lowest text-light-on-surface-variant hover:bg-light-surface-container-low border border-light-outline-variant'
-                }`}
-              >
-                <Icon size={16} className={active ? 'text-light-on-primary' : 'text-light-outline'} />
-                <span>{label}</span>
-              </button>
-            )
-          })}
-        </div>
+          {/* Single Unified Section Switcher */}
+          <div
+            role="tablist"
+            aria-label="Passes and Safety Sections"
+            className="inline-flex flex-wrap items-center justify-center p-1.5 rounded-lg sm:rounded-full bg-light-surface-container border border-light-outline-variant gap-gutter-xs"
+          >
+            {[
+              { id: 'passes', label: 'Offline Boarding Passes', icon: Ticket, testId: 'tab-offline-passes' },
+              { id: 'sos', label: 'Transit Helplines (112 / 139)', icon: PhoneCall, testId: 'tab-safety-helplines', dangerText: true },
+              { id: 'guides', label: 'Station Guides', icon: BookOpen, testId: 'tab-station-guides' }
+            ].map(({ id, label, icon: Icon, testId, dangerText }) => {
+              const active = activeTab === id
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  role="tab"
+                  data-testid={testId}
+                  aria-selected={active}
+                  onClick={() => (id === 'sos' ? openEmergencyActions() : setActiveTab(id))}
+                  className={[
+                    'inline-flex items-center gap-gutter-xs px-gutter-md py-2 tv:px-6 tv:py-3 rounded-full font-label text-label-md tv:text-label-lg transition-colors duration-state-change min-h-[44px] tv:min-h-[52px] cursor-pointer',
+                    active
+                      ? (dangerText ? 'bg-light-error text-light-on-error' : 'bg-light-primary text-light-on-primary')
+                      : (dangerText ? 'text-light-error hover:bg-light-error-container' : 'text-light-on-surface-variant hover:text-light-on-surface')
+                  ].join(' ')}
+                >
+                  <Icon size={16} aria-hidden="true" />
+                  <span>{label}</span>
+                </button>
+              )
+            })}
+          </div>
+        </section>
 
         {/* Tab 1: Offline Boarding Passes & Trip Pack (P1) */}
-        <div className={activeTab === 'passes' ? 'block mt-6' : 'hidden'}>
-          <div className="space-y-6">
-            {/* PWA & Offline Status Banner */}
-            <div data-testid="pwa-offline-status" className="bg-white border border-gray-200 rounded-lg p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4 shadow-xs">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-[#EDF7F0] border border-[#C6E8D1] text-[#15803D] flex items-center justify-center shrink-0">
-                  <Smartphone size={20} />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h2 className="font-extrabold text-gray-900 text-sm sm:text-base">Local-First PWA Offline Trip Pack</h2>
-                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#EDF7F0] text-[#166534] border border-[#C6E8D1]">
-                      <ShieldCheck size={12} /> Ready
-                    </span>
-                  </div>
-                  <p className="text-xs text-gray-600 mt-0.5">
-                    Cached locally in browser storage and Service Worker. Works completely offline in low-connectivity rail tunnels.
-                  </p>
-                </div>
+        <div className={activeTab === 'passes' ? 'block space-y-6' : 'hidden'}>
+          {/* PWA & Offline Status Banner */}
+          <div data-testid="pwa-offline-status" className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-md md:p-gutter-lg flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+            <div className="flex items-start gap-gutter-md">
+              <div className="w-11 h-11 rounded-md bg-light-secondary-container text-light-primary flex items-center justify-center shrink-0">
+                <Smartphone size={20} aria-hidden="true" />
               </div>
-
-              <button
-                type="button"
-                data-testid="sync-offline-pack-btn"
-                onClick={handleSyncOfflinePack}
-                disabled={syncingOffline}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold text-gray-800 bg-white border border-gray-300 hover:bg-gray-50 shadow-xs transition"
-              >
-                <RefreshCw size={14} className={syncingOffline ? 'animate-spin text-[#15803D]' : 'text-gray-600'} />
-                <span>{syncingOffline ? 'Caching Assets...' : 'Sync / Refresh Offline Cache'}</span>
-              </button>
+              <div>
+                <div className="flex flex-wrap items-center gap-gutter-sm">
+                  <h2 className="font-headline text-title-md tv:text-headline-md text-light-on-surface">Local-First PWA Offline Trip Pack</h2>
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-label-sm bg-light-secondary-container text-light-on-secondary-container">
+                    <ShieldCheck size={12} aria-hidden="true" /> Ready
+                  </span>
+                </div>
+                <p className="text-body-md tv:text-body-lg text-light-on-surface-variant mt-1">
+                  Cached locally in browser storage. Works offline inside low-connectivity rail tunnels.
+                </p>
+              </div>
             </div>
 
-            {/* Passes List */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-xl font-bold text-gray-900">Active Digital Boarding Passes</h2>
-                  <p className="text-xs text-gray-600 mt-0.5">
-                    Zero-network itinerary cards with leg-by-leg departure details and station transfer buffers.
-                  </p>
-                </div>
-                {savedPlans.length === 0 && (
-                  <span className="text-xs font-bold text-amber-700 bg-amber-50 border border-amber-200 px-3 py-1 rounded-md">
-                    Illustrative Sample Pass
-                  </span>
-                )}
+            <button
+              type="button"
+              data-testid="sync-offline-pack-btn"
+              onClick={handleSyncOfflinePack}
+              disabled={syncingOffline}
+              className="inline-flex items-center justify-center gap-gutter-xs self-start sm:self-center px-gutter-md py-2.5 min-h-[44px] tv:min-h-[52px] rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md tv:text-label-lg hover:border-light-primary transition-colors cursor-pointer shrink-0"
+            >
+              <RefreshCw size={15} className={syncingOffline ? 'animate-spin text-light-primary' : 'text-light-primary'} aria-hidden="true" />
+              <span>{syncingOffline ? 'Caching Assets...' : 'Sync / Refresh Cache'}</span>
+            </button>
+          </div>
+
+          {/* Passes List */}
+          <div className="space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-sm">
+              <div>
+                <h2 className="font-headline text-headline-md tv:text-headline-lg text-light-on-surface">Active Digital Boarding Passes</h2>
+                <p className="text-body-md tv:text-body-lg text-light-on-surface-variant">
+                  Zero-network itinerary cards with leg-by-leg departure details and station transfer buffers.
+                </p>
               </div>
+              {savedPlans.length === 0 && (
+                <span className="inline-flex items-center self-start px-3 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-sm">
+                  Illustrative Sample Pass
+                </span>
+              )}
+            </div>
 
-              <div className="grid grid-cols-1 gap-4">
-                {displayRoutes.map((route) => (
-                  <div
-                    key={route.id}
-                    className="bg-white rounded-lg border border-gray-200 p-5 sm:p-6 shadow-xs hover:border-gray-300 transition"
-                  >
-                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-gray-100 pb-4">
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="px-2.5 py-0.5 rounded-md text-xs font-bold bg-sky-50 text-sky-800 border border-sky-200">
-                            {route.tierLabel}
-                          </span>
-                          <span className="text-xs font-bold text-gray-500">
-                            Hub: {route.hubCity} ({route.transferBuffer} buffer)
-                          </span>
-                        </div>
-                        <h3 className="text-xl font-bold text-gray-900 mt-2">
-                          {route.leg1.from} to {route.leg2.to}
-                        </h3>
-                        <p className="text-xs text-gray-500 mt-0.5">
-                          Total duration: <strong className="text-gray-900 tabular-nums">{route.totalDuration}</strong> · Estimated fare: <strong className="text-gray-900 tabular-nums">{route.fareFormatted}</strong>
-                        </p>
+            <div className="grid grid-cols-1 gap-4">
+              {displayRoutes.map((route) => (
+                <article
+                  key={route.id}
+                  className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg tv:p-8 flex flex-col gap-gutter-md"
+                >
+                  <div className="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md pb-gutter-md border-b border-light-outline-variant/60">
+                    <div className="flex flex-col gap-gutter-xs">
+                      <div className="flex flex-wrap items-center gap-gutter-sm">
+                        <span className="px-2.5 py-0.5 rounded-full bg-info-container text-on-info-container font-label text-label-sm">
+                          {route.tierLabel}
+                        </span>
+                        <span className="tabular-nums text-label-md text-light-on-surface-variant">
+                          Hub: {route.hubCity} · {route.transferBuffer} buffer
+                        </span>
                       </div>
+                      <h3 className="font-headline text-headline-md tv:text-headline-lg text-light-on-surface mt-1">
+                        {route.leg1.from} to {route.leg2.to}
+                      </h3>
+                      <p className="text-body-md tv:text-body-lg text-light-on-surface-variant">
+                        Total duration: <strong className="tabular-nums text-light-on-surface">{route.totalDuration}</strong> · Estimated fare: <strong className="tabular-nums text-light-on-surface">{route.fareFormatted}</strong>
+                      </p>
+                    </div>
 
-                      <div className="flex flex-wrap items-center gap-2">
-                        <button
-                          type="button"
-                          data-testid="view-offline-pass-btn"
-                          onClick={() => setSelectedPassRoute(route)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-bold bg-[#15803D] hover:bg-[#166534] text-white shadow-xs transition"
-                        >
-                          <QrCode size={14} />
-                          <span>View Digital Pass</span>
-                        </button>
+                    <div className="flex flex-wrap items-center gap-gutter-sm shrink-0">
+                      <button
+                        type="button"
+                        data-testid="view-offline-pass-btn"
+                        onClick={() => setSelectedPassRoute(route)}
+                        className="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 min-h-[44px] tv:min-h-[52px] rounded-md bg-light-primary hover:bg-light-primary-container text-light-on-primary font-label text-label-md tv:text-label-lg transition-colors cursor-pointer"
+                      >
+                        <QrCode size={15} aria-hidden="true" />
+                        <span>View Digital Pass</span>
+                      </button>
 
-                        <button
-                          type="button"
-                          data-testid="print-pass-btn"
-                          onClick={() => handlePrintPass(route)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 shadow-xs transition"
-                          title="Print or Save PDF"
-                        >
-                          <Printer size={14} />
-                          <span>Print</span>
-                        </button>
+                      <button
+                        type="button"
+                        data-testid="print-pass-btn"
+                        onClick={() => handlePrintPass(route)}
+                        className="inline-flex items-center gap-gutter-xs px-3 py-2.5 min-h-[44px] tv:min-h-[52px] rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary text-light-on-surface font-label text-label-md transition-colors cursor-pointer"
+                        title="Print or Save PDF"
+                      >
+                        <Printer size={15} aria-hidden="true" />
+                        <span>Print</span>
+                      </button>
 
-                        <button
-                          type="button"
-                          data-testid="copy-pass-summary-btn"
-                          onClick={() => handleCopyPass(route)}
-                          className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-bold bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 shadow-xs transition"
-                          title="Copy Pass text summary"
-                        >
-                          {copiedSummary ? <CheckCircle2 size={14} className="text-[#15803D]" /> : <Copy size={14} />}
-                          <span>{copiedSummary ? 'Copied' : 'Copy'}</span>
-                        </button>
+                      <button
+                        type="button"
+                        data-testid="copy-pass-summary-btn"
+                        onClick={() => handleCopyPass(route)}
+                        className="inline-flex items-center gap-gutter-xs px-3 py-2.5 min-h-[44px] tv:min-h-[52px] rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary text-light-on-surface font-label text-label-md transition-colors cursor-pointer"
+                        title="Copy Pass text summary"
+                      >
+                        {copiedSummary ? <CheckCircle2 size={15} className="text-light-primary" aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+                        <span>{copiedSummary ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Legs preview strip */}
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+                    <div className="p-3.5 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-sm bg-info-container text-on-info-container flex items-center justify-center shrink-0">
+                        <TrainFront size={18} aria-hidden="true" />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-label-sm font-semibold text-light-on-surface-variant uppercase">Leg 1: Trunk</div>
+                        <div className="text-body-md font-semibold text-light-on-surface truncate">{route.leg1.service}</div>
+                        <div className="text-label-md text-light-on-surface-variant tabular-nums">{route.leg1.depart} {route.leg1.from} to {route.leg1.arrive} {route.hubCity}</div>
                       </div>
                     </div>
 
-                    {/* Legs preview strip */}
-                    <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      <div className="p-3.5 rounded-lg bg-[#F4F5F7] border border-gray-200 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-md bg-sky-100 text-sky-800 flex items-center justify-center shrink-0">
-                          <TrainFront size={18} />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-[10px] font-bold text-gray-700 uppercase tracking-wider">Leg 1: Trunk</div>
-                          <div className="text-xs font-bold text-gray-900 truncate">{route.leg1.service}</div>
-                          <div className="text-[11px] text-gray-600 font-medium tabular-nums">{route.leg1.depart} {route.leg1.from} to {route.leg1.arrive} {route.hubCity}</div>
-                        </div>
+                    <div className="p-3.5 rounded-md bg-light-surface-container-low border border-light-outline-variant flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-sm bg-light-secondary-container text-light-primary flex items-center justify-center shrink-0">
+                        <TrainFront size={18} aria-hidden="true" />
                       </div>
-
-                      <div className="p-3.5 rounded-lg bg-[#F4F5F7] border border-gray-200 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-md bg-emerald-100 text-[#166534] flex items-center justify-center shrink-0">
-                          <TrainFront size={18} />
-                        </div>
-                        <div className="min-w-0">
-                          <div className="text-[10px] font-bold text-gray-700 uppercase tracking-wider">Leg 2: Connecting</div>
-                          <div className="text-xs font-bold text-gray-900 truncate">{route.leg2.service}</div>
-                          <div className="text-[11px] text-gray-600 font-medium tabular-nums">{route.leg2.depart} {route.hubCity} to {route.leg2.arrive} {route.leg2.to}</div>
-                        </div>
+                      <div className="min-w-0">
+                        <div className="text-label-sm font-semibold text-light-on-surface-variant uppercase">Leg 2: Connecting</div>
+                        <div className="text-body-md font-semibold text-light-on-surface truncate">{route.leg2.service}</div>
+                        <div className="text-label-md text-light-on-surface-variant tabular-nums">{route.leg2.depart} {route.hubCity} to {route.leg2.arrive} {route.leg2.to}</div>
                       </div>
                     </div>
                   </div>
-                ))}
-              </div>
+                </article>
+              ))}
             </div>
           </div>
         </div>
 
         {/* Tab 2: 1-Tap Transit Helplines & GPS Share (P2) */}
-        <div className={activeTab === 'sos' ? 'block mt-6' : 'hidden'}>
+        <div className={activeTab === 'sos' ? 'block' : 'hidden'}>
           <div ref={crisisPanelRef} tabIndex={-1} className="outline-none safety-tool-shell">
             <EmergencyToolkit toast={toast} />
           </div>
         </div>
 
         {/* Tab 3: Station Layover Guides */}
-        <div className={activeTab === 'guides' ? 'block mt-6' : 'hidden'}>
-          <div className="bg-white rounded-lg border border-gray-200 p-6 sm:p-8 shadow-xs">
+        <div className={activeTab === 'guides' ? 'block' : 'hidden'}>
+          <div className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-lg tv:p-10">
             <div className="mb-6">
-              <h2 className="text-xl font-black text-gray-900">Safety Information & Station Guides</h2>
-              <p className="text-xs text-gray-500 mt-1">Official guidance for Indian railway and road transit security.</p>
+              <h2 className="font-headline text-headline-md tv:text-headline-lg text-light-on-surface">Safety Information &amp; Station Guides</h2>
+              <p className="text-body-md tv:text-body-lg text-light-on-surface-variant mt-1">Official guidance for Indian railway and road transit security.</p>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 tv:gap-6">
               {emergencyCards.map((item) => (
                 <EmergencyCard key={item.id} item={item} />
               ))}

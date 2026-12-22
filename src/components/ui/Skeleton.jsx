@@ -3,7 +3,7 @@ import React from 'react'
 export function Skeleton({ className = '', ...props }) {
   return (
     <div
-      className={`bg-slate-200 animate-pulse rounded ${className}`.trim()}
+      className={`bg-light-surface-container-high animate-pulse rounded-sm ${className}`.trim()}
       aria-hidden="true"
       {...props}
     />
@@ -17,11 +17,11 @@ export function SkeletonLine({ className = '' }) {
 export function SkeletonCard({ className = '' }) {
   return (
     <div
-      className={`bg-white rounded-xl border border-slate-200 shadow-tm-sm p-5 sm:p-6 ${className}`.trim()}
+      className={`bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm p-5 sm:p-6 ${className}`.trim()}
       aria-hidden="true"
     >
       {/* Header row */}
-      <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 mb-4">
+      <div className="flex items-start justify-between gap-4 pb-4 border-b border-light-outline-variant/60 mb-4">
         <div className="flex-1 space-y-2">
           <div className="flex gap-2">
             <Skeleton className="h-5 w-16 rounded-full" />

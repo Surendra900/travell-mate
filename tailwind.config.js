@@ -3,6 +3,9 @@ export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
   theme: {
     extend: {
+      screens: {
+        tv: '1920px'
+      },
       fontFamily: {
         display: ['"Wix Madefor Display"', '"Instrument Sans"', 'system-ui', 'sans-serif'],
         headline: ['"Wix Madefor Display"', '"Instrument Sans"', 'system-ui', 'sans-serif'],
@@ -10,7 +13,20 @@ export default {
         sans: ['"Instrument Sans"', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'system-ui', 'sans-serif'],
         body: ['"Instrument Sans"', 'system-ui', 'sans-serif'],
         label: ['"Instrument Sans"', 'system-ui', 'sans-serif'],
-        mono: ['"Red Hat Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+        mono: ['"Instrument Sans"', 'ui-monospace', 'SFMono-Regular', 'monospace']
+      },
+      fontSize: {
+        'display-lg': ['44px', { lineHeight: '52px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.5px', fontWeight: '600' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }]
       },
       colors: {
         'light-primary': '#00652C',

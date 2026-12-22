@@ -143,7 +143,7 @@ export default function WaitlistBypassContrast({
               <div className="my-6 rounded-xl bg-white/80 border border-red-100 p-4 text-xs text-slate-600">
                 {hasAnyRealData
                   ? `No direct train operated on ${date} between ${from} and ${to}. Review verified split or multimodal recovery options beside this panel.`
-                  : 'Waiting for search results — no direct train loaded yet.'}
+                  : 'Waiting for search results: no direct train loaded yet.'}
               </div>
             )}
           </div>

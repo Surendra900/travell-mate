@@ -149,19 +149,19 @@ export default function SavedPlans({ toast }) {
   }
 
   return (
-    <div className="min-h-screen bg-light-surface text-light-on-surface pb-16">
-      {/* Top Hero */}
-      <section className="bg-light-surface-container-lowest border-b border-light-outline-variant py-6 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="min-h-screen bg-light-surface text-light-on-surface pb-28 md:pb-24">
+      <div className="max-w-[1200px] tv:max-w-[1600px] mx-auto px-gutter-md md:px-page-margin py-gutter-lg md:py-gutter-xl tv:py-12 flex flex-col gap-gutter-lg">
+        {/* Page Header (Stitch Saved Trips Layout) */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md">
           <div>
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-secondary-container border border-light-outline-variant text-light-on-secondary-container text-xs font-bold mb-1.5">
-              <Bookmark size={13} className="text-light-primary" />
-              <span>Itinerary & Pass Manager</span>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm mb-gutter-xs">
+              <Bookmark size={13} className="text-light-primary" aria-hidden="true" />
+              <span>Itinerary &amp; Pass Manager</span>
             </div>
-            <h1 className="font-display text-xl sm:text-2xl font-bold text-light-on-surface tracking-tight">
-              My Trips & Boarding Passes
+            <h1 className="font-headline text-headline-lg tv:text-display-lg text-light-on-surface tracking-tight">
+              My Trips &amp; Boarding Passes
             </h1>
-            <p className="text-xs text-light-on-surface-variant mt-0.5">
+            <p className="text-body-md tv:text-body-lg text-light-on-surface-variant mt-1">
               Access your upcoming departures, offline passes, and live PNR confirmation status.
             </p>
           </div>
@@ -169,50 +169,55 @@ export default function SavedPlans({ toast }) {
           <button
             type="button"
             onClick={() => navigate('/planner')}
-            className="h-10 px-4 rounded-sm bg-light-primary hover:bg-light-primary-container text-light-on-primary text-xs font-semibold flex items-center gap-1.5 transition"
+            className="inline-flex items-center justify-center gap-gutter-xs self-start sm:self-auto px-gutter-md py-2.5 min-h-[44px] tv:min-h-[52px] rounded-md bg-light-primary hover:bg-light-primary-container text-light-on-primary font-label text-label-lg tv:text-body-lg transition-colors duration-state-change cursor-pointer"
           >
             <span>Plan a New Trip</span>
           </button>
         </div>
-      </section>
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 pb-24 md:pb-8 space-y-6">
         {/* Upcoming Journeys Section */}
-        <section>
-          <div className="flex items-center justify-between mb-3">
-            <h2 className="font-display text-base font-bold text-light-on-surface flex items-center gap-2">
-              <CalendarDays size={18} className="text-light-primary" />
+        <section className="flex flex-col gap-gutter-sm">
+          <div className="flex flex-wrap items-center justify-between gap-gutter-sm">
+            <h2 className="font-headline text-title-md tv:text-headline-md text-light-on-surface flex items-center gap-2">
+              <CalendarDays size={18} className="text-light-primary" aria-hidden="true" />
               <span>Upcoming Journeys</span>
             </h2>
-            <div className="flex items-center gap-2">
-              {isSupabaseConfigured && (
-                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container text-xs font-bold border border-light-outline-variant">
-                  <CheckCircle2 size={12} className="text-light-primary" />
+            <div className="flex items-center gap-gutter-sm">
+              {isSupabaseConfigured ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+                  <CheckCircle2 size={12} className="text-light-primary" aria-hidden="true" />
                   <span>Cloud Synced</span>
                 </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
+                  <CheckCircle2 size={12} className="text-light-primary" aria-hidden="true" />
+                  <span>Local Device Synced</span>
+                </span>
               )}
-              <span className="text-xs font-medium text-light-on-surface-variant">{plans.length} total saved</span>
+              <span className="tabular-nums font-label text-label-md text-light-on-surface-variant">{plans.length} saved</span>
             </div>
           </div>
 
           {plans.length === 0 ? (
-            <div data-testid="empty-saved-plans" className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-8 sm:p-10 text-center shadow-xs">
-              <div className="w-12 h-12 rounded-md bg-light-surface-container-low text-light-outline mx-auto flex items-center justify-center mb-3 border border-light-outline-variant">
-                <Bookmark size={22} />
+            <div data-testid="empty-saved-plans" className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-xl tv:p-14 flex flex-col items-center text-center gap-gutter-md">
+              <div className="w-12 h-12 tv:w-14 tv:h-14 rounded-md bg-light-surface-container-low text-light-on-surface-variant flex items-center justify-center border border-light-outline-variant">
+                <Bookmark size={22} aria-hidden="true" />
               </div>
-              <h3 className="text-base font-bold text-gray-900">No saved journeys yet</h3>
-              <p className="text-xs text-gray-500 max-w-md mx-auto mt-1 leading-relaxed">
-                When you find an optimal route recovery option in the planner, save it here to access it instantly offline with 1-click boarding passes.
-              </p>
-              <div className="mt-4 flex justify-center">
-                <Link to="/planner" className="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold transition">
+              <div className="max-w-md">
+                <h3 className="font-headline text-headline-md tv:text-headline-lg text-light-on-surface">No saved journeys yet</h3>
+                <p className="text-body-md tv:text-body-lg text-light-on-surface-variant mt-1 leading-relaxed">
+                  When you find a route recovery option in the planner, save it here to access it instantly offline with 1-click boarding passes.
+                </p>
+              </div>
+              <div className="flex justify-center">
+                <Link to="/planner" className="inline-flex items-center gap-gutter-xs px-gutter-lg py-2.5 min-h-[44px] tv:min-h-[52px] rounded-md bg-light-primary hover:bg-light-primary-container text-light-on-primary font-label text-label-lg tv:text-body-lg transition-colors duration-state-change">
                   <span>Explore Route Recovery</span>
-                  <ArrowRight size={13} />
+                  <ArrowRight size={15} aria-hidden="true" />
                 </Link>
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-md tv:gap-gutter-lg">
               {plans.slice(0, 2).map((plan) => {
               const service = plan.selectedService || {}
               const ModeIcon = iconFor(plan.transportMode)
@@ -226,76 +231,72 @@ export default function SavedPlans({ toast }) {
               return (
                 <article
                   key={plan.id}
-                  className="bg-white rounded-lg border border-gray-200 p-4 shadow-xs hover:border-gray-300 transition flex flex-col justify-between"
+                  className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-gutter-md tv:p-gutter-lg shadow-sm hover:border-light-primary/60 transition flex flex-col justify-between"
                 >
                   <div>
-                    {/* Date chip & mode */}
-                    <div className="flex items-center justify-between gap-3 pb-3 border-b border-gray-100">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-gray-100 text-gray-700 text-xs font-medium">
-                        <CalendarDays size={12} className="text-gray-400" />
+                    <div className="flex items-center justify-between gap-3 pb-3 border-b border-light-outline-variant/60">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant text-label-md font-medium">
+                        <CalendarDays size={12} className="text-light-primary" aria-hidden="true" />
                         <span>{plan.date || 'Date not selected'}</span>
                       </span>
-                      <div className="w-8 h-8 rounded bg-gray-50 text-[#15803D] border border-gray-200 flex items-center justify-center">
-                        <ModeIcon size={16} />
+                      <div className="w-8 h-8 rounded-sm bg-light-secondary-container text-light-primary border border-light-outline-variant flex items-center justify-center">
+                        <ModeIcon size={16} aria-hidden="true" />
                       </div>
                     </div>
 
-                    {/* Title & Route */}
                     <div className="mt-3">
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#15803D]">
+                      <span className="text-label-sm font-semibold uppercase tracking-wider text-light-primary">
                         {plan.transportMode || 'Train'} · {plan.ticketType || 'Normal'}
                       </span>
-                      <h3 className="text-base font-bold text-gray-900 mt-0.5">{name}</h3>
-                      <p className="text-xs font-medium text-gray-600 flex items-center gap-1.5 mt-0.5">
+                      <h3 className="font-headline text-title-md tv:text-headline-md text-light-on-surface mt-0.5">{name}</h3>
+                      <p className="text-body-md text-light-on-surface-variant flex items-center gap-1.5 mt-0.5">
                         <span>{plan.from || 'Origin'}</span>
-                        <ArrowRight size={13} className="text-gray-400" />
+                        <ArrowRight size={13} className="text-light-outline" aria-hidden="true" />
                         <span>{plan.to || 'Destination'}</span>
                       </p>
                     </div>
 
-                    {/* Meta details */}
-                    <div className="grid grid-cols-2 gap-2 mt-3.5 p-2.5 rounded border border-gray-200 bg-gray-50 text-xs">
+                    <div className="grid grid-cols-2 gap-2 mt-3.5 p-3 rounded-md border border-light-outline-variant bg-light-surface-container-low text-label-md">
                       <div>
-                        <span className="text-gray-400 block text-[10px] uppercase font-semibold">Service Code</span>
-                        <strong className="text-gray-900 font-semibold">{code || 'Verified Provider'}</strong>
+                        <span className="text-light-on-surface-variant block text-[11px] uppercase font-semibold">Service Code</span>
+                        <strong className="text-light-on-surface font-semibold">{code || 'Verified Provider'}</strong>
                       </div>
                       <div>
-                        <span className="text-gray-400 block text-[10px] uppercase font-semibold">Timings</span>
-                        <strong className="text-gray-900 font-semibold tabular">
+                        <span className="text-light-on-surface-variant block text-[11px] uppercase font-semibold">Timings</span>
+                        <strong className="text-light-on-surface font-semibold tabular-nums">
                           {departure || 'Pending'} {arrival ? `to ${arrival}` : ''}
                         </strong>
                       </div>
                     </div>
                   </div>
 
-                  {/* Actions */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-gray-100">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-light-outline-variant/60">
                     <button
                       type="button"
                       onClick={() => openPlan(plan)}
-                      className="text-xs font-semibold text-[#15803D] hover:underline inline-flex items-center gap-1"
+                      className="text-label-md font-semibold text-light-primary hover:underline inline-flex items-center gap-1 min-h-[40px] cursor-pointer"
                     >
                       <span>View Details</span>
-                      <ArrowRight size={13} />
+                      <ArrowRight size={13} aria-hidden="true" />
                     </button>
 
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
                         data-testid={`view-pass-${plan.id}`}
                         onClick={() => setPassPlan(plan)}
-                        className="px-2.5 py-1 rounded border border-gray-300 hover:bg-gray-50 text-xs font-semibold text-gray-700 inline-flex items-center gap-1 transition"
+                        className="px-3 py-1.5 min-h-[40px] rounded-md border border-light-outline-variant hover:border-light-primary text-label-md font-semibold text-light-on-surface inline-flex items-center gap-1.5 transition cursor-pointer"
                       >
-                        <ShieldCheck size={13} className="text-[#137333]" />
+                        <ShieldCheck size={14} className="text-light-primary" aria-hidden="true" />
                         <span>Boarding Pass</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setBookingPlan(plan)}
-                        className="px-2.5 py-1 rounded border border-gray-300 hover:bg-gray-50 text-xs font-semibold text-gray-700 inline-flex items-center gap-1 transition"
+                        className="px-3 py-1.5 min-h-[40px] rounded-md border border-light-outline-variant hover:border-light-primary text-label-md font-semibold text-light-on-surface inline-flex items-center gap-1.5 transition cursor-pointer"
                       >
-                        <Ticket size={13} className="text-gray-600" />
+                        <Ticket size={14} className="text-light-on-surface-variant" aria-hidden="true" />
                         <span>Booking</span>
                       </button>
                     </div>
@@ -307,52 +308,52 @@ export default function SavedPlans({ toast }) {
           )}
         </section>
 
-        {/* Offline Pack Generator */}
-        <section className="bg-white rounded-lg border border-gray-200 p-5 shadow-xs">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-gray-100">
+        {/* Offline Pack Card (Stitch 3-Column Metrics) */}
+        <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg tv:p-8 flex flex-col gap-gutter-lg">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-gutter-md">
             <div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#137333]">
-                <ShieldCheck size={13} /> Zero-Network Ready
+              <span className="inline-flex items-center gap-1 font-label text-label-sm text-light-primary uppercase">
+                <ShieldCheck size={14} aria-hidden="true" /> Zero-network ready
               </span>
-              <h2 className="text-base font-bold text-gray-900 mt-0.5">Keep Your Journeys Available Offline</h2>
-              <p className="text-xs text-gray-500 mt-0.5">
-                Download route schedules, offline passes, and encrypted vault IDs directly into device storage.
+              <h2 className="font-headline text-headline-md tv:text-headline-lg text-light-on-surface mt-1">Keep Your Journeys Available Offline</h2>
+              <p className="text-body-md tv:text-body-lg text-light-on-surface-variant mt-1">
+                Save at least one route to bundle offline timetables, transfer buffers, and boarding passes into device storage.
               </p>
             </div>
 
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-gutter-sm shrink-0">
               <button
                 type="button"
                 disabled={!canGeneratePack}
                 onClick={makeOfflinePack}
-                className="h-9 px-3.5 rounded bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold flex items-center gap-1.5 transition disabled:opacity-50"
+                className="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 min-h-[44px] tv:min-h-[52px] rounded-md bg-light-primary hover:bg-light-primary-container text-light-on-primary font-label text-label-md tv:text-label-lg transition disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
               >
-                <DownloadCloud size={14} />
+                <DownloadCloud size={15} aria-hidden="true" />
                 <span>{packCurrent ? 'Pack Up To Date' : 'Generate Offline Pack'}</span>
               </button>
               <button
                 type="button"
                 onClick={refresh}
-                className="h-9 px-3 rounded border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 text-xs font-semibold flex items-center gap-1 transition"
+                className="inline-flex items-center gap-gutter-xs px-gutter-md py-2.5 min-h-[44px] tv:min-h-[52px] rounded-md bg-light-surface-container-lowest border border-light-outline-variant hover:border-light-primary text-light-on-surface font-label text-label-md tv:text-label-lg transition cursor-pointer"
               >
-                <RotateCw size={13} />
+                <RotateCw size={14} aria-hidden="true" />
                 <span>Refresh</span>
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
-            <div className="p-3 rounded border border-gray-200 bg-gray-50/70 flex items-center justify-between">
-              <span className="text-xs font-medium text-gray-500">Saved Routes</span>
-              <strong className="text-base font-bold text-gray-900 tabular">{exactPlans.length}</strong>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+            <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between">
+              <span className="text-body-md tv:text-body-lg text-light-on-surface-variant">Saved Routes</span>
+              <span className="font-headline text-headline-md tv:text-headline-lg tabular-nums text-light-on-surface">{exactPlans.length}</span>
             </div>
-            <div className="p-3 rounded border border-gray-200 bg-gray-50/70 flex items-center justify-between">
-              <span className="text-xs font-medium text-gray-500">Offline Cached</span>
-              <strong className="text-base font-bold text-gray-900 tabular">{packedExactRoutes}</strong>
+            <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between">
+              <span className="text-body-md tv:text-body-lg text-light-on-surface-variant">Offline Cached</span>
+              <span className="font-headline text-headline-md tv:text-headline-lg tabular-nums text-light-on-surface">{packedExactRoutes}</span>
             </div>
-            <div className="p-3 rounded border border-gray-200 bg-gray-50/70 flex items-center justify-between">
-              <span className="text-xs font-medium text-gray-500">Offline Pack</span>
-              <strong className="text-base font-bold text-gray-900">{offline ? 'Ready' : 'Pending'}</strong>
+            <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md flex items-center justify-between">
+              <span className="text-body-md tv:text-body-lg text-light-on-surface-variant">Offline Pack</span>
+              <span className="font-headline text-title-md tv:text-headline-md text-light-primary">{offline ? 'Ready' : 'Pending'}</span>
             </div>
           </div>
         </section>
@@ -360,35 +361,34 @@ export default function SavedPlans({ toast }) {
         {/* Detailed Plans & Automatic PNR status */}
         {plans.length > 0 && (
           <section className="space-y-4">
-            <h2 className="text-xl font-bold text-gray-900">Trip Roster & PNR Status</h2>
+            <h2 className="font-headline text-headline-md tv:text-headline-lg text-light-on-surface">Trip Roster &amp; PNR Status</h2>
             <div className="grid gap-3">
               {plans.map((plan) => {
                 const score = plan.planQualityScore || calculatePlanQualityScore(plan)
                 const service = plan.selectedService || {}
                 const pnr = plan.pnrNumber || ''
-                const checking = Boolean(pnrLoading[plan.id])
                 const ModeIcon = iconFor(plan.transportMode)
 
                 return (
                   <article
                     key={plan.id}
-                    className="bg-white rounded-lg border border-gray-200 p-4 sm:p-5 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-gray-300 transition"
+                    className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:border-light-primary/60 transition"
                   >
                     <div className="flex items-start gap-4">
-                      <div className="w-10 h-10 rounded-lg bg-[#F4F5F7] text-gray-700 border border-gray-200 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <ModeIcon size={18} />
+                      <div className="w-10 h-10 rounded-md bg-light-surface-container-low text-light-primary border border-light-outline-variant flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <ModeIcon size={18} aria-hidden="true" />
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-sky-700">{plan.transportMode}</span>
-                          <span className="text-xs text-gray-400">·</span>
-                          <span className="text-xs font-medium text-gray-500">{plan.date}</span>
+                          <span className="text-label-md font-semibold text-light-primary">{plan.transportMode}</span>
+                          <span className="text-label-md text-light-outline">·</span>
+                          <span className="text-label-md text-light-on-surface-variant">{plan.date}</span>
                         </div>
-                        <h4 className="text-base font-bold text-gray-900 mt-0.5">
+                        <h4 className="font-headline text-title-md text-light-on-surface mt-0.5">
                           {serviceValue(service, 'serviceName', 'service', 'trainName', 'name', 'operator') ||
                             'Custom Route Plan'}
                         </h4>
-                        <p className="text-xs text-gray-500">
+                        <p className="text-body-md text-light-on-surface-variant">
                           {plan.from} to {plan.to} · {planVerdict(score)} (Score: {score}/100)
                         </p>
                       </div>
@@ -396,10 +396,10 @@ export default function SavedPlans({ toast }) {
 
                     <div className="flex flex-wrap items-center gap-2 self-end md:self-center">
                       <div className="text-right mr-3">
-                        <span className="text-[11px] font-bold text-gray-400 uppercase tracking-wider block">
+                        <span className="text-[11px] font-semibold text-light-on-surface-variant uppercase tracking-wider block">
                           Automatic PNR status
                         </span>
-                        <strong className="text-xs font-bold text-gray-800">
+                        <strong className="text-label-md font-semibold text-light-on-surface">
                           {pnr ? `PNR ${pnr}` : 'Direct Provider'}
                         </strong>
                       </div>
@@ -408,19 +408,20 @@ export default function SavedPlans({ toast }) {
                         type="button"
                         data-testid={`detail-pass-${plan.id}`}
                         onClick={() => setPassPlan(plan)}
-                        className="h-9 px-3 text-xs font-semibold rounded-lg border border-gray-300 bg-white hover:bg-gray-50 text-gray-700 flex items-center gap-1.5 shadow-xs transition"
+                        className="min-h-[40px] px-3.5 text-label-md font-semibold rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary text-light-on-surface flex items-center gap-1.5 transition cursor-pointer"
                       >
-                        <ShieldCheck size={14} className="text-[#166534]" />
+                        <ShieldCheck size={14} className="text-light-primary" aria-hidden="true" />
                         <span>Pass</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => remove(plan.id)}
-                        className="h-9 px-2.5 text-xs rounded-lg border border-gray-300 bg-white hover:bg-red-50 text-red-600 hover:border-red-200 shadow-xs transition"
+                        className="min-h-[40px] px-3 text-label-md rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-error-container text-light-error hover:border-light-error/40 transition cursor-pointer"
                         title="Delete saved plan"
+                        aria-label="Delete saved plan"
                       >
-                        <Trash2 size={14} />
+                        <Trash2 size={14} aria-hidden="true" />
                       </button>
                     </div>
                   </article>

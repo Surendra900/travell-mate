@@ -19,18 +19,18 @@ export function RiskBadge({
 
   if (norm.includes('safe') || norm === 'low') {
     return (
-      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 ${className}`.trim()}>
-        <ShieldCheck size={13} className="text-emerald-600" />
+      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant ${className}`.trim()}>
+        <ShieldCheck size={13} className="text-light-primary" />
         <span>Safe Buffer ({bufferMinutes}m)</span>
-        {maxDelayMinutes != null && <span className="font-normal text-emerald-700">· Safe up to +{maxDelayMinutes}m delay</span>}
+        {maxDelayMinutes != null && <span className="font-normal text-light-on-secondary-container">· Safe up to +{maxDelayMinutes}m delay</span>}
       </span>
     )
   }
 
   if (norm.includes('moderate') || norm === 'medium') {
     return (
-      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-blue-50 text-blue-800 border border-blue-200 ${className}`.trim()}>
-        <ShieldCheck size={13} className="text-blue-600" />
+      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-info-container text-on-info-container border border-info/30 ${className}`.trim()}>
+        <ShieldCheck size={13} className="text-info" />
         <span>Moderate ({bufferMinutes}m)</span>
       </span>
     )
@@ -38,8 +38,8 @@ export function RiskBadge({
 
   if (norm.includes('tight')) {
     return (
-      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 ${className}`.trim()}>
-        <AlertTriangle size={13} className="text-amber-600" />
+      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-warning-container text-on-warning-container border border-warning/30 ${className}`.trim()}>
+        <AlertTriangle size={13} className="text-warning" />
         <span>Tight Layover ({bufferMinutes}m)</span>
       </span>
     )
@@ -47,8 +47,8 @@ export function RiskBadge({
 
   // High Risk
   return (
-    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold bg-red-50 text-red-800 border border-red-200 ${className}`.trim()}>
-      <AlertOctagon size={13} className="text-red-600" />
+    <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-light-error-container text-light-on-error-container border border-light-error/30 ${className}`.trim()}>
+      <AlertOctagon size={13} className="text-light-error" />
       <span>High Risk ({bufferMinutes}m wait)</span>
     </span>
   )

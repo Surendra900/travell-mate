@@ -69,19 +69,19 @@ export default function FreshnessBanner({ status = {}, transport = 'Train' }) {
         {isScheduledGtfs && (
           <span role="status" className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-900 font-semibold">
             <Info size={13} className="text-sky-700 shrink-0" />
-            <span>Scheduled GTFS Timetable — confirm live seats &amp; fares on IRCTC before booking</span>
+            <span>Scheduled GTFS Timetable: confirm live seats &amp; fares on IRCTC before booking</span>
           </span>
         )}
         {isAffiliateCache && (
           <span role="status" className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
             <Info size={13} className="text-amber-700 shrink-0" />
-            <span>Cached affiliate airfare indicator — verify final fare on airline portal</span>
+            <span>Cached affiliate airfare indicator: verify final fare on airline portal</span>
           </span>
         )}
         {isSandbox && (
           <span role="status" className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
             <AlertTriangle size={13} className="text-amber-700 shrink-0" />
-            <span>Sandbox test mode — not real bookable inventory</span>
+            <span>Sandbox test mode: not real bookable inventory</span>
           </span>
         )}
         {status.liveProviderError?.message && (
@@ -93,7 +93,7 @@ export default function FreshnessBanner({ status = {}, transport = 'Train' }) {
         {(status.stale || status.degraded || isOutdated) && (
           <span role="status" className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-amber-50 border border-amber-200 text-amber-900 font-semibold">
             <AlertTriangle size={13} className="text-amber-700 shrink-0" />
-            <span>Data may be outdated — verify live on official portal</span>
+            <span>Data may be outdated: verify live on official portal</span>
           </span>
         )}
         {status.outsideArpWindow && (

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { ClerkProvider, SignInButton, useAuth, useUser } from '@clerk/clerk-react'
+import { stitchClerkAppearance } from '../components/AccountMenu'
 
 const clerkPublishableKey = String(
   import.meta.env.VITE_CLERK_PUBLISHABLE_KEY ||
@@ -8,7 +9,7 @@ const clerkPublishableKey = String(
 
 export default function AdminProviders() {
   return (
-    <ClerkProvider publishableKey={clerkPublishableKey}>
+    <ClerkProvider publishableKey={clerkPublishableKey} appearance={stitchClerkAppearance}>
       <AdminProvidersInner />
     </ClerkProvider>
   )
@@ -55,11 +56,11 @@ function AdminProvidersInner() {
   }, [isLoaded, isSignedIn, user?.id])
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-8 text-slate-900 dark:text-slate-100">
+    <div className="mx-auto max-w-[1200px] tv:max-w-[1600px] px-gutter-md md:px-page-margin py-gutter-lg tv:py-gutter-xl text-light-on-surface">
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Operator Provider & Key Health</h1>
-          <p className="text-sm text-slate-600 dark:text-slate-400">
+          <h1 className="font-headline text-headline-lg tv:text-display-lg tracking-tight text-light-on-surface">Operator Provider &amp; Key Health</h1>
+          <p className="text-body-md tv:text-body-lg text-light-on-surface-variant mt-1">
             Masked key-pool telemetry, failover circuit states, and daily/monthly API budgets. Raw secrets are never transmitted.
           </p>
         </div>
@@ -67,7 +68,7 @@ function AdminProvidersInner() {
           type="button"
           onClick={loadDiagnostics}
           disabled={loading}
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50 dark:bg-sky-600 dark:hover:bg-sky-500"
+          className="rounded-md bg-light-primary hover:bg-light-primary-container px-4 py-2.5 min-h-[44px] tv:min-h-[52px] text-label-lg font-semibold text-light-on-primary disabled:opacity-50 transition-colors cursor-pointer"
         >
           {loading ? 'Refreshing...' : 'Re-run Diagnostics'}
         </button>
@@ -77,12 +78,12 @@ function AdminProvidersInner() {
         <div
           data-testid="admin-providers-error"
           data-http-status={httpStatus || ''}
-          className="mb-6 rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-200 flex flex-wrap items-center justify-between gap-3"
+          className="mb-6 rounded-lg border border-light-error/30 bg-light-error-container p-4 text-body-md text-light-on-error-container flex flex-wrap items-center justify-between gap-3"
         >
           <div>
             <strong>{httpStatus ? `HTTP ${httpStatus}` : 'Access Denied'}:</strong> {error}
             {httpStatus === 403 && (
-              <p className="mt-1 text-xs text-rose-700 dark:text-rose-300">
+              <p className="mt-1 text-label-md text-light-on-error-container">
                 Requires Clerk user publicMetadata.role = &quot;admin&quot; verified server-side.
               </p>
             )}
@@ -91,7 +92,7 @@ function AdminProvidersInner() {
             <SignInButton mode="modal">
               <button
                 type="button"
-                className="rounded-lg bg-slate-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-slate-800 cursor-pointer"
+                className="rounded-md bg-light-primary hover:bg-light-primary-container px-4 py-2.5 min-h-[44px] text-label-md font-semibold text-light-on-primary cursor-pointer transition-colors"
               >
                 Sign In with Clerk
               </button>
@@ -103,28 +104,28 @@ function AdminProvidersInner() {
       {data && (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-              <div className="text-xs font-medium uppercase text-slate-500">Cache Backend</div>
-              <div className="mt-1 text-lg font-semibold">{data.cache?.backend}</div>
+            <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-4">
+              <div className="text-label-sm font-semibold uppercase text-light-on-surface-variant">Cache Backend</div>
+              <div className="mt-1 font-headline text-title-md text-light-on-surface">{data.cache?.backend}</div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-              <div className="text-xs font-medium uppercase text-slate-500">Rail Chain</div>
-              <div className="mt-1 text-lg font-semibold">{data.providers?.rail?.configured ? `Active (${data.providers.rail.flag})` : 'Unconfigured'}</div>
+            <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-4">
+              <div className="text-label-sm font-semibold uppercase text-light-on-surface-variant">Rail Chain</div>
+              <div className="mt-1 font-headline text-title-md text-light-on-surface">{data.providers?.rail?.configured ? `Active (${data.providers.rail.flag})` : 'Unconfigured'}</div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-              <div className="text-xs font-medium uppercase text-slate-500">Flight Chain</div>
-              <div className="mt-1 text-lg font-semibold">{data.providers?.flight?.configured ? `Active (${data.providers.flight.flag})` : 'Unconfigured'}</div>
+            <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-4">
+              <div className="text-label-sm font-semibold uppercase text-light-on-surface-variant">Flight Chain</div>
+              <div className="mt-1 font-headline text-title-md text-light-on-surface">{data.providers?.flight?.configured ? `Active (${data.providers.flight.flag})` : 'Unconfigured'}</div>
             </div>
-            <div className="rounded-xl border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-              <div className="text-xs font-medium uppercase text-slate-500">Bus / GTFS-RT</div>
-              <div className="mt-1 text-lg font-semibold">{data.providers?.bus?.delhiOtdConfigured ? 'OTD + GTFS-RT' : 'GTFS Backbone'}</div>
+            <div className="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-4">
+              <div className="text-label-sm font-semibold uppercase text-light-on-surface-variant">Bus / GTFS-RT</div>
+              <div className="mt-1 font-headline text-title-md text-light-on-surface">{data.providers?.bus?.delhiOtdConfigured ? 'OTD + GTFS-RT' : 'GTFS Backbone'}</div>
             </div>
           </div>
 
           {(data.configDiagnostics?.clashes?.length > 0 || data.configDiagnostics?.securityWarnings?.length > 0) && (
-            <div className="rounded-xl border border-amber-300 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/40">
-              <h2 className="text-sm font-semibold text-amber-900 dark:text-amber-200">Configuration Clashes & Warnings</h2>
-              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs text-amber-800 dark:text-amber-300">
+            <div className="rounded-lg border border-warning/30 bg-warning-container p-4">
+              <h2 className="text-label-lg font-semibold text-on-warning-container">Configuration Clashes &amp; Warnings</h2>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-label-md text-on-warning-container">
                 {data.configDiagnostics.securityWarnings?.map((w, i) => <li key={`sw-${i}`}>{w}</li>)}
                 {data.configDiagnostics.clashes?.map((c, i) => (
                   <li key={`cl-${i}`}>
@@ -135,9 +136,9 @@ function AdminProvidersInner() {
             </div>
           )}
 
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
-            <table className="min-w-full divide-y divide-slate-200 text-left text-sm dark:divide-slate-800">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800/60">
+          <div className="overflow-x-auto rounded-lg border border-light-outline-variant bg-light-surface-container-lowest">
+            <table className="min-w-full divide-y divide-light-outline-variant text-left text-body-md">
+              <thead className="bg-light-surface-container-low text-label-sm uppercase text-light-on-surface-variant">
                 <tr>
                   <th className="px-4 py-3">Key Label</th>
                   <th className="px-4 py-3">Env Var</th>
@@ -149,25 +150,25 @@ function AdminProvidersInner() {
                   <th className="px-4 py-3">Last Error / Success</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+              <tbody className="divide-y divide-light-outline-variant/60">
                 {(data.keys || []).map((row) => (
                   <tr key={row.keyLabel}>
-                    <td className="px-4 py-2.5 font-mono text-xs">{row.keyLabel}</td>
-                    <td className="px-4 py-2.5 font-mono text-xs">{row.envVar}</td>
-                    <td className="px-4 py-2.5 font-mono text-xs">{row.masked}</td>
+                    <td className="px-4 py-2.5 tabular-nums text-label-md">{row.keyLabel}</td>
+                    <td className="px-4 py-2.5 tabular-nums text-label-md">{row.envVar}</td>
+                    <td className="px-4 py-2.5 tabular-nums text-label-md">{row.masked}</td>
                     <td className="px-4 py-2.5">
-                      <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
+                      <span className={`inline-flex rounded-full px-2.5 py-0.5 text-label-sm font-semibold ${
                         row.status === 'HEALTHY' || row.status === 'READY'
-                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
-                          : 'bg-rose-100 text-rose-800 dark:bg-rose-950 dark:text-rose-300'
+                          ? 'bg-light-secondary-container text-light-on-secondary-container'
+                          : 'bg-light-error-container text-light-on-error-container'
                       }`}>
                         {row.status}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 text-xs">{row.quotaRemainingToday}</td>
-                    <td className="px-4 py-2.5 text-xs">{row.quotaRemainingMonth}</td>
-                    <td className="px-4 py-2.5 text-xs">{row.lastLatencyMs ? `${row.lastLatencyMs} ms` : '—'}</td>
-                    <td className="px-4 py-2.5 text-xs text-slate-600 dark:text-slate-400">
+                    <td className="px-4 py-2.5 tabular-nums text-label-md">{row.quotaRemainingToday}</td>
+                    <td className="px-4 py-2.5 tabular-nums text-label-md">{row.quotaRemainingMonth}</td>
+                    <td className="px-4 py-2.5 tabular-nums text-label-md">{row.lastLatencyMs ? `${row.lastLatencyMs} ms` : 'N/A'}</td>
+                    <td className="px-4 py-2.5 text-label-md text-light-on-surface-variant">
                       {row.lastErrorMessage || row.lastSuccessAt || 'Ready'}
                     </td>
                   </tr>

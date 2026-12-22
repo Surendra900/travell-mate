@@ -17,7 +17,7 @@ export default function RouteExplainPanel({ item, isSplit = false }) {
     ? [
         `Corridor Geometry: Intermediate hub ${item.hubCode || item.hubCity} passes ellipse detour & cross-track bounds${item.detourRatio ? ` (${item.detourRatio}x direct path)` : ''}.`,
         `Transfer Buffer: ${item.transfer?.explanation || item.transferBuffer || 'MCT validated transfer buffer.'}`,
-        `Fare Basis: Independent split tickets (${item.fareFormatted || 'check portal'}) — non-protected PNRs.`,
+        `Fare Basis: Independent split tickets (${item.fareFormatted || 'check portal'}), non-protected PNRs.`,
         `Provenance: ${provenanceLabel}.`
       ]
     : [

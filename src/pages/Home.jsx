@@ -137,21 +137,21 @@ export default function Home({ toast }) {
     <div className="min-h-screen bg-light-surface text-light-on-surface">
 
       {/* 1. HERO & SEARCH SECTION (Stitch Editorial Surface) */}
-      <section className="bg-light-surface-container-lowest border-b border-light-outline-variant pt-8 pb-7 sm:pt-14 sm:pb-10 px-4 sm:px-6">
-        <div className="max-w-4xl mx-auto">
+      <section className="bg-light-surface-container-lowest border-b border-light-outline-variant pt-3 pb-section sm:pt-12 tv:pt-16 tv:pb-16 px-gutter-md md:px-page-margin">
+        <div className="max-w-[1200px] tv:max-w-[1600px] mx-auto flex flex-col items-center">
           
           {/* Centered Heading & Subtitle */}
-          <div className="text-center space-y-2.5 mb-6">
-            <h1 className="font-display text-2xl sm:text-4xl font-bold text-light-on-surface tracking-tight leading-tight">
+          <div className="text-center space-y-1.5 sm:space-y-2.5 mb-3 sm:mb-gutter-lg max-w-2xl tv:max-w-4xl">
+            <h1 className="font-headline text-[30px] leading-[36px] md:text-display-lg tv:text-[54px] tv:leading-[62px] text-light-on-surface tracking-tight">
               Find a way forward when direct trains are waitlisted
             </h1>
-            <p className="text-light-on-surface-variant text-xs sm:text-base font-normal max-w-2xl mx-auto">
-              Route Recovery Engine • When direct tickets are sold out or waitlisted
+            <p className="text-light-on-surface-variant text-body-md sm:text-body-lg tv:text-xl font-normal">
+              Smart 1-transfer Rail, Bus &amp; Flight recovery routes via verified junction hubs.
             </p>
           </div>
 
-          {/* Mobile Search Card (< 768px: Above-the-fold stacked layout with circular swap & steppers) */}
-          <div className="block md:hidden mb-4">
+          {/* Mobile Search Card (< 768px) */}
+          <div className="block md:hidden w-full mb-4">
             <MobileSearchCard
               from={from}
               setFrom={setFrom}
@@ -174,13 +174,14 @@ export default function Home({ toast }) {
             />
           </div>
 
-          {/* Desktop Search Card (>= 768px: Centered Mode Switcher + Unified Flat Search Bar) */}
-          <div className="hidden md:block">
-            {/* Centered Mode Selector Tabs */}
-            <div className="flex justify-center mb-6">
+          {/* Desktop / Tablet / TV Search Card (>= 768px) */}
+          <div className="hidden md:flex flex-col items-center w-full">
+            {/* Centered Mode Selector Pill Track */}
+            <div className="flex justify-center mb-gutter-md">
               <div
-                className="inline-flex items-center rounded-md border border-light-outline-variant bg-light-surface-container-low p-1 text-[13px] font-medium shadow-2xs"
+                className="inline-flex items-center rounded-full border border-light-outline-variant bg-light-surface-container p-1 gap-gutter-xs"
                 role="tablist"
+                aria-label="Transport modes"
               >
                 {modes.map(({ id, label, icon: Icon }) => {
                   const active = transportMode === id
@@ -192,13 +193,13 @@ export default function Home({ toast }) {
                       aria-selected={active}
                       onClick={() => setTransportMode(id)}
                       className={[
-                        'flex items-center gap-1.5 px-4 py-1.5 rounded-sm transition-all duration-state-change select-none cursor-pointer',
+                        'flex items-center gap-gutter-xs px-gutter-md py-2 tv:px-6 tv:py-3 rounded-full font-label text-label-lg tv:text-body-lg transition-colors duration-state-change select-none cursor-pointer min-h-[40px] tv:min-h-[50px]',
                         active
-                          ? 'bg-light-surface-container-lowest text-light-primary font-bold shadow-xs'
-                          : 'text-light-on-surface-variant hover:text-light-on-surface font-medium'
+                          ? 'bg-light-surface-container-lowest text-light-primary shadow-sm'
+                          : 'text-light-on-surface-variant hover:text-light-on-surface'
                       ].join(' ')}
                     >
-                      <Icon size={14} className={active ? 'text-light-primary' : 'text-light-outline'} />
+                      <Icon size={16} className={active ? 'text-light-primary' : 'text-light-on-surface-variant'} aria-hidden="true" />
                       <span>{label}</span>
                     </button>
                   )
@@ -206,276 +207,302 @@ export default function Home({ toast }) {
               </div>
             </div>
 
-            {/* Unified Flat Search Bar */}
-            <form
-              onSubmit={handleSearch}
-              className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md shadow-md min-h-[76px] flex relative items-stretch divide-x divide-light-outline-variant/60"
-            >
-              {/* Cell 1: From Station */}
-              <div className="relative flex-1 px-4 py-3 flex items-center gap-3 pr-8 min-w-0">
-                <MapPin size={20} className="text-light-outline shrink-0 pointer-events-none" />
-                <div className="flex-1 min-w-0">
-                  <label htmlFor="home-from-input" className="block text-[11px] font-semibold text-light-on-surface-variant uppercase tracking-wider leading-none mb-1">
-                    From
-                  </label>
-                  <StationAutocomplete
-                    id="home-from-input"
-                    label=""
-                    flat
-                    hideIcon
-                    value={from}
-                    onChange={setFrom}
-                    placeholder="Station code or city (e.g. SBC, NDLS)"
-                  />
-                </div>
-
-                {/* Swap Button: Centered ON the divider between From and To */}
-                <button
-                  type="button"
-                  onClick={handleSwap}
-                  title="Swap Origin and Destination"
-                  aria-label="Swap departure and destination stations"
-                  className="flex items-center justify-center w-8 h-8 rounded-full bg-light-surface-container-lowest border border-light-outline-variant shadow-sm text-light-on-surface-variant hover:text-light-primary hover:border-light-primary hover:scale-105 transition absolute right-0 top-1/2 translate-x-1/2 -translate-y-1/2 z-20 cursor-pointer"
-                >
-                  <ArrowLeftRight size={14} className="stroke-[2.2]" />
-                </button>
-              </div>
-
-              {/* Cell 2: To Station */}
-              <div className="relative flex-1 px-4 py-3 flex items-center gap-3 pl-8 pr-4 min-w-0">
-                <MapPin size={20} className="text-light-outline shrink-0 pointer-events-none" />
-                <div className="flex-1 min-w-0">
-                  <label htmlFor="home-to-input" className="block text-[11px] font-semibold text-light-on-surface-variant uppercase tracking-wider leading-none mb-1">
-                    To
-                  </label>
-                  <StationAutocomplete
-                    id="home-to-input"
-                    label=""
-                    flat
-                    hideIcon
-                    value={to}
-                    onChange={setTo}
-                    placeholder="Station code or city (e.g. SC, PNBE)"
-                  />
-                </div>
-              </div>
-
-              {/* Cell 3: Departure Date + Quick Day Buttons */}
-              <div className="w-80 xl:w-[340px] px-4 py-3 flex items-center justify-between gap-2.5 min-w-0">
-                <div className="flex items-center gap-2 min-w-[155px] flex-1">
-                  <Calendar size={20} className="text-light-outline shrink-0 pointer-events-none" />
-                  <div className="min-w-0 flex-1">
-                    <label htmlFor="home-travel-date" className="block text-[11px] font-semibold text-light-on-surface-variant uppercase tracking-wider leading-none mb-1">
-                      Departure Date
+            {/* Unified Search Card */}
+            <div className="w-full max-w-5xl tv:max-w-6xl bg-light-surface-container-lowest border border-light-outline-variant rounded-lg shadow-sm p-gutter-md md:p-gutter-lg tv:p-8 flex flex-col gap-gutter-md">
+              <form
+                onSubmit={handleSearch}
+                className="grid grid-cols-1 lg:grid-cols-12 gap-gutter-sm tv:gap-gutter-md items-stretch"
+              >
+                {/* From & To Pair with Recessed Surface */}
+                <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-[1fr_auto_1fr] items-center gap-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-xs">
+                  <div className="flex flex-col px-gutter-sm py-1.5 min-w-0">
+                    <label htmlFor="home-from-input" className="font-label text-label-sm text-light-on-surface-variant uppercase">
+                      From
                     </label>
-                    <input
-                      id="home-travel-date"
-                      type="date"
-                      value={date}
-                      min={localDateIso()}
-                      onChange={(e) => setDate(e.target.value)}
-                      className="w-full text-[15px] sm:text-[16px] font-bold text-light-on-surface outline-none bg-transparent tabular cursor-pointer"
-                    />
+                    <div className="flex items-center gap-gutter-xs mt-0.5 min-w-0">
+                      <MapPin size={16} className="text-light-primary shrink-0 pointer-events-none" aria-hidden="true" />
+                      <div className="flex-1 min-w-0">
+                        <StationAutocomplete
+                          id="home-from-input"
+                          label=""
+                          flat
+                          hideIcon
+                          value={from}
+                          onChange={setFrom}
+                          placeholder="Station or code (SBC)"
+                        />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex justify-center">
+                    <button
+                      type="button"
+                      onClick={handleSwap}
+                      title="Swap Origin and Destination"
+                      aria-label="Swap departure and destination stations"
+                      className="inline-flex items-center justify-center w-9 h-9 tv:w-11 tv:h-11 rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-secondary-container hover:border-light-primary transition-colors duration-state-change cursor-pointer"
+                    >
+                      <ArrowLeftRight size={15} aria-hidden="true" />
+                    </button>
+                  </div>
+
+                  <div className="flex flex-col px-gutter-sm py-1.5 min-w-0">
+                    <label htmlFor="home-to-input" className="font-label text-label-sm text-light-on-surface-variant uppercase">
+                      To
+                    </label>
+                    <div className="flex items-center gap-gutter-xs mt-0.5 min-w-0">
+                      <MapPin size={16} className="text-light-error shrink-0 pointer-events-none" aria-hidden="true" />
+                      <div className="flex-1 min-w-0">
+                        <StationAutocomplete
+                          id="home-to-input"
+                          label=""
+                          flat
+                          hideIcon
+                          value={to}
+                          onChange={setTo}
+                          placeholder="Station or code (PNBE)"
+                        />
+                      </div>
+                    </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-1 shrink-0">
+
+                {/* Departure Date + Quick Pills */}
+                <div className="lg:col-span-4 flex items-center justify-between gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded-md px-gutter-md py-2">
+                  <div className="flex flex-col flex-1 min-w-[155px]">
+                    <label htmlFor="home-travel-date" className="font-label text-label-sm text-light-on-surface-variant uppercase">
+                      Departure
+                    </label>
+                    <div className="relative flex items-center gap-gutter-xs mt-0.5">
+                      <Calendar size={16} className="text-light-on-surface-variant shrink-0 pointer-events-none" aria-hidden="true" />
+                      <input
+                        id="home-travel-date"
+                        type="date"
+                        value={date}
+                        min={localDateIso()}
+                        onChange={(e) => setDate(e.target.value)}
+                        className="w-full bg-transparent border-0 p-0 text-body-md tv:text-body-lg font-semibold text-light-on-surface tabular-nums focus:ring-0 cursor-pointer"
+                      />
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-gutter-xs shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => setDateOffset(0)}
+                      className="px-2.5 py-1.5 min-h-[36px] rounded-sm bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface hover:border-light-primary transition-colors duration-state-change cursor-pointer"
+                    >
+                      Today
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDateOffset(1)}
+                      className="px-2.5 py-1.5 min-h-[36px] rounded-sm bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-md text-light-on-surface hover:border-light-primary transition-colors duration-state-change cursor-pointer"
+                    >
+                      Tmrw
+                    </button>
+                  </div>
+                </div>
+
+                {/* Primary Search CTA */}
+                <div className="lg:col-span-2 flex">
+                  <button
+                    type="submit"
+                    data-testid="home-search-btn"
+                    className="w-full min-h-[48px] tv:min-h-[56px] inline-flex items-center justify-center gap-gutter-xs px-gutter-md py-3 rounded-md bg-light-primary hover:bg-light-primary-container text-light-on-primary font-label text-label-lg tv:text-body-lg transition-colors duration-state-change cursor-pointer"
+                  >
+                    <Search size={17} aria-hidden="true" />
+                    <span>Search</span>
+                  </button>
+                </div>
+              </form>
+
+              {/* Urgent & Quick Options */}
+              <div className="flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-xs text-body-md tv:text-body-lg">
+                <label className="inline-flex items-center gap-gutter-sm cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={travelTonight}
+                    onChange={(e) => setTravelTonight(e.target.checked)}
+                    className="rounded-sm border-light-outline-variant accent-light-primary w-4 h-4"
+                  />
+                  <span className="text-body-md tv:text-body-lg text-light-on-surface">Need to travel tonight? (12h)</span>
+                </label>
+
+                <div className="flex flex-wrap items-center gap-gutter-md">
                   <button
                     type="button"
-                    onClick={() => setDateOffset(0)}
-                    className="px-2.5 py-1 text-[11px] font-bold border border-light-outline-variant rounded-sm bg-light-surface-container-low hover:bg-light-secondary-container text-light-on-surface transition cursor-pointer select-none"
+                    onClick={() => setShowPnrModal(true)}
+                    className="inline-flex items-center gap-gutter-xs font-label text-label-md tv:text-label-lg text-light-primary hover:underline cursor-pointer min-h-[44px]"
                   >
-                    Today
+                    <CheckCircle2 size={15} aria-hidden="true" />
+                    <span>Check PNR Confirmation</span>
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => setDateOffset(1)}
-                    className="px-2.5 py-1 text-[11px] font-bold border border-light-outline-variant rounded-sm bg-light-surface-container-low hover:bg-light-secondary-container text-light-on-surface transition cursor-pointer select-none"
+                  <Link
+                    to="/planner?mode=tatkal"
+                    className="inline-flex items-center gap-gutter-xs font-label text-label-md tv:text-label-lg text-light-primary hover:underline min-h-[44px]"
                   >
-                    Tmrw
-                  </button>
+                    <Clock size={15} aria-hidden="true" />
+                    <span>Tatkal Live Countdown</span>
+                  </Link>
                 </div>
               </div>
 
-              {/* Cell 4: Solid Stitch Primary SEARCH Button */}
-              <button
-                type="submit"
-                data-testid="home-search-btn"
-                className="w-36 bg-light-primary hover:bg-light-primary-container text-light-on-primary font-bold text-[15px] tracking-wider rounded-r-md flex items-center justify-center gap-2 transition duration-state-change cursor-pointer select-none shadow-xs shrink-0"
-              >
-                <Search size={17} className="stroke-[2.5]" />
-                <span>SEARCH</span>
-              </button>
-            </form>
+              {/* Integrated Natural-Language Smart Parse Bar */}
+              <div className="pt-gutter-sm border-t border-light-outline-variant min-h-[56px]">
+                <Suspense fallback={<div className="h-[54px] animate-pulse rounded-md bg-light-surface-container-low border border-light-outline-variant" />}>
+                  <NaturalLanguageQueryInput
+                    toast={toast}
+                    onApplyPlan={(parsed) => {
+                      if (parsed.from) setFrom(parsed.from)
+                      if (parsed.to) setTo(parsed.to)
+                      if (parsed.date) setDate(parsed.date)
+                      if (parsed.passengers) setTravellers(String(parsed.passengers))
+                      if (parsed.transportMode) setTransportMode(parsed.transportMode)
+                    }}
+                  />
+                </Suspense>
+              </div>
+            </div>
           </div>
 
-          {/* Quick Options Row */}
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-light-on-surface-variant">
-            <div className="flex items-center gap-3">
-              <label className="hidden md:flex items-center gap-1.5 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={travelTonight}
-                  onChange={(e) => setTravelTonight(e.target.checked)}
-                  className="accent-light-primary w-3.5 h-3.5 rounded"
-                />
-                <span className="font-medium text-light-on-surface">Need to travel tonight? (12h)</span>
-              </label>
-
-              <span className="hidden md:inline text-light-outline-variant">|</span>
-
+          {/* Popular Routes Chips */}
+          <div className="mt-gutter-md flex flex-wrap items-center justify-center gap-gutter-sm max-w-4xl tv:max-w-6xl">
+            <span className="font-label text-label-sm tv:text-label-md text-light-on-surface-variant uppercase">Popular routes:</span>
+            {popularCorridors.map((c) => (
               <button
+                key={c.label}
                 type="button"
-                onClick={() => setShowPnrModal(true)}
-                className="text-light-on-surface hover:text-light-primary font-semibold transition cursor-pointer flex items-center gap-1.5"
+                onClick={() => handleQuickRoute(c)}
+                className="inline-flex items-center gap-gutter-xs px-3.5 py-1.5 min-h-[36px] tv:min-h-[44px] rounded-full bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface font-label text-label-md tv:text-label-lg hover:border-light-primary hover:bg-light-secondary-container hover:text-light-on-secondary-container transition-colors duration-state-change cursor-pointer"
               >
-                <CheckCircle2 size={13} className="text-light-primary" />
-                <span>Check PNR Confirmation</span>
+                <span>{c.label}</span>
               </button>
-            </div>
-
-            <Link
-              to="/planner?mode=tatkal"
-              className="text-light-primary hover:underline font-semibold flex items-center gap-1.5 transition"
-            >
-              <Clock size={13} className="text-light-primary" />
-              <span>Open Tatkal Live Countdown Desk</span>
-            </Link>
-          </div>
-
-          {/* Smart Parse Bar */}
-          <div className="mt-5 min-h-[56px]">
-            <Suspense fallback={<div className="h-[54px] animate-pulse rounded-md bg-light-surface-container-low border border-light-outline-variant" />}>
-              <NaturalLanguageQueryInput
-                toast={toast}
-                onApplyPlan={(parsed) => {
-                  if (parsed.from) setFrom(parsed.from)
-                  if (parsed.to) setTo(parsed.to)
-                  if (parsed.date) setDate(parsed.date)
-                  if (parsed.passengers) setTravellers(String(parsed.passengers))
-                  if (parsed.transportMode) setTransportMode(parsed.transportMode)
-                }}
-              />
-            </Suspense>
-          </div>
-
-          {/* High-Traffic Corridors Quick Buttons */}
-          <div className="mt-5 pt-3.5 border-t border-light-outline-variant/50 flex flex-col sm:flex-row sm:items-center gap-2 text-xs">
-            <span className="text-light-on-surface-variant font-semibold text-[11px] uppercase tracking-wider shrink-0">Popular Routes:</span>
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-              {popularCorridors.map((c) => (
-                <button
-                  key={c.label}
-                  type="button"
-                  onClick={() => handleQuickRoute(c)}
-                  className="px-3.5 py-1.5 rounded-full border border-light-outline-variant bg-light-surface-container-lowest hover:bg-light-secondary-container/50 hover:border-light-primary/50 text-light-on-surface font-medium transition text-xs flex items-center gap-1 cursor-pointer shadow-2xs whitespace-nowrap shrink-0"
-                >
-                  <span>{c.label}</span>
-                </button>
-              ))}
-            </div>
+            ))}
           </div>
 
         </div>
       </section>
 
       {/* 2. WORKSPACE CONTENT */}
-      <div className="max-w-4xl mx-auto px-4 py-8 pb-24 md:pb-8 space-y-6">
+      <div className="max-w-[1200px] tv:max-w-[1600px] mx-auto px-gutter-md md:px-page-margin py-gutter-xl pb-28 md:pb-12 flex flex-col gap-gutter-xl">
 
         {/* How Route Recovery Works in 3 Steps */}
-        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 shadow-xs">
-          <div className="pb-3 border-b border-light-outline-variant/50 mb-4">
-            <h2 className="font-display text-[15px] font-bold text-light-on-surface uppercase tracking-wide">
+        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl tv:p-10">
+          <div className="mb-gutter-lg">
+            <h2 className="font-headline text-headline-md tv:text-headline-lg text-light-on-surface mb-gutter-xs">
               How Route Recovery Works in 3 Steps
             </h2>
-            <p className="text-[12px] text-light-on-surface-variant mt-0.5">
-              Algorithmically recovers broken transit journeys through regional junction hubs when direct tickets are waitlisted.
+            <p className="text-body-md tv:text-body-lg text-light-on-surface-variant">
+              When direct tickets are waitlisted, TravelMate finds reliable 1-transfer routes through major regional junctions.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="p-4 rounded-md border border-light-outline-variant/70 bg-light-surface-container-low">
-              <span className="w-7 h-7 rounded-sm bg-light-primary text-light-on-primary flex items-center justify-center font-display font-bold text-xs mb-2.5 shadow-2xs">1</span>
-              <h3 className="text-[13px] font-bold text-light-on-surface mb-1">Check Live Seat & Waitlist</h3>
-              <p className="text-[12px] text-light-on-surface-variant leading-relaxed">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md tv:gap-gutter-lg items-stretch">
+            <article className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md tv:p-gutter-lg flex flex-col gap-gutter-sm h-full">
+              <div className="flex items-center gap-gutter-sm">
+                <span className="inline-flex items-center justify-center w-7 h-7 tv:w-9 tv:h-9 rounded-sm bg-light-primary text-light-on-primary font-semibold text-label-md tv:text-title-md tabular-nums">1</span>
+                <h3 className="font-headline text-title-md tv:text-headline-md text-light-on-surface">Check Live Seat &amp; Waitlist</h3>
+              </div>
+              <p className="text-body-md tv:text-body-lg text-light-on-surface-variant leading-relaxed">
                 Enter your travel stations. The system queries direct trains, buses, and flights across all operators.
               </p>
-            </div>
+            </article>
 
-            <div className="p-4 rounded-md border border-light-outline-variant/70 bg-light-surface-container-low">
-              <span className="w-7 h-7 rounded-sm bg-light-primary text-light-on-primary flex items-center justify-center font-display font-bold text-xs mb-2.5 shadow-2xs">2</span>
-              <h3 className="text-[13px] font-bold text-light-on-surface mb-1">Bypass Waitlists via Hubs</h3>
-              <p className="text-[12px] text-light-on-surface-variant leading-relaxed">
+            <article className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md tv:p-gutter-lg flex flex-col gap-gutter-sm h-full">
+              <div className="flex items-center gap-gutter-sm">
+                <span className="inline-flex items-center justify-center w-7 h-7 tv:w-9 tv:h-9 rounded-sm bg-light-primary text-light-on-primary font-semibold text-label-md tv:text-title-md tabular-nums">2</span>
+                <h3 className="font-headline text-title-md tv:text-headline-md text-light-on-surface">Bypass Waitlists via Hubs</h3>
+              </div>
+              <p className="text-body-md tv:text-body-lg text-light-on-surface-variant leading-relaxed">
                 If direct tickets are waitlisted, our engine finds 1-transfer split routes via verified regional junction hubs with buffer rules.
               </p>
-            </div>
+            </article>
 
-            <div className="p-4 rounded-md border border-light-outline-variant/70 bg-light-surface-container-low">
-              <span className="w-7 h-7 rounded-sm bg-light-primary text-light-on-primary flex items-center justify-center font-display font-bold text-xs mb-2.5 shadow-2xs">3</span>
-              <h3 className="text-[13px] font-bold text-light-on-surface mb-1">Book with Clear Proof</h3>
-              <p className="text-[12px] text-light-on-surface-variant leading-relaxed">
-                Compare Budget, Balanced, and Fastest tiers. Tap direct pre-filled deep links to book officially on verified portals.
+            <article className="bg-light-surface-container-low border border-light-outline-variant rounded-md p-gutter-md tv:p-gutter-lg flex flex-col gap-gutter-sm h-full">
+              <div className="flex items-center gap-gutter-sm">
+                <span className="inline-flex items-center justify-center w-7 h-7 tv:w-9 tv:h-9 rounded-sm bg-light-primary text-light-on-primary font-semibold text-label-md tv:text-title-md tabular-nums">3</span>
+                <h3 className="font-headline text-title-md tv:text-headline-md text-light-on-surface">Book with Clear Proof</h3>
+              </div>
+              <p className="text-body-md tv:text-body-lg text-light-on-surface-variant leading-relaxed">
+                Compare Budget, Balanced, and Fastest tiers. Tap direct pre-filled links to book officially on verified portals.
               </p>
-            </div>
+            </article>
           </div>
         </div>
 
         {/* Direct Route Unavailable Explainer */}
-        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-6 shadow-xs">
-          <div className="pb-3 border-b border-light-outline-variant/50 mb-4">
-            <h2 className="font-display text-[15px] font-bold text-light-on-surface uppercase tracking-wide">
+        <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg md:p-gutter-xl tv:p-10">
+          <div className="mb-gutter-lg">
+            <h2 className="font-headline text-headline-md tv:text-headline-lg text-light-on-surface mb-gutter-xs">
               Direct route unavailable? Here is what TravelMate builds for you
             </h2>
-            <p className="text-[12px] text-light-on-surface-variant mt-0.5">
-              Intelligent multi-leg options constructed with verified connection time buffers:
+            <p className="text-body-md tv:text-body-lg text-light-on-surface-variant">
+              Every multi-leg suggestion includes generous layover slack so a minor delay will not break your trip.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="border border-light-outline-variant rounded-md p-4 bg-light-surface-container-lowest hover:border-light-primary/60 transition">
-              <div className="flex items-center gap-1.5 text-light-primary font-bold text-[13px] mb-1.5">
-                <TrainFront size={16} />
-                <span>Train + Train</span>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-gutter-md tv:gap-gutter-lg items-stretch">
+            <article className="border border-light-outline-variant rounded-md p-gutter-md tv:p-gutter-lg bg-light-surface-container-lowest flex flex-col justify-between gap-gutter-sm h-full">
+              <div className="flex flex-col gap-gutter-sm">
+                <span className="inline-flex items-center gap-gutter-xs self-start px-2.5 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
+                  <TrainFront size={15} aria-hidden="true" />
+                  <span>Train + Train</span>
+                </span>
+                <h3 className="font-headline text-title-md tv:text-headline-md text-light-on-surface">Station Hopper Quota Hack</h3>
+                <p className="text-body-md tv:text-body-lg text-light-on-surface-variant leading-relaxed">
+                  Connect two high-frequency express trains at an intermediate junction with a verified connection buffer.
+                </p>
               </div>
-              <h3 className="text-[13px] font-bold text-light-on-surface mb-1">Station Hopper Quota Hack</h3>
-              <p className="text-[12px] text-light-on-surface-variant leading-relaxed">
-                Connect two high-frequency express trains at an intermediate junction with verified Minimum Connection Time buffer.
-              </p>
-            </div>
+              <div className="pt-gutter-sm border-t border-light-outline-variant font-semibold tabular-nums text-label-md text-light-primary">
+                Min buffer: 90 mins
+              </div>
+            </article>
 
-            <div className="border border-light-outline-variant rounded-md p-4 bg-light-surface-container-lowest hover:border-warning/60 transition">
-              <div className="flex items-center gap-1.5 text-warning font-bold text-[13px] mb-1.5">
-                <BusFront size={16} />
-                <span>Train + AC Bus</span>
+            <article className="border border-light-outline-variant rounded-md p-gutter-md tv:p-gutter-lg bg-light-surface-container-lowest flex flex-col justify-between gap-gutter-sm h-full">
+              <div className="flex flex-col gap-gutter-sm">
+                <span className="inline-flex items-center gap-gutter-xs self-start px-2.5 py-1 rounded-full bg-warning-container text-on-warning-container font-label text-label-md">
+                  <BusFront size={15} aria-hidden="true" />
+                  <span>Train + AC Bus</span>
+                </span>
+                <h3 className="font-headline text-title-md tv:text-headline-md text-light-on-surface">Rail to Intercity Bus</h3>
+                <p className="text-body-md tv:text-body-lg text-light-on-surface-variant leading-relaxed">
+                  Take an express train to a regional hub, followed by an inter-state AC Volvo with 105+ min transfer guidance.
+                </p>
               </div>
-              <h3 className="text-[13px] font-bold text-light-on-surface mb-1">Rail to Intercity Bus</h3>
-              <p className="text-[12px] text-light-on-surface-variant leading-relaxed">
-                Take an express train to a regional hub, followed by an inter-state AC Volvo with 105+ min transfer guidance.
-              </p>
-            </div>
+              <div className="pt-gutter-sm border-t border-light-outline-variant font-semibold tabular-nums text-label-md text-warning">
+                Min buffer: 105 mins
+              </div>
+            </article>
 
-            <div className="border border-light-outline-variant rounded-md p-4 bg-light-surface-container-lowest hover:border-info/60 transition">
-              <div className="flex items-center gap-1.5 text-info font-bold text-[13px] mb-1.5">
-                <Plane size={16} />
-                <span>Train + Flight</span>
+            <article className="border border-light-outline-variant rounded-md p-gutter-md tv:p-gutter-lg bg-light-surface-container-lowest flex flex-col justify-between gap-gutter-sm h-full">
+              <div className="flex flex-col gap-gutter-sm">
+                <span className="inline-flex items-center gap-gutter-xs self-start px-2.5 py-1 rounded-full bg-info-container text-on-info-container font-label text-label-md">
+                  <Plane size={15} aria-hidden="true" />
+                  <span>Train + Flight</span>
+                </span>
+                <h3 className="font-headline text-title-md tv:text-headline-md text-light-on-surface">Feeder Rail to Airport</h3>
+                <p className="text-body-md tv:text-body-lg text-light-on-surface-variant leading-relaxed">
+                  Fast feeder train to a major metropolitan airport with 210+ min check-in slack, followed by non-stop domestic flight.
+                </p>
               </div>
-              <h3 className="text-[13px] font-bold text-light-on-surface mb-1">Feeder Rail to Airport</h3>
-              <p className="text-[12px] text-light-on-surface-variant leading-relaxed">
-                Fast feeder train to a major metropolitan airport with 210+ min check-in slack, followed by non-stop domestic flight.
-              </p>
-            </div>
+              <div className="pt-gutter-sm border-t border-light-outline-variant font-semibold tabular-nums text-label-md text-info">
+                Min buffer: 210 mins
+              </div>
+            </article>
           </div>
         </div>
 
         {/* Data Honesty Disclosure */}
-        <div className="bg-light-surface-container-low border border-light-outline-variant rounded-lg p-4 flex flex-wrap items-center justify-between gap-3 text-[12px] text-light-on-surface-variant shadow-xs">
+        <div className="bg-light-surface-container-low border border-light-outline-variant rounded-md px-gutter-lg py-gutter-md flex flex-wrap items-center justify-between gap-3 text-body-md tv:text-body-lg text-light-on-surface-variant">
           <div className="flex items-center gap-2">
-            <CheckCircle2 size={15} className="text-light-primary shrink-0" />
+            <CheckCircle2 size={16} className="text-light-primary shrink-0" aria-hidden="true" />
             <span>Open GTFS timetable data + live provider feeds where available · No scraping · Zero credentials collected</span>
           </div>
-          <div className="flex items-center gap-3 font-medium text-light-on-surface">
-            <span>Direct official deep-links</span>
-            <span>•</span>
-            <span>100% Client-side storage</span>
+          <div className="flex items-center gap-3 font-label text-label-md text-light-on-surface">
+            <span>Direct official links</span>
+            <span aria-hidden="true">·</span>
+            <span>100% local storage</span>
           </div>
         </div>
 

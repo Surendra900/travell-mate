@@ -73,40 +73,40 @@ export default function OnboardingModal({ toast, forceOpen = false, onClose }) {
   return (
     <div
       ref={dialogRef}
-      className="fixed inset-0 z-[90] flex items-start sm:items-center justify-center bg-black/50 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[90] flex items-end sm:items-center justify-center bg-black/50 p-0 sm:p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-label="Edit local TravelMate profile"
       aria-labelledby="profile-modal-title"
       aria-describedby="profile-modal-desc"
     >
-      <div className="bg-white w-full max-w-lg rounded-lg border border-gray-300 shadow-xl max-h-[90dvh] flex flex-col overflow-hidden">
+      <div className="bg-light-surface-container-lowest w-full max-w-lg tv:max-w-2xl rounded-t-xl sm:rounded-lg border border-light-outline-variant shadow-lg max-h-[92dvh] flex flex-col overflow-hidden">
         {/* Header */}
-        <div className="flex items-center justify-between gap-3 px-5 py-3.5 border-b border-gray-200 bg-gray-50 shrink-0">
+        <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-light-outline-variant bg-light-surface-container-low shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-lg bg-[#15803D] text-white flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-DEFAULT bg-light-primary text-light-on-primary flex items-center justify-center shrink-0">
               <UserRound size={16} />
             </div>
             <div>
-              <h2 id="profile-modal-title" className="text-sm font-bold text-gray-900">
+              <h2 id="profile-modal-title" className="font-headline text-title-md tv:text-headline-md font-bold text-light-on-surface">
                 Local Device Profile
               </h2>
-              <p className="text-[11px] text-gray-500">Stored only in this browser</p>
+              <p className="text-label-md text-light-on-surface-variant">Stored only in this browser</p>
             </div>
           </div>
           <button
             type="button"
             onClick={close}
-            className="w-8 h-8 flex items-center justify-center rounded text-gray-400 hover:text-gray-700 hover:bg-gray-200 transition focus:outline-none"
+            className="w-11 h-11 flex items-center justify-center rounded-md text-light-on-surface-variant hover:text-light-on-surface hover:bg-light-surface-container transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary cursor-pointer"
             aria-label="Close profile dialog"
           >
-            <X size={16} />
+            <X size={18} />
           </button>
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-5 py-4">
-          <p id="profile-modal-desc" className="text-xs text-gray-600 leading-relaxed mb-4">
+        <div className="flex-1 overflow-y-auto px-5 py-5 tv:px-8 tv:py-6">
+          <p id="profile-modal-desc" className="text-body-md text-light-on-surface-variant leading-relaxed mb-4">
             This is not an account or identity verification. Clerk handles sign-in when configured.
             These optional details stay in this browser and are cleared when the signed-in account changes or signs out.
           </p>
@@ -166,15 +166,15 @@ export default function OnboardingModal({ toast, forceOpen = false, onClose }) {
             </div>
 
             {/* High-Contrast Clear Info Box */}
-            <div className="sm:col-span-2 flex gap-2.5 p-3 rounded-md bg-amber-50 border border-amber-200">
-              <Info size={16} className="text-amber-800 shrink-0 mt-0.5" aria-hidden="true" />
-              <p className="text-xs text-amber-900 leading-relaxed font-medium">
+            <div className="sm:col-span-2 flex gap-2.5 p-3 rounded-md bg-warning-container border border-warning/30">
+              <Info size={16} className="text-on-warning-container shrink-0 mt-0.5" aria-hidden="true" />
+              <p className="text-label-md text-on-warning-container leading-relaxed font-medium">
                 Local browser storage is convenient, not a secure identity store. Do not enter passwords, card data, OTPs, Aadhaar numbers or passport numbers here.
               </p>
             </div>
 
             <button
-              className="sm:col-span-2 inline-flex items-center justify-center gap-2 min-h-[44px] px-6 rounded-lg bg-[#15803D] hover:bg-[#166534] text-white font-bold text-sm transition focus:outline-none focus:ring-2 focus:ring-[#15803D]/40 disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
+              className="sm:col-span-2 inline-flex items-center justify-center gap-2 min-h-[44px] tv:min-h-[52px] px-6 rounded-md bg-light-primary hover:bg-light-primary-container text-light-on-primary font-semibold text-label-lg transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-light-primary disabled:opacity-50 disabled:cursor-not-allowed shadow-sm cursor-pointer"
               type="button"
               onClick={handleSave}
               disabled={!validProfile}
@@ -186,13 +186,13 @@ export default function OnboardingModal({ toast, forceOpen = false, onClose }) {
 
           {saved && (
             <div
-              className="mt-3.5 flex gap-2.5 p-3 rounded-lg border border-[#C6E8D1] bg-[#EDF7F0]"
+              className="mt-3.5 flex gap-2.5 p-3 rounded-md border border-light-outline-variant bg-light-secondary-container"
               role="status"
             >
-              <CheckCircle2 size={16} className="text-[#166534] shrink-0 mt-0.5" />
+              <CheckCircle2 size={16} className="text-light-primary shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold text-[#166534] text-xs">Local profile saved</p>
-                <p className="text-[11px] text-[#166534]/90 mt-0.5">No OTP or identity verification was performed.</p>
+                <p className="font-semibold text-light-on-secondary-container text-label-md">Local profile saved</p>
+                <p className="text-label-md text-light-on-secondary-container/90 mt-0.5">No OTP or identity verification was performed.</p>
               </div>
             </div>
           )}

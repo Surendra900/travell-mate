@@ -588,86 +588,56 @@ export default function Planner({ status, toast, language = 'en' }) {
   }
 
   return (
-    <div className="mx-auto max-w-[1440px] px-4 sm:px-6 lg:px-8 py-6 pb-24 md:pb-8 sm:py-8">
-      {/* 4-Step Progress Indicator Header */}
-      <div className="mb-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-3.5 shadow-xs">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 text-xs">
-          <div className="flex items-center gap-2 font-bold text-light-primary">
-            <span className="w-5 h-5 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center text-[11px]">1</span>
+    <div className="mx-auto max-w-[1200px] tv:max-w-[1600px] px-gutter-md md:px-page-margin py-gutter-lg tv:py-12 pb-28 md:pb-24">
+      {/* 4-Step Progress Indicator Header (Stitch Journey Planner) */}
+      <nav aria-label="Booking progress" className="mb-6 bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-gutter-md py-3">
+        <ol className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-sm items-center text-label-md tv:text-label-lg">
+          <li className="flex items-center gap-gutter-sm font-semibold text-light-primary">
+            <span className="w-6 h-6 tv:w-8 tv:h-8 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center text-label-md tabular-nums shrink-0">1</span>
             <span>Search Route</span>
-          </div>
-          <div className="flex items-center gap-2 font-medium text-light-on-surface-variant">
-            <span className="w-5 h-5 rounded-full bg-light-surface-container text-light-on-surface-variant flex items-center justify-center text-[11px]">2</span>
+          </li>
+          <li className="flex items-center gap-gutter-sm font-medium text-light-on-surface-variant">
+            <span className="w-6 h-6 tv:w-8 tv:h-8 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center text-label-md tabular-nums shrink-0">2</span>
             <span>Select Option</span>
-          </div>
-          <div className="flex items-center gap-2 font-medium text-light-on-surface-variant">
-            <span className="w-5 h-5 rounded-full bg-light-surface-container text-light-on-surface-variant flex items-center justify-center text-[11px]">3</span>
+          </li>
+          <li className="flex items-center gap-gutter-sm font-medium text-light-on-surface-variant">
+            <span className="w-6 h-6 tv:w-8 tv:h-8 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center text-label-md tabular-nums shrink-0">3</span>
             <span>Passenger Details</span>
-          </div>
-          <div className="flex items-center gap-2 font-medium text-light-on-surface-variant">
-            <span className="w-5 h-5 rounded-full bg-light-surface-container text-light-on-surface-variant flex items-center justify-center text-[11px]">4</span>
+          </li>
+          <li className="flex items-center gap-gutter-sm font-medium text-light-on-surface-variant">
+            <span className="w-6 h-6 tv:w-8 tv:h-8 rounded-full bg-light-surface-container border border-light-outline-variant text-light-on-surface-variant flex items-center justify-center text-label-md tabular-nums shrink-0">4</span>
             <span>Verified Pass</span>
-          </div>
-        </div>
-      </div>
+          </li>
+        </ol>
+      </nav>
 
-      <section className="flex flex-col items-stretch justify-between gap-5 lg:flex-row lg:items-end pb-5 border-b border-light-outline-variant">
+      <section className="flex flex-col sm:flex-row sm:items-end justify-between gap-gutter-md pb-5 border-b border-light-outline-variant">
         <div>
-          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant">
-            Network: {(forcedOffline || forcedLowSignal) ? 'automatic low-network' : 'online'}
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-label-sm bg-light-secondary-container text-light-on-secondary-container">
+            {manualMode === 'tatkal' || manualMode === 'emergency'
+              ? 'IST Sync (UTC+5:30)'
+              : `Network: ${(forcedOffline || forcedLowSignal) ? 'automatic low-network' : 'online'}`}
           </span>
-          <h1 className="mt-2 font-display text-2xl font-bold tracking-tight text-light-on-surface sm:text-3xl">
+          <h1 className="mt-1.5 font-headline text-headline-lg tv:text-display-lg text-light-on-surface tracking-tight">
             {manualMode === 'tatkal' || manualMode === 'emergency' ? 'Tatkal Desk' : 'Journey Planner'}
           </h1>
-          <p className="mt-1 max-w-2xl text-xs sm:text-sm text-light-on-surface-variant">
+          <p className="mt-1 max-w-2xl text-body-md tv:text-body-lg text-light-on-surface-variant">
             {manualMode === 'tatkal' || manualMode === 'emergency'
-              ? 'Dual-window countdown, verified Tatkal Quota availability, and local passenger preparation.'
-              : 'Plan train, flight and bus journeys with verified provider schedules and smart split-routing alternatives.'}
+              ? 'Dual-window IST countdown, Tatkal Quota (TQ) corridor check, and local-only passenger preparation.'
+              : 'Plan train, flight, and bus journeys with verified provider schedules and split-routing alternatives.'}
           </p>
         </div>
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full lg:w-auto">
+
+        <div className="flex flex-wrap items-center gap-gutter-sm shrink-0">
           <button
             type="button"
             data-testid="planner-pnr-status-btn"
             onClick={() => setShowPnrModal(true)}
-            className="flex items-center justify-center gap-1.5 min-h-[40px] px-3.5 py-2 rounded-sm border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container-low text-xs sm:text-sm font-semibold transition w-full sm:w-auto cursor-pointer"
+            className="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] tv:min-h-[52px] px-gutter-md py-2.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:border-light-primary font-label text-label-lg tv:text-body-lg transition-colors cursor-pointer"
           >
-            <Ticket size={16} className="text-light-primary" />
+            <Ticket size={16} className="text-light-primary" aria-hidden="true" />
             <span>Check PNR Status</span>
           </button>
-
-          <div className="planner-mode-tabs bg-light-surface-container-low border border-light-outline-variant shadow-xs grid grid-cols-2 gap-1 rounded-sm p-1 w-full sm:w-auto">
-            {[
-              ['normal', 'Route Finder'],
-              ['tatkal', 'Tatkal Desk']
-            ].map(([value, label]) => {
-              const active = manualMode === value || (value === 'tatkal' && manualMode === 'emergency')
-              const isTatkalTab = value === 'tatkal'
-              return (
-                <button
-                  key={value}
-                  type="button"
-                  data-testid={`planner-tab-${value}`}
-                  className={`min-h-[38px] rounded-sm px-3 py-1.5 text-xs font-semibold sm:px-4 sm:text-sm transition cursor-pointer ${
-                    active
-                      ? isTatkalTab
-                        ? 'bg-warning text-white'
-                        : 'bg-light-primary text-light-on-primary'
-                      : isTatkalTab
-                        ? 'border border-warning/30 bg-warning-container text-on-warning-container hover:bg-amber-200/70'
-                        : 'text-light-on-surface-variant hover:bg-light-surface-container'
-                  }`}
-                  onClick={() => {
-                    if (forcedLowSignal && !forcedOffline) setOnlineOverride(true)
-                    if (!forcedOffline) setManualMode(value)
-                  }}
-                  disabled={forcedOffline}
-                >
-                  {label}
-                </button>
-              )
-            })}
-          </div>
         </div>
       </section>
 

@@ -116,76 +116,86 @@ function ResultCard({ item, transport, plan, onBook, onSave }) {
   })
 
   return (
-    <article className="live-result-card bg-white rounded-lg border border-gray-200 p-4 hover:border-gray-300 transition shadow-xs">
-      {/* Top Row: Name + Schedule */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-gray-100">
+    <article className="live-result-card bg-light-surface-container-lowest rounded-lg border border-light-outline-variant p-4 sm:p-5 tv:p-7 hover:border-light-primary/60 transition shadow-sm">
+      {/* Top Row: Operator/Number + Single Provenance + Price/Availability */}
+      <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-4 border-b border-light-outline-variant/60">
         {/* Left: Operator / Train / Flight / Bus Identity */}
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#EDF7F0] text-[#137333] border border-[#C6E8D1]">
+            <span className="text-label-sm uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant">
               {itemMode}
             </span>
-            {code && <span className="text-[11px] font-bold px-1.5 py-0.5 rounded bg-gray-100 text-gray-800 tabular">{code}</span>}
-            {item.trainType && <span className="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">{item.trainType}</span>}
-            <h3 className="text-[15px] font-bold text-gray-900 truncate">{name}</h3>
-            {item.distanceKm ? <span className="text-[11px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-gray-700">{item.distanceKm} km</span> : null}
-            {item.quota && <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-50 text-blue-800 border border-blue-200">Quota: {item.quota}</span>}
-            {item.provenance ? <ProvenanceBadge provenance={item.provenance} /> : <SourceBadge label={source} />}
+            {code && <span className="text-label-md font-semibold px-2 py-0.5 rounded-sm bg-light-surface-container-low text-light-on-surface tabular-nums">{code}</span>}
+            {item.trainType && <span className="text-[11px] font-semibold uppercase px-2 py-0.5 rounded-sm bg-light-surface-container text-light-on-surface-variant">{item.trainType}</span>}
+            <h3 className="font-headline text-title-md tv:text-headline-md text-light-on-surface truncate">{name}</h3>
+            {item.distanceKm ? <span className="text-label-sm px-2 py-0.5 rounded-full bg-light-surface-container-low text-light-on-surface-variant tabular-nums">{item.distanceKm} km</span> : null}
+            {item.quota && <span className="text-label-sm px-2 py-0.5 rounded-full bg-info-container text-on-info-container">Quota: {item.quota}</span>}
+            <ProvenanceBadge provenance={item.provenance || source} />
           </div>
           {item.extendedTrainName && item.extendedTrainName !== name && (
-            <p className="text-[11px] text-gray-600 font-medium mt-0.5">{item.extendedTrainName}</p>
+            <p className="text-label-md text-light-on-surface-variant font-medium mt-1">{item.extendedTrainName}</p>
           )}
-          <p className="text-[12px] text-gray-500 mt-0.5">
+          <p className="text-label-md text-light-on-surface-variant mt-0.5">
             {item.operator || item.provider || 'Official Transit'} · Runs: {item.runsOn || item.onTime || 'Not available from our sources'}
           </p>
           {trainRouteSpan && (
-            <p className="text-[11px] text-gray-600 mt-0.5">Full Train Route: {trainRouteSpan}</p>
+            <p className="text-label-md text-light-on-surface-variant mt-0.5">Full Train Route: {trainRouteSpan}</p>
           )}
           {item.nearbyNote && <NearbyNodeLabel note={item.nearbyNote} distKm={item.nearbyDistKm ?? 0} />}
         </div>
 
-        {/* Right: Clean Horizontal Time Display */}
-        <div className="flex items-center gap-4 shrink-0">
-          <div>
-            <p className="text-[16px] font-bold text-gray-900 tabular">{departure}</p>
-            {item.depDate && <p className="text-[10px] font-medium text-gray-500 tabular">{item.depDate}</p>}
-            <p className="text-[11px] text-gray-600 truncate max-w-[140px]">
-              {item.fromName ? `${item.fromName} (${item.fromStationCode || ''})` : (item.fromStationCode || item.from || plan?.from || 'Origin')}
-            </p>
+        {/* Right: Single Scannable Fare + Availability Pill */}
+        <div className="flex md:flex-col items-center md:items-end justify-between gap-2 shrink-0">
+          <p className="font-headline text-headline-md tv:text-headline-lg text-light-on-surface tabular-nums">
+            {totalFareForPax ? `₹${totalFareForPax.toLocaleString('en-IN')}` : 'Fare unavailable'}
+          </p>
+          <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full border text-label-sm font-semibold ${availStyle.pill}`}>
+            {statusText}
+          </span>
+        </div>
+      </div>
+
+      {/* Middle Row: IRCTC/Confirmtkt-Style Clear Departure -> Duration -> Arrival Track */}
+      <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4 my-3.5 p-3 rounded-md bg-light-surface-container-low border border-light-outline-variant/60">
+        <div className="min-w-0">
+          <p className="font-headline text-title-md tv:text-headline-md text-light-on-surface tabular-nums">{departure}</p>
+          {item.depDate && <p className="text-[11px] font-medium text-light-on-surface-variant tabular-nums">{item.depDate}</p>}
+          <p className="text-label-md text-light-on-surface-variant truncate">
+            {item.fromName ? `${item.fromName} (${item.fromStationCode || ''})` : (item.fromStationCode || item.from || plan?.from || 'Origin')}
+          </p>
+        </div>
+        <div className="text-center px-2 sm:px-4">
+          <p className="text-label-md text-light-on-surface font-semibold tabular-nums">{duration}</p>
+          <div className="h-px w-20 sm:w-28 bg-light-outline-variant my-1.5 relative mx-auto">
+            <span className="w-2 h-2 rounded-full bg-light-primary absolute left-1/2 -translate-x-1/2 -top-[3.5px]"></span>
           </div>
-          <div className="text-center w-24">
-            <p className="text-[11px] text-gray-600 font-medium tabular">{duration}</p>
-            <div className="h-px bg-gray-300 my-1 relative">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#15803D] absolute left-1/2 -translate-x-1/2 -top-[2.5px]"></span>
-            </div>
-            <p className="text-[10px] text-gray-500">{stopsBetween.length >= 2 ? `${stopsBetween.length - 1} stops` : 'Direct'}</p>
-          </div>
-          <div className="text-right">
-            <p className="text-[16px] font-bold text-gray-900 tabular">{arrival}</p>
-            {item.arrDate && <p className="text-[10px] font-medium text-gray-500 tabular">{item.arrDate}</p>}
-            <p className="text-[11px] text-gray-600 truncate max-w-[140px]">
-              {item.toName ? `${item.toName} (${item.toStationCode || ''})` : (item.toStationCode || item.to || plan?.to || 'Destination')}
-            </p>
-          </div>
+          <p className="text-[11px] text-light-on-surface-variant">{stopsBetween.length >= 2 ? `${stopsBetween.length - 1} stops` : 'Direct'}</p>
+        </div>
+        <div className="text-right min-w-0">
+          <p className="font-headline text-title-md tv:text-headline-md text-light-on-surface tabular-nums">{arrival}</p>
+          {item.arrDate && <p className="text-[11px] font-medium text-light-on-surface-variant tabular-nums">{item.arrDate}</p>}
+          <p className="text-label-md text-light-on-surface-variant truncate">
+            {item.toName ? `${item.toName} (${item.toStationCode || ''})` : (item.toStationCode || item.to || plan?.to || 'Destination')}
+          </p>
         </div>
       </div>
 
       {/* Expandable Intermediate Stops */}
       {stopsBetween.length >= 2 && (
-        <div className="pt-2">
+        <div className="pt-1 pb-2">
           <button
             type="button"
             onClick={() => setShowStops((v) => !v)}
-            className="text-[11px] font-semibold text-[#15803D] hover:underline cursor-pointer"
+            className="text-label-md font-semibold text-light-primary hover:underline cursor-pointer min-h-[36px]"
           >
             {showStops ? `Hide ${stopsBetween.length} stops` : `View route stops (${stopsBetween.length} stations)`}
           </button>
           {showStops && (
-            <div className="mt-2 grid gap-1 rounded border border-gray-200 bg-gray-50 p-2.5 text-[11px] text-gray-700 max-h-48 overflow-y-auto">
+            <div className="mt-2 grid gap-1 rounded-md border border-light-outline-variant bg-light-surface-container-low p-3 text-label-md text-light-on-surface max-h-48 overflow-y-auto">
               {stopsBetween.map((s, idx) => (
-                <div key={`${s.code}_${idx}`} className="flex items-center justify-between gap-2 border-b border-gray-100 last:border-0 pb-1 last:pb-0">
-                  <span className="font-semibold text-gray-900">{s.name || s.code} ({s.code})</span>
-                  <span className="tabular text-gray-600">
+                <div key={`${s.code}_${idx}`} className="flex items-center justify-between gap-2 border-b border-light-outline-variant/50 last:border-0 pb-1 last:pb-0">
+                  <span className="font-semibold text-light-on-surface">{s.name || s.code} ({s.code})</span>
+                  <span className="tabular-nums text-light-on-surface-variant">
                     {s.arr || '--:--'} / {s.dep || '--:--'}{s.dayOffset > 0 ? ` (+${s.dayOffset}d)` : ''}
                   </span>
                 </div>
@@ -195,8 +205,8 @@ function ResultCard({ item, transport, plan, onBook, onSave }) {
         </div>
       )}
 
-      {/* Bottom Row: Interactive Coach Class / Cabin Tiles + Booking CTA */}
-      <div className="pt-3 flex flex-wrap items-center justify-between gap-2.5">
+      {/* Bottom Row: Coach Class Tiles + One Primary CTA */}
+      <div className="pt-2 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           {availableClasses.length > 0 ? (
             availableClasses.map((cls) => {
@@ -209,24 +219,24 @@ function ResultCard({ item, transport, plan, onBook, onSave }) {
                   key={cls.code}
                   type="button"
                   onClick={() => setSelectedClassCode(cls.code)}
-                  className={`text-left border rounded-md px-2.5 py-1.5 transition cursor-pointer ${
+                  className={`text-left border rounded-md px-3 py-1.5 min-h-[44px] transition cursor-pointer ${
                     activeCls
-                      ? 'bg-[#EDF7F0] border-[#15803D] ring-1 ring-[#15803D]/30'
-                      : 'bg-gray-50 border-gray-200 hover:border-gray-300'
+                      ? 'bg-light-secondary-container border-light-primary ring-1 ring-light-primary/30'
+                      : 'bg-light-surface-container-low border-light-outline-variant hover:border-light-primary/50'
                   }`}
                   title={`${cls.fullName}: ${cls.fareBasis || cls.fareConditions || ''}${updatedStr ? ` · Updated ${updatedStr}` : ''}`}
                 >
                   <div className="flex items-center gap-2">
-                    <span className="text-[12px] font-bold text-gray-900">{cls.code}</span>
-                    <span className="text-[12px] font-bold text-gray-900 tabular">
+                    <span className="text-label-md font-bold text-light-on-surface">{cls.code}</span>
+                    <span className="text-label-md font-bold text-light-on-surface tabular-nums">
                       {clsTotal ? `₹${clsTotal.toLocaleString('en-IN')}` : 'Fare unavailable'}
                     </span>
                   </div>
-                  <p className={`text-[10px] font-semibold mt-0.5 truncate max-w-[160px] ${clsStyle.labelColor}`}>
+                  <p className={`text-[11px] font-semibold mt-0.5 truncate max-w-[160px] ${clsStyle.labelColor}`}>
                     {cls.availabilityText || cls.availabilityStatus || 'Not available from our sources'}
                   </p>
                   {updatedStr && (
-                    <p className="text-[9px] text-gray-500 mt-0.5 tabular">Updated {updatedStr}</p>
+                    <p className="text-[10px] text-light-on-surface-variant mt-0.5 tabular-nums">Updated {updatedStr}</p>
                   )}
                 </button>
               )
@@ -234,8 +244,8 @@ function ResultCard({ item, transport, plan, onBook, onSave }) {
           ) : (
             <div className={`text-left border rounded-md px-3 py-1.5 transition ${availStyle.pill}`}>
               <div className="flex items-center gap-2">
-                <span className="text-[12px] font-bold text-gray-900">{itemMode} Standard</span>
-                <span className="text-[13px] font-bold text-gray-900 tabular">
+                <span className="text-label-md font-bold text-light-on-surface">{itemMode} Standard</span>
+                <span className="text-label-md font-bold text-light-on-surface tabular-nums">
                   {totalFareForPax ? `₹${totalFareForPax.toLocaleString('en-IN')}` : 'Fare unavailable'}
                 </span>
               </div>
@@ -244,33 +254,33 @@ function ResultCard({ item, transport, plan, onBook, onSave }) {
           )}
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
           <button
             type="button"
-            onClick={() => onBook({ ...item, selectedClass: selectedClassCode, mode: itemMode })}
-            data-testid="start-demo-booking-btn"
-            className="btn-primary mobile-full px-3.5 py-1.5 rounded bg-[#15803D] hover:bg-[#166534] text-white text-[13px] font-semibold flex items-center gap-1.5 cursor-pointer"
+            onClick={() => onSave?.({ ...item, selectedClass: selectedClassCode, mode: itemMode })}
+            className="min-h-[44px] tv:min-h-[52px] px-3 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary text-light-on-surface-variant hover:text-light-on-surface inline-flex items-center justify-center cursor-pointer"
+            title="Save to Trips"
+            aria-label="Save to Trips"
           >
-            <TicketCheck size={14} />
-            <span>Book on Portal</span>
+            <Save size={15} aria-hidden="true" />
           </button>
           <a
             href={directLink}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-soft mobile-full px-3 py-1.5 rounded border border-gray-300 bg-white hover:bg-gray-50 text-gray-800 text-[12px] font-semibold flex items-center gap-1"
+            className="min-h-[44px] tv:min-h-[52px] px-3.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest hover:border-light-primary text-light-on-surface text-label-md font-semibold inline-flex items-center gap-1.5"
           >
             <span>Official Portal</span>
-            <ExternalLink size={12} />
+            <ExternalLink size={13} aria-hidden="true" />
           </a>
           <button
             type="button"
-            onClick={() => onSave?.({ ...item, selectedClass: selectedClassCode, mode: itemMode })}
-            className="btn-soft mobile-full p-2 rounded border border-gray-300 bg-white hover:bg-gray-50 text-gray-600 hover:text-gray-900"
-            title="Save to Trips"
-            aria-label="Save to Trips"
+            onClick={() => onBook({ ...item, selectedClass: selectedClassCode, mode: itemMode })}
+            data-testid="start-demo-booking-btn"
+            className="min-h-[44px] tv:min-h-[52px] px-4 rounded-md bg-light-primary hover:bg-light-primary-container text-light-on-primary text-label-lg font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
           >
-            <Save size={14} />
+            <TicketCheck size={15} aria-hidden="true" />
+            <span>Book on Portal</span>
           </button>
         </div>
       </div>
@@ -303,6 +313,8 @@ export default function LiveResultsPanel({
 }) {
   const [activeFilter, setActiveFilter] = useState('all')
   const [sortBy, setSortBy] = useState('best')
+  const [directSortBy, setDirectSortBy] = useState('departure')
+  const [directConfirmedOnly, setDirectConfirmedOnly] = useState(false)
   const [comboPairFilter, setComboPairFilter] = useState('all')
   const [trainClassFilter, setTrainClassFilter] = useState('all')
   const [flightCabinFilter, setFlightCabinFilter] = useState('all')
@@ -624,6 +636,37 @@ export default function LiveResultsPanel({
     })
   }, [open, plan?.from, plan?.to, plan?.date, plan?.transportMode])
 
+  const sortedDirectResults = useMemo(() => {
+    const parseTimeMins = (val) => {
+      const m = String(val || '').match(/(\d{1,2}):(\d{2})/)
+      return m ? Number(m[1]) * 60 + Number(m[2]) : 9999
+    }
+    const parseDurMins = (val) => {
+      const s = String(val || '')
+      const h = s.match(/(\d+)\s*h/i)
+      const m = s.match(/(\d+)\s*m/i)
+      if (h || m) return (h ? Number(h[1]) * 60 : 0) + (m ? Number(m[1]) : 0)
+      const n = Number(s)
+      return Number.isFinite(n) && n > 0 ? n : 99999
+    }
+    const list = (Array.isArray(results) ? results : []).filter((item) => {
+      if (!directConfirmedOnly) return true
+      const text = String(item.availabilityText || item.status || item.availability || '').toUpperCase()
+      return text.includes('AVAILABLE') || text.includes('CURR_AVBL') || /\bCNF\b/.test(text)
+    })
+    return [...list].sort((a, b) => {
+      if (directSortBy === 'price') {
+        const pa = Number(a.price ?? a.fare ?? a.estimatedFare ?? 999999)
+        const pb = Number(b.price ?? b.fare ?? b.estimatedFare ?? 999999)
+        return pa - pb
+      }
+      if (directSortBy === 'duration') {
+        return parseDurMins(a.duration || a.travelTime) - parseDurMins(b.duration || b.travelTime)
+      }
+      return parseTimeMins(a.departure || a.depart || a.departureTime) - parseTimeMins(b.departure || b.depart || b.departureTime)
+    })
+  }, [results, directSortBy, directConfirmedOnly])
+
   if (!open) return null
 
   const transport = plan.transportMode || 'Train'
@@ -633,28 +676,28 @@ export default function LiveResultsPanel({
   const hasResults = results.length > 0
 
   return (
-    <div id="live-results-section" className="live-results-workspace mt-4 mb-10 max-w-[1440px] mx-auto" aria-labelledby="live-results-title">
-      <section className="bg-white rounded-lg border border-gray-200 shadow-xs overflow-hidden">
+    <div id="live-results-section" className="live-results-workspace mt-4 mb-10 max-w-[1200px] tv:max-w-[1600px] mx-auto" aria-labelledby="live-results-title">
+      <section className="bg-light-surface-container-lowest rounded-lg border border-light-outline-variant shadow-sm overflow-hidden">
         {/* Results Header */}
-        <header className="live-results-header bg-white border-b border-gray-200 px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+        <header className="live-results-header bg-light-surface-container-lowest border-b border-light-outline-variant px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold text-xs transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-md border border-light-outline-variant hover:border-light-primary bg-light-surface-container-low text-light-on-surface font-semibold text-label-md transition cursor-pointer"
           >
-            <ArrowLeft size={14} />
+            <ArrowLeft size={14} aria-hidden="true" />
             <span>Back to planner</span>
           </button>
 
           <div className="flex-1 min-w-0">
             <span className="hidden">Dedicated provider-results workspace</span>
-            <h2 id="live-results-title" className="text-base sm:text-lg font-bold text-gray-900 flex flex-wrap items-center gap-2">
-              <MetaIcon size={18} className="text-[#15803D] shrink-0" />
+            <h2 id="live-results-title" className="font-headline text-title-md sm:text-headline-md text-light-on-surface flex flex-wrap items-center gap-2">
+              <MetaIcon size={18} className="text-light-primary shrink-0" aria-hidden="true" />
               <span>{plan.from || 'Origin'}</span>
-              <ArrowRight size={14} className="text-gray-400 shrink-0" />
+              <ArrowRight size={14} className="text-light-outline shrink-0" aria-hidden="true" />
               <span>{plan.to || 'Destination'}</span>
             </h2>
-            <p className="text-[11px] text-gray-500 font-medium mt-0.5">
+            <p className="text-label-md text-light-on-surface-variant font-medium mt-0.5">
               {plan.date} · {plan.passengers || 1} Traveller(s) · {transport}
             </p>
           </div>
@@ -663,19 +706,19 @@ export default function LiveResultsPanel({
             <button
               type="button"
               onClick={() => setShowPnrModal(true)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-gray-50 text-gray-700 border border-gray-200 text-xs font-semibold hover:bg-gray-100 transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-md bg-light-surface-container-low text-light-on-surface border border-light-outline-variant text-label-md font-semibold hover:border-light-primary transition cursor-pointer"
             >
-              <Sparkles size={13} className="text-[#15803D]" />
+              <Sparkles size={14} className="text-light-primary" aria-hidden="true" />
               <span>Check PNR</span>
             </button>
             <button
               type="button"
               onClick={onRetry}
               disabled={loading}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded bg-[#15803D] hover:bg-[#166534] text-white text-xs font-semibold transition cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 min-h-[40px] rounded-md bg-light-primary hover:bg-light-primary-container text-light-on-primary text-label-md font-semibold transition cursor-pointer"
             >
-              <RefreshCw size={13} className={loading ? 'animate-spin' : ''} />
-              <span>{loading ? 'Refreshing…' : 'Refresh'}</span>
+              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} aria-hidden="true" />
+              <span>{loading ? 'Refreshing...' : 'Refresh'}</span>
             </button>
           </div>
         </header>
@@ -683,12 +726,12 @@ export default function LiveResultsPanel({
         <FreshnessBanner status={status} transport={transport} plan={plan} />
 
         {/* Results Body Layout */}
-        <div className={`live-results-layout p-4 sm:p-5 grid gap-5 ${allowBackup ? "lg:grid-cols-[minmax(0,1fr)_320px]" : "grid-cols-1"}`}>
+        <div className={`live-results-layout p-4 sm:p-6 grid gap-6 ${allowBackup ? "lg:grid-cols-[minmax(0,1fr)_320px]" : "grid-cols-1"}`}>
           <main className="order-2 min-w-0 lg:order-1 space-y-4">
             {/* Filter Pills */}
-            <div className="flex items-center gap-1.5 bg-gray-50 p-1.5 rounded-md border border-gray-200 overflow-x-auto max-w-full text-xs">
-              <span className="text-[11px] font-bold text-gray-500 flex items-center gap-1 shrink-0 px-2 uppercase tracking-wide">
-                <SlidersHorizontal size={12} /> View:
+            <div className="flex items-center gap-1.5 bg-light-surface-container-low p-1.5 rounded-md border border-light-outline-variant overflow-x-auto max-w-full text-label-md">
+              <span className="text-label-sm font-semibold text-light-on-surface-variant flex items-center gap-1 shrink-0 px-2 uppercase">
+                <SlidersHorizontal size={12} aria-hidden="true" /> View:
               </span>
               <div className="flex items-center gap-1 shrink-0">
                 {filterOptions.map((filter) => {
@@ -698,10 +741,10 @@ export default function LiveResultsPanel({
                       key={filter.id}
                       type="button"
                       onClick={() => setActiveFilter(filter.id)}
-                      className={`px-2.5 py-1 rounded text-xs font-medium transition cursor-pointer ${
+                      className={`px-3 py-1.5 min-h-[36px] rounded-sm text-label-md font-semibold transition cursor-pointer ${
                         isSelected
-                          ? 'bg-[#15803D] text-white font-semibold shadow-xs'
-                          : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-100'
+                          ? 'bg-light-primary text-light-on-primary shadow-sm'
+                          : 'bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface-variant hover:text-light-on-surface'
                       }`}
                     >
                       {filter.label}
@@ -725,7 +768,7 @@ export default function LiveResultsPanel({
             {/* Route Map View Tab */}
             {activeFilter === 'map' && (
               <div className="my-2">
-                <Suspense fallback={<div className="h-[340px] rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-slate-400 text-sm">Loading route visualizer...</div>}>
+                <Suspense fallback={<div className="h-[340px] rounded-lg bg-light-surface-container-low border border-light-outline-variant flex items-center justify-center text-light-on-surface-variant text-body-md">Loading route visualizer...</div>}>
                   <RouteMap plan={plan} />
                 </Suspense>
               </div>
@@ -738,14 +781,49 @@ export default function LiveResultsPanel({
               </div>
             )}
 
-            {/* Direct Results Section (Rendered Strictly First - R1d & R8) */}
+            {/* Direct Results Section (Phase 3 IRCTC/Confirmtkt Sort & Filter Bar) */}
             {activeFilter !== 'map' && activeFilter !== 'simulator' && (
               <div className="space-y-4">
-                <div className="flex items-center justify-between flex-wrap gap-2">
-                  <h3 className="text-base font-bold text-gray-900">
-                    <span>{transport === 'Multimodal' ? 'Direct Train Services & Multi-Modal Direct' : transport === 'Flight' ? 'Direct Flight Services' : transport === 'Bus' ? 'Direct Bus Services' : 'Direct Train Services'}</span> ({results.length})
-                  </h3>
-                  <SourceBadge label={hasResults ? (status.sourceBadge || 'Live Provider Result') : status.sourceBadge || 'Provider Status'} />
+                <div className="flex items-center justify-between flex-wrap gap-3 pb-2 border-b border-light-outline-variant/60">
+                  <div>
+                    <h3 className="font-headline text-title-md tv:text-headline-md text-light-on-surface">
+                      <span>{transport === 'Multimodal' ? 'Direct Train Services & Multi-Modal Direct' : transport === 'Flight' ? 'Direct Flight Services' : transport === 'Bus' ? 'Direct Bus Services' : 'Direct Train Services'}</span> ({sortedDirectResults.length})
+                    </h3>
+                  </div>
+
+                  {/* IRCTC-style Visible Direct Sort & Confirmed Filter */}
+                  <div className="flex flex-wrap items-center gap-2">
+                    <div className="inline-flex items-center p-1 rounded-md bg-light-surface-container-low border border-light-outline-variant gap-1" role="group" aria-label="Sort direct tickets">
+                      {[
+                        ['departure', 'Departure'],
+                        ['duration', 'Duration'],
+                        ['price', 'Price']
+                      ].map(([key, label]) => (
+                        <button
+                          key={key}
+                          type="button"
+                          onClick={() => setDirectSortBy(key)}
+                          className={`px-2.5 py-1 min-h-[32px] rounded-sm text-label-md font-semibold transition cursor-pointer ${
+                            directSortBy === key
+                              ? 'bg-light-primary text-light-on-primary'
+                              : 'text-light-on-surface-variant hover:text-light-on-surface'
+                          }`}
+                        >
+                          {label}
+                        </button>
+                      ))}
+                    </div>
+                    <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 min-h-[38px] rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-label-md font-semibold text-light-on-surface cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={directConfirmedOnly}
+                        onChange={(e) => setDirectConfirmedOnly(e.target.checked)}
+                        className="accent-light-primary rounded-sm w-3.5 h-3.5"
+                      />
+                      <span>Available only</span>
+                    </label>
+                    <ProvenanceBadge provenance={hasResults ? (status.sourceBadge || 'LIVE_PROVIDER_DATA') : (status.sourceBadge || 'TIMETABLE')} />
+                  </div>
                 </div>
 
                 {status.arpNotice && (
@@ -755,12 +833,12 @@ export default function LiveResultsPanel({
                 )}
 
                 {status.liveProviderFailed && hasResults && (
-                  <div data-testid="degraded-live-provider-banner" className="rounded-lg border border-amber-300 bg-amber-50/90 p-3.5 text-xs text-amber-950 flex flex-wrap items-center justify-between gap-3">
+                  <div data-testid="degraded-live-provider-banner" className="rounded-md border border-warning/40 bg-warning-container p-3.5 text-label-md text-on-warning-container flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="font-bold">
-                        Live API error ({status.liveProviderError?.errorClass || 'UPSTREAM_ERROR'}) — showing verified local GTFS timetable
+                      <p className="font-semibold">
+                        Live API error ({status.liveProviderError?.errorClass || 'UPSTREAM_ERROR'}): showing verified local GTFS timetable
                       </p>
-                      <p className="text-amber-900 mt-0.5">
+                      <p className="mt-0.5">
                         {status.liveProviderError?.message || status.message}
                         {status.requestId ? ` (Ref: ${status.requestId})` : ''}
                       </p>
@@ -768,7 +846,7 @@ export default function LiveResultsPanel({
                     <button
                       type="button"
                       onClick={onRetry}
-                      className="btn-soft px-3 py-1.5 text-xs font-bold border-amber-400 bg-white text-amber-950 hover:bg-amber-100"
+                      className="btn-soft px-3 py-1.5 min-h-[36px] text-label-md font-semibold cursor-pointer"
                     >
                       Retry live search
                     </button>
@@ -776,26 +854,26 @@ export default function LiveResultsPanel({
                 )}
 
                 {status.error && (
-                  <div data-testid="results-error-state" className="rounded-lg border border-red-200 bg-red-50/70 p-6 text-center mb-6">
-                    <div className="w-11 h-11 rounded-lg bg-red-100 text-red-700 mx-auto flex items-center justify-center mb-3">
-                      <AlertTriangle size={22} />
+                  <div data-testid="results-error-state" className="rounded-lg border border-light-error/30 bg-light-error-container/40 p-6 text-center mb-6">
+                    <div className="w-11 h-11 rounded-md bg-light-error-container text-light-error mx-auto flex items-center justify-center mb-3">
+                      <AlertTriangle size={22} aria-hidden="true" />
                     </div>
-                    <h4 className="text-base font-bold text-red-950">
+                    <h4 className="font-headline text-title-md text-light-on-error-container">
                       {status.mode === 'provider-unconfigured' ? `Live ${transport.toLowerCase()} provider not configured` : 'Unable to load direct provider results'}
                     </h4>
-                    <p className="text-sm text-red-700 max-w-lg mx-auto mt-1 leading-relaxed">
+                    <p className="text-body-md text-light-on-error-container/90 max-w-lg mx-auto mt-1 leading-relaxed">
                       {status.error || 'The provider API is temporarily unreachable or returned an unexpected response.'}
                     </p>
                     {status.requestId && (
-                      <p className="text-[11px] text-red-600 mt-1 tabular">Request ID: {status.requestId}</p>
+                      <p className="text-label-sm text-light-on-error-container mt-1 tabular-nums">Request ID: {status.requestId}</p>
                     )}
                     <button
                       type="button"
                       data-testid="error-retry-btn"
                       onClick={onRetry}
-                      className="btn-primary mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs font-bold"
+                      className="btn-primary mt-4 inline-flex items-center gap-2 px-4 py-2 text-label-md font-semibold cursor-pointer"
                     >
-                      <RefreshCw size={14} />
+                      <RefreshCw size={14} aria-hidden="true" />
                       <span>Retry provider search</span>
                     </button>
                   </div>
@@ -804,16 +882,16 @@ export default function LiveResultsPanel({
                 {loading ? (
                   <div data-testid="results-skeleton-loader" className="grid gap-4 md:grid-cols-2">
                     {[0, 1].map((idx) => (
-                      <div key={idx} className="h-44 rounded-lg bg-white border border-gray-200 p-5 animate-pulse">
-                        <div className="h-4 bg-gray-200 rounded w-1/3 mb-4"></div>
-                        <div className="h-7 bg-gray-200 rounded w-2/3 mb-4"></div>
-                        <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+                      <div key={idx} className="h-44 rounded-lg bg-light-surface-container-lowest border border-light-outline-variant p-5 animate-pulse">
+                        <div className="h-4 bg-light-surface-container-high rounded-sm w-1/3 mb-4"></div>
+                        <div className="h-7 bg-light-surface-container-high rounded-sm w-2/3 mb-4"></div>
+                        <div className="h-4 bg-light-surface-container-high rounded-sm w-1/2"></div>
                       </div>
                     ))}
                   </div>
-                ) : hasResults ? (
+                ) : sortedDirectResults.length > 0 ? (
                   <div className="grid gap-4">
-                    {results.map((item, index) => (
+                    {sortedDirectResults.map((item, index) => (
                       <ResultCard
                         key={item.id || item.code || index}
                         item={item}
@@ -825,19 +903,23 @@ export default function LiveResultsPanel({
                     ))}
                   </div>
                 ) : !status.error ? (
-                  <div data-testid="empty-direct-results" className="rounded-lg border border-gray-200 bg-white p-8 text-center shadow-xs">
-                    <div className="w-11 h-11 rounded-lg bg-gray-100 text-gray-600 mx-auto flex items-center justify-center mb-3">
-                      <Sparkles size={22} />
+                  <div data-testid="empty-direct-results" className="rounded-lg border border-light-outline-variant bg-light-surface-container-lowest p-8 text-center">
+                    <div className="w-11 h-11 rounded-md bg-light-surface-container-low text-light-on-surface-variant mx-auto flex items-center justify-center mb-3 border border-light-outline-variant">
+                      <Sparkles size={22} aria-hidden="true" />
                     </div>
-                    <h4 className="text-base font-bold text-gray-900">
-                      No direct {transport.toLowerCase()}s run on {plan?.date || 'the selected date'}
+                    <h4 className="font-headline text-title-md text-light-on-surface">
+                      {directConfirmedOnly && hasResults
+                        ? 'No confirmed / available seats match this filter'
+                        : `No direct ${transport.toLowerCase()}s run on ${plan?.date || 'the selected date'}`}
                     </h4>
-                    <p className="text-sm text-gray-600 max-w-lg mx-auto mt-1.5 leading-relaxed">
-                      {status.message || `Verified sources report 0 direct ${transportPlural} for this station pair and date.`} {displayedMultimodalRoutes.length > 0 ? `TravelMate found ${displayedMultimodalRoutes.length} alternative multi-modal recovery options via regional transfer hubs below.` : ''}
+                    <p className="text-body-md text-light-on-surface-variant max-w-lg mx-auto mt-1.5 leading-relaxed">
+                      {directConfirmedOnly && hasResults
+                        ? 'Turn off "Available only" above to inspect waitlisted/RAC trains or view multi-leg recovery combinations below.'
+                        : `${status.message || `Verified sources report 0 direct ${transportPlural} for this station pair and date.`} ${displayedMultimodalRoutes.length > 0 ? `TravelMate found ${displayedMultimodalRoutes.length} alternative multi-modal recovery options via regional transfer hubs below.` : ''}`}
                     </p>
                     {Array.isArray(status.alternateDates) && status.alternateDates.length > 0 && (
-                      <div className="mt-3 text-xs text-gray-700 bg-gray-50 border border-gray-200 rounded-md p-2.5 max-w-md mx-auto">
-                        <span className="font-bold">Next valid running dates (GTFS): </span>
+                      <div className="mt-3 text-label-md text-light-on-surface bg-light-surface-container-low border border-light-outline-variant rounded-md p-2.5 max-w-md mx-auto">
+                        <span className="font-semibold">Next valid running dates (GTFS): </span>
                         {status.alternateDates.map((d) => `${d.date} (${d.sampleTrain})`).join(' · ')}
                       </div>
                     )}

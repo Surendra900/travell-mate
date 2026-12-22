@@ -232,18 +232,14 @@ export default function TravelMateAiChat({ onApplyPlan, toast }) {
         ref={launcherRef}
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
-        className="fixed assistant-launcher inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-light-primary hover:bg-light-primary-container text-light-on-primary shadow-lg hover:shadow-xl transition-all duration-state-change cursor-pointer font-semibold text-xs sm:text-[13px] z-[75] focus:outline-none focus:ring-2 focus:ring-light-primary focus:ring-offset-2 select-none"
+        className="fixed assistant-launcher inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-light-primary hover:bg-light-primary-container text-light-on-primary shadow-md hover:shadow-lg transition-all duration-state-change cursor-pointer font-label text-label-lg z-[75] focus:outline-none focus:ring-2 focus:ring-light-primary focus:ring-offset-2 select-none"
         aria-label="Open TravelMate AI Assistant"
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         data-testid="travelmate-ai-chat-launcher"
       >
-        <span className="relative flex h-2.5 w-2.5">
-          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white" />
-        </span>
         <Sparkles size={16} aria-hidden="true" />
-        <span className="font-semibold tracking-wide">TravelMate AI</span>
+        <span>TravelMate AI</span>
       </button>
 
       {/* Floating Chat Modal / Drawer */}
