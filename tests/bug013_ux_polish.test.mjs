@@ -13,3 +13,10 @@ test('BUG-013: EmergencyDetail.jsx maps /safety/139-railways slug alias cleanly 
   assert.match(src, /'139-railways':\s*'theft'/)
   assert.doesNotMatch(src, /text-white">Emergency flow not found/)
 })
+
+test('CSP font loading: index.html loads Google Fonts stylesheet without inline onload handler or media=print trap', () => {
+  const html = fs.readFileSync(path.resolve('index.html'), 'utf8')
+  assert.match(html, /fonts\.googleapis\.com\/css2/)
+  assert.doesNotMatch(html, /onload=/)
+  assert.doesNotMatch(html, /media="print"/)
+})
