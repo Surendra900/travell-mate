@@ -210,14 +210,24 @@ export default function NormalPlanner({
           {/* Journey Meta Grid: Date, Passengers, Class, Quota/Airline */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
             <Field label="Departure date">
-              <div className="relative">
+              <div
+                className="relative cursor-pointer"
+                onClick={() => {
+                  const el = document.querySelector('[data-testid="planner-date-input"]')
+                  if (el) {
+                    try { el.showPicker?.() } catch {}
+                    el.focus()
+                  }
+                }}
+              >
                 <CalendarDays size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-light-on-surface-variant pointer-events-none" aria-hidden="true" />
                 <input
                   type="date"
                   min={localDateIso()}
-                  className="input pl-9 bg-light-surface-container-low tabular-nums"
+                  className="input pl-9 bg-light-surface-container-low tabular-nums cursor-pointer"
                   data-testid="planner-date-input"
                   value={plan.date}
+                  onClick={(e) => { try { e.currentTarget.showPicker?.() } catch {} }}
                   onChange={(e) =>
                     update({
                       date: e.target.value,

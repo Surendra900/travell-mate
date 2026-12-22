@@ -270,19 +270,29 @@ export default function Home({ toast }) {
 
                 {/* Departure Date + Quick Pills */}
                 <div className="lg:col-span-4 flex items-center justify-between gap-gutter-sm bg-light-surface-container-low border border-light-outline-variant rounded-md px-gutter-md py-2">
-                  <div className="flex flex-col flex-1 min-w-[155px]">
-                    <label htmlFor="home-travel-date" className="font-label text-label-sm text-light-on-surface-variant uppercase">
+                  <div
+                    className="flex flex-col flex-1 min-w-[155px] cursor-pointer"
+                    onClick={() => {
+                      const el = document.getElementById('home-travel-date')
+                      if (el) {
+                        try { el.showPicker?.() } catch {}
+                        el.focus()
+                      }
+                    }}
+                  >
+                    <label htmlFor="home-travel-date" className="font-label text-label-sm text-light-on-surface-variant uppercase cursor-pointer">
                       Departure
                     </label>
-                    <div className="relative flex items-center gap-gutter-xs mt-0.5">
-                      <Calendar size={16} className="text-light-on-surface-variant shrink-0 pointer-events-none" aria-hidden="true" />
+                    <div className="relative flex items-center mt-0.5">
+                      <Calendar size={16} className="absolute left-0 top-1/2 -translate-y-1/2 text-light-on-surface-variant pointer-events-none" aria-hidden="true" />
                       <input
                         id="home-travel-date"
                         type="date"
                         value={date}
                         min={localDateIso()}
+                        onClick={(e) => { try { e.currentTarget.showPicker?.() } catch {} }}
                         onChange={(e) => setDate(e.target.value)}
-                        className="w-full bg-transparent border-0 p-0 text-body-md tv:text-body-lg font-semibold text-light-on-surface tabular-nums focus:ring-0 cursor-pointer"
+                        className="w-full bg-transparent border-0 p-0 pl-6 text-body-md tv:text-body-lg font-semibold text-light-on-surface tabular-nums focus:ring-0 cursor-pointer"
                       />
                     </div>
                   </div>

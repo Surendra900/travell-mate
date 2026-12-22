@@ -169,8 +169,17 @@ export default function MobileSearchCard({
 
         {/* Departure Date & Quick Chips */}
         <div className="p-3 border-b border-light-outline-variant/60 flex items-center justify-between gap-3">
-          <div className="flex-1 min-w-0 relative">
-            <label htmlFor="mobile-travel-date" className="font-label text-label-sm text-light-on-surface-variant uppercase mb-0.5 flex items-center gap-1.5">
+          <div
+            className="flex-1 min-w-0 relative cursor-pointer"
+            onClick={() => {
+              const el = document.getElementById('mobile-travel-date')
+              if (el) {
+                try { el.showPicker?.() } catch {}
+                el.focus()
+              }
+            }}
+          >
+            <label htmlFor="mobile-travel-date" className="font-label text-label-sm text-light-on-surface-variant uppercase mb-0.5 flex items-center gap-1.5 cursor-pointer">
               <Calendar size={12} className="text-light-on-surface-variant" aria-hidden="true" />
               <span>Departure Date</span>
             </label>
@@ -181,6 +190,7 @@ export default function MobileSearchCard({
                 type="date"
                 value={date}
                 min={localDateIso()}
+                onClick={(e) => { try { e.currentTarget.showPicker?.() } catch {} }}
                 onChange={(e) => setDate(e.target.value)}
                 className="w-full min-h-[44px] text-base font-semibold text-light-on-surface bg-transparent outline-none tabular-nums cursor-pointer"
               />
